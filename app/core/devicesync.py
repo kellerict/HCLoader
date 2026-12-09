@@ -59,6 +59,7 @@ TMP_SUFFIX = ".hcltmp"
 STRATEGIES = ("newest", "random", "played")
 RESERVE_BYTES = 16 * 1024 * 1024  # keep a little free space on the target
 K_LAST = "sync.last"
+PROGRESS_EVERY_S = 0.25
 
 
 class SyncError(ValueError):
@@ -287,11 +288,12 @@ def target_path(opts: Mapping[str, Any], settings: Settings) -> Path:
     if not target.is_absolute():
         raise SyncError(tr("sync.target_relative"))
     music = settings.target_dir_path()
-    with contextlib.suppress(OSError, ValueError):
-        tr_ = target.resolve()
-        mr = music.resolve()
-        if tr_ == mr or mr in tr_.parents or tr_ in mr.parents:
-            raise SyncError(tr("sync.target_is_library"))
+    try:
+        t, m = target.resolve(), music.resolve()
+    except (OSError, ValueError):
+        t, m = target, music
+    if t == m or m in t.parents or t in m.parents:
+        raise SyncError(tr("sync.target_is_library"))
     if not target.is_dir():
         raise SyncError(tr("sync.target_missing", path=target))
     return target
@@ -554,7 +556,7 @@ def run(
         import time
 
         now = time.monotonic()
-        if progress is None or (not force and now - last["t"] < 0.25):
+        if progress is None or (not force and now - last["t"] < PROGRESS_EVERY_S):
             return
         last["t"] = now
         progress(
