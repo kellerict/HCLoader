@@ -717,3 +717,129 @@ class Throttle:
             "downloads_today": self.downloads_today(),
             "max_downloads_per_day": cfg.max_downloads_per_day,
         }
+
+
+# ---------------------------------------------------------------------- restore (v0.13.0)
+
+# State keys a backup restore must never roll back (review v0.13.0 B1): backoff, the hourly
+# search/detail quotas, the daily/run download counters and the request/download stamps.
+THROTTLE_KEYS = (
+    K_BACKOFF_UNTIL,
+    K_BACKOFF_LEVEL,
+    K_BACKOFF_REASON,
+    K_SEARCH_TIMES,
+    K_DETAIL_TIMES,
+    K_DL_DAY,
+    K_DL_TODAY,
+    K_DL_RUN,
+    K_LAST_DL_END,
+    K_LAST_REQUEST,
+    K_BACKFILL_LAST,
+    K_YTDLP_UPDATE,
+)
+_STAMP_KEYS = (K_LAST_DL_END, K_LAST_REQUEST, K_BACKFILL_LAST, K_YTDLP_UPDATE)
+
+
+def throttle_key_parts(key: str) -> tuple[str, str] | None:
+    """(`<platform>.` prefix or "", base key) of a throttle state key, else None."""
+    if key in THROTTLE_KEYS:
+        return "", key
+    prefix, _, base = key.partition(".")
+    if base in THROTTLE_KEYS and prefix in platforms.PLATFORMS and prefix != "youtube":
+        return f"{prefix}.", base
+    return None
+
+
+def _stamp(raw: str | None) -> datetime | None:
+    if not raw:
+        return None
+    try:
+        value = datetime.fromisoformat(str(raw))
+    except ValueError:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+def _int(raw: str | None) -> int:
+    try:
+        return int(str(raw or "0"))
+    except ValueError:
+        return 0
+
+
+def _float_list(raw: str | None) -> list[float]:
+    try:
+        data = json.loads(raw or "[]")
+    except ValueError:
+        return []
+    if not isinstance(data, list):
+        return []
+    return [float(t) for t in data if isinstance(t, (int, float)) and not isinstance(t, bool)]
+
+
+def merge_restored_state(live: dict[str, str], restored: dict[str, str]) -> dict[str, str | None]:
+    """Throttle state after a restore: per platform the *stricter* of the live and the restored
+    values (later backoff end with its reason, higher level, union of the hourly request
+    stamps, the newer day's download count - the higher one on the same day - and the later
+    request/download stamps). A restore can therefore never lift an active backoff or reset a
+    quota. Returns {key: value} for every throttle key of either side (None = no value)."""
+    out: dict[str, str | None] = {}
+    prefixes = {
+        parts[0] for key in (*live, *restored) if (parts := throttle_key_parts(key)) is not None
+    }
+    for pre in sorted(prefixes):
+
+        def lv(k: str, pre: str = pre) -> str | None:
+            return live.get(pre + k)
+
+        def rv(k: str, pre: str = pre) -> str | None:
+            return restored.get(pre + k)
+
+        # backoff: the later end wins, its reason goes with it
+        lu, ru = _stamp(lv(K_BACKOFF_UNTIL)), _stamp(rv(K_BACKOFF_UNTIL))
+        if lu is None and ru is None:
+            out[pre + K_BACKOFF_UNTIL] = None
+            out[pre + K_BACKOFF_REASON] = None
+        elif ru is not None and (lu is None or ru > lu):
+            out[pre + K_BACKOFF_UNTIL] = rv(K_BACKOFF_UNTIL)
+            out[pre + K_BACKOFF_REASON] = rv(K_BACKOFF_REASON)
+        else:
+            out[pre + K_BACKOFF_UNTIL] = lv(K_BACKOFF_UNTIL)
+            out[pre + K_BACKOFF_REASON] = lv(K_BACKOFF_REASON)
+        level = max(_int(lv(K_BACKOFF_LEVEL)), _int(rv(K_BACKOFF_LEVEL)))
+        out[pre + K_BACKOFF_LEVEL] = (
+            str(level) if level else (lv(K_BACKOFF_LEVEL) or rv(K_BACKOFF_LEVEL))
+        )
+        # hourly quotas: every request either side has seen counts
+        for k in (K_SEARCH_TIMES, K_DETAIL_TIMES):
+            if lv(k) is None and rv(k) is None:
+                out[pre + k] = None
+                continue
+            times = sorted(set(_float_list(lv(k))) | set(_float_list(rv(k))))
+            out[pre + k] = json.dumps(times)
+        # day counter: the newer day; on the same day the higher count
+        lday, rday = lv(K_DL_DAY) or "", rv(K_DL_DAY) or ""
+        if not lday and not rday:
+            out[pre + K_DL_DAY] = None
+            out[pre + K_DL_TODAY] = lv(K_DL_TODAY) or rv(K_DL_TODAY)
+        elif lday == rday:
+            out[pre + K_DL_DAY] = lday
+            out[pre + K_DL_TODAY] = str(max(_int(lv(K_DL_TODAY)), _int(rv(K_DL_TODAY))))
+        elif rday > lday:
+            out[pre + K_DL_DAY] = rday
+            out[pre + K_DL_TODAY] = rv(K_DL_TODAY)
+        else:
+            out[pre + K_DL_DAY] = lday
+            out[pre + K_DL_TODAY] = lv(K_DL_TODAY)
+        if lv(K_DL_RUN) is None and rv(K_DL_RUN) is None:
+            out[pre + K_DL_RUN] = None
+        else:
+            out[pre + K_DL_RUN] = str(max(_int(lv(K_DL_RUN)), _int(rv(K_DL_RUN))))
+        # stamps: the later one (a later «last request» keeps the request spacing)
+        for k in _STAMP_KEYS:
+            ls, rs = _stamp(lv(k)), _stamp(rv(k))
+            if rs is not None and (ls is None or rs > ls):
+                out[pre + k] = rv(k)
+            else:
+                out[pre + k] = lv(k) if ls is not None else (lv(k) or rv(k))
+    return out

@@ -10,9 +10,17 @@ in the database. Logs, caches, cookies and the music files are not part of a bac
 
 Restore: `inspect()` shows the manifest (version, date, counts) before anything changes;
 `restore()` first writes an automatic backup of the current state, migrates an older database
-on a temporary copy, then copies it into the open database (sqlite3 backup API, so every thread
-keeps its connection), replaces `config.yaml` (keys that were stripped keep their current
-value), merges the archive (lines are only added - «Nie doppelt») and writes the sidecars.
+on a temporary copy, prepares the new `config.yaml` beside the old one (keys that were stripped
+keep their current value), then copies the database into the open one (sqlite3 backup API, so
+every thread keeps its connection) and swaps the config file in atomically, merges the archive
+(lines are only added - «Nie doppelt») and writes the sidecars.
+
+Review v0.13.0: the live throttle state (backoff, hourly/daily counters, request stamps) is
+kept - per key the stricter of live and backup, `throttle.merge_restored_state` - so a restore
+never lifts a backoff or resets a quota (B1). ZIP members are capped in number, size, total
+size and compression ratio and streamed to disk (zip bombs, M4); sidecar names follow a strict
+allow-list and must resolve inside the meta folder (no drive letters, separators or NTFS
+streams, M3).
 """
 
 from __future__ import annotations
@@ -22,6 +30,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import sqlite3
 import tempfile
 import zipfile
@@ -30,7 +39,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from . import config
+from . import config, throttle
 from .db import (
     MIGRATIONS,
     Database,
@@ -51,10 +60,20 @@ DB_NAME = "hcloader.db"
 CONFIG_NAME = "config.yaml"
 ARCHIVE_NAME = "archive.txt"
 META_DIR = "meta"
-_META_RE = re.compile(r"^meta/[A-Za-z0-9_.:-]{1,200}\.json$")
+# sidecar names: our ids only (letters, digits, `_`, `-`, inner dots), never a drive letter,
+# path separator, `..`, NTFS stream (`:`) or a reserved Windows device name
+_SIDECAR_STEM_RE = re.compile(r"^[A-Za-z0-9_-](?:[A-Za-z0-9_.-]{0,198}[A-Za-z0-9_-])?$")
+_META_RE = re.compile(r"^meta/([^/\\:]{1,200})\.json$")
+_RESERVED = re.compile(r"^(con|prn|aux|nul|com[0-9]|lpt[0-9])$", re.I)
 _NAMES = {MANIFEST, DB_NAME, CONFIG_NAME, ARCHIVE_NAME}
 MAX_DB_BYTES = 4 * 1024**3
-MAX_SMALL_BYTES = 200 * 1024**2  # config, archive, one sidecar
+MAX_CONFIG_BYTES = 5 * 1024**2
+MAX_MANIFEST_BYTES = 1024**2
+MAX_ARCHIVE_BYTES = 64 * 1024**2
+MAX_SIDECAR_BYTES = 20 * 1024**2
+MAX_TOTAL_BYTES = 1024**3  # everything except the database, uncompressed
+MAX_RATIO = 200  # uncompressed / compressed of one member (checked above 1 MB)
+RATIO_FLOOR = 1024**2
 MAX_FILES = 200_000
 BACKUP_RE = re.compile(r"^HCLoader-(?:backup|before-restore)-\d{8}-\d{6}(-\d+)?\.zip$")
 KEEP_AUTO = 5  # automatic «before restore» backups kept
@@ -62,6 +81,32 @@ KEEP_AUTO = 5  # automatic «before restore» backups kept
 
 class BackupError(Exception):
     """User-facing (translated) error."""
+
+
+def sidecar_name(member: str) -> str | None:
+    """File name of a `meta/<id>.json` member, or None if the name is not allowed."""
+    m = _META_RE.match(member)
+    if not m:
+        return None
+    stem = m.group(1)
+    if ".." in stem or not _SIDECAR_STEM_RE.match(stem):
+        return None
+    if _RESERVED.match(stem.split(".", 1)[0]):
+        return None
+    return f"{stem}.json"
+
+
+def sidecar_target(meta_dir: Path, name: str) -> Path | None:
+    """Where a sidecar is written: directly inside `meta_dir`, else None."""
+    if sidecar_name(f"{META_DIR}/{name}") != name:
+        return None
+    target = meta_dir / name
+    try:
+        if target.resolve().parent != meta_dir.resolve():
+            return None
+    except (OSError, ValueError):
+        return None
+    return target
 
 
 # --------------------------------------------------------------------------- helpers
@@ -171,7 +216,7 @@ def create(
                 if archive.is_file():
                     zf.write(archive, ARCHIVE_NAME)
                 for p in sidecars:
-                    if _META_RE.match(f"{META_DIR}/{p.name}"):
+                    if sidecar_name(f"{META_DIR}/{p.name}"):
                         zf.write(p, f"{META_DIR}/{p.name}")
             os.replace(tmp, target)
         except BaseException:
@@ -200,20 +245,58 @@ def prune(dest_dir: Path, keep: int = KEEP_AUTO, stem: str = "HCLoader-before-re
 # --------------------------------------------------------------------------- inspect
 
 
+def _limit(name: str) -> int:
+    if name == DB_NAME:
+        return MAX_DB_BYTES
+    if name == CONFIG_NAME:
+        return MAX_CONFIG_BYTES
+    if name == MANIFEST:
+        return MAX_MANIFEST_BYTES
+    if name == ARCHIVE_NAME:
+        return MAX_ARCHIVE_BYTES
+    return MAX_SIDECAR_BYTES
+
+
 def _check_members(zf: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
+    """Only known names, each within its size cap; the sum without the database within
+    MAX_TOTAL_BYTES; no member above the compression ratio MAX_RATIO; no name twice."""
     infos = zf.infolist()
     if len(infos) > MAX_FILES:
         raise BackupError(tr("backup.invalid"))
+    total = 0
+    seen: set[str] = set()
     for info in infos:
         name = info.filename
         if info.is_dir():
             continue
-        if name not in _NAMES and not _META_RE.match(name):
+        if name not in _NAMES and sidecar_name(name) is None:
             raise BackupError(tr("backup.invalid"))
-        limit = MAX_DB_BYTES if name == DB_NAME else MAX_SMALL_BYTES
-        if info.file_size > limit:
+        if name.casefold() in seen:
             raise BackupError(tr("backup.invalid"))
+        seen.add(name.casefold())
+        if info.file_size > _limit(name):
+            raise BackupError(tr("backup.too_big"))
+        if info.file_size > RATIO_FLOOR and info.file_size > MAX_RATIO * max(info.compress_size, 1):
+            raise BackupError(tr("backup.too_big"))
+        if name != DB_NAME:
+            total += info.file_size
+            if total > MAX_TOTAL_BYTES:
+                raise BackupError(tr("backup.too_big"))
     return infos
+
+
+def _copy_member(zf: zipfile.ZipFile, name: str, target: Path, limit: int) -> None:
+    """Stream one member to `target`; stops at `limit` bytes even if the header lies."""
+    written = 0
+    with zf.open(name) as src, open(target, "wb") as dst:
+        while True:
+            chunk = src.read(1024 * 1024)
+            if not chunk:
+                break
+            written += len(chunk)
+            if written > limit:
+                raise BackupError(tr("backup.too_big"))
+            dst.write(chunk)
 
 
 def inspect(path: Path) -> dict[str, Any]:
@@ -223,14 +306,15 @@ def inspect(path: Path) -> dict[str, Any]:
         with zipfile.ZipFile(path) as zf:
             _check_members(zf)
             try:
-                manifest = json.loads(zf.read(MANIFEST).decode("utf-8"))
+                with zf.open(MANIFEST) as fh:
+                    manifest = json.loads(fh.read(MAX_MANIFEST_BYTES + 1).decode("utf-8"))
             except (KeyError, ValueError):
                 raise BackupError(tr("backup.invalid")) from None
             if not isinstance(manifest, dict) or manifest.get("app") != APP:
                 raise BackupError(tr("backup.invalid"))
             if DB_NAME not in zf.namelist():
                 raise BackupError(tr("backup.invalid"))
-    except (OSError, zipfile.BadZipFile):
+    except (OSError, zipfile.BadZipFile, EOFError):
         return {"ok": False, "error": tr("backup.unreadable", path=path)}
     except BackupError as exc:
         return {"ok": False, "error": str(exc)}
@@ -286,18 +370,31 @@ def restore(
 
     with tempfile.TemporaryDirectory(prefix="hcl-restore-") as td:
         work = Path(td)
-        with zipfile.ZipFile(path) as zf:
-            _check_members(zf)
-            zf.extract(DB_NAME, work)
-            cfg_text = zf.read(CONFIG_NAME).decode("utf-8") if CONFIG_NAME in zf.namelist() else ""
-            arc_text = (
-                zf.read(ARCHIVE_NAME).decode("utf-8", "replace")
-                if ARCHIVE_NAME in zf.namelist()
-                else ""
-            )
-            sidecars = {
-                n: zf.read(n) for n in zf.namelist() if _META_RE.match(n) and not n.endswith("/")
-            }
+        side_dir = work / META_DIR
+        side_dir.mkdir()
+        sidecars: list[str] = []
+        try:
+            with zipfile.ZipFile(path) as zf:
+                _check_members(zf)
+                names = set(zf.namelist())
+                _copy_member(zf, DB_NAME, work / DB_NAME, MAX_DB_BYTES)
+                cfg_text = arc_text = ""
+                if CONFIG_NAME in names:
+                    _copy_member(zf, CONFIG_NAME, work / CONFIG_NAME, MAX_CONFIG_BYTES)
+                    cfg_text = (work / CONFIG_NAME).read_text(encoding="utf-8")
+                if ARCHIVE_NAME in names:
+                    _copy_member(zf, ARCHIVE_NAME, work / ARCHIVE_NAME, MAX_ARCHIVE_BYTES)
+                    arc_text = (work / ARCHIVE_NAME).read_text(encoding="utf-8", errors="replace")
+                for member in sorted(names):
+                    name = sidecar_name(member)
+                    if name is None:
+                        continue
+                    _copy_member(zf, member, side_dir / name, MAX_SIDECAR_BYTES)
+                    sidecars.append(name)
+        except BackupError as exc:
+            return {"ok": False, "error": str(exc)}
+        except (OSError, zipfile.BadZipFile, EOFError, UnicodeDecodeError) as exc:
+            return {"ok": False, "error": tr("backup.restore_failed", error=exc)}
         # 1) the extracted database must be sound and migratable before anything changes
         step("check")
         tmp_db = work / DB_NAME
@@ -319,50 +416,74 @@ def restore(
             counts = _counts(conn)
         finally:
             conn.close()
-        # 2) automatic backup of the current state
-        step("safety")
+        # 2) the new config.yaml is prepared beside the old one (m6: the old file stays until
+        # the swap; a config that cannot be written stops the restore before any change)
+        new_cfg: Path | None = None
+        if cfg_text:
+            try:
+                new_cfg = _prepare_config(cfg_text, config_file, info["manifest"])
+            except Exception as exc:
+                log.error(tr("backup.config_failed", error=exc))
+                return {"ok": False, "error": tr("backup.config_failed", error=exc)}
         try:
-            safety = create(
-                safety_dir,
-                db_path=Path(db.path),
-                config_file=config_file,
-                archive=archive,
-                meta_dir=meta_dir,
-                app_version=app_version,
-                stem="HCLoader-before-restore",
-            )
-        except Exception as exc:
-            log.error(tr("backup.safety_failed", error=exc))
-            return {"ok": False, "error": tr("backup.safety_failed", error=exc)}
-        prune(safety_dir)
-        # 3) database: copied into the open connection
-        step("database")
-        src = sqlite3.connect(str(tmp_db))
-        try:
-            with db._lock:  # noqa: SLF001 - the shared connection
-                src.backup(db._conn)  # noqa: SLF001
-                db.fts = ensure_tracks_fts(db._conn)  # noqa: SLF001
+            # 3) automatic backup of the current state
+            step("safety")
+            try:
+                safety = create(
+                    safety_dir,
+                    db_path=Path(db.path),
+                    config_file=config_file,
+                    archive=archive,
+                    meta_dir=meta_dir,
+                    app_version=app_version,
+                    stem="HCLoader-before-restore",
+                )
+            except Exception as exc:
+                log.error(tr("backup.safety_failed", error=exc))
+                return {"ok": False, "error": tr("backup.safety_failed", error=exc)}
+            prune(safety_dir)
+            # 4) database: copied into the open connection; the live throttle state stays (B1)
+            step("database")
+            src = sqlite3.connect(str(tmp_db))
+            try:
+                with db._lock:  # noqa: SLF001 - the shared connection; no request slips in
+                    live = _throttle_state(db._conn)  # noqa: SLF001
+                    restored = _throttle_state(src)
+                    src.backup(db._conn)  # noqa: SLF001
+                    _write_throttle_state(
+                        db._conn,  # noqa: SLF001
+                        throttle.merge_restored_state(live, restored),
+                    )
+                    db.fts = ensure_tracks_fts(db._conn)  # noqa: SLF001
+            finally:
+                src.close()
+            # 5) config: atomic swap
+            step("config")
+            config_restored = False
+            if new_cfg is not None:
+                os.replace(new_cfg, config_file)
+                new_cfg = None
+                config_restored = True
         finally:
-            src.close()
-    # 4) config: keys stripped from the backup keep their current value
-    step("config")
-    config_restored = False
-    if cfg_text:
-        config_restored = _restore_config(cfg_text, config_file, info["manifest"])
-    # 5) archive: union («Nie doppelt»), 6) sidecars
-    step("files")
-    added = _merge_archive(arc_text, archive)
-    meta_dir.mkdir(parents=True, exist_ok=True)
-    written = 0
-    for name, data in sidecars.items():
-        try:
-            target = meta_dir / Path(name).name
-            tmp = target.with_suffix(".json.tmp")
-            tmp.write_bytes(data)
-            os.replace(tmp, target)
-            written += 1
-        except OSError as exc:
-            log.warning(tr("backup.sidecar_failed", path=name, error=exc))
+            if new_cfg is not None:
+                new_cfg.unlink(missing_ok=True)
+        # 6) archive: union («Nie doppelt»), 7) sidecars
+        step("files")
+        added = _merge_archive(arc_text, archive)
+        meta_dir.mkdir(parents=True, exist_ok=True)
+        written = 0
+        for name in sidecars:
+            target = sidecar_target(meta_dir, name)
+            if target is None:
+                log.warning(tr("backup.sidecar_failed", path=name, error="name"))
+                continue
+            try:
+                tmp = target.with_name(target.name + ".tmp")
+                shutil.move(side_dir / name, tmp)  # streamed, also across volumes
+                os.replace(tmp, target)
+                written += 1
+            except OSError as exc:
+                log.warning(tr("backup.sidecar_failed", path=name, error=exc))
     return {
         "ok": True,
         "safety_backup": safety["path"],
@@ -375,19 +496,47 @@ def restore(
     }
 
 
-def _restore_config(text: str, config_file: Path, manifest: Mapping[str, Any]) -> bool:
+def _throttle_state(conn: sqlite3.Connection) -> dict[str, str]:
+    try:
+        rows = conn.execute("SELECT key, value FROM state").fetchall()
+    except sqlite3.Error:
+        return {}
+    return {
+        str(k): str(v)
+        for k, v in rows
+        if v is not None and throttle.throttle_key_parts(str(k)) is not None
+    }
+
+
+def _write_throttle_state(conn: sqlite3.Connection, values: Mapping[str, str | None]) -> None:
+    for key, value in values.items():
+        if value is None:
+            conn.execute("DELETE FROM state WHERE key=?", (key,))
+        else:
+            conn.execute(
+                "INSERT INTO state(key,value) VALUES (?,?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (key, value),
+            )
+    if conn.in_transaction:
+        conn.commit()
+
+
+def _prepare_config(text: str, config_file: Path, manifest: Mapping[str, Any]) -> Path:
+    """Write the restored settings to `config.yaml.restore` (validated through the settings
+    models, keys stripped from the backup keep their current value) and return that path;
+    the caller swaps it in with os.replace. The current file is never touched here."""
     y = config._yaml()  # noqa: SLF001
     try:
         raw = config._plain(y.load(text))  # noqa: SLF001
     except Exception:
-        log.warning(tr("backup.config_unreadable"))
-        return False
+        raise BackupError(tr("backup.config_unreadable")) from None
     if not isinstance(raw, dict):
-        return False
+        raise BackupError(tr("backup.config_unreadable"))
     current: dict[str, Any] = {}
     try:
         current = config._plain(y.load(config_file.read_text(encoding="utf-8"))) or {}  # noqa: SLF001
-    except (OSError, Exception):
+    except Exception:
         current = {}
     for key in manifest.get("stripped") or []:
         parts = str(key).split(".")
@@ -397,27 +546,22 @@ def _restore_config(text: str, config_file: Path, manifest: Mapping[str, Any]) -
         value = (current.get(sec) or {}).get(name) if isinstance(current, dict) else None
         if value not in (None, "") and isinstance(raw.get(sec), dict):
             raw[sec][name] = value
-    tmp = _write_tmp(raw, config_file)
-    try:
-        settings, _warnings = config.load_with_warnings(tmp)
-        config.save(settings, config_file)
-    finally:
-        tmp.unlink(missing_ok=True)
-    return True
-
-
-def _write_tmp(raw: Mapping[str, Any], config_file: Path) -> Path:
-    tmp = config_file.with_name(config_file.name + ".restore")
     config_file.parent.mkdir(parents=True, exist_ok=True)
+    src = config_file.with_name(config_file.name + ".restore-in")
+    out = config_file.with_name(config_file.name + ".restore")
+    out.unlink(missing_ok=True)  # fresh file: no stale keys survive the merge in save()
     buf = io.StringIO()
-    config._yaml().dump(dict(raw), buf)  # noqa: SLF001
-    tmp.write_text(buf.getvalue(), encoding="utf-8")
+    y.dump(dict(raw), buf)
     try:
-        if config_file.exists():
-            config_file.unlink()  # fresh file: no stale keys survive the merge in save()
-    except OSError:
-        pass
-    return tmp
+        src.write_text(buf.getvalue(), encoding="utf-8")
+        settings, _warnings = config.load_with_warnings(src)
+        config.save(settings, out)
+    except BaseException:
+        out.unlink(missing_ok=True)
+        raise
+    finally:
+        src.unlink(missing_ok=True)
+    return out
 
 
 def _merge_archive(text: str, archive: Path) -> int:
