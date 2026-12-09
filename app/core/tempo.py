@@ -23,6 +23,8 @@ Principles (docs/decisions.md «BPM and key detection»):
 - **Tags.** TBPM (integer, ID3 convention) and TKEY («Am», «F#») are written with a copy +
   `os.replace` like the ReplayGain tags (`tagging.write_tempo_atomic`), never under the player,
   by default only into files HCLoader downloaded itself (`tempo.write_tags = "own"`).
+  A tag is never removed: when a re-analysis gives «unknown» or is too unsure, an older TBPM/TKEY
+  stays in the file (also in our own files) and may differ from the DB, which the UI shows.
 """
 
 from __future__ import annotations

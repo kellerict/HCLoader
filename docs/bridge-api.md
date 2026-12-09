@@ -1490,7 +1490,13 @@ Nach jedem Download und nach einem Import-Übernehmen wird die Datei automatisch
 `bpm_min`/`bpm_max` (10.–90. Perzentil der übereinstimmenden Fenster), `bpm_conf` 0…1, Tonart
 (`Am`, `F#` …) mit `key_conf`. Tags (MP3 `TBPM`/`TKEY`, M4A `tmpo`/`initialkey`, Opus
 `bpm`/`initialkey`) je nach `tempo.write_tags` (`off` | `own` = nur Dateien mit HCLoader-Sidecar,
-Default | `all`); während die Datei spielt, wird das Taggen verschoben.
+Default | `all`); während die Datei spielt, wird das Taggen verschoben. BPM wird nur gespeichert,
+wenn `bpm_conf` ≥ 0.4 und der Median in 140–230 liegt, sonst `null` («unbekannt»); bei Tempowechseln
+zeigen `bpm_min`/`bpm_max` den Bereich der gestützten Fenster. Getaggt wird nur ab `bpm_conf` bzw.
+`key_conf` ≥ 0.15. Ein Tag wird nie entfernt: ergibt eine neue Messung «unbekannt» oder ist sie zu
+unsicher, bleibt ein früher geschriebenes `TBPM`/`TKEY` (auch auf HCLoader-Dateien) unverändert
+stehen und kann dann vom DB-Wert abweichen; die Bibliothek zeigt den DB-Wert. Fremde Dateien
+(`all`) bekommen nur fehlende Tags, vorhandene bleiben.
 
 `LibraryItem` (v0.14.0) zusätzlich: `bpm`, `bpm_min`, `bpm_max`, `bpm_conf`, `key`, `camelot`
 (`8A` …), `key_conf` (alle `null`, solange nicht gemessen), `plays`, `last_played`, optional
@@ -1562,7 +1568,12 @@ freien Platz (minus Reserve) in der gewählten Reihenfolge (`random` ist stabil,
 gleich bleiben). Kopiert wird in `*.hcltmp` und dann umbenannt; das Manifest wird höchstens alle 25 Dateien bzw. 5 s
 und am Ende geschrieben, Reste `*.hcltmp` werden zu Beginn entfernt → ein abgebrochener Abgleich setzt beim nächsten Mal fort. Am Ende M3U (`m3u_name`,
 Default `HCLoader.m3u8`, relative Pfade mit `/`); eine fremde Datei gleichen Namens wird nie
-überschrieben, dann « (n)».
+überschrieben, dann « (n)»; die eigene M3U steht mit Grösse und Schnell-Hash im Manifest
+(`m3u_meta`) und wird nur überschrieben/gelöscht, solange sie unverändert ist. Vor den Kopien
+schreibt der Lauf ein Journal `pending` ins Manifest; Kopien, die ein harter Abbruch nicht mehr
+eintragen konnte, übernimmt der nächste Plan, wenn Grösse und Hash passen. `replace` und neue Kopien
+werden direkt vor dem Schreiben erneut geprüft (geändert oder neu aufgetaucht → bleibt, zählt als
+`kept` im `done`-Event).
 
 | Event | Daten | Wann |
 |---|---|---|

@@ -2091,3 +2091,17 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
 - **Grund:** Review v0.14.0 M1–M3 / QA: zwischen Vorschau und Start kann sich das Gerät ändern;
   der User darf nie Dateien verlieren, die er selbst abgelegt oder ersetzt hat; falsche BPM sind
   schlimmer als keine.
+
+## 2026-12-10 – Abgleich: Journal für laufende Kopien, M3U mit Hash, veraltete BPM-Tags bleiben
+
+- **Entscheid:** Vor den Kopien schreibt der Abgleich die geplanten Kopien als `pending`
+  (Pfad, Grösse, Schnell-Hash) ins Manifest; der nächste Plan übernimmt Dateien, die dazu passen,
+  ins Manifest (`adopt`). Das Manifest wird zusätzlich in `finally` gespeichert. Die eigene M3U
+  steht mit Grösse und Hash im Manifest (`m3u_meta`) und wird nur überschrieben bzw. gelöscht,
+  wenn sie noch passt. `replace` prüft Grösse und Hash direkt vor dem Kopieren erneut; ein Ziel,
+  das seit dem Plan aufgetaucht ist, wird nie überschrieben. Ein unsicheres Nachmessen entfernt
+  kein älteres TBPM/TKEY, auch nicht auf eigenen Dateien.
+- **Grund:** Re-Review v0.14.0 r1–r4: nach einem harten Abbruch sollen keine verwaisten Kopien
+  liegen bleiben, und bearbeitete Dateien des Users werden nie angetastet. Ein Tag zu entfernen,
+  nur weil eine Messung unsicher war, würde gute Werte aus anderen Programmen zerstören.
+
