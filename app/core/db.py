@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from .i18n import tr
-from .platforms import platform_of
+from .platforms import is_local, platform_of
 
 log = logging.getLogger(__name__)
 
@@ -1048,6 +1048,8 @@ class Database:
                     continue
                 if row.get("preview") or row.get("geo_blocked"):
                     continue  # QA 7a/8: refused here instead of failing at download time
+                if is_local(vid) or row.get("platform") == "local":
+                    continue  # v0.13.0: a local file comes from no platform - never downloaded
                 pos += 1
                 self.execute(
                     "UPDATE videos SET status='queued', error=NULL, queue_pos=? WHERE id=?",

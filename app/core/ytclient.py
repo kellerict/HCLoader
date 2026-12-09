@@ -207,6 +207,8 @@ def extract_video_id(url_or_id: str) -> str | None:
     """DB id of a single video/track: YouTube id or URL, a DB id of another platform (`sc:<id>`,
     `mc:<user>_<slug>`, `ht:<id>`) or a Mixcloud cloudcast URL (its id is built from the URL)."""
     text = (url_or_id or "").strip()
+    if platforms.is_local(text):
+        return None  # v0.13.0: local files are never resolved or downloaded
     if _ID_RE.match(text) or platforms.is_valid_db_id(text):
         return text
     if platforms.url_platform(text) == MIXCLOUD:

@@ -163,7 +163,8 @@ def check(
                     "actions": list(ACTIONS["missing"] if len(cands) == 1 else ("forget",)),
                 },
             )
-        elif check_tags and path is not None:
+        elif check_tags and path is not None and not platforms.is_local(r["id"]):
+            # v0.13.0: local files carry the user's own tags - never «fixed» in bulk
             problem = tag_problem(path, r["id"], reader)
             if problem:
                 add(
@@ -208,7 +209,7 @@ def check(
             continue  # done/ignored: wanted; queued: the queue skips it with a log line
         add("archive_only", {"id": vid, "line": line, "status": st, "actions": ["archive_remove"]})
     for r in rows:
-        if r["id"] not in in_archive:
+        if r["id"] not in in_archive and not platforms.is_local(r["id"]):
             add(
                 "archive_missing",
                 {"id": r["id"], "title": r.get("title") or "", "actions": ["archive_add"]},

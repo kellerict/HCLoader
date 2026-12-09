@@ -13,6 +13,11 @@ IDs (docs/decisions.md «SoundCloud: IDs», «Mixcloud and hearthis.at: IDs»):
   `mixcloud <id>`, `hearthisat <id>` (yt-dlp's lower-cased extractor key).
 - Download URL: YouTube and SoundCloud rebuild it from the id; Mixcloud and hearthis.at use
   the track page stored with the entry (`videos.url`), checked by `track_page_ok`.
+
+v0.13.0 «local» (docs/decisions.md «Local files»): imported files that come from no platform get
+`lc:<20 hex>` (see `importer.local_id`), file id `lc-<hex>`, TXXX `HCLOADER_LOCAL_ID`. Local is
+**not** in `PLATFORMS` (no throttle, search, watchlist, settings section) and has no archive line;
+it is never downloaded (`is_remote` is False, `Database.enqueue` and `extract_video_id` refuse it).
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ YOUTUBE = "youtube"
 SOUNDCLOUD = "soundcloud"
 MIXCLOUD = "mixcloud"
 HEARTHIS = "hearthis"
+LOCAL = "local"
 
 
 @dataclass(frozen=True)
@@ -87,23 +93,51 @@ _INFO = {
     ),
 }
 
-PLATFORMS = tuple(_INFO)
+PLATFORMS = tuple(_INFO)  # downloadable platforms; LOCAL is deliberately not one of them
+_LOCAL_INFO = PlatformInfo(
+    LOCAL,
+    "Local file",
+    "lc",
+    "",
+    (),
+    re.compile(r"^[0-9a-f]{20}$"),
+    False,
+    "",
+    "HCLOADER_LOCAL_ID",
+)
+KINDS = (*PLATFORMS, LOCAL)  # every value `videos.platform` can hold
 OTHER_PLATFORMS = tuple(p for p in PLATFORMS if p != YOUTUBE)
 LABELS = {k: v.label for k, v in _INFO.items()}
 SC_PREFIX = "sc:"
 SC_FILE_PREFIX = "sc-"
 MC_PREFIX = "mc:"
 HT_PREFIX = "ht:"
-_BY_PREFIX = {i.prefix: i.key for i in _INFO.values() if i.prefix}
+_BY_PREFIX = {i.prefix: i.key for i in (*_INFO.values(), _LOCAL_INFO) if i.prefix}
 _HOSTS = {h: i.key for i in _INFO.values() for h in i.hosts}
 
 
 def info(platform: str | None) -> PlatformInfo:
+    if platform == LOCAL:
+        return _LOCAL_INFO
     return _INFO.get(platform or YOUTUBE, _INFO[YOUTUBE])
 
 
 def label(platform: str | None) -> str:
+    if platform == LOCAL:
+        from .i18n import tr  # lazy: platforms stays importable without the catalogs
+
+        return tr("platform.local")
     return LABELS.get(platform or YOUTUBE, str(platform))
+
+
+def is_local(video_id: str | None) -> bool:
+    """v0.13.0: a local-only library row (`lc:<hex>`), never downloadable."""
+    return str(video_id or "").startswith(_LOCAL_INFO.prefix + ":")
+
+
+def is_remote(video_id: str | None) -> bool:
+    """A valid id of a downloadable platform (not local)."""
+    return is_valid_db_id(video_id) and not is_local(video_id)
 
 
 def valid(platform: str | None) -> bool:
@@ -150,7 +184,7 @@ def is_valid_db_id(video_id: str | None) -> bool:
     p = platform_of(text)
     if p == YOUTUBE:
         return bool(_INFO[YOUTUBE].id_re.match(text))
-    return bool(_INFO[p].id_re.match(native_id(text)))
+    return bool(info(p).id_re.match(native_id(text)))
 
 
 def file_id(video_id: str) -> str:
@@ -158,7 +192,7 @@ def file_id(video_id: str) -> str:
     p = platform_of(video_id)
     if p == YOUTUBE:
         return str(video_id)
-    return f"{_INFO[p].prefix}-{native_id(video_id)}"
+    return f"{info(p).prefix}-{native_id(video_id)}"
 
 
 def file_prefix(platform: str) -> str:
@@ -168,8 +202,12 @@ def file_prefix(platform: str) -> str:
 
 
 def archive_line(video_id: str) -> str:
-    """yt-dlp archive format: `youtube <id>` / `soundcloud <id>` / `mixcloud <id>` / …"""
-    return f"{_INFO[platform_of(video_id)].archive} {native_id(video_id)}"
+    """yt-dlp archive format: `youtube <id>` / `soundcloud <id>` / `mixcloud <id>` / …;
+    '' for a local row (never in the archive)."""
+    p = platform_of(video_id)
+    if p == LOCAL:
+        return ""
+    return f"{_INFO[p].archive} {native_id(video_id)}"
 
 
 def soundcloud_track_api_url(video_id: str) -> str:

@@ -25,6 +25,7 @@ library item: relink a missing file, or nothing to do when it is the same file),
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -56,19 +57,20 @@ PREVIEW_LIMIT = 20_000
 
 # file name ids: `[dQw4w9WgXcQ]`, `[yt-dQw4w9WgXcQ]`, `[youtube-…]`, `[sc-123]`, `[mc-user_slug]`,
 # `[ht-123]` (our own file ids, yt-dlp's default `[%(id)s]`)
-_NAME_ID_RE = re.compile(r"\[(?:(yt|youtube|sc|mc|ht)[-_ ])?([0-9A-Za-z_.-]{1,200})\]", re.I)
+_NAME_ID_RE = re.compile(r"\[(?:(yt|youtube|sc|mc|ht|lc)[-_ ])?([0-9A-Za-z_.-]{1,200})\]", re.I)
 _YT_URL_RE = re.compile(
     r"(?:youtube\.com/(?:watch\?(?:[^\s#]*&)?v=|shorts/|live/|embed/)|youtu\.be/)"
     r"([0-9A-Za-z_-]{11})(?![0-9A-Za-z_-])"
 )
 _URL_RE = re.compile(r"https?://[^\s\"'<>]+", re.I)
-_TAG_TO_PLATFORM = {platforms.tag_name(p): p for p in platforms.PLATFORMS}
+_TAG_TO_PLATFORM = {platforms.tag_name(p): p for p in platforms.KINDS}
 _PREFIX_TO_PLATFORM = {
     "yt": platforms.YOUTUBE,
     "youtube": platforms.YOUTUBE,
     "sc": platforms.SOUNDCLOUD,
     "mc": platforms.MIXCLOUD,
     "ht": platforms.HEARTHIS,
+    "lc": platforms.LOCAL,
 }
 # `2026-10-03 - Title [id]` (our template) / `Title [id]` (yt-dlp default)
 _DATE_PREFIX_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\s*-\s*")
@@ -339,6 +341,14 @@ def scan(
             use_fp = False
     elif decoder is None:
         use_fp = False
+    # v0.13.0: with local rows that have a print, files WITH a platform id are fingerprinted
+    # too (only those not in the library yet), so a platform copy of a local set is linked
+    local_prints = use_fp and bool(
+        db.query_one(
+            "SELECT 1 AS x FROM fingerprints f JOIN videos v ON v.id = f.video_id "
+            "WHERE v.platform = 'local' AND v.status = 'done' AND f.hashes IS NOT NULL LIMIT 1"
+        )
+    )
     _set_job(
         db,
         {
@@ -403,7 +413,10 @@ def scan(
         info["id"], info["via"] = vid, via
         fp_blob = fp_segs = fp_err = None
         fp_dur = None
-        if use_fp and vid is None and info.get("readable") and decoder is not None:
+        want_fp = vid is None or (
+            local_prints and (db.get_video(vid) or {}).get("status") != "done"
+        )
+        if use_fp and want_fp and info.get("readable") and decoder is not None:
             fp_blob, fp_segs, fp_dur, fp_err = _fingerprint(path, info, cfg, decoder, cancel)
             if cancel is not None and cancel.is_set():
                 res["cancelled"] = True
@@ -583,7 +596,9 @@ def _fp_of(r: Mapping[str, Any]) -> fingerprint.Fingerprint | None:
         segs = json.loads(r.get("fp_segments") or "[]")
     except ValueError:
         segs = []
-    return fingerprint.Fingerprint.unpack(r["fp"], segs, r.get("fp_duration"))
+    # computed by this version during the scan (a stale version would make `fingerprint.get`
+    # ignore the stored print and the pass compute it again)
+    return fingerprint.Fingerprint.unpack(r["fp"], segs, r.get("fp_duration"), fingerprint.VERSION)
 
 
 def _fp_library(
@@ -677,6 +692,27 @@ def _under(path: str | Path, root: Path) -> bool:
         return False
 
 
+def _norm_text(value: object) -> str:
+    return " ".join(str(value or "").casefold().split())
+
+
+def local_id(r: Mapping[str, Any], info: Mapping[str, Any]) -> str:
+    """v0.13.0: stable id of a file that comes from no platform, `lc:<20 hex>` (SHA-1).
+
+    With an audio fingerprint: of the print (survives renames and re-tagging). Without: of size,
+    length (whole seconds) and the normalised title/artist **tags** - never the file name, so a
+    renamed file keeps its id. The same file always gets the same id, so a second import finds
+    it in the library instead of adding it twice."""
+    blob = r.get("fp")
+    if blob:
+        key = b"fp:" + bytes(blob)
+    else:
+        dur = int(round(float(info.get("duration") or 0)))
+        text = f"meta:{int(r.get('size') or 0)}|{dur}|{_norm_text(info.get('title'))}|"
+        key = (text + _norm_text(info.get("artist"))).encode("utf-8")
+    return f"{platforms.info(platforms.LOCAL).prefix}:{hashlib.sha1(key).hexdigest()[:20]}"
+
+
 def preview(db: Database, settings: Settings, *, limit: int = PREVIEW_LIMIT) -> dict[str, Any]:
     """Classify the scanned files: {ok, root, rows, counts {new, match, duplicate, unknown},
     included, total, truncated}. Pure reading; nothing is changed."""
@@ -691,10 +727,16 @@ def preview(db: Database, settings: Settings, *, limit: int = PREVIEW_LIMIT) -> 
         except ValueError:
             infos[r["path"]] = {}
 
+    # v0.13.0: readable files without a platform id get a local id (used if nothing matches)
+    local: dict[str, str] = {
+        r["path"]: local_id(r, infos[r["path"]])
+        for r in scanned
+        if not infos[r["path"]].get("id") and infos[r["path"]].get("readable")
+    }
     # 1) the same id twice in the folder: one copy goes on, the others are duplicates
     by_id: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for r in scanned:
-        vid = infos[r["path"]].get("id")
+        vid = infos[r["path"]].get("id") or local.get(r["path"])
         if vid:
             by_id[vid].append(r)
     keep_of: dict[str, str] = {}  # duplicate path -> kept path
@@ -725,8 +767,12 @@ def preview(db: Database, settings: Settings, *, limit: int = PREVIEW_LIMIT) -> 
             )
         elif vid:
             _classify_id(row, lib, vid, path, claimed)
+            if row["reason"] == "new" and platforms.is_local(vid):
+                row["reason"] = "local"  # our own local id tag/name, not in the library
+            elif row["reason"] == "new":
+                _local_twin(row, r, lib, db, min_score)
         else:
-            _classify_unknown(row, r, info, lib, db, min_score, fp_dupes, claimed)
+            _classify_unknown(row, r, info, lib, db, min_score, fp_dupes, claimed, local.get(path))
         out.append(row)
     counts = Counter(row["category"] for row in out)
     return {
@@ -788,6 +834,37 @@ def _classify_id(
     )
 
 
+def _local_twin(
+    row: dict[str, Any], r: Mapping[str, Any], lib: _Library, db: Database, min_score: float
+) -> None:
+    """v0.13.0: a new platform file with the same audio as a local library row -> «link»:
+    added and marked as the same mix as the local row instead of a silent duplicate."""
+    fp = _fp_of(r)
+    if fp is None:
+        return
+    found = _fp_library(db, fp, min_score)
+    if not found or not platforms.is_local(found[0]):
+        return
+    twin = lib.by_id.get(found[0])
+    if twin is None or twin["status"] != "done":
+        return
+    row.update(
+        category="match",
+        reason="local_match",
+        match={**_match_dict(twin, lib.present(twin)), "score": found[1]},
+    )
+
+
+def _classify_local(
+    row: dict[str, Any], lib: _Library, lid: str, path: str, claimed: dict[str, str]
+) -> None:
+    """v0.13.0: no platform id and no match - a local-only library row."""
+    row.update(id=lid, platform=platforms.LOCAL, via="local")
+    _classify_id(row, lib, lid, path, claimed)
+    if row["reason"] == "new":
+        row.update(reason="local", confidence=None)
+
+
 def _classify_unknown(
     row: dict[str, Any],
     r: Mapping[str, Any],
@@ -797,6 +874,7 @@ def _classify_unknown(
     min_score: float,
     fp_dupes: Mapping[str, str],
     claimed: dict[str, str],
+    lid: str | None = None,
 ) -> None:
     path = r["path"]
     hit: Mapping[str, Any] | None = None
@@ -822,6 +900,8 @@ def _classify_unknown(
             )
         elif not info.get("readable"):
             row["reason"] = "unreadable"
+        elif lid:
+            _classify_local(row, lib, lid, path, claimed)
         return
     row["via"] = via
     if hit.get("file_path") and _norm_path(hit["file_path"]) == _norm_path(path):
@@ -871,7 +951,7 @@ def archive_add(ids: Iterable[str], archive: Path) -> int:
     new = []
     for vid in ids:
         line = platforms.archive_line(vid)
-        if line not in have:
+        if line and line not in have:
             have.add(line)
             new.append(line)
     if not new:
@@ -1015,6 +1095,11 @@ def commit(
         fp = _fp_of(r)
         if fp is not None and row["action"] == "add":
             fingerprint.store(db, vid, fp)
+        if row.get("reason") == "local_match" and row.get("match"):
+            twin = row["match"]
+            m = fingerprint.Match(score=float(twin.get("score") or 0.0))
+            fingerprint.mark(db, vid, twin["id"], m)
+            fingerprint.resolve(db, vid, "link")
         db.execute("DELETE FROM import_files WHERE path=?", (str(path),))
         res["ids"].append(vid)
         if progress is not None:

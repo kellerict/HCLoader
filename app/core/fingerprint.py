@@ -561,7 +561,11 @@ def mark(db: Database, newer: str, older: str, m: Match) -> bool:
 
 
 def _order(db: Database, a: str, b: str) -> tuple[str, str]:
-    """(newer, older) by download time (then id) - the later download is the re-upload."""
+    """(newer, older) by download time (then id) - the later download is the re-upload.
+    v0.13.0: a local-only row is always the «older» side, so the platform copy carries the mark
+    (link / keep / delete newer act on the download, never silently on the user's own file)."""
+    if platforms.is_local(a) != platforms.is_local(b):
+        return (b, a) if platforms.is_local(a) else (a, b)
     ra, rb = db.get_video(a) or {}, db.get_video(b) or {}
     ka = (str(ra.get("downloaded_at") or ""), a)
     kb = (str(rb.get("downloaded_at") or ""), b)
