@@ -689,8 +689,9 @@ def test_ten_thousand_files_scan_preview_and_check_stay_fast(setup, tmp_path):
     rep = librarycheck.check(d, s, archive=tmp_path / "a.txt", check_tags=False)
     t_check = time.perf_counter() - t0
     assert rep["counts"]["missing"] == n // 2
-    # generous budget (CI on windows-latest); typically a few seconds in total
-    assert t_scan < 60 and t_preview < 60 and t_check < 30, (t_scan, t_preview, t_check)
+    # catches quadratic behaviour, not slow disks: ~2 s on Linux, but the portable build's
+    # embedded Python on windows-latest took 81 s for the scan (virus scanner on 10k new files)
+    assert t_scan < 240 and t_preview < 60 and t_check < 30, (t_scan, t_preview, t_check)
     assert platforms.is_valid_db_id(pv["rows"][0]["id"] or YT)
 
 
