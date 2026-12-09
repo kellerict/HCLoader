@@ -19,13 +19,16 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - The import remembers your choices per festival and is no longer marked beta
 - **Filtered out, explained**: a click on «N filtered out» in Discover lists every hidden result with its reason
 - **YouTube pace** in Settings › Throttling: gentle (default), more results & details, or no consideration at your own risk
+- **Results grow while you look**: missing lengths load one by one after the search («Loading details … 2 of 5»)
 
 ### Added
 - Mark single lines as set, stage heading, day heading or ignored
 - Time-zone offset, joining of wrapped lines and removal of MC credits when pasting
 - Chat forwards, «TBA» slots and times in two zones are read correctly
 - Discover: a summary per reason above the list of hidden results
-- «More results & details» loads up to 100 results per search and the exact length/date of results without them
+- «More results & details» loads up to 100 results per search
+- Discover loads missing lengths in the background after a search, also in «Gentle» (at most 10, adjustable)
+- Each of these requests counts as a search; it stops at once on backoff, hourly limit or bot check
 - A badge in Discover shows when the YouTube pace is not «Gentle»
 
 ### Changed
@@ -37,6 +40,10 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - View titles no longer get cut off in the smallest window (e.g. Finnish watchlist)
 - An unchanged interpretation is no longer remembered for the festival
 - Sorting by length no longer mixes up results without a length
+- Shown geo-blocked results are checked against the length filter like everywhere else
+- The watchlist uses a length already known from an earlier search instead of treating the video as unknown
+- The status bar tooltip shows «∞» searches per hour with «No consideration»
+- Installer defaults can no longer raise the YouTube pace; only the app settings can
 
 ## [0.11.0] - 2026-11-20
 

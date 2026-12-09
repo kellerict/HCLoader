@@ -1289,10 +1289,38 @@ Auto-Download-Quellen im Eingang, nie direkt in der Warteschlange.
   `duplicate`, sonst `{}`). `filter_reason` bleibt der übersetzte Text. Die UI rechnet den Grund mit
   `HC.util.filterReason(v, f, ctx)` selbst (Sitzungsfilter; dieselben Codes und Reihenfolge, dazu `genre`)
   und zeigt ihn über `discover.why.<code>`.
-- `search` liefert zusätzlich `resolved` (int: Treffer, deren genaue Dauer/Datum mit YouTube-Tempo
-  `more`/`unlimited` nachgeladen wurde; jeder ist ein `resolve`-Request über den Throttle) und `pace`
-  (`gentle` | `more` | `unlimited`; bei anderen Plattformen immer `gentle`).
-- Einstellungen: `throttle.pace` (`gentle` | `more` | `unlimited`) und `throttle.resolve_missing_details`
-  (bool) in `get_settings`/`save_settings`. `Status.platforms.youtube.limits` zeigt die **wirksamen**
-  Grenzen (bei `unlimited` `searches_hour` = 1 000 000; die UI zeigt «∞»). Keine neuen Methoden, keine
-  neuen Events.
+- `search` liefert zusätzlich `pending` (Liste von YouTube-IDs in Suchreihenfolge, deren Dauer noch
+  unbekannt ist – laut DB, also zählt ein früheres Nachladen/Laden; ohne Livestreams; höchstens
+  `Settings.resolve_budget("youtube")`: bei `gentle` `throttle.resolve_missing_per_search`, sonst alle,
+  `0` = aus; andere Plattformen immer `[]`) und `pace` (`gentle` | `more` | `unlimited`; bei anderen
+  Plattformen immer `gentle`). Die Suche selbst löst nichts mehr auf (antwortet sofort).
+- Einstellungen: `throttle.pace` (`gentle` | `more` | `unlimited`) und
+  `throttle.resolve_missing_per_search` (int 0–30, Default 10) in `get_settings`/`save_settings`; beide
+  lassen sich nicht über `installer-defaults.json` setzen. `Status.platforms.youtube.limits` zeigt die
+  **wirksamen** Grenzen (bei `unlimited` `searches_hour` = 1 000 000; UI und Statusleisten-Tooltip
+  zeigen «∞»).
+
+### Details nachladen (fortschreitende Treffer)
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `resolve_details(ids, opts?)` | `ids`: Liste von IDs (in der Regel `search().pending`, die UI schickt nur die, die sonst sichtbar wären); `opts`: `{year}` wie bei `search` (für `filter_code`) | `{ok:true, job:int, total:int}` · `{ok:true, job:null, total:0}` (nichts zu tun / aus) · `{ok:false, error}` (keine Liste, Neustart nötig, Update läuft) |
+| `cancel_details()` | – | `{ok:true}` |
+
+Ablauf: Das Backend säubert die IDs (gültig, YouTube, ohne Duplikate), kürzt auf das Budget, beendet
+einen laufenden Job und reiht `details:<job>` in den **Such-Worker** ein (läuft also nie parallel zu
+einer Suche und nie im pywebview-Callback-Thread). Pro ID ein `YtClient.resolve(id,
+count_as_search=True, cancel_event=…)`: geht durch den `Throttle` mit normaler Pause, zählt gegen
+`max_searches_per_hour` (Art `search`) und wartet abbrechbar. Eine neue `search` und `cancel_details`
+setzen das Abbruch-Flag; die UI ruft `cancel_details` beim Verlassen von Entdecken und beim
+Plattformwechsel.
+
+| Event | Daten | Wann |
+|---|---|---|
+| `details` | `{job, video: SearchVideo, done, total}` | nach jedem Treffer (auch wenn er nichts Neues lieferte oder fehlschlug – dann bleibt `duration` `null`); `video` trägt neue `duration`/`upload_date` und `filter_code`/`filter_reason` |
+| `details_done` | `{job, done, total, resolved, stopped, message}` | Ende des Jobs. `stopped`: `""` (fertig) · `backoff` · `limit` (Stundenlimit) · `rate_limited` (429/Bot-Check) · `busy` (Metadaten-Sperre/Update) · `cancelled` · `error`; `message` = Text des Grunds (Log-tauglich, ohne Geheimnisse) |
+
+Nach jedem Event folgt ein `status`-Push (Suchzähler). Die UI ordnet Events über `job` zu (Events können
+vor der Antwort von `resolve_details` eintreffen) und ignoriert ältere Jobs. Wartende Treffer stehen
+weder im Raster noch in «N ausgefiltert»; nach `details_done` erscheinen die nicht geladenen mit
+«Dauer unbekannt», bei `stopped` ≠ `cancelled` zeigt die Leiste den Grund.

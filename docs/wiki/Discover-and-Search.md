@@ -30,7 +30,7 @@ can override them temporarily here.
 
 | Filter | Notes |
 |---|---|
-| Duration (minutes) | Minimum default 10 min, maximum open. Livestreams are always dropped. A result whose flat entry has no length is **shown** with a «Duration unknown» hint (v0.12.0); the watchlist never downloads such a result automatically. |
+| Duration (minutes) | Minimum default 10 min, maximum open. Livestreams are always dropped. A result whose flat entry has no length is completed in the background after the search (v0.12.0: «Loading details … 2 of 5» above the grid; the result appears or moves to *filtered out* as soon as its length is known). If loading is off, capped or stopped, it is **shown** with a «Duration unknown» hint; the watchlist never downloads such a result automatically. |
 | Upload period | All, last 7 days, last 30 days, last 12 months, a specific year, or a custom range. |
 | Genre | Multiple selection, including Unsortiert. |
 | Include keywords | At least one must match the title (if the list is not empty). |

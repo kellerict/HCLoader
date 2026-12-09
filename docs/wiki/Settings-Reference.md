@@ -216,7 +216,7 @@ Details and rationale: [Throttling and backoff](Throttling-and-Backoff).
 | `backoff_initial_hours` | `6` | 0.5 to 168 | First backoff after HTTP 429 or a bot check. |
 | `backoff_max_hours` | `48` | at least `backoff_initial_hours` | The backoff doubles up to this value. |
 | `pace` | `gentle` | `gentle`, `more`, `unlimited` | v0.12.0 **YouTube pace** (slider). `more` = more results & details, `unlimited` = no consideration (confirm + red warning). YouTube only; always sequential, backoff on 429 stays. See [YouTube pace](Throttling-and-Backoff#youtube-pace-v0120). |
-| `resolve_missing_details` | `true` | on/off | With pace `more`/`unlimited`: resolve results without length or date (up to 10 / 25 per search). |
+| `resolve_missing_per_search` | `10` | 0–30 | After a search, YouTube results without a length are loaded one by one in the background (each counts as a search). With pace `gentle` at most this many per search, `more`/`unlimited` load all of them. 0 = off. |
 
 ## soundcloud (tab SoundCloud)
 

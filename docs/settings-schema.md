@@ -51,7 +51,7 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | | `backoff_initial_hours` | float | 6 | 0.5–168 |
 | | `backoff_max_hours` | float | 48 | ≥ initial |
 | | `pace` | str | `gentle` | gentle, more, unlimited (v0.12.0 YouTube-Tempo, nur YouTube; wirksame Werte über `Settings.throttle_for("youtube")`, gespeicherte Zahlen bleiben) |
-| | `resolve_missing_details` | bool | true | bei `more`/`unlimited`: Treffer ohne Dauer/Datum nachladen (10 / 25 pro Suche) |
+| | `resolve_missing_per_search` | int 0–30 | 10 | YouTube-Treffer ohne Dauer nach der Suche einzeln im Hintergrund nachladen (zählt als Suche): bei `gentle` höchstens so viele pro Suche, bei `more`/`unlimited` alle; 0 = aus. Nicht per `installer-defaults.json` setzbar |
 | `network` (Netzwerk & PO-Token) | `po_token_mode` | str | `script` | off, script, http |
 | | `po_token_port` | int | 4416 | 1024–65535 |
 | | `po_token_ttl_hours` | float | 6 | 0.5–48 |

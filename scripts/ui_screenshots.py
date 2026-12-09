@@ -137,6 +137,10 @@ class Shooter:
     def clear_toasts(self) -> None:
         self.page.evaluate("document.querySelector('#toasts').replaceChildren()")
 
+    def details_done(self) -> None:
+        """v0.12.0: wait until the search details (mock) are loaded – stable screenshots."""
+        self.page.wait_for_function("!document.querySelector('#details-bar.run')")
+
     def go(self, view: str) -> None:
         self.clear_toasts()
         self.page.click(f'.nav-item[data-view="{view}"]')
@@ -220,6 +224,7 @@ class Shooter:
         )
         self.shot("discover-all-searching")
         page.wait_for_selector("#grid .card:not(.skeleton)")
+        self.details_done()
         self.settle()
         # keyword boxes: one removed keyword comes back as a suggestion chip
         self.keywords(True)
@@ -1055,11 +1060,28 @@ class Shooter:
         self.shot("statusbar-problem")
         page.evaluate("HC.mock.demo.tools()")
         page.wait_for_selector("#sb-sys:not([hidden])")
+        # v0.12.0: progressive details – hits without a length arrive one by one after the search
+        query = page.input_value("#q")
+        page.evaluate("HC.mock.demo.holdDetails(1)")
+        page.fill("#q", "melbourne shuffle")
+        page.click("#btn-search")
+        page.wait_for_function(
+            "(document.querySelector('#details-bar.run .dtxt') || {}).textContent"
+            " === HC.t('discover.details_loading', {i: 2, n: 5})"
+        )
+        self.settle()
+        self.shot("discover-details-loading")
+        page.evaluate("HC.mock.demo.holdDetails(null)")
+        self.details_done()
+        page.fill("#q", query)
         page.click("#btn-search")
         page.wait_for_selector("#grid .card.skeleton")
+        page.evaluate("document.getElementById('grid').scrollIntoView({block: 'start'})")
         page.wait_for_timeout(250)
         self.shot("discover-loading")
         page.wait_for_selector("#grid .card:not(.skeleton)")
+        self.details_done()
+        page.evaluate("document.getElementById('grid').scrollIntoView({block: 'start'})")
         self.settle()
         for i in (1, 2, 4):
             page.click(f"#grid .card:nth-child({i}) .selbox", force=True)
@@ -1215,6 +1237,7 @@ class Shooter:
         page.fill("#q", "hardcore liveset")
         page.click("#btn-search")
         page.wait_for_selector("#grid .card:not(.skeleton)")
+        self.details_done()
         self.settle()
         self.shot("discover-year-filter")
         page.click("#f-year-inc")  # Jahr geändert -> Hinweis «neu suchen»

@@ -57,12 +57,22 @@ request at a time, through the throttle), and HTTP 429 / a bot check **always** 
 | Step | What changes |
 |---|---|
 | **Gentle** (default) | Nothing: the values of this tab apply unchanged. |
-| **More results & details** | Up to 100 results per search; results without length or upload date are resolved one by one (up to 10 per search, setting *Load missing details*); at most 1 s between requests, 10–30 s between downloads, at least 60 searches per hour. Stricter values of this tab are overridden, looser ones stay. |
-| **No consideration** | No pause between requests or downloads, no hourly search limit, no speed cap, up to 200 results and 25 resolves per search. The run and daily download limits stay. Switching asks for confirmation and shows a red warning: YouTube may rightfully block your IP address, temporarily or longer. Use at your own risk. |
+| **More results & details** | Up to 100 results per search; every result without a length is loaded afterwards (see below); at most 1 s between requests, 10–30 s between downloads, at least 60 searches per hour. Stricter values of this tab are overridden, looser ones stay. |
+| **No consideration** | No pause between requests or downloads, no hourly search limit, no speed cap, up to 200 results per search, every result without a length is loaded afterwards. The run and daily download limits stay. Switching asks for confirmation and shows a red warning: YouTube may rightfully block your IP address, temporarily or longer. Use at your own risk. |
 
 While the pace is not *Gentle*, Discover shows a small badge next to the search quota (a click opens
 the tab), and the headless watchlist run writes a warning to the log. Saved numbers in this tab are
 never changed by the slider; switching back to *Gentle* restores them as they were.
+
+### Loading missing details (v0.12.0)
+
+A flat search often returns no length for older videos. After the results are shown, HCLoader loads
+those details one by one in the background – in every pace, also *Gentle*. Each request goes through
+the throttle with its normal pause and **counts as a search** towards the hourly limit. Loading stops
+at once on backoff, the hourly limit or HTTP 429 / a bot check; a new search or leaving Discover ends
+it, too. *Load missing details per search* (default 10, 0 = off, max 30) caps it in *Gentle*; *More
+results & details* and *No consideration* load all of them. The watchlist does not do this: a listed
+video without a length waits in the inbox, unless an earlier search already stored its length.
 
 ## Per platform
 

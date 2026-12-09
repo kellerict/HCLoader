@@ -1877,3 +1877,27 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   die anderen Plattformen behalten ihre eigenen Abschnitte. «Ohne Rücksicht» braucht eine Bestätigung und
   zeigt eine rote Warnung; Entdecken zeigt bei Stufe ≠ schonend ein Badge, der Headless-Lauf loggt eine
   Warnung. SPEC §5 trägt den Ausnahme-Hinweis.
+
+## 2026-12-09 – Details nachladen: fortschreitende Treffer statt Nachladen in der Suche (v0.12.0)
+
+- **Entscheid:** Die Suche antwortet nur noch mit den flachen Treffern plus `pending` (IDs ohne Dauer).
+  Die UI zeigt sofort, was eine Dauer hat, und startet dann `resolve_details`; ein Job im Such-Worker
+  löst die Treffer einzeln auf und schickt pro Treffer ein Event `details`, am Ende `details_done`.
+  Gilt in jeder Tempo-Stufe, auch «Schonend» – dort gedeckelt durch
+  `throttle.resolve_missing_per_search` (Default 10, max. 30, 0 = aus); «Mehr» und «Ohne Rücksicht»
+  laden alle. Jede Nachladung läuft durch den Throttle mit normaler Pause und zählt als **Suche**
+  (Stundenlimit); Stopp sofort bei Backoff, Limit, 429/Bot-Check oder belegter Metadaten-Sperre, keine
+  Wiederholung. Neue Suche, Plattformwechsel und Verlassen von Entdecken brechen ab.
+  Ersetzt das synchrone Nachladen in `run_search` (Zeitbudget 90 s) und `resolve_missing_details`.
+- **Grund:** Das synchrone Nachladen liess die Suche bei «Mehr» bis 90 s hängen und war bei «Schonend»
+  gar nicht da – genau dort fehlten alte Mixe ohne Länge. Im Hintergrund sieht der User sofort etwas,
+  die Liste wächst sichtbar, und die Schonung bleibt gleich (sequenziell, Throttle-Pausen, Stundenlimit,
+  Deckel). «Zählt als Suche» statt eigener Grenze, weil es für YouTube Metadaten-Anfragen wie die
+  Suche sind und so kein neues Limit nötig ist. Der Job läuft im Such-Worker (eine Warteschlange mit
+  der Suche), damit Suche und Nachladen nie gleichzeitig anfragen.
+- **Watchlist/Headless unverändert:** Treffer ohne Dauer landen weiterhin im Eingang statt
+  nachgeladen zu werden – ausser die DB kennt die Dauer schon (z.B. aus einer früheren Suche; Review m3),
+  dann gilt der normale Filter. Ein Nachladen pro Quelle würde unbeaufsichtigt zusätzliche Anfragen
+  kosten, ohne dass jemand zuschaut; der Eingang ist dort die billigere und sichere Wahl.
+- **Installer:** `throttle.pace` und `throttle.resolve_missing_per_search` werden aus
+  `installer-defaults.json` verworfen (`config.INSTALLER_BLOCKED`) – lockern kann nur der User in der GUI.
