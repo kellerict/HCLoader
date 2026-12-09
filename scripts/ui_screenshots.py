@@ -962,6 +962,33 @@ class Shooter:
         self.settle()
         self.shot("settings-playlists")
 
+    def smart_scenes(self) -> None:
+        """v0.14.0 smart playlists (list, editor with live preview) and the device sync dialog
+        with a computed plan; the BPM column shows in the regular library shots."""
+        page = self.page
+        self.go("library")
+        page.click("#lib-smart-btn")
+        page.wait_for_selector(".sm-card")
+        self.settle()
+        self.shot("library-smart")
+        page.locator(".sm-card", has_text="Uptempo 200+").locator("[data-sm=edit]").click()
+        page.wait_for_selector("#sm-prev b")
+        self.settle()
+        self.shot("library-smart-editor")
+        page.keyboard.press("Escape")
+        page.wait_for_selector(".modal", state="detached")
+        page.locator(".sm-card", has_text="Uptempo 200+").locator("[data-sm=sync-one]").click()
+        page.wait_for_selector("#sy-target")
+        page.fill("#sy-target", "E:\\Music")
+        page.fill("#sy-limit", "8")
+        page.wait_for_selector("#sy-plan .sy-sum")
+        self.settle()
+        self.shot("library-sync")
+        page.keyboard.press("Escape")
+        page.wait_for_selector(".modal", state="detached")
+        page.click("[data-sm=back]")
+        self.settle()
+
     def log_scenes(self) -> None:
         """Phase 5: Live-Log (Filter, Suche, Pause beim Hochscrollen), Lauf-Historie als Tabelle."""
         page = self.page
@@ -1330,6 +1357,7 @@ class Shooter:
         self.collector_scenes()
         self.tracks_scenes()
         self.djs_scenes()
+        self.smart_scenes()
         self.sources_scenes()
         self.stats_scenes()
         self.discover_platform_scenes()
