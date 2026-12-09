@@ -1468,3 +1468,99 @@ automatisch.
 | `library_check` | `{phase:"files"|"library"|"repair", done, total}` | Prüfung/Reparatur läuft |
 | `library_check` | `{phase:"done"|"cancelled", counts, safe}` · `{phase:"repaired", done, failed}` · `{phase:"error", error}` | Ende |
 | `restored` | `{name, counts}` | nach erfolgreichem Restore; die UI lädt neu |
+
+## v0.14.0 – BPM and key, smart playlists, device sync
+
+Alles **offline**, kein `ytclient`, kein Throttle. Lange Arbeiten laufen nie im
+pywebview-Callback-Thread: die BPM-/Tonart-Analyse im Worker `TempoQueue` (ein Thread, niedrige
+Priorität, wartet, solange Lautheits-Analyse oder Fingerabdruck dekodieren), Regel-Auswertung und
+Abgleich-Planung im Playlist-Worker (`_pl`), das Kopieren im eigenen Thread `SyncJob`
+(`hcloader-sync`). Hintergründe: `docs/decisions.md` (2026-12-09).
+
+### BPM and key
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_tempo_status()` | – | `{ok, total, analysed, tagged, failed, pending, last_pass, ffmpeg, numpy, running}` |
+| `analyse_tempo_library(opts?)` | `{scope:"new"|"all"}` (Default `new`) | `{ok:true, started:true, scope}` · `{ok:true, started:false, running:true}` · `{ok:false, error}` (ffmpeg/numpy fehlt, Restore läuft) |
+| `cancel_tempo_library()` | – | `{ok, running}` |
+
+Nach jedem Download und nach einem Import-Übernehmen wird die Datei automatisch gemessen
+(`tempo.analyse_after_download`). Ergebnis je Datei in `audio_tempo`: Median-BPM über 30-s-Fenster,
+`bpm_min`/`bpm_max` (10.–90. Perzentil der übereinstimmenden Fenster), `bpm_conf` 0…1, Tonart
+(`Am`, `F#` …) mit `key_conf`. Tags (MP3 `TBPM`/`TKEY`, M4A `tmpo`/`initialkey`, Opus
+`bpm`/`initialkey`) je nach `tempo.write_tags` (`off` | `own` = nur Dateien mit HCLoader-Sidecar,
+Default | `all`); während die Datei spielt, wird das Taggen verschoben.
+
+`LibraryItem` (v0.14.0) zusätzlich: `bpm`, `bpm_min`, `bpm_max`, `bpm_conf`, `key`, `camelot`
+(`8A` …), `key_conf` (alle `null`, solange nicht gemessen), `plays`, `last_played`, optional
+`genre_hint` (nur «Unsortiert», nicht von Hand gesetzt, `tempo.genre_hint` an, `bpm_conf ≥ 0.3`:
+≥ 190 → Uptempo, ≥ 160 → Hardcore, ≥ 140 → Hardstyle, sofern das Genre existiert – nie automatisch
+gesetzt). `get_library(filters)` kennt zusätzlich `bpm_min`, `bpm_max`, `key`. Abgespielt zählt
+ein Set ab 30 s Position (`save_playback`, auch ohne «Weiterhören»); Speicherungen innerhalb 1 h
+sind dieselbe Sitzung.
+
+### Smart playlists
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_smart_playlists()` | – | `{ok, playlists:[SmartPlaylist + {count, seconds}]}` (nach Name) |
+| `preview_smart_playlist(data)` | `SmartPlaylist` ohne `id` | `{ok:true, count, missing, seconds, size_mb, sample:[{id, title, bpm}]}` · `{ok:false, error}` |
+| `save_smart_playlist(data)` | `{id?, name, match, rules, sort, max_items}` | `{ok:true, playlist}` · `{ok:false, error}` (Name fehlt/doppelt, Regel ungültig, > 20 Regeln) |
+| `delete_smart_playlist(id)` | ID | `{ok}` – eine exportierte, «aktuell gehaltene» M3U wird nicht mehr nachgeführt |
+
+`SmartPlaylist`: `{id, name, match:"all"|"any", rules:[{field, op, value}], sort, max_items|null,
+created, updated}`. Felder und Operatoren (sprachneutral, Werte so gespeichert):
+
+| field | op | value |
+|---|---|---|
+| `genre` | `in` / `not_in` | `[Genre-Namen]` |
+| `series` | `in` / `not_in` · `is` / `is_not` | `[Serien-IDs]` · `null` (irgendein Festival / keins) |
+| `dj` | `in` / `not_in` | `[DJ-Namen oder -Schlüssel]` (Aliasse über die DJ-Seiten) |
+| `year` | `between` | `[von, bis]` Upload-Jahr, ein Ende darf `null` sein |
+| `uploaded` / `added` | `within` / `not_within` | Tage |
+| `duration` | `between` | `[min, max]` Minuten |
+| `bpm` | `between` | `[min, max]` Median-BPM |
+| `key` | `in` / `not_in` · `compatible` | `[«Am», «F#» …]` · `«Am»` (gleiche/benachbarte Camelot-Zahl, Dur/Moll-Paar) |
+| `platform` | `in` / `not_in` | `[youtube, soundcloud, mixcloud, hearthis, local]` |
+| `played` | `is` / `is_not` · `within` / `not_within` | `null` · Tage |
+| `title` | `contains` / `not_contains` | Text (Titel oder Kanal, akzentunabhängig) |
+
+`sort`: `newest`, `oldest`, `title`, `bpm`, `bpm_desc`, `duration`, `played`, `upload`. Keine
+Bewertungs-Regel (HCLoader hat keine Bewertungen). Die Liste wird bei jedem Öffnen, Export und
+Abgleich neu ausgewertet. Playlist-Spec für Export/Abgleich/gespeicherte Playlists:
+`{kind:"smart", id}` (`preview_playlist`, `export_playlist`, `get_saved_playlists` → `spec`).
+
+### Device sync
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_sync_state()` | – | `{ok, running, state: letztes "sync"-Event|null, last: letzte Optionen|null}` |
+| `plan_sync(opts)` | `SyncOptions` | `{ok:true, plan:SyncPlan}` · `{ok:false, error}` – schreibt nichts |
+| `start_sync(opts)` | `SyncOptions` | `{ok:true, started:true, plan}` · `{ok:false, error}` (läuft schon, Ziel ungültig) |
+| `cancel_sync()` | – | `{ok, running}` |
+
+`SyncOptions`: `{target, sources:[Playlist-Spec], limit_mb?, strategy:"newest"|"random"|"played",
+remove?, m3u?, m3u_name?}`. Ziel = absoluter Pfad, nicht der Musikordner selbst, kein Ordner darin
+und keiner, der ihn enthält. `SyncPlan`: `{target, fs, free, limit, copy, copy_bytes, skip,
+skip_bytes, left_out, left_out_bytes, too_large, delete, delete_bytes, kept, m3u, strategy, remove,
+copy_items[≤50], delete_items[≤50], left_items[≤50]}` (Bytes).
+
+Regeln: es wird **nur kopiert**, nie verschoben. Vorhanden = gleicher Name mit gleicher Grösse und
+gleichem Schnell-Hash (SHA-1 über Grösse + erste/letzte 64 KiB) oder als HCLoader-Kopie im Manifest
+`.hcloader-sync.json` auf dem Ziel. Löschen (`remove`) betrifft nur Dateien aus diesem Manifest mit
+unveränderter Grösse; leer gewordene Ordner werden entfernt; die UI fragt vorher im Dialog nach.
+Namen nach FAT32/exFAT-Regeln (verbotene Zeichen, reservierte Namen, Punkte/Leerzeichen am Ende,
+Teile ≤ 120 Zeichen, Gesamtpfad ≤ `storage.max_path_length`), Kollisionen mit fremden Dateien
+bekommen « (2)»; auf FAT32 bleiben Dateien > 4 GiB weg (`too_large`). Füllen bis zum Limit und dem
+freien Platz (minus Reserve) in der gewählten Reihenfolge (`random` ist stabil, solange die Quellen
+gleich bleiben). Kopiert wird in `*.hcltmp` und dann umbenannt; das Manifest wird nach jeder Datei
+geschrieben → ein abgebrochener Abgleich setzt beim nächsten Mal fort. Am Ende M3U (`m3u_name`,
+Default `HCLoader.m3u8`, relative Pfade mit `/`).
+
+| Event | Daten | Wann |
+|---|---|---|
+| `tempo` | `{phase:"start"|"progress"|"done"|"error", scope, auto, total?, done?, analysed?, failed?, cancelled?, ok?, error?}` | BPM-/Tonart-Durchlauf (auch als Nachhol-Schritt `tempo`, dann `auto:true`) |
+| `tempo_analysed` | `{id, ok, bpm, bpm_min, bpm_max, bpm_conf, key, camelot, key_conf, tagged, error?}` | eine Datei gemessen (nach Download, Import oder im Durchlauf); die Bibliothek übernimmt die Werte |
+| `sync` | `{phase:"start"|"progress", target, total, total_bytes, copied, skipped, deleted, failed, bytes, current?}` | Abgleich läuft (höchstens ca. 4×/s) |
+| `sync` | `{phase:"done", ok, copied, skipped, deleted, failed, errors, cancelled, …}` · `{phase:"error", ok:false, error}` | Abgleich fertig/abgebrochen/fehlgeschlagen; die UI zeigt einen Toast |

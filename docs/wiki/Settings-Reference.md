@@ -46,6 +46,17 @@ YAML keys (`section.key`); the tab names in the app are German, shown in parenth
 | `write_tags` | `true` | | Write ReplayGain tags into the files (MP3: ID3 TXXX, M4A: iTunes atoms, Opus: R128_TRACK_GAIN). The audio is never re-encoded. |
 | `waveforms` | `true` | | Precompute waveforms during the analysis; off = only when a set is played for the first time. |
 
+## tempo (tab Playback, section BPM & key, v0.14.0)
+
+| Key | Default | Range / values | Description |
+|---|---|---|---|
+| `analyse_after_download` | `true` | | Measure BPM and key of every new download or import – offline with ffmpeg and numpy, low priority, one file at a time. |
+| `write_tags` | `own` | off, own, all | Write TBPM/TKEY (M4A `tmpo`/`initialkey`, Opus `bpm`/`initialkey`). own = only files HCLoader downloaded itself (with a metadata sidecar), never imported ones. |
+| `genre_hint` | `true` | | Suggest a genre for *Unsorted* mixes from their BPM (e.g. 200 BPM → Uptempo). Only a clickable hint in the library, never applied automatically. |
+
+Smart playlists and device sync have no settings: their rules and the last sync options are stored in
+the database. See [Library and Player](Library-and-Player#smart-playlists).
+
 ## search (tab Filter & Keywords)
 
 | Key | Default | Range / values | Description |

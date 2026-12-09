@@ -62,6 +62,13 @@ such as Plex or Jellyfin.
   they are), check and repair the library, back up and
   restore everything in one file, and create a diagnostics bundle for bug reports. See
   [Import and maintenance](https://github.com/kellerict/HCLoader/wiki/Import-and-Maintenance).
+- **BPM and key** (v0.14.0): every mix is measured offline (hard dance range 140–230 BPM, no
+  half/double-time mistakes); filter and sort the library by BPM range and key, optional TBPM/TKEY tags.
+- **Smart playlists** (v0.14.0): rules on genre, festival, DJ, year, length, BPM, key, platform and
+  played status that keep themselves up to date, with a live count and M3U export.
+- **Sync to phone or USB drive** (v0.14.0): copy playlists to a target folder with a size limit,
+  skip what is already there, remove only files HCLoader put there, and write an M3U. See
+  [Library and player](https://github.com/kellerict/HCLoader/wiki/Library-and-Player).
 
 <p align="center">
   <img src="docs/screenshots/downloads.png" alt="Downloads view" width="48%">

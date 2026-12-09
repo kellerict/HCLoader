@@ -96,6 +96,9 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | `loudness` (Tab «Wiedergabe», Abschnitt «Analyse», v0.7.0) | `analyse_after_download` | bool | true | Lautheit + Wellenform direkt nach jedem Download offline berechnen (ffmpeg, niedrige Priorität, eine Datei nach der anderen) |
 | | `write_tags` | bool | true | ReplayGain-Tags in die Datei schreiben (MP3 TXXX, M4A Freeform-Atome, Opus R128_TRACK_GAIN); nie neu kodieren |
 | | `waveforms` | bool | true | Wellenformen in Analyse/Durchlauf vorberechnen; aus = erst beim ersten Abspielen |
+| `tempo` (Tab «Wiedergabe», Abschnitt «BPM & Tonart», v0.14.0) | `analyse_after_download` | bool | true | BPM und Tonart jedes neuen Downloads/Imports offline messen (ffmpeg + numpy, niedrige Priorität, wartet auf Lautheit/Fingerabdruck) |
+| | `write_tags` | str | `own` | off, own (nur Dateien mit HCLoader-Sidecar, nie importierte), all: TBPM/TKEY (M4A `tmpo`/`initialkey`, Opus `bpm`/`initialkey`) atomar schreiben |
+| | `genre_hint` | bool | true | «Unsortiert» bekommt aus dem BPM einen schwachen Genre-Vorschlag in der Bibliothek (nie automatisch übernommen) |
 | `festivals` (Festivals & Serien, v0.3.0) | `detect` | bool | true | Festival/Serie, Jahr, Bühne, Set-Art automatisch erkennen (offline, nur gespeicherte Titel/Kanal/Beschreibung) |
 | | `min_confidence` | float | 0.65 | 0.3–1.0; ab diesem Wert zuordnen, darunter nur Vorschlag |
 | | `year_from_upload_date` | bool | true | ohne Jahreszahl im Titel das Upload-Jahr nehmen |
@@ -233,3 +236,13 @@ Bridge (`ui/js/bridge.js`): `get_settings()` → `{values, defaults}`; `save_set
   Erfolg) gespeichert und über `forget_media_server_secret` entfernt – nie in `config.yaml`, DB oder Log.
 - Der gesammelte Benachrichtigungs-Stapel und das Ergebnis des letzten Scans stehen in der DB (`state.notify_pending`,
   `state.notify_last_sent`, `state.media_scan_last`), nicht in `config.yaml`.
+
+## v0.14.0 – BPM & Tonart, intelligente Playlists, Abgleich (Entscheid)
+- Eigener Abschnitt `tempo` (wie `loudness`): die Messung läuft unabhängig vom Player. In der GUI im Tab
+  «Wiedergabe» unter «BPM & Tonart» mit Statusbox (`get_tempo_status`, «Neue messen» =
+  `analyse_tempo_library({scope:"new"})`, «Alle neu messen» = `scope:"all"`, Fortschritt `tempo`).
+- Intelligente Playlists und der Abgleich mit Handy/USB haben **keine** Einstellungen in `config.yaml`:
+  Regeln stehen in der DB (`smart_playlists`), die zuletzt gewählten Abgleich-Optionen (Ziel, Quellen,
+  Limit, Reihenfolge, Entfernen, M3U) in `state.sync.last` – es sind Daten bzw. Dialog-Vorgaben.
+- Gehört-Status steht in der DB (`plays`), nicht in `config.yaml`.
+

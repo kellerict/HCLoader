@@ -9,7 +9,7 @@
 - Switch between **list** and **grid** view.
 - **Group by**: none, genre, festival, artist (channel) or year. The choice is remembered.
 - Summary tiles: number of mixes, total duration, size, mixes per genre.
-- Search by title, channel, path or festival; filter by genre, channel and year; sort (default newest first).
+- Search by title, channel, path or festival; filter by genre, channel, year, key and BPM range; sort (default newest first, also by BPM).
 - Entries whose file is missing on disk are flagged ("Datei fehlt"); a banner appears when the
   target folder cannot be reached.
 - A **CUE** badge marks entries with a CUE file.
@@ -129,6 +129,63 @@ ffmpeg**, one file at a time at low priority – no network, and the audio is **
   by the next analysis without measuring again.
 - *Precompute waveforms* (default on) computes waveforms during the analysis too; off = only when a set
   is played for the first time.
+
+## BPM and key (v0.14.0)
+
+HCLoader measures the **tempo (BPM)** and the **musical key** of every mix offline – with ffmpeg and
+the Python package numpy, one file at a time at low priority, no network.
+
+- The library shows a **BPM** column (median tempo, plus the Camelot code of the key). The tooltip
+  shows the range across the mix (e.g. *176 BPM, 170–182 across the mix*), the key and whether the
+  measurement is uncertain. Filter by **key** and a **BPM range**, sort by BPM.
+- Hard dance only: tempos are folded into **140–230 BPM**, so a 200 BPM uptempo set is not reported
+  as 100 BPM and a 150 BPM hardstyle set not as 75 or 300.
+- New downloads and imports are measured automatically (*Analyse after each download*). Settings ›
+  Playback › **BPM & key** shows the progress and measures the existing library (*Measure N new*,
+  *Measure all again*); it can be cancelled and continues where it stopped.
+- *Write BPM/key tags* (default **own files**) stores TBPM/TKEY in files HCLoader downloaded itself.
+  Imported files are only tagged with *All files*.
+- **Genre hint**: an *Unsorted* mix with a clear tempo gets a small «≈ Uptempo?» hint
+  (≥ 190 BPM Uptempo, ≥ 160 Hardcore, ≥ 140 Hardstyle). A click sets the genre; nothing changes on
+  its own.
+
+## Smart playlists
+
+**Playlists** (next to the library title) lists your **smart playlists**: rules instead of fixed
+lists, always up to date.
+
+![Smart playlist editor with live preview](images/screenshot-smart-editor.jpg)
+
+- Rules on genre, festival/series, DJ, year, upload date, length, BPM range, key (also *fits
+  harmonically with*, Camelot neighbours), platform (including local files), played / not played,
+  played or added within N days, and title. Mixes must match **all rules** or **any rule**.
+- The editor counts matching mixes live while you edit. Order (newest, BPM, recently played …) and a
+  maximum number are optional.
+- A set counts as **played** once you listened to at least 30 seconds of it.
+- Export a smart playlist as **M3U** like any other playlist; with *Keep up to date* it is rewritten
+  after downloads.
+- HCLoader has no ratings, so there is no rating rule.
+
+## Sync to phone or USB drive
+
+**Sync** (library toolbar or the playlists page) copies playlists, smart playlists, genres or the
+current library view to a phone, SD card or USB drive.
+
+![Sync dialog with the plan](images/screenshot-sync.jpg)
+
+- **Check first**: the dialog shows what will be copied, what is already there and what is left out
+  because of the size limit or free space. Nothing is written until you click *Sync*.
+- **Size limit** with a fill order: newest, random (stays the same while the sources do), or recently
+  played.
+- Files are **copied, never moved**. Files already on the target (same name, size and quick hash, or
+  copied earlier by HCLoader) are skipped.
+- *Remove deselected files* removes only files HCLoader copied there itself – they are listed in
+  `.hcloader-sync.json` on the target – and only after a second click. Your own files stay untouched.
+- File and folder names follow FAT32/exFAT rules and the Windows path length; files over 4 GB are left
+  out on FAT32.
+- An **M3U** with relative paths is written next to the files. Progress and *Cancel* in the dialog; the
+  dialog may be closed, the sync continues and reports with a message. A cancelled sync continues where
+  it stopped next time.
 
 ## Tracks and tracklists (v0.6.0)
 

@@ -2018,3 +2018,64 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   und Nachhol-Start). Grund: Diese Schreiber würden direkt nach dem Austausch der DB in den
   wiederhergestellten Stand schreiben. Die Entscheidung oben «Keine Migration» (lokale Dateien)
   bleibt richtig; die Migration 19 betrifft nur das Flag.
+
+## 2026-12-09 – BPM und Tonart offline mit numpy (v0.14.0)
+
+- **Entscheid:** Neue Laufzeit-Abhängigkeit **numpy** (requirements.txt, pyproject), nur in
+  `core/tempo.py` und dort erst beim ersten Messen importiert. Fehlt es, meldet die Analyse
+  `tempo.no_numpy` (kein Absturz, nichts anderes betroffen). Kein librosa/aubio/essentia.
+  Grund: Onset-Hüllkurve, Autokorrelation und Chroma brauchen FFTs über Stunden-Mixe; reines Python
+  wäre um Grössenordnungen zu langsam. numpy hat Wheels für Windows/Python 3.12+, keine nativen
+  Zusatz-Bibliotheken, und das Selbst-Update installiert geänderte Requirements ohnehin per pip.
+  librosa & Co. ziehen scipy/numba/soundfile nach (hunderte MB, Build-Risiko).
+- **Algorithmus:** ffmpeg dekodiert gestreamt zu 8 kHz Mono-PCM (wie Lautheit/Fingerprint, niedrige
+  Priorität, abbrechbar). Tempo: spektraler Fluss (log-Spektrum, 125 Frames/s) → Autokorrelation
+  per FFT → Kamm-Bewertung 60–300 BPM mit 8 Vielfachen, minus halbe-Lag-Bestrafung, parabolische
+  Verfeinerung. Halb-/Doppeltempo: unter den Oktaven im Hard-Dance-Bereich 140–230 BPM gewinnt die
+  am besten bewertete. Je 30-s-Fenster eine Schätzung; gespeichert werden gewichteter Median,
+  Bereich (10.–90. Perzentil der Fenster innerhalb ±15 % des Medians – Tempowechsel im Mix bleiben
+  sichtbar) und eine Zuverlässigkeit. Tonart: Chroma 55–2000 Hz (pro Tonklasse normiert),
+  Krumhansl-Kessler-Profile über 24 Tonarten; zu wenig Kontrast → keine Tonart statt einer geratenen.
+  Grund: robust für Kick-lastige 150–220-BPM-Musik, deterministisch und mit synthetischen Signalen
+  testbar (Tests ohne ffmpeg, Windows-CI hat keins).
+- **Tags nur für eigene Dateien (Default):** `tempo.write_tags` = `off` | `own` | `all`, Default
+  `own` = Dateien mit HCLoader-Metadaten-Sidecar (entsteht nach jedem Download, nie beim Import).
+  Schreiben atomar (Kopie + `os.replace`), verschoben, solange die Datei spielt. Grund: Importierte
+  Sammlungen gehören dem User; deren Tags ändern wir nur auf ausdrücklichen Wunsch.
+- **Genre-Hinweis schwach:** BPM schlägt für «Unsortiert» (nicht von Hand gesetzt, Zuverlässigkeit
+  ≥ 0.3) ein Genre vor (≥ 190 Uptempo, ≥ 160 Hardcore, ≥ 140 Hardstyle, nur wenn das Genre existiert),
+  als Klick-Hinweis in der Bibliothek, nie automatisch. Grund: Tempo-Bereiche der Genres überlappen;
+  Keywords und Quelle bleiben die Wahrheit (`genre.py` unverändert).
+- **Migration 20** (`audio_tempo`, `smart_playlists`, `plays`) mit der üblichen Sicherung vor der
+  Migration.
+
+## 2026-12-09 – Intelligente Playlists ohne Bewertung, «gehört» ab 30 s (v0.14.0)
+
+- **Entscheid:** Regeln `{field, op, value}` als JSON in `smart_playlists`, sprachneutral; Auswertung
+  immer frisch auf `library.list_library` (kein Cache, keine materialisierte Liste). Export als
+  Playlist-Art `smart` (`{kind:"smart", id}`), damit M3U-Export, «aktuell halten» und Abgleich
+  denselben Weg gehen. Grund: «aktualisiert sich selbst» ohne Trigger und ohne Inkonsistenzen.
+- **Keine Bewertungs-Regel:** HCLoader hat keine Bewertungen; statt einer leeren Regel gibt es
+  `played` (gehört ja/nein, in den letzten n Tagen). Beim Abgleich ersetzt «zuletzt gehört» die
+  gewünschte Füllreihenfolge «nach Bewertung». Offener Punkt, falls Bewertungen kommen.
+- **«Gehört»:** neue Tabelle `plays`; ein Set zählt als gehört, sobald `save_playback` eine Position
+  ≥ 30 s meldet (auch bei ausgeschaltetem «Weiterhören»), Meldungen innerhalb 1 h sind dieselbe
+  Sitzung. Grund: kurzes Anspielen ist kein Hören; ein Stunden-Mix speichert seine Position oft.
+
+## 2026-12-09 – Abgleich mit Handy/USB: kopieren, Manifest, nur eigene Dateien löschen (v0.14.0)
+
+- **Entscheid:** Nur kopieren, nie verschieben. Auf dem Ziel liegt `.hcloader-sync.json` mit den
+  Dateien, die HCLoader dorthin kopiert hat (relativer Pfad, Grösse, Schnell-Hash, Video-ID).
+  «Abgewählte entfernen» löscht ausschliesslich Einträge aus diesem Manifest mit unveränderter
+  Grösse, und erst nach einer zweiten Bestätigung im Dialog. Grund: Auf einem Handy liegen auch
+  fremde Dateien; die dürfen nie verschwinden.
+- **Schon vorhanden:** gleiche Grösse + SHA-1 über Grösse und erste/letzte 64 KiB statt Voll-Hash.
+  Grund: USB-2-Sticks und MTP-nahe Laufwerke sind langsam; ein Voll-Hash über GB-grosse Mixe würde
+  jeden Abgleich minutenlang machen, die Kombination ist für Audio-Dateien praktisch eindeutig.
+- **Namen:** FAT32/exFAT-Regeln (verbotene Zeichen, reservierte Namen, Punkte/Leerzeichen am Ende,
+  Teile ≤ 120 Zeichen), Gesamtlänge `storage.max_path_length`; FAT32-Ziele lassen Dateien > 4 GiB
+  weg. Kopie in `*.hcltmp`, dann umbenennen; Manifest nach jeder Datei → abbrechbar und
+  fortsetzbar.
+- **Ablauf:** Planen (schreibt nichts) im Playlist-Worker, Kopieren im eigenen Thread `SyncJob` mit
+  Event `sync`; `api.py` delegiert nur. Füllreihenfolge `newest` / `random` (stabiler Seed) /
+  `played`, bis Limit bzw. freier Platz minus Reserve.

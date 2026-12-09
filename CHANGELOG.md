@@ -11,6 +11,29 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Highlights
+- **BPM and key** for every mix, measured offline – filter and sort the library by tempo and key
+- **Smart playlists**: rules instead of lists, with a live count, that keep themselves up to date
+- **Sync to phone or USB drive** with a size limit, skipping files that are already there
+- Sync only removes files HCLoader copied there itself, and only after you confirm
+
+### Added
+- BPM column, BPM range and key filters, and BPM sorting in the library
+- Tempo stays in the hard dance range 140–230 BPM, so no half- or double-time readings
+- Optional TBPM/TKEY tags, by default only in files HCLoader downloaded itself
+- Settings › Playback › BPM & key measures the existing library; cancel and resume at any time
+- Unsorted mixes get a clickable genre hint from their BPM
+- Smart playlist rules: genre, festival, DJ, year, upload, length, BPM, key, platform, played, added, title
+- Smart playlists export as M3U and can be kept up to date like other playlists
+- A set counts as played after 30 seconds
+- Sync checks first what would be copied, skipped, left out or removed
+- Fill order for the size limit: newest, random or recently played
+- Sync writes an M3U with relative paths and follows FAT32/exFAT name rules
+
+### Changed
+- The library header has a *Playlists* button for smart playlists and sync
+- numpy is a new dependency; the app update installs it automatically
+
 ## [0.13.0] - 2026-12-10
 
 ### Highlights
