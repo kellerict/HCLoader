@@ -172,8 +172,20 @@ def build(
         lines += texts[p.name].splitlines()
     tmp = target.with_suffix(".zip.tmp")
 
+    def scrub(obj: Any) -> Any:
+        # clean every string *before* JSON escaping: `json.dumps` doubles the backslashes of
+        # Windows paths, so `C:\\Users\\<name>` would no longer match the home folder
+        if isinstance(obj, Mapping):
+            return {clean(k, home): scrub(v) for k, v in obj.items()}
+        if isinstance(obj, list | tuple | set):
+            return [scrub(v) for v in obj]
+        if obj is None or isinstance(obj, bool | int | float):
+            return obj
+        return clean(obj, home)  # str, and Path & co. that json would turn into str
+
     def js(obj: Any) -> str:
-        return clean(json.dumps(obj, ensure_ascii=False, indent=1, default=str), home)
+        text = json.dumps(scrub(obj), ensure_ascii=False, indent=1, default=str)
+        return clean(text, home)
 
     try:
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zf:

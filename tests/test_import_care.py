@@ -562,6 +562,25 @@ def test_diagnostics_bundle_is_redacted(tmp_path, db):
     assert "x2" in errors and "download failed" in errors
 
 
+def test_diagnostics_json_redacts_windows_paths(tmp_path, db):
+    """Windows CI v0.13.0: json.dumps doubled the backslashes, so the user name stayed."""
+    home = r"C:\Users\Pidi"
+    s = config.defaults()
+    s.storage.target_dir = home + r"\Music"
+    path = diagnostics.build(
+        tmp_path / "out",
+        settings=s.to_dict(),
+        logs_dir=tmp_path / "nologs",
+        versions={"data_dir": Path(home) / "AppData", "other": r"D:\Users\Bob\x"},
+        db=db,
+        home=home,
+    )
+    with zipfile.ZipFile(path) as zf:
+        everything = "\n".join(zf.read(n).decode() for n in zf.namelist())
+    assert "Pidi" not in everything and "Bob" not in everything
+    assert "~" in everything
+
+
 def test_archive_add_and_platform_lines(tmp_path):
     a = tmp_path / "a.txt"
     assert importer.archive_add([YT, "sc:1", YT], a) == 2
