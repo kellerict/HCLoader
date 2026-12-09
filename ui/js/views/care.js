@@ -136,7 +136,7 @@
     return `<tr data-path="${esc(r.path)}" class="cat-${r.category}${picked.has(r.path) ? ' on' : ''}">
       <td class="c-chk"><label class="check"><input type="checkbox" data-pick${picked.has(r.path) ? ' checked' : ''}${r.can_include ? '' : ' disabled'} aria-label="${esc(t('care.include', { name: r.name }))}"></label></td>
       <td class="clip"><div class="care-file"><b title="${esc(r.title)}">${esc(r.title)}</b><small title="${esc(r.path)}">${r.artist ? `${esc(r.artist)} · ` : ''}${esc(r.name)}</small></div></td>
-      <td><span class="care-cat cat-${r.category}">${esc(t(`care.cat.${r.category}`))}</span>${conf}</td>
+      <td><span class="care-cat cat-${r.category}">${esc(t(`care.cat.${r.category}`))}</span>${conf}${r.platform === 'local' ? ui.pbadge('local') : ''}</td>
       <td class="clip"><span class="care-why" title="${esc(reasonText(r))}">${esc(reasonText(r))}</span></td>
       <td class="num mono">${esc(dur)}</td>
       <td class="num mono">${r.size_mb != null ? esc(util.fmtSize(r.size_mb)) : ''}</td></tr>`;

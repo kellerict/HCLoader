@@ -847,6 +847,7 @@ tr.working td:first-child{box-shadow:inset 2px 0 0 var(--acid)}
 .pbadge.sc{color:var(--sc);border-color:rgba(255,122,26,.5)}
 .pbadge.mc{color:var(--mc);border-color:rgba(138,148,255,.5)}
 .pbadge.ht{color:var(--ht);border-color:rgba(53,208,192,.5)}
+.pbadge.lc{color:var(--text);border-color:rgba(169,176,189,.45)} /* v0.13.0 lokale Datei */
 .thumb .tl{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;max-width:calc(100% - 46px)}
 .thumb .tl .gtag{position:static}
 .thumb .tl .pbadge{background:rgba(0,0,0,.82);line-height:16px}
@@ -2149,6 +2150,7 @@ footer .sb-sys:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0
 .care-cat.cat-new{--c:var(--acid)} .care-cat.cat-match{--c:var(--info)} .care-cat.cat-duplicate{--c:var(--warn)}
 .care-conf{margin-left:6px;font:10.5px var(--f-mono);color:var(--muted)}
 .care-conf.medium{color:var(--warn)}
+.care-table .pbadge{margin-left:6px;vertical-align:1px}
 .care-why{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .care-more{padding:14px 0;text-align:center}
 .care-foot{display:flex;align-items:center;gap:16px;padding:12px 28px;border-top:1px solid var(--hair);background:var(--surface);flex:none}

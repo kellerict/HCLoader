@@ -1994,7 +1994,8 @@
       impRow({ name: 'Warface - Thunderdome 2019 [Hw6Pd2Lk8Sa].mp3', folder: '2019', title: 'Warface @ Thunderdome 2019', artist: 'Warface', id: 'Hw6Pd2Lk8Sa', platform: 'youtube', via: 'filename', category: 'match', reason: 'same_file', confidence: 'strong', match: { id: 'Hw6Pd2Lk8Sa', title: 'Warface @ Thunderdome 2019', present: true } }),
       impRow({ name: 'Partyraiser @ Masters of Hardcore 2019 (copy).mp3', folder: 'Backup', title: 'Partyraiser @ Masters of Hardcore 2019', artist: 'Partyraiser', id: 'aB3dE5fG7hJ', platform: 'youtube', via: 'tag', category: 'duplicate', confidence: 'strong', reason: 'same_id_in_folder', duration: 3540, size_mb: 98, match: { path: `${IMPORT_ROOT}\\2019\\Partyraiser @ Masters of Hardcore 2019 [aB3dE5fG7hJ].mp3` } }),
       impRow({ name: 'D-Block & S-te-Fan - Reverze 2019.mp3', folder: '2019', title: 'D-Block & S-te-Fan @ Reverze 2019', artist: 'D-Block & S-te-Fan', id: 'Dk2Sf5Rv9Zq', platform: 'youtube', via: 'fingerprint', category: 'duplicate', confidence: 'strong', reason: 'in_library', match: { id: 'Dk2Sf5Rv9Zq', title: 'D-Block & S-te-Fan @ Reverze 2019 (Full Liveset)', present: true } }),
-      impRow({ name: 'mix_final_v2.mp3', title: 'mix_final_v2', category: 'unknown', reason: 'no_id', duration: 1980, size_mb: 45 }),
+      /* v0.13.0: ohne Plattform-ID und ohne Treffer -> lokale Datei (lc:<hex>) */
+      impRow({ name: 'mix_final_v2.mp3', title: 'Hardcore Classics Mix (own recording)', artist: 'DJ Local', id: 'lc:3f9a0c1d2e4b5a6c7d8e', platform: 'local', via: 'local', category: 'new', action: 'add', reason: 'local', include: true, can_include: true, duration: 1980, size_mb: 45 }),
       impRow({ name: 'track03.mp3', folder: 'Misc', title: 'track03', category: 'unknown', reason: 'unreadable', readable: false, duration: null, size_mb: 0.2 }),
     ];
   }

@@ -309,7 +309,7 @@
   ui.genreMenu = (anchor, current, onPick) => ui.menu(anchor, [{ head: t('card.set_genre') }]
     .concat(HC.genres.list().map((g) => ({ label: g.name, dot: g.color, current: g.name === current, key: `genre-${g.name}`, onClick: () => { if (g.name !== current) onPick(g.name); } }))), { align: 'left' });
   /** Kleines Plattform-Badge. YouTube nur, solange eine weitere Plattform eingeschaltet ist (sonst wäre es überall dasselbe). */
-  const PCLS = { youtube: 'yt', soundcloud: 'sc', mixcloud: 'mc', hearthis: 'ht' };
+  const PCLS = { youtube: 'yt', soundcloud: 'sc', mixcloud: 'mc', hearthis: 'ht', local: 'lc' };
   ui.pbadge = (x, force) => {
     const p = typeof x === 'string' ? x : HC.platform.of(x);
     if (p === 'youtube' && !force && !HC.platform.anyOther()) return '';

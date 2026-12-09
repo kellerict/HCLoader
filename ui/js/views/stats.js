@@ -153,8 +153,10 @@
   function platforms(d) {
     const by = Object.fromEntries(d.platforms.map((p) => [p.platform, p]));
     /* v0.10.0: alle Plattformen; Mixcloud/hearthis.at nur, wenn es Sets davon gibt oder sie eingeschaltet sind */
-    const COLOR = { youtube: 'var(--accent)', soundcloud: 'var(--sc)', mixcloud: 'var(--mc)', hearthis: 'var(--ht)' };
-    const shown = HC.platform.all.filter((p) => p === 'youtube' || p === 'soundcloud' || (by[p] && by[p].sets) || HC.platform.enabled(p));
+    const COLOR = { youtube: 'var(--accent)', soundcloud: 'var(--sc)', mixcloud: 'var(--mc)', hearthis: 'var(--ht)', local: 'var(--muted)' };
+    /* v0.13.0: importierte lokale Dateien als eigener Teil, sobald es welche gibt */
+    const shown = HC.platform.all.filter((p) => p === 'youtube' || p === 'soundcloud' || (by[p] && by[p].sets) || HC.platform.enabled(p))
+      .concat(by.local && by.local.sets ? ['local'] : []);
     const parts = shown.map((p) => ({ label: HC.platform.label(p), value: (by[p] || {}).sets || 0, color: COLOR[p], sub: `${num((by[p] || {}).sets || 0)} · ${hours((by[p] || {}).seconds || 0)}` }));
     const total = parts.reduce((a, p) => a + p.value, 0);
     const label = parts.map((p) => `${p.label}: ${num(p.value)}`).join(', ');

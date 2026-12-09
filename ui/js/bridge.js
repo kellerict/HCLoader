@@ -375,6 +375,7 @@
                   die UI zeigt damit im Eingang das Quelle-Badge und den Filter pro Quelle. Fehlt das Feld oder
                   gibt es die Quelle nicht mehr: kein Badge, Gruppe «Ohne Quelle»),
                   platform: "youtube"|"soundcloud" (7a; id bei SoundCloud "sc:<zahl>", channel_id "sc:<zahl>"),
+                  v0.13.0 auch "local" (id "lc:<20 hex>": importierte Datei ohne Plattform – nie ladbar, ohne url),
                   url (Seite des Videos/Tracks|null), preview (bool: SoundCloud-Go+-Vorschau, nie ladbar,
                   filter_reason «Nur Vorschau (Go+)»), geo_blocked (bool: SoundCloud-Track in dieser Region
                   gesperrt, filter_reason «Nicht verfügbar (Region)»), duplicate_of ({id, platform, title}|null, nur Suchtreffer
