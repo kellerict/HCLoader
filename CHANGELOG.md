@@ -36,6 +36,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - *Fix all safe ones* re-tags only files that carry HCLoader's own id tag; other files are re-tagged one by one after a confirmation that lists what changes, including renaming
 - A bare `[xxxxxxxxxxx]` in a file name is only a hint: such files are not preselected and get no archive line unless a tag or the audio fingerprint confirms the id
 - Import, library check, repair and restore can no longer run at the same time
+- Restore waits until a watchlist check and the library analysis and fingerprint passes have finished
+- A file added with a guessed id never gets an archive line or an id tag later, not even through *Fix all safe ones* or *Re-tag*
 
 ### Fixed
 - Restoring a backup no longer resets the YouTube throttle: an active backoff and the hourly and daily counters stay as they are

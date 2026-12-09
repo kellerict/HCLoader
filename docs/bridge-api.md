@@ -1362,7 +1362,9 @@ Bridge-Aufruf genommen und am Ende des Jobs freigegeben (Review v0.13.0 m2) → 
   `weak_id:true`, nie vorausgewählt, `reason:"weak_id"` wenn neu. Bestätigt wird es durch den Link
   im Kommentar-Tag (`via:"url"`) oder den Fingerprint der Bibliothekszeile mit dieser ID
   (`via:"fingerprint"`, `strong`). Ein Fingerprint-/Titel-Treffer auf eine *andere* Zeile geht vor.
-  Übernommen ohne Bestätigung: keine Archivzeile, keine `url` (`committed.weak`).
+  Übernommen ohne Bestätigung: keine Archivzeile, keine `url` (`committed.weak`), die Zeile trägt
+  `id_weak = 1` (Migration 19): keine Archivzeile auch nicht über die Prüfung (`archive_add` →
+  `check.weak_id`), ein Re-Tag schreibt keinen ID-Tag/Link; ein bestätigender Import löscht das Flag.
 - **Lokale Dateien (v0.13.0):** lesbare Dateien ohne Plattform-ID und ohne Treffer bekommen die
   ID `lc:<20 hex>` (SHA-1 des Fingerprints, sonst von Grösse + Länge + normalisierten Titel-/
   Künstler-Tags – nie vom Dateinamen) und `platform:"local"`. Solche Zeilen sind nie ladbar
@@ -1436,7 +1438,9 @@ Cover/Kapitel/CUE, bei `moves` Umbenennen/Verschieben).
 sources, playlists, checklists, series, sidecars}, stripped:[Schlüssel], has_config, has_archive}`.
 Das ZIP enthält nur `manifest.json`, `hcloader.db` (sqlite-Backup-API), `config.yaml` (ohne
 Geheimnisse; Plex/Jellyfin-Tokens bleiben im Credential Manager), `archive.txt`, `meta/*.json`.
-Restore: pausiert die Queue und verweigert, wenn danach noch ein Download läuft (atomar, die Pause
+Restore: verweigert während einer Watchlist-Prüfung (`backup.busy_watchlist`) oder eines
+Analyse-/Fingerabdruck-/Nachhol-Durchlaufs (`backup.busy_passes`); solange er läuft, startet keiner
+davon (`backup.restore_busy`). Er pausiert die Queue und verweigert, wenn danach noch ein Download läuft (atomar, die Pause
 wird zurückgenommen), prüft ZIP-Grenzen (nur bekannte Namen, Sidecar-Namen per Allow-List ohne
 `:`/Trenner/Gerätenamen, je Datei eine Grösse, zusammen ≤ 1 GB ohne DB, Kompressionsrate ≤ 200,
 Fehler `backup.too_big`) und entpackt gestreamt, prüft `integrity_check`, migriert eine Kopie,

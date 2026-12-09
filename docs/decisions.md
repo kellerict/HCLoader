@@ -2002,3 +2002,19 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
 - **Diagnose:** Freitext-Geheimnisse (`token=`, `Cookie:`, `Authorization:`, `api_key=`,
   `password=`, `X-Plex-Token` …, ohne Gross/Klein) werden im Diagnosepaket maskiert
   (`redact.redact_secrets`); bewusst nur dort, damit normale Logs lesbar bleiben.
+
+## 2026-12-09 – Schwache IDs bleiben schwach, Restore wartet auf alle Schreiber (v0.13.0, Re-Review)
+
+- **Entscheid:** Neue Spalte `videos.id_weak` (Migration 19, mit der üblichen Sicherung vor der
+  Migration). Ein Import mit unbestätigter Namens-ID setzt sie; die Bibliotheksprüfung meldet für
+  solche Zeilen weder «Eintrag ohne Archivzeile» noch «ID-Tag fehlt», `archive_add` lehnt sie ab
+  (`check.weak_id`), und ein Neu-Taggen schreibt weder `YOUTUBE_ID` noch Watch-Link. Ein späterer
+  Import, der die ID bestätigt (Tag, Link, Präfix-Name, Fingerprint), löscht das Flag.
+  Grund: Sonst hätte «Alle sicheren beheben» bzw. ein Re-Tag die Vermutung nachträglich zur
+  «sicheren» ID gemacht (Archivzeile, ID-Tag beim nächsten Import).
+- **Restore:** verweigert, solange eine Watchlist-Prüfung (dieser oder der Headless-Prozess) oder
+  ein Analyse-/Fingerabdruck-/Nachhol-Durchlauf läuft (`backup.busy_watchlist`/`busy_passes`);
+  während des Restores startet keiner davon (`_restoring()` in Watchlist-, Analyse-, Fingerprint-
+  und Nachhol-Start). Grund: Diese Schreiber würden direkt nach dem Austausch der DB in den
+  wiederhergestellten Stand schreiben. Die Entscheidung oben «Keine Migration» (lokale Dateien)
+  bleibt richtig; die Migration 19 betrifft nur das Flag.
