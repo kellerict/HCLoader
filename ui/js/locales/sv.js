@@ -818,7 +818,10 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "ms_paths": "Sökvägar & tidpunkt",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Fingeravtryck",
-      "pace": "YouTube-tempo"
+      "pace": "YouTube-tempo",
+      "backup": "Säkerhetskopia och återställning",
+      "care": "Importera och kontrollera",
+      "diagnostics": "Diagnostik"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "update_repo": {
         "label": "Uppdateringskälla (GitHub)",
         "help": "Repo i formatet ”ägare/repo”. Ändra bara för forkar."
+      },
+      "import_fingerprint": {
+        "label": "Import: jämför via ljud",
+        "help": "Filer utan id jämförs via sitt ljudfingeravtryck (kräver ffmpeg)."
+      },
+      "import_move": {
+        "label": "Import: flytta till musikmappen",
+        "help": "Standard för nya importer. Av: filerna ligger kvar där de är."
+      },
+      "backup_folder": {
+        "label": "Mapp för säkerhetskopior",
+        "help": "Var säkerhetskopiorna sparas. Tomt: ”backups” i datamappen.",
+        "ph": "tomt = datamapp\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "desc_more": "Upp till 100 träffar per sökning, exakt längd/datum för träffar utan, högst 1 s mellan förfrågningar, 10–30 s mellan nedladdningar, minst 60 sökningar per timme. Ersätter striktare värden nedan.",
       "desc_unlimited": "Inga pauser mellan förfrågningar eller nedladdningar, ingen timgräns för sökningar, ingen hastighetsgräns, upp till 200 träffar per sökning. Nedladdningsgränserna per körning och dag finns kvar.",
       "warn": "<b>YouTube kan med rätta blockera din IP-adress – tillfälligt eller längre.</b> Använd på egen risk. Backoff efter HTTP 429 / botkontroll är fortfarande aktiv, så att en blockering inte belastas ytterligare."
+    },
+    "backup": {
+      "label": "Säkerhetskopia",
+      "help": "En fil med databas, inställningar (utan lösenord och tokens), nedladdningsarkiv och metadata – t.ex. för att flytta till en ny dator.",
+      "create": "Skapa säkerhetskopia",
+      "creating": "Sparar …",
+      "restore": "Återställ …",
+      "restoring": "Återställer …",
+      "open": "Mapp för säkerhetskopior",
+      "open_title": "Öppna mappen med säkerhetskopiorna",
+      "note": "Vid återställning sparas först nuvarande läge som säkerhetskopia. Musikfiler ingår inte i en säkerhetskopia.",
+      "too_new": "Den här säkerhetskopian kommer från en nyare HCLoader – uppdatera först."
+    },
+    "care": {
+      "label": "Samling",
+      "help": "Importera mixar du redan har, eller kontrollera biblioteket efter saknade filer och trasiga taggar.",
+      "import": "Importera samling …",
+      "check": "Kontrollera biblioteket …"
+    },
+    "diag": {
+      "label": "Diagnostikpaket",
+      "help": "En ZIP med loggar, versioner och inställningar för en felrapport.",
+      "create": "Skapa diagnostikpaket",
+      "creating": "Samlar in …",
+      "note": "Lösenord, tokens och cookies tas bort; ditt användarnamn i sökvägar ersätts. Ingen musik och ingen databas."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "title": "Byta till ”Utan hänsyn”?",
       "text": "HCLoader skickar då sina förfrågningar till YouTube utan någon paus och utan timgräns.",
       "ok": "Använd på egen risk"
+    },
+    "restore": {
+      "title": "Återställ säkerhetskopia",
+      "text": "Detta ersätter nuvarande bibliotek, inställningar och arkiv med säkerhetskopian.",
+      "file": "Fil",
+      "created": "Skapad",
+      "version": "HCLoader",
+      "library": "Innehåll",
+      "counts": {
+        "one": "{n} set · {sources} källor · {playlists} spellistor",
+        "other": "{n} set · {sources} källor · {playlists} spellistor"
+      },
+      "migrate": "Säkerhetskopian är äldre (databasversion {from}) och uppdateras till version {to}.",
+      "stripped": "Lösenord sparades inte i säkerhetskopian – dina nuvarande behålls.",
+      "warn": "Nuvarande läge sparas först som säkerhetskopia. Sedan laddas appen om.",
+      "ok": "Återställ"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "analysis_done": "Ljudstyrka analyserad: {n} filer ({failed} misslyckade)",
     "analysis_cancelled": "Analysen avbröts efter {n} filer",
     "fp_done": "Biblioteket jämfört: {n} filer, {found} troliga omuppladdningar",
-    "fp_cancelled": "Jämförelsen avbröts efter {n} filer"
+    "fp_cancelled": "Jämförelsen avbröts efter {n} filer",
+    "backup_file_done": "Säkerhetskopia sparad: {path}",
+    "restored": "Säkerhetskopia återställd",
+    "restored_reload": "Säkerhetskopia återställd – laddar om …",
+    "diag_done": "Diagnostikpaket sparat: {path}"
   },
   "upd": {
     "available": "Version {v} finns",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "title": "Anslutningen till backend misslyckades",
     "text": "Gränssnittet fick inget svar från Python-delen av HCLoader. Inget som inte är verkligt visas eller sparas.",
     "waiting": "Väntar fortfarande på backend …",
-    "reload": "Ladda om"
+    "reload": "Ladda om",
+    "diag": "Diagnostikpaket",
+    "diag_hint": "Inte möjligt utan backend. Starta HCLoader med --diagnostics eller bifoga filerna från mappen ”logs” i %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Alla serier",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "tracklists": "Läser låtlistor",
       "analysis": "Analyserar ljudstyrka",
       "fingerprints": "Fingeravtryck"
+    }
+  },
+  "care": {
+    "nav": "Importera och kontrollera",
+    "open_title": "Importera en befintlig samling, kontrollera och reparera biblioteket",
+    "title": "Importera och kontrollera",
+    "sub": "Offline – dina filer ligger kvar där de är",
+    "back": "Tillbaka till biblioteket",
+    "tab_import": "Importera",
+    "tab_check": "Kontrollera biblioteket",
+    "import_h": "Importera en befintlig samling",
+    "import_lead": "HCLoader läser en mapp med mixar du redan har, kopplar dem till ditt bibliotek och kommer ihåg dem så att de aldrig laddas ner igen.",
+    "folder": "Mapp",
+    "folder_ph": "t.ex. D:\\Musik\\Gamla mixar",
+    "opt_fp": "Jämför filer utan id via ljudet",
+    "opt_fp_help": "Hittar samma set under ett annat namn. Långsammare: några sekunder per fil.",
+    "opt_fp_off": "Kräver ffmpeg – inte tillgängligt, filerna jämförs bara via taggar och namn.",
+    "opt_move": "Flytta filerna till musikmappen",
+    "opt_move_help": "Av: filerna ligger kvar och länkas bara. På: flyttas och döps om som nedladdningar.",
+    "scan": "Läs mappen",
+    "safe_note": "Inget går över nätverket. Filerna ändras inte.",
+    "resume_text": "Läsningen av {path} pausades efter {n} av {total} filer.",
+    "resume": "Fortsätt",
+    "discard": "Förkasta",
+    "pause": "Pausa",
+    "listing": "Letar efter ljudfiler …",
+    "scanning": "Läser {done} av {total} filer …",
+    "scan_hint": "Du kan pausa när som helst – läsningen fortsätter där den slutade.",
+    "paused": "Läsningen pausad – fortsätter nästa gång",
+    "last": "Senaste import {when}: {added} tillagda, {relinked} omlänkade",
+    "preview_h": "Förhandsvisning",
+    "filter": "Visa",
+    "search": "Filtrera filer …",
+    "select_all": "Markera alla visade",
+    "select_none": "Markera inga",
+    "truncated": "Visar de första {n} av {total} filer.",
+    "col_include": "Lägg till",
+    "col_file": "Fil",
+    "col_cat": "Resultat",
+    "col_why": "Varför",
+    "col_dur": "Längd",
+    "col_size": "Storlek",
+    "include": "Lägg till {name}",
+    "cat": {
+      "all": "Alla",
+      "new": "Ny",
+      "match": "Matchar biblioteket",
+      "duplicate": "Dubblett",
+      "unknown": "Okänd"
+    },
+    "conf": {
+      "strong": "säker",
+      "medium": "trolig"
+    },
+    "via": {
+      "tag": "Hittad via id i taggarna",
+      "filename": "Hittad via id i filnamnet",
+      "url": "Hittad via länken i kommentaren",
+      "title": "Hittad via titel, artist och längd",
+      "fingerprint": "Hittad via ljudfingeravtrycket",
+      "none": "Ingen träff"
+    },
+    "reason": {
+      "new": "Inte i biblioteket än – läggs till",
+      "in_queue": "Väntar i nedladdningskön – läggs till i stället",
+      "was_removed": "Du tog bort det här setet tidigare – lägga till igen?",
+      "downloading": "Laddas ner just nu",
+      "same_file": "Redan i biblioteket: {title}",
+      "in_library": "Redan i biblioteket med sin fil: {title}",
+      "file_missing": "Biblioteksfilen saknas – länka den här: {title}",
+      "same_id_in_folder": "Samma set som {path}",
+      "same_audio_in_folder": "Samma ljud som {path}",
+      "no_id": "Inget id, ingen träff – kan inte läggas till",
+      "unreadable": "Ingen läsbar ljudfil"
+    },
+    "empty_h": "Inget här",
+    "empty_filter": "Ingen fil matchar filtret.",
+    "empty_text": "Inga ljudfiler hittades i den här mappen.",
+    "chosen": {
+      "one": "{n} fil vald",
+      "other": "{n} filer valda"
+    },
+    "commit": {
+      "one": "Lägg till {n} fil",
+      "other": "Lägg till {n} filer"
+    },
+    "commit_title": "Lägg till i biblioteket",
+    "commit_text": {
+      "one": "{n} fil läggs till i biblioteket och nedladdningsarkivet. Filen ändras inte.",
+      "other": "{n} filer läggs till i biblioteket och nedladdningsarkivet. Filerna ändras inte."
+    },
+    "commit_text_move": {
+      "one": "{n} fil läggs till i biblioteket och flyttas till musikmappen.",
+      "other": "{n} filer läggs till i biblioteket och flyttas till musikmappen."
+    },
+    "committing": "Lägger till {done} av {total} …",
+    "committed": {
+      "one": "{n} set finns nu i biblioteket ({failed} misslyckades)",
+      "other": "{n} set finns nu i biblioteket ({failed} misslyckades)"
+    },
+    "more": "Visa {n} till",
+    "check_h": "Kontrollera biblioteket",
+    "check_lead": "Letar efter saknade filer, filer i musikmappen som inte finns i biblioteket, trasiga taggar och luckor i nedladdningsarkivet.",
+    "opt_tags": "Kontrollera även taggarna (läser varje fil)",
+    "check": "Kontrollera biblioteket",
+    "check_again": "Kontrollera igen",
+    "check_safe": "Offline. Ingen fil raderas någonsin.",
+    "checked": "Kontrollerat {when}",
+    "check_files": "Går igenom musikmappen …",
+    "check_progress": "Kontrollerar {done} av {total} poster …",
+    "repairing": "Reparerar {done} av {total} …",
+    "found": {
+      "one": "{n} sak att titta på",
+      "other": "{n} saker att titta på"
+    },
+    "all_good": "Allt är i ordning.",
+    "root_down": "Musikmappen {path} går inte att nå – filerna där kontrollerades inte.",
+    "fix_safe": {
+      "one": "Åtgärda {n} säker",
+      "other": "Åtgärda alla {n} säkra"
+    },
+    "fix_safe_title": "Åtgärda de säkra",
+    "fix_safe_text": {
+      "one": "{n} reparation körs: länka en hittad fil, tagga om eller lägga till en arkivrad. Inget raderas.",
+      "other": "{n} reparationer körs: länka hittade filer, tagga om och lägga till arkivrader. Inget raderas."
+    },
+    "repaired": {
+      "one": "{n} problem åtgärdat ({failed} misslyckades)",
+      "other": "{n} problem åtgärdade ({failed} misslyckades)"
+    },
+    "import_all": {
+      "one": "Importera {n} fil …",
+      "other": "Importera {n} filer …"
+    },
+    "capped": "Visar {n} av {total}.",
+    "found_at": "Hittad i {path}",
+    "archive_status": "I arkivet, men posten är ”{status}” – den skulle hoppas över som redan nedladdad",
+    "archive_no_row": "I arkivet, men inte i databasen",
+    "kind": {
+      "missing": "Saknade filer",
+      "orphans": "Filer utanför biblioteket",
+      "tags": "Taggproblem",
+      "archive_only": "Arkivrader utan post",
+      "archive_missing": "Poster utan arkivrad"
+    },
+    "kind_help": {
+      "missing": "Posten pekar på en fil som är borta",
+      "orphans": "Ljud i musikmappen som ingen post känner till",
+      "tags": "Taggar oläsbara eller utan titel/id",
+      "archive_only": "Dessa skulle aldrig laddas ner",
+      "archive_missing": "Dessa kan laddas ner igen"
+    },
+    "problem": {
+      "unreadable": "oläsbar",
+      "no_tags": "inga taggar",
+      "no_title": "ingen titel",
+      "no_id": "id-tagg saknas",
+      "wrong_id": "annat id i taggarna"
+    },
+    "act": {
+      "relink": "Länka hittad fil",
+      "forget": "Ta bort posten",
+      "retag": "Tagga om",
+      "archive_add": "Lägg till arkivrad",
+      "archive_remove": "Ta bort arkivrad",
+      "import": "Importera …"
+    },
+    "confirm": {
+      "forget_title": "Ta bort posten?",
+      "forget": "Posten lämnar biblioteket (ingen fil raderas). Den finns kvar i arkivet och laddas därför inte ner igen.",
+      "archive_remove_title": "Ta bort arkivraden?",
+      "archive_remove": "Utan raden kan setet laddas ner igen."
     }
   }
 });

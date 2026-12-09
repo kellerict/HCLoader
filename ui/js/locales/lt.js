@@ -860,7 +860,10 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "ms_paths": "Keliai ir laikas",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Piršto atspaudas",
-      "pace": "YouTube tempas"
+      "pace": "YouTube tempas",
+      "backup": "Atsarginė kopija ir atkūrimas",
+      "care": "Importas ir patikra",
+      "diagnostics": "Diagnostika"
     },
     "general": {
       "language": {
@@ -1306,6 +1309,19 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "update_repo": {
         "label": "Naujinimų šaltinis (GitHub)",
         "help": "Saugykla formatu „savininkas/saugykla“. Keiskite tik šakoms (fork)."
+      },
+      "import_fingerprint": {
+        "label": "Importas: lyginti pagal garsą",
+        "help": "Failai be id lyginami pagal garso piršto atspaudą (reikia ffmpeg)."
+      },
+      "import_move": {
+        "label": "Importas: perkelti į muzikos aplanką",
+        "help": "Numatytoji reikšmė naujiems importams. Išjungta: failai lieka savo vietoje."
+      },
+      "backup_folder": {
+        "label": "Atsarginių kopijų aplankas",
+        "help": "Kur saugomos atsarginės kopijos. Tuščia: „backups“ duomenų aplanke.",
+        "ph": "tuščia = duomenų aplankas\\backups"
       }
     },
     "db": {
@@ -1670,6 +1686,31 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "desc_more": "Iki 100 rezultatų per paiešką, tiksli trukmė/data rezultatams be jų, ne daugiau kaip 1 s tarp užklausų, 10–30 s tarp atsisiuntimų, bent 60 paieškų per valandą. Pakeičia griežtesnes reikšmes žemiau.",
       "desc_unlimited": "Jokių pauzių tarp užklausų ar atsisiuntimų, jokios valandinės paieškų ribos, jokio greičio ribojimo, iki 200 rezultatų per paiešką. Atsisiuntimų ribos per paleidimą ir per dieną lieka.",
       "warn": "<b>YouTube gali pagrįstai užblokuoti jūsų IP adresą – laikinai ar ilgiau.</b> Naudokite savo rizika. Pauzė po HTTP 429 / botų patikros lieka įjungta, kad blokavimas nebūtų dar labiau apkraunamas."
+    },
+    "backup": {
+      "label": "Atsarginės kopijos failas",
+      "help": "Vienas failas su duomenų baze, nustatymais (be slaptažodžių ir žetonų), atsisiuntimų archyvu ir metaduomenimis – pvz., persikelti į naują kompiuterį.",
+      "create": "Kurti atsarginę kopiją",
+      "creating": "Įrašoma …",
+      "restore": "Atkurti …",
+      "restoring": "Atkuriama …",
+      "open": "Atsarginių kopijų aplankas",
+      "open_title": "Atidaryti aplanką su atsarginėmis kopijomis",
+      "note": "Prieš atkuriant dabartinė būsena įrašoma kaip atsarginė kopija. Muzikos failai į kopiją neįtraukiami.",
+      "too_new": "Ši kopija sukurta naujesne HCLoader versija – pirmiausia atnaujinkite."
+    },
+    "care": {
+      "label": "Kolekcija",
+      "help": "Importuokite jau turimus miksus arba patikrinkite biblioteką, ar nėra trūkstamų failų ir sugadintų žymų.",
+      "import": "Importuoti kolekciją …",
+      "check": "Tikrinti biblioteką …"
+    },
+    "diag": {
+      "label": "Diagnostikos paketas",
+      "help": "ZIP su žurnalais, versijomis ir nustatymais klaidos pranešimui.",
+      "create": "Kurti diagnostikos paketą",
+      "creating": "Renkama …",
+      "note": "Slaptažodžiai, žetonai ir slapukai pašalinami; jūsų naudotojo vardas keliuose pakeičiamas. Be muzikos ir be duomenų bazės."
     }
   },
   "opt": {
@@ -1808,6 +1849,24 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "title": "Perjungti į „Be atodairos“?",
       "text": "Tada HCLoader siųs užklausas į YouTube be jokių pauzių ir be valandinės ribos.",
       "ok": "Naudoti savo rizika"
+    },
+    "restore": {
+      "title": "Atkurti atsarginę kopiją",
+      "text": "Dabartinė biblioteka, nustatymai ir archyvas bus pakeisti kopijos turiniu.",
+      "file": "Failas",
+      "created": "Sukurta",
+      "version": "HCLoader",
+      "library": "Turinys",
+      "counts": {
+        "one": "{n} setas · šaltinių: {sources} · grojaraščių: {playlists}",
+        "few": "{n} setai · šaltinių: {sources} · grojaraščių: {playlists}",
+        "many": "{n} seto · šaltinių: {sources} · grojaraščių: {playlists}",
+        "other": "{n} setų · šaltinių: {sources} · grojaraščių: {playlists}"
+      },
+      "migrate": "Kopija senesnė (duomenų bazės versija {from}) ir bus atnaujinta iki versijos {to}.",
+      "stripped": "Slaptažodžiai kopijoje nebuvo išsaugoti – dabartiniai lieka.",
+      "warn": "Pirmiausia dabartinė būsena įrašoma kaip atsarginė kopija. Po to programa persikrauna.",
+      "ok": "Atkurti"
     }
   },
   "toast": {
@@ -1911,7 +1970,11 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "analysis_done": "Garsumas išanalizuotas: failų {n} (nepavyko {failed})",
     "analysis_cancelled": "Analizė atšaukta po {n} failų",
     "fp_done": "Biblioteka palyginta: failų {n}, tikėtinų pakartotinių įkėlimų {found}",
-    "fp_cancelled": "Palyginimas atšauktas, apdorota failų: {n}"
+    "fp_cancelled": "Palyginimas atšauktas, apdorota failų: {n}",
+    "backup_file_done": "Atsarginė kopija įrašyta: {path}",
+    "restored": "Atsarginė kopija atkurta",
+    "restored_reload": "Atsarginė kopija atkurta – perkraunama …",
+    "diag_done": "Diagnostikos paketas įrašytas: {path}"
   },
   "upd": {
     "available": "Yra versija {v}",
@@ -1985,7 +2048,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "title": "Ryšys su serverio dalimi nutrūko",
     "text": "Sąsaja negavo atsakymo iš Python HCLoader dalies. Nerodoma ir neišsaugoma nieko, kas nėra tikra.",
     "waiting": "Vis dar laukiama serverio dalies …",
-    "reload": "Įkelti iš naujo"
+    "reload": "Įkelti iš naujo",
+    "diag": "Diagnostikos paketas",
+    "diag_hint": "Neįmanoma be serverinės dalies. Paleiskite HCLoader su --diagnostics arba pridėkite failus iš aplanko „logs“ vietoje %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Visos serijos",
@@ -2613,6 +2678,198 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "tracklists": "Skaitomi takelių sąrašai",
       "analysis": "Analizuojamas garsumas",
       "fingerprints": "Piršto atspaudai"
+    }
+  },
+  "care": {
+    "nav": "Importas ir patikra",
+    "open_title": "Importuoti esamą kolekciją, patikrinti ir pataisyti biblioteką",
+    "title": "Importas ir patikra",
+    "sub": "Neprisijungus – jūsų failai lieka savo vietoje",
+    "back": "Atgal į biblioteką",
+    "tab_import": "Importas",
+    "tab_check": "Tikrinti biblioteką",
+    "import_h": "Importuoti esamą kolekciją",
+    "import_lead": "HCLoader nuskaito aplanką su jau turimais miksais, susieja juos su jūsų biblioteka ir įsimena, kad jie niekada nebūtų atsisiųsti iš naujo.",
+    "folder": "Aplankas",
+    "folder_ph": "pvz., D:\\Muzika\\Seni miksai",
+    "opt_fp": "Failus be id lyginti pagal garsą",
+    "opt_fp_help": "Randa tą patį setą kitu pavadinimu. Lėčiau: kelios sekundės failui.",
+    "opt_fp_off": "Reikia ffmpeg – nepasiekiama, failai lyginami tik pagal žymas ir pavadinimus.",
+    "opt_move": "Perkelti failus į muzikos aplanką",
+    "opt_move_help": "Išjungta: failai lieka vietoje ir tik susiejami. Įjungta: perkeliami ir pervadinami kaip atsisiuntimai.",
+    "scan": "Nuskaityti aplanką",
+    "safe_note": "Niekas nesiunčiama per tinklą. Failai nekeičiami.",
+    "resume_text": "{path} nuskaitymas pristabdytas po {n} iš {total} failų.",
+    "resume": "Tęsti",
+    "discard": "Atmesti",
+    "pause": "Pristabdyti",
+    "listing": "Ieškoma garso failų …",
+    "scanning": "Nuskaitoma {done} iš {total} failų …",
+    "scan_hint": "Galite pristabdyti bet kada – nuskaitymas tęsis nuo ten, kur sustojo.",
+    "paused": "Nuskaitymas pristabdytas – bus tęsiamas kitą kartą",
+    "last": "Paskutinis importas {when}: pridėta {added}, iš naujo susieta {relinked}",
+    "preview_h": "Peržiūra",
+    "filter": "Rodyti",
+    "search": "Filtruoti failus …",
+    "select_all": "Pažymėti visus rodomus",
+    "select_none": "Nieko nežymėti",
+    "truncated": "Rodomi pirmieji {n} iš {total} failų.",
+    "col_include": "Pridėti",
+    "col_file": "Failas",
+    "col_cat": "Rezultatas",
+    "col_why": "Kodėl",
+    "col_dur": "Trukmė",
+    "col_size": "Dydis",
+    "include": "Pridėti {name}",
+    "cat": {
+      "all": "Visi",
+      "new": "Nauji",
+      "match": "Yra bibliotekoje",
+      "duplicate": "Dublikatas",
+      "unknown": "Nežinomi"
+    },
+    "conf": {
+      "strong": "tikra",
+      "medium": "tikėtina"
+    },
+    "via": {
+      "tag": "Rasta pagal id žymose",
+      "filename": "Rasta pagal id failo pavadinime",
+      "url": "Rasta pagal nuorodą komentare",
+      "title": "Rasta pagal pavadinimą, atlikėją ir trukmę",
+      "fingerprint": "Rasta pagal garso piršto atspaudą",
+      "none": "Atitikmens nėra"
+    },
+    "reason": {
+      "new": "Dar nėra bibliotekoje – bus pridėtas",
+      "in_queue": "Laukia atsisiuntimų eilėje – bus pridėtas vietoj to",
+      "was_removed": "Anksčiau pašalinote šį setą – pridėti vėl?",
+      "downloading": "Šiuo metu atsisiunčiamas",
+      "same_file": "Jau bibliotekoje: {title}",
+      "in_library": "Jau bibliotekoje su savo failu: {title}",
+      "file_missing": "Bibliotekos failo trūksta – susieti šį: {title}",
+      "same_id_in_folder": "Tas pats setas kaip {path}",
+      "same_audio_in_folder": "Tas pats garsas kaip {path}",
+      "no_id": "Nėra id ir atitikmens – pridėti negalima",
+      "unreadable": "Neperskaitomas garso failas"
+    },
+    "empty_h": "Čia nieko nėra",
+    "empty_filter": "Joks failas neatitinka šio filtro.",
+    "empty_text": "Šiame aplanke garso failų nerasta.",
+    "chosen": {
+      "one": "Pasirinktas {n} failas",
+      "few": "Pasirinkti {n} failai",
+      "many": "Pasirinkta {n} failo",
+      "other": "Pasirinkta {n} failų"
+    },
+    "commit": {
+      "one": "Pridėti {n} failą",
+      "few": "Pridėti {n} failus",
+      "many": "Pridėti {n} failo",
+      "other": "Pridėti {n} failų"
+    },
+    "commit_title": "Pridėti į biblioteką",
+    "commit_text": {
+      "one": "{n} failas pridedamas į biblioteką ir atsisiuntimų archyvą. Failas nekeičiamas.",
+      "few": "{n} failai pridedami į biblioteką ir atsisiuntimų archyvą. Failai nekeičiami.",
+      "many": "{n} failo pridedama į biblioteką ir atsisiuntimų archyvą. Failai nekeičiami.",
+      "other": "{n} failų pridedama į biblioteką ir atsisiuntimų archyvą. Failai nekeičiami."
+    },
+    "commit_text_move": {
+      "one": "{n} failas pridedamas į biblioteką ir perkeliamas į muzikos aplanką.",
+      "few": "{n} failai pridedami į biblioteką ir perkeliami į muzikos aplanką.",
+      "many": "{n} failo pridedama į biblioteką ir perkeliama į muzikos aplanką.",
+      "other": "{n} failų pridedama į biblioteką ir perkeliama į muzikos aplanką."
+    },
+    "committing": "Pridedama {done} iš {total} …",
+    "committed": {
+      "one": "{n} setas dabar bibliotekoje (nepavyko: {failed})",
+      "few": "{n} setai dabar bibliotekoje (nepavyko: {failed})",
+      "many": "{n} seto dabar bibliotekoje (nepavyko: {failed})",
+      "other": "{n} setų dabar bibliotekoje (nepavyko: {failed})"
+    },
+    "more": "Rodyti dar {n}",
+    "check_h": "Tikrinti biblioteką",
+    "check_lead": "Ieško trūkstamų failų, muzikos aplanko failų, kurių nėra bibliotekoje, sugadintų žymų ir spragų atsisiuntimų archyve.",
+    "opt_tags": "Tikrinti ir žymas (skaito kiekvieną failą)",
+    "check": "Tikrinti biblioteką",
+    "check_again": "Tikrinti dar kartą",
+    "check_safe": "Neprisijungus. Joks failas niekada netrinamas.",
+    "checked": "Patikrinta {when}",
+    "check_files": "Peržiūrimas muzikos aplankas …",
+    "check_progress": "Tikrinama {done} iš {total} įrašų …",
+    "repairing": "Taisoma {done} iš {total} …",
+    "found": {
+      "one": "{n} dalykas peržiūrėti",
+      "few": "{n} dalykai peržiūrėti",
+      "many": "{n} dalyko peržiūrėti",
+      "other": "{n} dalykų peržiūrėti"
+    },
+    "all_good": "Viskas tvarkoje.",
+    "root_down": "Muzikos aplankas {path} nepasiekiamas – jame esantys failai nepatikrinti.",
+    "fix_safe": {
+      "one": "Pataisyti {n} saugų",
+      "few": "Pataisyti {n} saugius",
+      "many": "Pataisyti {n} saugaus",
+      "other": "Pataisyti visus {n} saugių"
+    },
+    "fix_safe_title": "Pataisyti saugius",
+    "fix_safe_text": {
+      "one": "Atliekamas {n} taisymas: susieti rastą failą, perrašyti žymas arba pridėti archyvo eilutę. Niekas netrinama.",
+      "few": "Atliekami {n} taisymai: susieti rastus failus, perrašyti žymas ir pridėti archyvo eilutes. Niekas netrinama.",
+      "many": "Atliekama {n} taisymo: susieti rastus failus, perrašyti žymas ir pridėti archyvo eilutes. Niekas netrinama.",
+      "other": "Atliekama {n} taisymų: susieti rastus failus, perrašyti žymas ir pridėti archyvo eilutes. Niekas netrinama."
+    },
+    "repaired": {
+      "one": "Pataisyta {n} problema (nepavyko: {failed})",
+      "few": "Pataisytos {n} problemos (nepavyko: {failed})",
+      "many": "Pataisyta {n} problemos (nepavyko: {failed})",
+      "other": "Pataisyta {n} problemų (nepavyko: {failed})"
+    },
+    "import_all": {
+      "one": "Importuoti {n} failą …",
+      "few": "Importuoti {n} failus …",
+      "many": "Importuoti {n} failo …",
+      "other": "Importuoti {n} failų …"
+    },
+    "capped": "Rodoma {n} iš {total}.",
+    "found_at": "Rasta: {path}",
+    "archive_status": "Archyve, bet įrašo būsena „{status}“ – jis būtų praleistas kaip jau atsisiųstas",
+    "archive_no_row": "Archyve, bet ne duomenų bazėje",
+    "kind": {
+      "missing": "Trūkstami failai",
+      "orphans": "Failai ne bibliotekoje",
+      "tags": "Žymų problemos",
+      "archive_only": "Archyvo eilutės be įrašo",
+      "archive_missing": "Įrašai be archyvo eilutės"
+    },
+    "kind_help": {
+      "missing": "Įrašas rodo į failą, kurio nebėra",
+      "orphans": "Garsas muzikos aplanke, kurio nežino joks įrašas",
+      "tags": "Žymos neperskaitomos arba be pavadinimo/id",
+      "archive_only": "Šie niekada nebūtų atsisiųsti",
+      "archive_missing": "Šiuos galima atsisiųsti iš naujo"
+    },
+    "problem": {
+      "unreadable": "neperskaitoma",
+      "no_tags": "nėra žymų",
+      "no_title": "nėra pavadinimo",
+      "no_id": "trūksta id žymos",
+      "wrong_id": "žymose kitas id"
+    },
+    "act": {
+      "relink": "Susieti rastą failą",
+      "forget": "Pašalinti įrašą",
+      "retag": "Perrašyti žymas",
+      "archive_add": "Pridėti archyvo eilutę",
+      "archive_remove": "Pašalinti archyvo eilutę",
+      "import": "Importuoti …"
+    },
+    "confirm": {
+      "forget_title": "Pašalinti įrašą?",
+      "forget": "Įrašas pašalinamas iš bibliotekos (failas netrinamas). Jis lieka archyve, todėl nebus atsisiųstas iš naujo.",
+      "archive_remove_title": "Pašalinti archyvo eilutę?",
+      "archive_remove": "Be šios eilutės setas gali būti atsisiųstas iš naujo."
     }
   }
 });

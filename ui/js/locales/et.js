@@ -818,7 +818,10 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "ms_paths": "Teed ja ajastus",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Sõrmejälg",
-      "pace": "YouTube'i tempo"
+      "pace": "YouTube'i tempo",
+      "backup": "Varukoopia ja taastamine",
+      "care": "Import ja kontroll",
+      "diagnostics": "Diagnostika"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "update_repo": {
         "label": "Uuenduste allikas (GitHub)",
         "help": "Hoidla kujul „omanik/hoidla”. Muuda ainult hargnemiste (fork) puhul."
+      },
+      "import_fingerprint": {
+        "label": "Import: võrdle heli järgi",
+        "help": "Ilma id-ta faile võrreldakse nende helisõrmejälje järgi (vajab ffmpegi)."
+      },
+      "import_move": {
+        "label": "Import: teisalda muusikakausta",
+        "help": "Vaikimisi uute importide jaoks. Väljas: failid jäävad oma kohale."
+      },
+      "backup_folder": {
+        "label": "Varukoopiate kaust",
+        "help": "Kuhu varukoopiad salvestatakse. Tühi: „backups” andmekaustas.",
+        "ph": "tühi = andmekaust\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "desc_more": "Kuni 100 tulemust otsingu kohta, täpne pikkus/kuupäev tulemustele, millel need puuduvad, kõige rohkem 1 s päringute vahel, 10–30 s allalaadimiste vahel, vähemalt 60 otsingut tunnis. Asendab allolevad rangemad väärtused.",
       "desc_unlimited": "Pole pause päringute ega allalaadimiste vahel, pole tunnipiirangut otsingutele, pole kiiruspiirangut, kuni 200 tulemust otsingu kohta. Allalaadimiste piirangud käivituse ja päeva kohta jäävad.",
       "warn": "<b>YouTube võib õigustatult sinu IP-aadressi blokeerida – ajutiselt või kauemaks.</b> Kasuta omal vastutusel. Paus pärast HTTP 429 / robotikontrolli jääb sisse, et blokeeringut rohkem ei koormataks."
+    },
+    "backup": {
+      "label": "Varukoopiafail",
+      "help": "Üks fail andmebaasi, seadete (ilma paroolide ja tokeniteta), allalaadimisarhiivi ja metaandmetega – nt uude arvutisse kolimiseks.",
+      "create": "Loo varukoopia",
+      "creating": "Salvestan …",
+      "restore": "Taasta …",
+      "restoring": "Taastan …",
+      "open": "Varukoopiate kaust",
+      "open_title": "Ava varukoopiatega kaust",
+      "note": "Enne taastamist salvestatakse praegune seis varukoopiana. Muusikafailid ei kuulu varukoopiasse.",
+      "too_new": "See varukoopia on uuemast HCLoaderist – uuenda esmalt."
+    },
+    "care": {
+      "label": "Kogu",
+      "help": "Impordi juba olemasolevad miksid või kontrolli kogu puuduvate failide ja katkiste siltide suhtes.",
+      "import": "Impordi kogu …",
+      "check": "Kontrolli kogu …"
+    },
+    "diag": {
+      "label": "Diagnostikapakett",
+      "help": "ZIP logide, versioonide ja seadetega veateate jaoks.",
+      "create": "Loo diagnostikapakett",
+      "creating": "Kogun …",
+      "note": "Paroolid, tokenid ja küpsised eemaldatakse; sinu kasutajanimi teedes asendatakse. Ei muusikat ega andmebaasi."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "title": "Lülitada „Ilma arvestamata“ peale?",
       "text": "HCLoader saadab siis oma päringud YouTube'i ilma igasuguse pausi ja tunnipiiranguta.",
       "ok": "Kasuta omal vastutusel"
+    },
+    "restore": {
+      "title": "Taasta varukoopia",
+      "text": "See asendab praeguse kogu, seaded ja arhiivi varukoopiaga.",
+      "file": "Fail",
+      "created": "Loodud",
+      "version": "HCLoader",
+      "library": "Sisu",
+      "counts": {
+        "one": "{n} sett · {sources} allikat · {playlists} esitusloendit",
+        "other": "{n} setti · {sources} allikat · {playlists} esitusloendit"
+      },
+      "migrate": "Varukoopia on vanem (andmebaasi versioon {from}) ja see uuendatakse versioonile {to}.",
+      "stripped": "Paroole varukoopiasse ei salvestatud – praegused jäävad alles.",
+      "warn": "Praegune seis salvestatakse esmalt varukoopiana. Seejärel laaditakse rakendus uuesti.",
+      "ok": "Taasta"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "analysis_done": "Valjus analüüsitud: {n} faili ({failed} ebaõnnestus)",
     "analysis_cancelled": "Analüüs katkestati pärast {n} faili",
     "fp_done": "Kogu võrreldud: faile {n}, tõenäolisi uuesti üleslaadimisi {found}",
-    "fp_cancelled": "Võrdlemine katkestatud, töödeldud faile: {n}"
+    "fp_cancelled": "Võrdlemine katkestatud, töödeldud faile: {n}",
+    "backup_file_done": "Varukoopia salvestatud: {path}",
+    "restored": "Varukoopia taastatud",
+    "restored_reload": "Varukoopia taastatud – laadin uuesti …",
+    "diag_done": "Diagnostikapakett salvestatud: {path}"
   },
   "upd": {
     "available": "Saadaval on versioon {v}",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "title": "Ühendus taustaprogrammiga ebaõnnestus",
     "text": "Liides ei saanud vastust HCLoaderi Pythoni osast. Mitteehtsaid andmeid ei kuvata ega salvestata.",
     "waiting": "Ootan endiselt taustaprogrammi …",
-    "reload": "Laadi uuesti"
+    "reload": "Laadi uuesti",
+    "diag": "Diagnostikapakett",
+    "diag_hint": "Ilma taustaprogrammita pole võimalik. Käivita HCLoader võtmega --diagnostics või lisa failid kaustast „logs” asukohas %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Kõik sarjad",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "tracklists": "Lugude loendite lugemine",
       "analysis": "Valjuse analüüs",
       "fingerprints": "Sõrmejäljed"
+    }
+  },
+  "care": {
+    "nav": "Import ja kontroll",
+    "open_title": "Impordi olemasolev kogu, kontrolli ja paranda kogu",
+    "title": "Import ja kontroll",
+    "sub": "Võrguta – sinu failid jäävad oma kohale",
+    "back": "Tagasi kogusse",
+    "tab_import": "Import",
+    "tab_check": "Kontrolli kogu",
+    "import_h": "Impordi olemasolev kogu",
+    "import_lead": "HCLoader loeb kausta juba olemasolevate miksidega, seob need sinu koguga ja jätab need meelde, et neid kunagi uuesti alla ei laaditaks.",
+    "folder": "Kaust",
+    "folder_ph": "nt D:\\Muusika\\Vanad miksid",
+    "opt_fp": "Võrdle ilma id-ta faile heli järgi",
+    "opt_fp_help": "Leiab sama seti teise nime all. Aeglasem: mõni sekund faili kohta.",
+    "opt_fp_off": "Vajab ffmpegi – pole saadaval, faile võrreldakse ainult siltide ja nimede järgi.",
+    "opt_move": "Teisalda failid muusikakausta",
+    "opt_move_help": "Väljas: failid jäävad oma kohale ja need ainult seotakse. Sees: teisaldatakse ja nimetatakse ümber nagu allalaadimised.",
+    "scan": "Loe kaust",
+    "safe_note": "Midagi ei liigu üle võrgu. Faile ei muudeta.",
+    "resume_text": "Kausta {path} lugemine peatati pärast {n} faili {total}-st.",
+    "resume": "Jätka",
+    "discard": "Loobu",
+    "pause": "Peata",
+    "listing": "Otsin helifaile …",
+    "scanning": "Loen {done} faili {total}-st …",
+    "scan_hint": "Võid igal ajal peatada – lugemine jätkub sealt, kus see pooleli jäi.",
+    "paused": "Lugemine peatatud – jätkub järgmisel korral",
+    "last": "Viimane import {when}: {added} lisatud, {relinked} uuesti seotud",
+    "preview_h": "Eelvaade",
+    "filter": "Näita",
+    "search": "Filtreeri faile …",
+    "select_all": "Vali kõik näidatud",
+    "select_none": "Tühista valik",
+    "truncated": "Näidatakse esimesed {n} faili {total}-st.",
+    "col_include": "Lisa",
+    "col_file": "Fail",
+    "col_cat": "Tulemus",
+    "col_why": "Miks",
+    "col_dur": "Kestus",
+    "col_size": "Suurus",
+    "include": "Lisa {name}",
+    "cat": {
+      "all": "Kõik",
+      "new": "Uus",
+      "match": "Vastab kogule",
+      "duplicate": "Duplikaat",
+      "unknown": "Tundmatu"
+    },
+    "conf": {
+      "strong": "kindel",
+      "medium": "tõenäoline"
+    },
+    "via": {
+      "tag": "Leitud siltides oleva id järgi",
+      "filename": "Leitud failinimes oleva id järgi",
+      "url": "Leitud kommentaaris oleva lingi järgi",
+      "title": "Leitud pealkirja, artisti ja kestuse järgi",
+      "fingerprint": "Leitud helisõrmejälje järgi",
+      "none": "Vastet pole"
+    },
+    "reason": {
+      "new": "Pole veel kogus – lisatakse",
+      "in_queue": "Ootab allalaadimisjärjekorras – lisatakse selle asemel",
+      "was_removed": "Eemaldasid selle seti varem – lisada uuesti?",
+      "downloading": "Laaditakse praegu alla",
+      "same_file": "Juba kogus: {title}",
+      "in_library": "Juba kogus koos failiga: {title}",
+      "file_missing": "Kogu fail puudub – seo see: {title}",
+      "same_id_in_folder": "Sama sett mis {path}",
+      "same_audio_in_folder": "Sama heli mis {path}",
+      "no_id": "Id-d ega vastet pole – ei saa lisada",
+      "unreadable": "Pole loetav helifail"
+    },
+    "empty_h": "Siin pole midagi",
+    "empty_filter": "Ükski fail ei vasta filtrile.",
+    "empty_text": "Selles kaustas ei leitud helifaile.",
+    "chosen": {
+      "one": "{n} fail valitud",
+      "other": "{n} faili valitud"
+    },
+    "commit": {
+      "one": "Lisa {n} fail",
+      "other": "Lisa {n} faili"
+    },
+    "commit_title": "Lisa kogusse",
+    "commit_text": {
+      "one": "{n} fail lisatakse kogusse ja allalaadimisarhiivi. Faili ei muudeta.",
+      "other": "{n} faili lisatakse kogusse ja allalaadimisarhiivi. Faile ei muudeta."
+    },
+    "commit_text_move": {
+      "one": "{n} fail lisatakse kogusse ja teisaldatakse muusikakausta.",
+      "other": "{n} faili lisatakse kogusse ja teisaldatakse muusikakausta."
+    },
+    "committing": "Lisan {done}/{total} …",
+    "committed": {
+      "one": "{n} sett on nüüd kogus ({failed} ebaõnnestus)",
+      "other": "{n} setti on nüüd kogus ({failed} ebaõnnestus)"
+    },
+    "more": "Näita veel {n}",
+    "check_h": "Kontrolli kogu",
+    "check_lead": "Otsib puuduvaid faile, muusikakaustas olevaid faile, mida kogus pole, katkiseid silte ja lünki allalaadimisarhiivis.",
+    "opt_tags": "Kontrolli ka silte (loeb iga faili)",
+    "check": "Kontrolli kogu",
+    "check_again": "Kontrolli uuesti",
+    "check_safe": "Võrguta. Ühtegi faili ei kustutata kunagi.",
+    "checked": "Kontrollitud {when}",
+    "check_files": "Vaatan muusikakausta läbi …",
+    "check_progress": "Kontrollin {done} kirjet {total}-st …",
+    "repairing": "Parandan {done}/{total} …",
+    "found": {
+      "one": "{n} asi vaadata",
+      "other": "{n} asja vaadata"
+    },
+    "all_good": "Kõik on korras.",
+    "root_down": "Muusikakaust {path} pole kättesaadav – seal olevaid faile ei kontrollitud.",
+    "fix_safe": {
+      "one": "Paranda {n} ohutu",
+      "other": "Paranda kõik {n} ohutut"
+    },
+    "fix_safe_title": "Paranda ohutud",
+    "fix_safe_text": {
+      "one": "Tehakse {n} parandus: leitud faili sidumine, uuesti sildistamine või arhiivirea lisamine. Midagi ei kustutata.",
+      "other": "Tehakse {n} parandust: leitud failide sidumine, uuesti sildistamine ja arhiviridade lisamine. Midagi ei kustutata."
+    },
+    "repaired": {
+      "one": "{n} probleem parandatud ({failed} ebaõnnestus)",
+      "other": "{n} probleemi parandatud ({failed} ebaõnnestus)"
+    },
+    "import_all": {
+      "one": "Impordi {n} fail …",
+      "other": "Impordi {n} faili …"
+    },
+    "capped": "Näidatakse {n}/{total}.",
+    "found_at": "Leitud: {path}",
+    "archive_status": "Arhiivis, kuid kirje olek on „{status}” – see jäetaks vahele kui juba alla laaditud",
+    "archive_no_row": "Arhiivis, kuid mitte andmebaasis",
+    "kind": {
+      "missing": "Puuduvad failid",
+      "orphans": "Kogust väljas olevad failid",
+      "tags": "Siltide probleemid",
+      "archive_only": "Arhiiviread ilma kirjeta",
+      "archive_missing": "Kirjed ilma arhiivireata"
+    },
+    "kind_help": {
+      "missing": "Kirje viitab failile, mida enam pole",
+      "orphans": "Heli muusikakaustas, mida ükski kirje ei tunne",
+      "tags": "Sildid loetamatud või ilma pealkirja/id-ta",
+      "archive_only": "Neid ei laaditaks kunagi alla",
+      "archive_missing": "Neid võidakse uuesti alla laadida"
+    },
+    "problem": {
+      "unreadable": "loetamatu",
+      "no_tags": "silte pole",
+      "no_title": "pealkiri puudub",
+      "no_id": "id-silt puudub",
+      "wrong_id": "siltides teine id"
+    },
+    "act": {
+      "relink": "Seo leitud fail",
+      "forget": "Eemalda kirje",
+      "retag": "Sildista uuesti",
+      "archive_add": "Lisa arhiivirida",
+      "archive_remove": "Eemalda arhiivirida",
+      "import": "Impordi …"
+    },
+    "confirm": {
+      "forget_title": "Eemaldada kirje?",
+      "forget": "Kirje lahkub kogust (ühtegi faili ei kustutata). See jääb arhiivi, seega seda uuesti alla ei laadita.",
+      "archive_remove_title": "Eemaldada arhiivirida?",
+      "archive_remove": "Ilma reata võidakse sett uuesti alla laadida."
     }
   }
 });

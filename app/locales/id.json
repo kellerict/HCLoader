@@ -101,7 +101,9 @@
     "run_watchlist": "periksa daftar pantau (dengan --headless)",
     "smoke": "jalankan tepat satu unduhan (hanya QA)",
     "open": "buka tampilan, mis. inbox (juga hcloader://inbox dari notifikasi)",
-    "open_alone": "--open tidak dapat digabung dengan --smoke, --headless, atau --run-watchlist."
+    "open_alone": "--open tidak dapat digabung dengan --smoke, --headless, atau --run-watchlist.",
+    "diagnostics": "tulis paket diagnostik (ZIP untuk laporan bug) dan tampilkan",
+    "diagnostics_done": "Paket diagnostik: {path}"
   },
   "collector": {
     "artist_required": "DJ / artis wajib diisi",
@@ -238,7 +240,10 @@
     "task_check": "Pemeriksaan tugas",
     "tracklists": "Baca tracklist",
     "update": "Pembaruan",
-    "update_check": "Pemeriksaan pembaruan"
+    "update_check": "Pemeriksaan pembaruan",
+    "restore": "Pemulihan",
+    "diagnostics": "Paket diagnostik",
+    "check_repair": "Perbaikan pustaka"
   },
   "library": {
     "copy_not_removed": "Salinan di tujuan tidak dihapus: {path}",
@@ -280,7 +285,8 @@
     "update_recovering": "Pembaruan aplikasi terputus. Versi sebelumnya sedang dipulihkan – HCLoader dimulai ulang sendiri setelahnya.",
     "update_running": "HCLoader sedang diperbarui – harap tunggu sebentar. Aplikasi dimulai ulang sendiri setelahnya.",
     "update_start_failed": "Pembaruan aplikasi tidak dapat dimulai",
-    "webview2_missing": "HCLoader memerlukan Microsoft Edge WebView2 Runtime untuk menampilkan jendelanya, tetapi runtime ini belum terpasang di PC ini.\n\nPasang (gratis, dari Microsoft) lalu jalankan HCLoader lagi:\n{url}"
+    "webview2_missing": "HCLoader memerlukan Microsoft Edge WebView2 Runtime untuk menampilkan jendelanya, tetapi runtime ini belum terpasang di PC ini.\n\nPasang (gratis, dari Microsoft) lalu jalankan HCLoader lagi:\n{url}",
+    "diagnostics_saved": "\n\nPaket diagnostik untuk laporan bug telah disimpan:\n{path}"
   },
   "maint": {
     "backup_deleted": "Cadangan lama dihapus: {path}",
@@ -681,7 +687,8 @@
     "pass_started": "Membuat sidik jari pustaka (offline, satu file setiap kali) …",
     "pass_done": "Sidik jari pustaka selesai: {n} file, {found} kemungkinan unggahan ulang, {failed} gagal",
     "pass_cancelled": "Sidik jari dibatalkan: {n} file, {found} kemungkinan unggahan ulang, {failed} gagal",
-    "pass_failed": "Sidik jari pustaka gagal: {error}"
+    "pass_failed": "Sidik jari pustaka gagal: {error}",
+    "original_present": "File asli masih ada – tidak ada yang perlu diganti"
   },
   "catchup": {
     "step": "Memproses item lama pustaka: {step}",
@@ -691,5 +698,57 @@
       "analysis": "kenyaringan dan bentuk gelombang",
       "fingerprints": "sidik jari"
     }
+  },
+  "import": {
+    "busy": "Impor atau pemeriksaan pustaka sedang berjalan",
+    "committed": "Impor: {added} ditambahkan, {relinked} ditautkan ulang, {moved} dipindahkan",
+    "cue_not_moved": "File CUE tidak dipindahkan: {path}",
+    "downloading": "Set ini sedang diunduh sekarang",
+    "failed": "Impor gagal: {error}",
+    "file_failed": "Impor: {path} tidak ditambahkan: {error}",
+    "file_gone": "File sudah tidak ada",
+    "folder_missing": "Folder tidak ditemukan: {path}",
+    "no_scan": "Tidak ada yang dibaca",
+    "nothing_chosen": "Tidak ada file dipilih",
+    "scan_cancelled": "Impor: pembacaan dijeda setelah {n} file – lanjut lain kali",
+    "scan_done": "Impor: {n} file dibaca ({skipped} tidak berubah sejak terakhir)",
+    "started": "Impor: membaca {path}",
+    "too_many": "Impor: lebih dari {n} file – hanya {n} pertama yang dibaca"
+  },
+  "check": {
+    "archive_needed": "Entri ini ada di pustaka – baris arsipnya tetap",
+    "archive_not_changed": "Baris arsip tidak ditemukan",
+    "busy": "Pemeriksaan pustaka sedang berjalan",
+    "done": "Pemeriksaan pustaka: {missing} hilang, {orphans} di luar pustaka, {tags} masalah tag, {archive} ketidakcocokan arsip",
+    "failed": "Pemeriksaan pustaka gagal: {error}",
+    "file_present": "File masih ada – tidak ada yang perlu dilupakan",
+    "no_report": "Jalankan pemeriksaan dulu",
+    "not_same_id": "File membawa id lain",
+    "nothing_to_do": "Tidak ada yang perlu diperbaiki",
+    "repair_failed_log": "Perbaikan pustaka: {id} gagal: {error}",
+    "repaired": "Perbaikan pustaka: {done} diperbaiki, {failed} gagal",
+    "retag_failed": "Penulisan ulang tag gagal",
+    "unknown_action": "Aksi tidak dikenal: {action}"
+  },
+  "backup": {
+    "busy_queue": "Unduhan sedang berjalan – jeda unduhan dulu",
+    "config_unreadable": "Pengaturan di cadangan tidak dapat dibaca",
+    "created": "Cadangan disimpan: {path}",
+    "db_damaged": "Database di cadangan rusak",
+    "failed": "Pencadangan gagal: {error}",
+    "file_type": "Cadangan HCLoader",
+    "format_too_new": "Cadangan ini dibuat oleh HCLoader yang lebih baru – perbarui dulu",
+    "invalid": "Ini bukan file cadangan HCLoader",
+    "migrate_failed": "Database di cadangan tidak dapat diperbarui: {error}",
+    "not_found": "File tidak ditemukan: {path}",
+    "restore_failed": "Pemulihan gagal: {error}",
+    "restored": "Cadangan {name} dipulihkan; keadaan sebelumnya disimpan sebagai {safety}",
+    "safety_failed": "Pencadangan keadaan saat ini gagal – tidak ada yang dipulihkan: {error}",
+    "sidecar_failed": "File metadata {path} tidak dipulihkan: {error}",
+    "unreadable": "File cadangan tidak dapat dibaca: {path}"
+  },
+  "diag": {
+    "created": "Paket diagnostik disimpan: {path}",
+    "failed": "Paket diagnostik gagal: {error}"
   }
 }

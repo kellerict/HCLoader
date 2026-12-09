@@ -818,7 +818,10 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "ms_paths": "Chemins & moment",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Empreinte",
-      "pace": "Rythme YouTube"
+      "pace": "Rythme YouTube",
+      "backup": "Sauvegarde et restauration",
+      "care": "Importer et vérifier",
+      "diagnostics": "Diagnostic"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "update_repo": {
         "label": "Source des mises à jour (GitHub)",
         "help": "Dépôt au format « propriétaire/dépôt ». À modifier uniquement pour des forks."
+      },
+      "import_fingerprint": {
+        "label": "Import : comparer par l’audio",
+        "help": "Les fichiers sans id sont comparés par leur empreinte audio (nécessite ffmpeg)."
+      },
+      "import_move": {
+        "label": "Import : déplacer dans le dossier musique",
+        "help": "Valeur par défaut pour les nouveaux imports. Désactivé : les fichiers restent où ils sont."
+      },
+      "backup_folder": {
+        "label": "Dossier des sauvegardes",
+        "help": "Où les sauvegardes sont enregistrées. Vide : « backups » dans le dossier de données.",
+        "ph": "vide = dossier de données\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "desc_more": "Jusqu’à 100 résultats par recherche, durée/date exactes pour les résultats qui n’en ont pas, au plus 1 s entre les requêtes, 10–30 s entre les téléchargements, au moins 60 recherches par heure. Remplace les valeurs plus strictes ci-dessous.",
       "desc_unlimited": "Aucune pause entre les requêtes ou les téléchargements, aucune limite horaire de recherche, aucune limite de débit, jusqu’à 200 résultats par recherche. Les limites de téléchargement par passage et par jour restent.",
       "warn": "<b>YouTube peut à juste titre bloquer votre adresse IP – temporairement ou plus longtemps.</b> À vos risques et périls. Le blocage temporaire après HTTP 429 / contrôle anti-bot reste actif, pour ne pas insister sur un blocage."
+    },
+    "backup": {
+      "label": "Fichier de sauvegarde",
+      "help": "Un seul fichier avec base de données, réglages (sans mots de passe ni jetons), archive de téléchargement et métadonnées – p. ex. pour passer à un nouveau PC.",
+      "create": "Créer une sauvegarde",
+      "creating": "Enregistrement …",
+      "restore": "Restaurer …",
+      "restoring": "Restauration …",
+      "open": "Dossier des sauvegardes",
+      "open_title": "Ouvrir le dossier contenant les sauvegardes",
+      "note": "Avant la restauration, l’état actuel est enregistré comme sauvegarde. Les fichiers musicaux ne font pas partie d’une sauvegarde.",
+      "too_new": "Cette sauvegarde provient d’un HCLoader plus récent – veuillez d’abord mettre à jour."
+    },
+    "care": {
+      "label": "Collection",
+      "help": "Importez les mixes que vous avez déjà ou vérifiez la bibliothèque : fichiers manquants, tags abîmés.",
+      "import": "Importer une collection …",
+      "check": "Vérifier la bibliothèque …"
+    },
+    "diag": {
+      "label": "Paquet de diagnostic",
+      "help": "Un ZIP avec journaux, versions et réglages pour un rapport de bug.",
+      "create": "Créer un paquet de diagnostic",
+      "creating": "Collecte …",
+      "note": "Mots de passe, jetons et cookies sont retirés ; votre nom d’utilisateur dans les chemins est remplacé. Ni musique ni base de données."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "title": "Passer à « Sans ménagement » ?",
       "text": "HCLoader enverra alors ses requêtes à YouTube sans aucune pause et sans limite horaire.",
       "ok": "Utiliser à mes risques"
+    },
+    "restore": {
+      "title": "Restaurer une sauvegarde",
+      "text": "La bibliothèque, les réglages et l’archive actuels sont remplacés par ceux de la sauvegarde.",
+      "file": "Fichier",
+      "created": "Créée",
+      "version": "HCLoader",
+      "library": "Contenu",
+      "counts": {
+        "one": "{n} set · {sources} sources · {playlists} playlists",
+        "other": "{n} sets · {sources} sources · {playlists} playlists"
+      },
+      "migrate": "La sauvegarde est plus ancienne (base de données version {from}) et sera mise à jour vers la version {to}.",
+      "stripped": "Les mots de passe n’ont pas été enregistrés dans la sauvegarde – les actuels sont conservés.",
+      "warn": "L’état actuel est d’abord enregistré comme sauvegarde. L’application se recharge ensuite.",
+      "ok": "Restaurer"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     "analysis_done": "Volume analysé : {n} fichiers ({failed} en échec)",
     "analysis_cancelled": "Analyse annulée après {n} fichiers",
     "fp_done": "Bibliothèque comparée : {n} fichiers, {found} re-uploads probables",
-    "fp_cancelled": "Comparaison annulée après {n} fichiers"
+    "fp_cancelled": "Comparaison annulée après {n} fichiers",
+    "backup_file_done": "Sauvegarde enregistrée : {path}",
+    "restored": "Sauvegarde restaurée",
+    "restored_reload": "Sauvegarde restaurée – rechargement …",
+    "diag_done": "Paquet de diagnostic enregistré : {path}"
   },
   "upd": {
     "available": "Version {v} disponible",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     "title": "Échec de la connexion au backend",
     "text": "L’interface n’a reçu aucune réponse de la partie Python de HCLoader. Rien d’irréel n’est affiché ni enregistré.",
     "waiting": "Toujours en attente du backend …",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "diag": "Paquet de diagnostic",
+    "diag_hint": "Impossible sans le backend. Lancez HCLoader avec --diagnostics ou joignez les fichiers du dossier « logs » dans %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Toutes les séries",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "tracklists": "Lecture des tracklists",
       "analysis": "Analyse du volume",
       "fingerprints": "Empreintes"
+    }
+  },
+  "care": {
+    "nav": "Importer et vérifier",
+    "open_title": "Importer une collection existante, vérifier et réparer la bibliothèque",
+    "title": "Importer et vérifier",
+    "sub": "Hors ligne – vos fichiers restent où ils sont",
+    "back": "Retour à la bibliothèque",
+    "tab_import": "Importer",
+    "tab_check": "Vérifier la bibliothèque",
+    "import_h": "Importer une collection existante",
+    "import_lead": "HCLoader lit un dossier de mixes que vous avez déjà, les associe à votre bibliothèque et s’en souvient pour ne jamais les retélécharger.",
+    "folder": "Dossier",
+    "folder_ph": "p. ex. D:\\Musique\\Anciens mixes",
+    "opt_fp": "Comparer par l’audio les fichiers sans id",
+    "opt_fp_help": "Trouve le même set sous un autre nom. Plus lent : quelques secondes par fichier.",
+    "opt_fp_off": "Nécessite ffmpeg – indisponible, les fichiers sont comparés uniquement par tags et noms.",
+    "opt_move": "Déplacer les fichiers dans le dossier musique",
+    "opt_move_help": "Désactivé : les fichiers restent où ils sont et sont seulement liés. Activé : déplacés et renommés comme les téléchargements.",
+    "scan": "Lire le dossier",
+    "safe_note": "Rien ne passe par le réseau. Les fichiers ne sont pas modifiés.",
+    "resume_text": "La lecture de {path} a été mise en pause après {n} fichiers sur {total}.",
+    "resume": "Continuer",
+    "discard": "Abandonner",
+    "pause": "Pause",
+    "listing": "Recherche des fichiers audio …",
+    "scanning": "Lecture de {done} fichiers sur {total} …",
+    "scan_hint": "Vous pouvez mettre en pause à tout moment – la lecture reprend là où elle s’est arrêtée.",
+    "paused": "Lecture en pause – elle reprendra la prochaine fois",
+    "last": "Dernier import {when} : {added} ajoutés, {relinked} reliés",
+    "preview_h": "Aperçu",
+    "filter": "Afficher",
+    "search": "Filtrer les fichiers …",
+    "select_all": "Tout sélectionner (affichés)",
+    "select_none": "Ne rien sélectionner",
+    "truncated": "Affichage des {n} premiers fichiers sur {total}.",
+    "col_include": "Ajouter",
+    "col_file": "Fichier",
+    "col_cat": "Résultat",
+    "col_why": "Pourquoi",
+    "col_dur": "Durée",
+    "col_size": "Taille",
+    "include": "Ajouter {name}",
+    "cat": {
+      "all": "Tous",
+      "new": "Nouveau",
+      "match": "Correspond à la bibliothèque",
+      "duplicate": "Doublon",
+      "unknown": "Inconnu"
+    },
+    "conf": {
+      "strong": "sûr",
+      "medium": "probable"
+    },
+    "via": {
+      "tag": "Trouvé grâce à l’id dans les tags",
+      "filename": "Trouvé grâce à l’id dans le nom du fichier",
+      "url": "Trouvé grâce au lien dans le commentaire",
+      "title": "Trouvé par titre, artiste et durée",
+      "fingerprint": "Trouvé par l’empreinte audio",
+      "none": "Aucune correspondance"
+    },
+    "reason": {
+      "new": "Pas encore dans la bibliothèque – sera ajouté",
+      "in_queue": "En attente dans la file de téléchargement – sera ajouté à la place",
+      "was_removed": "Vous avez retiré ce set auparavant – le rajouter ?",
+      "downloading": "En cours de téléchargement",
+      "same_file": "Déjà dans la bibliothèque : {title}",
+      "in_library": "Déjà dans la bibliothèque avec son fichier : {title}",
+      "file_missing": "Le fichier de la bibliothèque manque – lier celui-ci : {title}",
+      "same_id_in_folder": "Même set que {path}",
+      "same_audio_in_folder": "Même audio que {path}",
+      "no_id": "Pas d’id, pas de correspondance – ne peut pas être ajouté",
+      "unreadable": "Pas un fichier audio lisible"
+    },
+    "empty_h": "Rien ici",
+    "empty_filter": "Aucun fichier ne correspond à ce filtre.",
+    "empty_text": "Aucun fichier audio trouvé dans ce dossier.",
+    "chosen": {
+      "one": "{n} fichier choisi",
+      "other": "{n} fichiers choisis"
+    },
+    "commit": {
+      "one": "Ajouter {n} fichier",
+      "other": "Ajouter {n} fichiers"
+    },
+    "commit_title": "Ajouter à la bibliothèque",
+    "commit_text": {
+      "one": "{n} fichier est ajouté à la bibliothèque et à l’archive de téléchargement. Le fichier n’est pas modifié.",
+      "other": "{n} fichiers sont ajoutés à la bibliothèque et à l’archive de téléchargement. Les fichiers ne sont pas modifiés."
+    },
+    "commit_text_move": {
+      "one": "{n} fichier est ajouté à la bibliothèque et déplacé dans le dossier musique.",
+      "other": "{n} fichiers sont ajoutés à la bibliothèque et déplacés dans le dossier musique."
+    },
+    "committing": "Ajout de {done} sur {total} …",
+    "committed": {
+      "one": "{n} set est maintenant dans la bibliothèque ({failed} échecs)",
+      "other": "{n} sets sont maintenant dans la bibliothèque ({failed} échecs)"
+    },
+    "more": "Afficher {n} de plus",
+    "check_h": "Vérifier la bibliothèque",
+    "check_lead": "Cherche les fichiers manquants, les fichiers du dossier musique absents de la bibliothèque, les tags abîmés et les trous dans l’archive de téléchargement.",
+    "opt_tags": "Vérifier aussi les tags (lit chaque fichier)",
+    "check": "Vérifier la bibliothèque",
+    "check_again": "Vérifier à nouveau",
+    "check_safe": "Hors ligne. Aucun fichier n’est jamais supprimé.",
+    "checked": "Vérifié {when}",
+    "check_files": "Parcours du dossier musique …",
+    "check_progress": "Vérification de {done} entrées sur {total} …",
+    "repairing": "Réparation {done} sur {total} …",
+    "found": {
+      "one": "{n} point à examiner",
+      "other": "{n} points à examiner"
+    },
+    "all_good": "Tout est en ordre.",
+    "root_down": "Le dossier musique {path} est inaccessible – ses fichiers n’ont pas été vérifiés.",
+    "fix_safe": {
+      "one": "Réparer {n} cas sûr",
+      "other": "Réparer les {n} cas sûrs"
+    },
+    "fix_safe_title": "Réparer les cas sûrs",
+    "fix_safe_text": {
+      "one": "{n} réparation est lancée : lier un fichier trouvé, réécrire les tags ou ajouter une ligne d’archive. Rien n’est supprimé.",
+      "other": "{n} réparations sont lancées : lier les fichiers trouvés, réécrire les tags et ajouter des lignes d’archive. Rien n’est supprimé."
+    },
+    "repaired": {
+      "one": "{n} problème réglé ({failed} échecs)",
+      "other": "{n} problèmes réglés ({failed} échecs)"
+    },
+    "import_all": {
+      "one": "Importer {n} fichier …",
+      "other": "Importer {n} fichiers …"
+    },
+    "capped": "Affichage de {n} sur {total}.",
+    "found_at": "Trouvé ici : {path}",
+    "archive_status": "Dans l’archive, mais l’entrée est « {status} » – elle serait ignorée comme déjà téléchargée",
+    "archive_no_row": "Dans l’archive, mais pas dans la base de données",
+    "kind": {
+      "missing": "Fichiers manquants",
+      "orphans": "Fichiers hors bibliothèque",
+      "tags": "Problèmes de tags",
+      "archive_only": "Lignes d’archive sans entrée",
+      "archive_missing": "Entrées sans ligne d’archive"
+    },
+    "kind_help": {
+      "missing": "L’entrée pointe vers un fichier disparu",
+      "orphans": "Audio du dossier musique qu’aucune entrée ne connaît",
+      "tags": "Tags illisibles ou sans titre/id",
+      "archive_only": "Ceux-ci ne seraient jamais téléchargés",
+      "archive_missing": "Ceux-ci pourraient être retéléchargés"
+    },
+    "problem": {
+      "unreadable": "illisible",
+      "no_tags": "aucun tag",
+      "no_title": "aucun titre",
+      "no_id": "tag id manquant",
+      "wrong_id": "autre id dans les tags"
+    },
+    "act": {
+      "relink": "Lier le fichier trouvé",
+      "forget": "Retirer l’entrée",
+      "retag": "Réécrire les tags",
+      "archive_add": "Ajouter la ligne d’archive",
+      "archive_remove": "Retirer la ligne d’archive",
+      "import": "Importer …"
+    },
+    "confirm": {
+      "forget_title": "Retirer l’entrée ?",
+      "forget": "L’entrée quitte la bibliothèque (aucun fichier n’est supprimé). Elle reste dans l’archive et ne sera donc pas retéléchargée.",
+      "archive_remove_title": "Retirer la ligne d’archive ?",
+      "archive_remove": "Sans cette ligne, le set peut être retéléchargé."
     }
   }
 });

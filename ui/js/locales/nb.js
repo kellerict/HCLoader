@@ -818,7 +818,10 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "ms_paths": "Stier og tidspunkt",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Fingeravtrykk",
-      "pace": "YouTube-tempo"
+      "pace": "YouTube-tempo",
+      "backup": "Sikkerhetskopi og gjenoppretting",
+      "care": "Importer og kontroller",
+      "diagnostics": "Diagnostikk"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "update_repo": {
         "label": "Oppdateringskilde (GitHub)",
         "help": "Repo i formatet «eier/repo». Endres bare for forker."
+      },
+      "import_fingerprint": {
+        "label": "Import: sammenlign via lyd",
+        "help": "Filer uten id sammenlignes via lydfingeravtrykket (krever ffmpeg)."
+      },
+      "import_move": {
+        "label": "Import: flytt til musikkmappen",
+        "help": "Standard for nye importer. Av: filene blir der de er."
+      },
+      "backup_folder": {
+        "label": "Mappe for sikkerhetskopier",
+        "help": "Hvor sikkerhetskopiene lagres. Tomt: «backups» i datamappen.",
+        "ph": "tomt = datamappe\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "desc_more": "Opptil 100 treff per søk, nøyaktig lengde/dato for treff uten, høyst 1 s mellom forespørsler, 10–30 s mellom nedlastinger, minst 60 søk per time. Overstyrer strengere verdier nedenfor.",
       "desc_unlimited": "Ingen pauser mellom forespørsler eller nedlastinger, ingen timegrense for søk, ingen hastighetsgrense, opptil 200 treff per søk. Nedlastingsgrensene per kjøring og dag blir værende.",
       "warn": "<b>YouTube kan med rette blokkere IP-adressen din – midlertidig eller lenger.</b> Bruk på egen risiko. Backoff etter HTTP 429 / botsjekk er fortsatt aktiv, så en blokkering ikke belastes ytterligere."
+    },
+    "backup": {
+      "label": "Sikkerhetskopi",
+      "help": "Én fil med database, innstillinger (uten passord og tokens), nedlastingsarkiv og metadata – f.eks. for å flytte til en ny PC.",
+      "create": "Lag sikkerhetskopi",
+      "creating": "Lagrer …",
+      "restore": "Gjenopprett …",
+      "restoring": "Gjenoppretter …",
+      "open": "Mappe for sikkerhetskopier",
+      "open_title": "Åpne mappen med sikkerhetskopiene",
+      "note": "Ved gjenoppretting lagres nåværende tilstand først som sikkerhetskopi. Musikkfiler er ikke med i en sikkerhetskopi.",
+      "too_new": "Denne sikkerhetskopien kommer fra en nyere HCLoader – oppdater først."
+    },
+    "care": {
+      "label": "Samling",
+      "help": "Importer mikser du allerede har, eller kontroller biblioteket for manglende filer og ødelagte tagger.",
+      "import": "Importer samling …",
+      "check": "Kontroller biblioteket …"
+    },
+    "diag": {
+      "label": "Diagnosepakke",
+      "help": "En ZIP med logger, versjoner og innstillinger for en feilrapport.",
+      "create": "Lag diagnosepakke",
+      "creating": "Samler inn …",
+      "note": "Passord, tokens og informasjonskapsler fjernes; brukernavnet ditt i stier erstattes. Ingen musikk og ingen database."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "title": "Bytte til «Uten hensyn»?",
       "text": "HCLoader sender da forespørslene til YouTube uten noen pause og uten timegrense.",
       "ok": "Bruk på egen risiko"
+    },
+    "restore": {
+      "title": "Gjenopprett sikkerhetskopi",
+      "text": "Dette erstatter nåværende bibliotek, innstillinger og arkiv med sikkerhetskopien.",
+      "file": "Fil",
+      "created": "Laget",
+      "version": "HCLoader",
+      "library": "Innhold",
+      "counts": {
+        "one": "{n} sett · {sources} kilder · {playlists} spillelister",
+        "other": "{n} sett · {sources} kilder · {playlists} spillelister"
+      },
+      "migrate": "Sikkerhetskopien er eldre (databaseversjon {from}) og oppdateres til versjon {to}.",
+      "stripped": "Passord ble ikke lagret i sikkerhetskopien – de nåværende beholdes.",
+      "warn": "Nåværende tilstand lagres først som sikkerhetskopi. Deretter lastes appen på nytt.",
+      "ok": "Gjenopprett"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "analysis_done": "Lydstyrke analysert: {n} filer ({failed} mislyktes)",
     "analysis_cancelled": "Analysen ble avbrutt etter {n} filer",
     "fp_done": "Biblioteket sammenlignet: {n} filer, {found} trolige omopplastinger",
-    "fp_cancelled": "Sammenligningen avbrutt etter {n} filer"
+    "fp_cancelled": "Sammenligningen avbrutt etter {n} filer",
+    "backup_file_done": "Sikkerhetskopi lagret: {path}",
+    "restored": "Sikkerhetskopi gjenopprettet",
+    "restored_reload": "Sikkerhetskopi gjenopprettet – laster på nytt …",
+    "diag_done": "Diagnosepakke lagret: {path}"
   },
   "upd": {
     "available": "Versjon {v} er tilgjengelig",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "title": "Forbindelsen til backend mislyktes",
     "text": "Grensesnittet fikk ikke svar fra Python-delen av HCLoader. Ingenting som ikke er ekte, vises eller lagres.",
     "waiting": "Venter fortsatt på backend …",
-    "reload": "Last inn på nytt"
+    "reload": "Last inn på nytt",
+    "diag": "Diagnosepakke",
+    "diag_hint": "Ikke mulig uten backend. Start HCLoader med --diagnostics, eller legg ved filene fra mappen «logs» i %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Alle serier",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "tracklists": "Leser sporlister",
       "analysis": "Analyserer lydstyrke",
       "fingerprints": "Fingeravtrykk"
+    }
+  },
+  "care": {
+    "nav": "Importer og kontroller",
+    "open_title": "Importer en eksisterende samling, kontroller og reparer biblioteket",
+    "title": "Importer og kontroller",
+    "sub": "Frakoblet – filene dine blir der de er",
+    "back": "Tilbake til biblioteket",
+    "tab_import": "Importer",
+    "tab_check": "Kontroller biblioteket",
+    "import_h": "Importer en eksisterende samling",
+    "import_lead": "HCLoader leser en mappe med mikser du allerede har, kobler dem til biblioteket ditt og husker dem, så de aldri lastes ned igjen.",
+    "folder": "Mappe",
+    "folder_ph": "f.eks. D:\\Musikk\\Gamle mikser",
+    "opt_fp": "Sammenlign filer uten id via lyden",
+    "opt_fp_help": "Finner samme sett under et annet navn. Tregere: noen sekunder per fil.",
+    "opt_fp_off": "Krever ffmpeg – ikke tilgjengelig, filene sammenlignes bare via tagger og navn.",
+    "opt_move": "Flytt filene til musikkmappen",
+    "opt_move_help": "Av: filene blir der de er og kobles bare. På: flyttes og får nytt navn som nedlastinger.",
+    "scan": "Les mappen",
+    "safe_note": "Ingenting går over nettverket. Filene endres ikke.",
+    "resume_text": "Lesingen av {path} ble satt på pause etter {n} av {total} filer.",
+    "resume": "Fortsett",
+    "discard": "Forkast",
+    "pause": "Pause",
+    "listing": "Ser etter lydfiler …",
+    "scanning": "Leser {done} av {total} filer …",
+    "scan_hint": "Du kan ta pause når som helst – lesingen fortsetter der den stoppet.",
+    "paused": "Lesingen er satt på pause – fortsetter neste gang",
+    "last": "Siste import {when}: {added} lagt til, {relinked} koblet på nytt",
+    "preview_h": "Forhåndsvisning",
+    "filter": "Vis",
+    "search": "Filtrer filer …",
+    "select_all": "Velg alle viste",
+    "select_none": "Velg ingen",
+    "truncated": "Viser de første {n} av {total} filer.",
+    "col_include": "Legg til",
+    "col_file": "Fil",
+    "col_cat": "Resultat",
+    "col_why": "Hvorfor",
+    "col_dur": "Lengde",
+    "col_size": "Størrelse",
+    "include": "Legg til {name}",
+    "cat": {
+      "all": "Alle",
+      "new": "Ny",
+      "match": "Samsvarer med biblioteket",
+      "duplicate": "Duplikat",
+      "unknown": "Ukjent"
+    },
+    "conf": {
+      "strong": "sikker",
+      "medium": "sannsynlig"
+    },
+    "via": {
+      "tag": "Funnet via id i taggene",
+      "filename": "Funnet via id i filnavnet",
+      "url": "Funnet via lenken i kommentaren",
+      "title": "Funnet via tittel, artist og lengde",
+      "fingerprint": "Funnet via lydfingeravtrykket",
+      "none": "Ingen treff"
+    },
+    "reason": {
+      "new": "Ikke i biblioteket ennå – legges til",
+      "in_queue": "Venter i nedlastingskøen – legges til i stedet",
+      "was_removed": "Du fjernet dette settet tidligere – legge til igjen?",
+      "downloading": "Lastes ned akkurat nå",
+      "same_file": "Allerede i biblioteket: {title}",
+      "in_library": "Allerede i biblioteket med filen sin: {title}",
+      "file_missing": "Biblioteksfilen mangler – koble denne: {title}",
+      "same_id_in_folder": "Samme sett som {path}",
+      "same_audio_in_folder": "Samme lyd som {path}",
+      "no_id": "Ingen id, ingen treff – kan ikke legges til",
+      "unreadable": "Ikke en lesbar lydfil"
+    },
+    "empty_h": "Ingenting her",
+    "empty_filter": "Ingen fil passer til filteret.",
+    "empty_text": "Ingen lydfiler ble funnet i denne mappen.",
+    "chosen": {
+      "one": "{n} fil valgt",
+      "other": "{n} filer valgt"
+    },
+    "commit": {
+      "one": "Legg til {n} fil",
+      "other": "Legg til {n} filer"
+    },
+    "commit_title": "Legg til i biblioteket",
+    "commit_text": {
+      "one": "{n} fil legges til i biblioteket og nedlastingsarkivet. Filen endres ikke.",
+      "other": "{n} filer legges til i biblioteket og nedlastingsarkivet. Filene endres ikke."
+    },
+    "commit_text_move": {
+      "one": "{n} fil legges til i biblioteket og flyttes til musikkmappen.",
+      "other": "{n} filer legges til i biblioteket og flyttes til musikkmappen."
+    },
+    "committing": "Legger til {done} av {total} …",
+    "committed": {
+      "one": "{n} sett er nå i biblioteket ({failed} mislyktes)",
+      "other": "{n} sett er nå i biblioteket ({failed} mislyktes)"
+    },
+    "more": "Vis {n} til",
+    "check_h": "Kontroller biblioteket",
+    "check_lead": "Ser etter manglende filer, filer i musikkmappen som ikke er i biblioteket, ødelagte tagger og hull i nedlastingsarkivet.",
+    "opt_tags": "Kontroller også taggene (leser hver fil)",
+    "check": "Kontroller biblioteket",
+    "check_again": "Kontroller igjen",
+    "check_safe": "Frakoblet. Ingen fil slettes noensinne.",
+    "checked": "Kontrollert {when}",
+    "check_files": "Går gjennom musikkmappen …",
+    "check_progress": "Kontrollerer {done} av {total} oppføringer …",
+    "repairing": "Reparerer {done} av {total} …",
+    "found": {
+      "one": "{n} ting å se på",
+      "other": "{n} ting å se på"
+    },
+    "all_good": "Alt er i orden.",
+    "root_down": "Musikkmappen {path} er ikke tilgjengelig – filene der ble ikke kontrollert.",
+    "fix_safe": {
+      "one": "Fiks {n} trygg",
+      "other": "Fiks alle {n} trygge"
+    },
+    "fix_safe_title": "Fiks de trygge",
+    "fix_safe_text": {
+      "one": "{n} reparasjon kjøres: koble en funnet fil, tagge på nytt eller legge til en arkivlinje. Ingenting slettes.",
+      "other": "{n} reparasjoner kjøres: koble funne filer, tagge på nytt og legge til arkivlinjer. Ingenting slettes."
+    },
+    "repaired": {
+      "one": "{n} problem fikset ({failed} mislyktes)",
+      "other": "{n} problemer fikset ({failed} mislyktes)"
+    },
+    "import_all": {
+      "one": "Importer {n} fil …",
+      "other": "Importer {n} filer …"
+    },
+    "capped": "Viser {n} av {total}.",
+    "found_at": "Funnet i {path}",
+    "archive_status": "I arkivet, men oppføringen er «{status}» – den ville blitt hoppet over som allerede nedlastet",
+    "archive_no_row": "I arkivet, men ikke i databasen",
+    "kind": {
+      "missing": "Manglende filer",
+      "orphans": "Filer utenfor biblioteket",
+      "tags": "Taggproblemer",
+      "archive_only": "Arkivlinjer uten oppføring",
+      "archive_missing": "Oppføringer uten arkivlinje"
+    },
+    "kind_help": {
+      "missing": "Oppføringen peker på en fil som er borte",
+      "orphans": "Lyd i musikkmappen som ingen oppføring kjenner",
+      "tags": "Tagger uleselige eller uten tittel/id",
+      "archive_only": "Disse ville aldri blitt lastet ned",
+      "archive_missing": "Disse kan lastes ned igjen"
+    },
+    "problem": {
+      "unreadable": "uleselig",
+      "no_tags": "ingen tagger",
+      "no_title": "ingen tittel",
+      "no_id": "id-tagg mangler",
+      "wrong_id": "annen id i taggene"
+    },
+    "act": {
+      "relink": "Koble funnet fil",
+      "forget": "Fjern oppføringen",
+      "retag": "Tagg på nytt",
+      "archive_add": "Legg til arkivlinje",
+      "archive_remove": "Fjern arkivlinje",
+      "import": "Importer …"
+    },
+    "confirm": {
+      "forget_title": "Fjerne oppføringen?",
+      "forget": "Oppføringen forlater biblioteket (ingen fil slettes). Den blir i arkivet og lastes derfor ikke ned igjen.",
+      "archive_remove_title": "Fjerne arkivlinjen?",
+      "archive_remove": "Uten linjen kan settet lastes ned igjen."
     }
   }
 });

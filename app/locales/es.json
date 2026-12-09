@@ -101,7 +101,9 @@
     "run_watchlist": "revisar la lista de seguimiento (con --headless)",
     "smoke": "ejecutar exactamente una descarga (solo QA)",
     "open": "abrir una vista, p. ej. inbox (también hcloader://inbox desde una notificación)",
-    "open_alone": "--open no se puede combinar con --smoke, --headless o --run-watchlist."
+    "open_alone": "--open no se puede combinar con --smoke, --headless o --run-watchlist.",
+    "diagnostics": "escribir un paquete de diagnóstico (ZIP para informes de error) y mostrarlo",
+    "diagnostics_done": "Paquete de diagnóstico: {path}"
   },
   "collector": {
     "artist_required": "Falta el DJ / artista",
@@ -238,7 +240,10 @@
     "task_check": "Comprobación de tarea",
     "tracklists": "Leer tracklists",
     "update": "Actualización",
-    "update_check": "Búsqueda de actualizaciones"
+    "update_check": "Búsqueda de actualizaciones",
+    "restore": "Restaurar",
+    "diagnostics": "Paquete de diagnóstico",
+    "check_repair": "Reparación de la biblioteca"
   },
   "library": {
     "copy_not_removed": "Copia en el destino no eliminada: {path}",
@@ -280,7 +285,8 @@
     "update_recovering": "Una actualización de la app se interrumpió. Se está restaurando la versión anterior; después HCLoader se reinicia solo.",
     "update_running": "HCLoader se está actualizando ahora mismo: espera un momento. Después la app se reinicia sola.",
     "update_start_failed": "No se pudo iniciar la actualización de la app",
-    "webview2_missing": "HCLoader necesita Microsoft Edge WebView2 Runtime para mostrar su ventana, pero no está instalado en este PC.\n\nInstálalo (gratis, de Microsoft) y vuelve a iniciar HCLoader:\n{url}"
+    "webview2_missing": "HCLoader necesita Microsoft Edge WebView2 Runtime para mostrar su ventana, pero no está instalado en este PC.\n\nInstálalo (gratis, de Microsoft) y vuelve a iniciar HCLoader:\n{url}",
+    "diagnostics_saved": "\n\nSe guardó un paquete de diagnóstico para un informe de error:\n{path}"
   },
   "maint": {
     "backup_deleted": "Copia antigua eliminada: {path}",
@@ -691,7 +697,8 @@
     "pass_started": "Creando huellas de la biblioteca (sin conexión, un archivo a la vez) …",
     "pass_done": "Huellas de la biblioteca listas: {n} archivos, {found} probables resubidas, {failed} con error",
     "pass_cancelled": "Huellas canceladas: {n} archivos, {found} probables resubidas, {failed} con error",
-    "pass_failed": "Fallaron las huellas de la biblioteca: {error}"
+    "pass_failed": "Fallaron las huellas de la biblioteca: {error}",
+    "original_present": "El archivo original sigue ahí – nada que reemplazar"
   },
   "catchup": {
     "step": "Poniendo al día elementos antiguos de la biblioteca: {step}",
@@ -701,5 +708,57 @@
       "analysis": "volumen y formas de onda",
       "fingerprints": "huellas"
     }
+  },
+  "import": {
+    "busy": "Hay una importación o revisión de biblioteca en curso",
+    "committed": "Importación: {added} añadidos, {relinked} revinculados, {moved} movidos",
+    "cue_not_moved": "Archivo CUE no movido: {path}",
+    "downloading": "Este set se está descargando ahora mismo",
+    "failed": "Importación fallida: {error}",
+    "file_failed": "Importación: {path} no añadido: {error}",
+    "file_gone": "El archivo ya no está",
+    "folder_missing": "Carpeta no encontrada: {path}",
+    "no_scan": "Nada que leer",
+    "nothing_chosen": "Ningún archivo elegido",
+    "scan_cancelled": "Importación: lectura pausada tras {n} archivos – continúa la próxima vez",
+    "scan_done": "Importación: {n} archivos leídos ({skipped} sin cambios desde la última vez)",
+    "started": "Importación: leyendo {path}",
+    "too_many": "Importación: más de {n} archivos – solo se leen los primeros {n}"
+  },
+  "check": {
+    "archive_needed": "Esta entrada está en la biblioteca – su línea de archivo se mantiene",
+    "archive_not_changed": "No se encontró la línea de archivo",
+    "busy": "Hay una revisión de biblioteca en curso",
+    "done": "Revisión de biblioteca: {missing} faltan, {orphans} fuera de la biblioteca, {tags} problemas de etiquetas, {archive} discrepancias del archivo",
+    "failed": "Revisión de biblioteca fallida: {error}",
+    "file_present": "El archivo sigue ahí – nada que olvidar",
+    "no_report": "Ejecuta primero la revisión",
+    "not_same_id": "El archivo lleva otro id",
+    "nothing_to_do": "Nada que reparar",
+    "repair_failed_log": "Reparación de biblioteca: {id} falló: {error}",
+    "repaired": "Reparación de biblioteca: {done} reparados, {failed} fallidos",
+    "retag_failed": "Reetiquetado fallido",
+    "unknown_action": "Acción desconocida: {action}"
+  },
+  "backup": {
+    "busy_queue": "Hay una descarga en curso – pausa primero las descargas",
+    "config_unreadable": "Los ajustes de la copia no son legibles",
+    "created": "Copia guardada: {path}",
+    "db_damaged": "La base de datos de la copia está dañada",
+    "failed": "Copia de seguridad fallida: {error}",
+    "file_type": "Copia de seguridad de HCLoader",
+    "format_too_new": "Esta copia la hizo un HCLoader más reciente – actualiza primero",
+    "invalid": "Esto no es un archivo de copia de HCLoader",
+    "migrate_failed": "No se pudo actualizar la base de datos de la copia: {error}",
+    "not_found": "Archivo no encontrado: {path}",
+    "restore_failed": "Restauración fallida: {error}",
+    "restored": "Copia {name} restaurada; el estado anterior se guardó como {safety}",
+    "safety_failed": "Falló la copia del estado actual – no se restauró nada: {error}",
+    "sidecar_failed": "Archivo de metadatos {path} no restaurado: {error}",
+    "unreadable": "Archivo de copia no legible: {path}"
+  },
+  "diag": {
+    "created": "Paquete de diagnóstico guardado: {path}",
+    "failed": "Paquete de diagnóstico fallido: {error}"
   }
 }

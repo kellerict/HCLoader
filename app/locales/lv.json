@@ -103,7 +103,9 @@
     "run_watchlist": "pārbaudīt vērojamos avotus (ar --headless)",
     "smoke": "veikt tieši vienu lejupielādi (tikai QA)",
     "open": "atvērt skatu, piem., inbox (arī hcloader://inbox no paziņojuma)",
-    "open_alone": "--open nevar apvienot ar --smoke, --headless vai --run-watchlist."
+    "open_alone": "--open nevar apvienot ar --smoke, --headless vai --run-watchlist.",
+    "diagnostics": "izveidot diagnostikas paketi (ZIP kļūdu ziņojumiem) un parādīt to",
+    "diagnostics_done": "Diagnostikas pakete: {path}"
   },
   "collector": {
     "artist_required": "Trūkst DJ / izpildītāja",
@@ -240,7 +242,10 @@
     "task_check": "Uzdevuma pārbaude",
     "tracklists": "Nolasīt dziesmu sarakstus",
     "update": "Atjaunināšana",
-    "update_check": "Atjauninājumu pārbaude"
+    "update_check": "Atjauninājumu pārbaude",
+    "restore": "Atjaunošana",
+    "diagnostics": "Diagnostikas pakete",
+    "check_repair": "Bibliotēkas labošana"
   },
   "library": {
     "copy_not_removed": "Kopija mērķa vietā nav noņemta: {path}",
@@ -282,7 +287,8 @@
     "update_recovering": "Lietotnes atjaunināšana tika pārtraukta. Tiek atjaunota iepriekšējā versija – pēc tam HCLoader restartēsies pats.",
     "update_running": "HCLoader šobrīd tiek atjaunināts – lūdzu, uzgaidiet. Pēc tam lietotne restartēsies pati.",
     "update_start_failed": "Lietotnes atjaunināšanu nevarēja sākt",
-    "webview2_missing": "HCLoader loga attēlošanai nepieciešams Microsoft Edge WebView2 Runtime, bet tas šajā datorā nav instalēts.\n\nInstalējiet to (bez maksas, no Microsoft) un palaidiet HCLoader vēlreiz:\n{url}"
+    "webview2_missing": "HCLoader loga attēlošanai nepieciešams Microsoft Edge WebView2 Runtime, bet tas šajā datorā nav instalēts.\n\nInstalējiet to (bez maksas, no Microsoft) un palaidiet HCLoader vēlreiz:\n{url}",
+    "diagnostics_saved": "\n\nKļūdas ziņojumam tika saglabāta diagnostikas pakete:\n{path}"
   },
   "maint": {
     "backup_deleted": "Vecais dublējums izdzēsts: {path}",
@@ -703,7 +709,8 @@
     "pass_started": "Tiek veidoti bibliotēkas pirkstu nospiedumi (bezsaistē, pa vienam failam) …",
     "pass_done": "Bibliotēka pārbaudīta: {n} faili, {found} iespējamas atkārtotas augšupielādes, {failed} neizdevās",
     "pass_cancelled": "Atcelts: {n} faili, {found} iespējamas atkārtotas augšupielādes, {failed} neizdevās",
-    "pass_failed": "Bibliotēkas pirkstu nospiedumi neizdevās: {error}"
+    "pass_failed": "Bibliotēkas pirkstu nospiedumi neizdevās: {error}",
+    "original_present": "Oriģinālais fails joprojām ir vietā – nav ko aizstāt"
   },
   "catchup": {
     "step": "Tiek apstrādāti vecākie bibliotēkas ieraksti: {step}",
@@ -713,5 +720,57 @@
       "analysis": "skaļums un viļņu formas",
       "fingerprints": "pirkstu nospiedumi"
     }
+  },
+  "import": {
+    "busy": "Notiek imports vai bibliotēkas pārbaude",
+    "committed": "Imports: pievienoti {added}, atkārtoti sasaistīti {relinked}, pārvietoti {moved}",
+    "cue_not_moved": "CUE fails netika pārvietots: {path}",
+    "downloading": "Šis sets pašlaik tiek lejupielādēts",
+    "failed": "Imports neizdevās: {error}",
+    "file_failed": "Imports: {path} netika pievienots: {error}",
+    "file_gone": "Faila vairs nav",
+    "folder_missing": "Mape nav atrasta: {path}",
+    "no_scan": "Nav ko nolasīt",
+    "nothing_chosen": "Nav izvēlēts neviens fails",
+    "scan_cancelled": "Imports: nolasīšana apturēta pēc {n} failiem – turpināsies nākamreiz",
+    "scan_done": "Imports: nolasīti faili: {n} (kopš pagājušās reizes nemainīti: {skipped})",
+    "started": "Imports: nolasa {path}",
+    "too_many": "Imports: vairāk nekā {n} faili – tiek nolasīti tikai pirmie {n}"
+  },
+  "check": {
+    "archive_needed": "Šis ieraksts ir bibliotēkā – tā arhīva rinda paliek",
+    "archive_not_changed": "Arhīva rinda netika atrasta",
+    "busy": "Notiek bibliotēkas pārbaude",
+    "done": "Bibliotēkas pārbaude: trūkst {missing}, ārpus bibliotēkas {orphans}, tagu problēmas {tags}, arhīva neatbilstības {archive}",
+    "failed": "Bibliotēkas pārbaude neizdevās: {error}",
+    "file_present": "Fails joprojām ir vietā – nav ko aizmirst",
+    "no_report": "Vispirms palaidiet pārbaudi",
+    "not_same_id": "Failam ir cits id",
+    "nothing_to_do": "Nav ko labot",
+    "repair_failed_log": "Bibliotēkas labošana: {id} neizdevās: {error}",
+    "repaired": "Bibliotēkas labošana: salaboti {done}, neizdevās {failed}",
+    "retag_failed": "Tagu pārrakstīšana neizdevās",
+    "unknown_action": "Nezināma darbība: {action}"
+  },
+  "backup": {
+    "busy_queue": "Notiek lejupielāde – vispirms apturiet lejupielādes",
+    "config_unreadable": "Kopijas iestatījumi nav nolasāmi",
+    "created": "Rezerves kopija saglabāta: {path}",
+    "db_damaged": "Kopijas datubāze ir bojāta",
+    "failed": "Rezerves kopēšana neizdevās: {error}",
+    "file_type": "HCLoader rezerves kopija",
+    "format_too_new": "Šo kopiju izveidoja jaunāka HCLoader versija – vispirms atjauniniet",
+    "invalid": "Tas nav HCLoader rezerves kopijas fails",
+    "migrate_failed": "Kopijas datubāzi neizdevās atjaunināt: {error}",
+    "not_found": "Fails nav atrasts: {path}",
+    "restore_failed": "Atjaunošana neizdevās: {error}",
+    "restored": "Kopija {name} atjaunota; iepriekšējais stāvoklis saglabāts kā {safety}",
+    "safety_failed": "Pašreizējā stāvokļa rezerves kopija neizdevās – nekas netika atjaunots: {error}",
+    "sidecar_failed": "Metadatu fails {path} netika atjaunots: {error}",
+    "unreadable": "Rezerves kopijas fails nav nolasāms: {path}"
+  },
+  "diag": {
+    "created": "Diagnostikas pakete saglabāta: {path}",
+    "failed": "Diagnostikas pakete neizdevās: {error}"
   }
 }

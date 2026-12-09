@@ -818,7 +818,10 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "ms_paths": "Paden & moment",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Vingerafdruk",
-      "pace": "YouTube-tempo"
+      "pace": "YouTube-tempo",
+      "backup": "Back-up en herstel",
+      "care": "Importeren en controleren",
+      "diagnostics": "Diagnose"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "update_repo": {
         "label": "Updatebron (GitHub)",
         "help": "Repo in het formaat “eigenaar/repo”. Alleen wijzigen voor forks."
+      },
+      "import_fingerprint": {
+        "label": "Importeren: vergelijken op audio",
+        "help": "Bestanden zonder id worden vergeleken via hun audio-vingerafdruk (vereist ffmpeg)."
+      },
+      "import_move": {
+        "label": "Importeren: naar de muziekmap verplaatsen",
+        "help": "Standaard voor nieuwe imports. Uit: bestanden blijven waar ze zijn."
+      },
+      "backup_folder": {
+        "label": "Back-upmap",
+        "help": "Waar back-upbestanden worden opgeslagen. Leeg: „backups” in de gegevensmap.",
+        "ph": "leeg = gegevensmap\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "desc_more": "Tot 100 resultaten per zoekopdracht, exacte lengte/datum voor resultaten zonder, hoogstens 1 s tussen verzoeken, 10–30 s tussen downloads, minstens 60 zoekopdrachten per uur. Overschrijft strengere waarden hieronder.",
       "desc_unlimited": "Geen pauzes tussen verzoeken of downloads, geen uurlimiet voor zoekopdrachten, geen snelheidslimiet, tot 200 resultaten per zoekopdracht. De downloadlimieten per run en per dag blijven.",
       "warn": "<b>YouTube kan je IP-adres terecht blokkeren – tijdelijk of langer.</b> Gebruik op eigen risico. De backoff na HTTP 429 / botcontrole blijft actief, zodat een blokkade niet verder wordt belast."
+    },
+    "backup": {
+      "label": "Back-upbestand",
+      "help": "Eén bestand met database, instellingen (zonder wachtwoorden en tokens), downloadarchief en metadata – bijv. om naar een nieuwe pc te verhuizen.",
+      "create": "Back-up maken",
+      "creating": "Opslaan …",
+      "restore": "Herstellen …",
+      "restoring": "Herstellen …",
+      "open": "Back-upmap",
+      "open_title": "De map met de back-upbestanden openen",
+      "note": "Bij herstellen wordt eerst de huidige stand als back-up opgeslagen. Muziekbestanden horen niet bij een back-up.",
+      "too_new": "Deze back-up komt van een nieuwere HCLoader – werk eerst bij."
+    },
+    "care": {
+      "label": "Collectie",
+      "help": "Importeer mixes die je al hebt, of controleer de bibliotheek op ontbrekende bestanden en kapotte tags.",
+      "import": "Collectie importeren …",
+      "check": "Bibliotheek controleren …"
+    },
+    "diag": {
+      "label": "Diagnosepakket",
+      "help": "Een ZIP met logs, versies en instellingen voor een foutmelding.",
+      "create": "Diagnosepakket maken",
+      "creating": "Verzamelen …",
+      "note": "Wachtwoorden, tokens en cookies worden verwijderd; je gebruikersnaam in paden wordt vervangen. Geen muziek en geen database."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "title": "Overschakelen naar ‘Zonder rekening te houden’?",
       "text": "HCLoader stuurt zijn verzoeken dan zonder enige pauze en zonder uurlimiet naar YouTube.",
       "ok": "Op eigen risico gebruiken"
+    },
+    "restore": {
+      "title": "Back-up herstellen",
+      "text": "Dit vervangt de huidige bibliotheek, instellingen en het archief door de back-up.",
+      "file": "Bestand",
+      "created": "Gemaakt",
+      "version": "HCLoader",
+      "library": "Inhoud",
+      "counts": {
+        "one": "{n} set · {sources} bronnen · {playlists} playlists",
+        "other": "{n} sets · {sources} bronnen · {playlists} playlists"
+      },
+      "migrate": "De back-up is ouder (databaseversie {from}) en wordt bijgewerkt naar versie {to}.",
+      "stripped": "Wachtwoorden zijn niet in de back-up opgeslagen – je huidige blijven behouden.",
+      "warn": "De huidige stand wordt eerst als back-up opgeslagen. Daarna herlaadt de app.",
+      "ok": "Herstellen"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "analysis_done": "Luidheid geanalyseerd: {n} bestanden ({failed} mislukt)",
     "analysis_cancelled": "Analyse geannuleerd na {n} bestanden",
     "fp_done": "Bibliotheek vergeleken: {n} bestanden, {found} waarschijnlijke heruploads",
-    "fp_cancelled": "Vergelijken geannuleerd na {n} bestanden"
+    "fp_cancelled": "Vergelijken geannuleerd na {n} bestanden",
+    "backup_file_done": "Back-up opgeslagen: {path}",
+    "restored": "Back-up hersteld",
+    "restored_reload": "Back-up hersteld – herladen …",
+    "diag_done": "Diagnosepakket opgeslagen: {path}"
   },
   "upd": {
     "available": "Versie {v} beschikbaar",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "title": "Verbinding met de backend mislukt",
     "text": "De interface kreeg geen antwoord van het Python-deel van HCLoader. Er wordt niets getoond of opgeslagen dat niet echt is.",
     "waiting": "Nog steeds wachten op de backend …",
-    "reload": "Opnieuw laden"
+    "reload": "Opnieuw laden",
+    "diag": "Diagnosepakket",
+    "diag_hint": "Niet mogelijk zonder de backend. Start HCLoader met --diagnostics of voeg de bestanden uit de map „logs” in %APPDATA%\\HCLoader toe."
   },
   "fest": {
     "all": "Alle reeksen",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "tracklists": "Tracklists inlezen",
       "analysis": "Luidheid analyseren",
       "fingerprints": "Vingerafdrukken"
+    }
+  },
+  "care": {
+    "nav": "Importeren en controleren",
+    "open_title": "Een bestaande collectie importeren, de bibliotheek controleren en herstellen",
+    "title": "Importeren en controleren",
+    "sub": "Offline – je bestanden blijven waar ze zijn",
+    "back": "Terug naar de bibliotheek",
+    "tab_import": "Importeren",
+    "tab_check": "Bibliotheek controleren",
+    "import_h": "Een bestaande collectie importeren",
+    "import_lead": "HCLoader leest een map met mixes die je al hebt, koppelt ze aan je bibliotheek en onthoudt ze, zodat ze nooit opnieuw worden gedownload.",
+    "folder": "Map",
+    "folder_ph": "bijv. D:\\Muziek\\Oude mixes",
+    "opt_fp": "Bestanden zonder id op audio vergelijken",
+    "opt_fp_help": "Vindt dezelfde set onder een andere naam. Trager: een paar seconden per bestand.",
+    "opt_fp_off": "Vereist ffmpeg – niet beschikbaar, bestanden worden alleen op tags en namen vergeleken.",
+    "opt_move": "Bestanden naar de muziekmap verplaatsen",
+    "opt_move_help": "Uit: bestanden blijven waar ze zijn en worden alleen gekoppeld. Aan: verplaatst en hernoemd zoals downloads.",
+    "scan": "Map inlezen",
+    "safe_note": "Er gaat niets over het netwerk. Bestanden worden niet gewijzigd.",
+    "resume_text": "Het inlezen van {path} is gepauzeerd na {n} van {total} bestanden.",
+    "resume": "Doorgaan",
+    "discard": "Verwerpen",
+    "pause": "Pauzeren",
+    "listing": "Audiobestanden zoeken …",
+    "scanning": "{done} van {total} bestanden inlezen …",
+    "scan_hint": "Je kunt altijd pauzeren – het inlezen gaat verder waar het stopte.",
+    "paused": "Inlezen gepauzeerd – gaat de volgende keer verder",
+    "last": "Laatste import {when}: {added} toegevoegd, {relinked} opnieuw gekoppeld",
+    "preview_h": "Voorbeeld",
+    "filter": "Tonen",
+    "search": "Bestanden filteren …",
+    "select_all": "Alle getoonde selecteren",
+    "select_none": "Niets selecteren",
+    "truncated": "De eerste {n} van {total} bestanden worden getoond.",
+    "col_include": "Toevoegen",
+    "col_file": "Bestand",
+    "col_cat": "Resultaat",
+    "col_why": "Waarom",
+    "col_dur": "Duur",
+    "col_size": "Grootte",
+    "include": "{name} toevoegen",
+    "cat": {
+      "all": "Alle",
+      "new": "Nieuw",
+      "match": "Komt overeen met bibliotheek",
+      "duplicate": "Dubbel",
+      "unknown": "Onbekend"
+    },
+    "conf": {
+      "strong": "zeker",
+      "medium": "waarschijnlijk"
+    },
+    "via": {
+      "tag": "Gevonden via het id in de tags",
+      "filename": "Gevonden via het id in de bestandsnaam",
+      "url": "Gevonden via de link in het commentaar",
+      "title": "Gevonden via titel, artiest en duur",
+      "fingerprint": "Gevonden via de audio-vingerafdruk",
+      "none": "Geen overeenkomst"
+    },
+    "reason": {
+      "new": "Nog niet in de bibliotheek – wordt toegevoegd",
+      "in_queue": "Wacht in de downloadwachtrij – wordt in plaats daarvan toegevoegd",
+      "was_removed": "Je hebt deze set eerder verwijderd – opnieuw toevoegen?",
+      "downloading": "Wordt nu gedownload",
+      "same_file": "Al in de bibliotheek: {title}",
+      "in_library": "Al in de bibliotheek met bestand: {title}",
+      "file_missing": "Bibliotheekbestand ontbreekt – dit koppelen: {title}",
+      "same_id_in_folder": "Zelfde set als {path}",
+      "same_audio_in_folder": "Zelfde audio als {path}",
+      "no_id": "Geen id, geen overeenkomst – kan niet worden toegevoegd",
+      "unreadable": "Geen leesbaar audiobestand"
+    },
+    "empty_h": "Niets hier",
+    "empty_filter": "Geen bestand past bij dit filter.",
+    "empty_text": "Er zijn geen audiobestanden in deze map gevonden.",
+    "chosen": {
+      "one": "{n} bestand gekozen",
+      "other": "{n} bestanden gekozen"
+    },
+    "commit": {
+      "one": "{n} bestand toevoegen",
+      "other": "{n} bestanden toevoegen"
+    },
+    "commit_title": "Aan de bibliotheek toevoegen",
+    "commit_text": {
+      "one": "{n} bestand wordt aan de bibliotheek en het downloadarchief toegevoegd. Het bestand wordt niet gewijzigd.",
+      "other": "{n} bestanden worden aan de bibliotheek en het downloadarchief toegevoegd. De bestanden worden niet gewijzigd."
+    },
+    "commit_text_move": {
+      "one": "{n} bestand wordt aan de bibliotheek toegevoegd en naar de muziekmap verplaatst.",
+      "other": "{n} bestanden worden aan de bibliotheek toegevoegd en naar de muziekmap verplaatst."
+    },
+    "committing": "{done} van {total} toevoegen …",
+    "committed": {
+      "one": "{n} set staat nu in de bibliotheek ({failed} mislukt)",
+      "other": "{n} sets staan nu in de bibliotheek ({failed} mislukt)"
+    },
+    "more": "Nog {n} tonen",
+    "check_h": "De bibliotheek controleren",
+    "check_lead": "Zoekt naar ontbrekende bestanden, bestanden in de muziekmap die niet in de bibliotheek staan, kapotte tags en gaten in het downloadarchief.",
+    "opt_tags": "Ook de tags controleren (leest elk bestand)",
+    "check": "Bibliotheek controleren",
+    "check_again": "Opnieuw controleren",
+    "check_safe": "Offline. Er wordt nooit een bestand verwijderd.",
+    "checked": "Gecontroleerd {when}",
+    "check_files": "Muziekmap doorzoeken …",
+    "check_progress": "{done} van {total} items controleren …",
+    "repairing": "{done} van {total} herstellen …",
+    "found": {
+      "one": "{n} punt om te bekijken",
+      "other": "{n} punten om te bekijken"
+    },
+    "all_good": "Alles is in orde.",
+    "root_down": "De muziekmap {path} is niet bereikbaar – bestanden daar zijn niet gecontroleerd.",
+    "fix_safe": {
+      "one": "{n} veilige herstellen",
+      "other": "Alle {n} veilige herstellen"
+    },
+    "fix_safe_title": "Veilige herstellen",
+    "fix_safe_text": {
+      "one": "{n} herstelling wordt uitgevoerd: gevonden bestand koppelen, opnieuw taggen of een archiefregel toevoegen. Er wordt niets verwijderd.",
+      "other": "{n} herstellingen worden uitgevoerd: gevonden bestanden koppelen, opnieuw taggen en archiefregels toevoegen. Er wordt niets verwijderd."
+    },
+    "repaired": {
+      "one": "{n} probleem opgelost ({failed} mislukt)",
+      "other": "{n} problemen opgelost ({failed} mislukt)"
+    },
+    "import_all": {
+      "one": "{n} bestand importeren …",
+      "other": "{n} bestanden importeren …"
+    },
+    "capped": "{n} van {total} getoond.",
+    "found_at": "Gevonden in {path}",
+    "archive_status": "In het archief, maar de vermelding is „{status}” – zou als al gedownload worden overgeslagen",
+    "archive_no_row": "In het archief, maar niet in de database",
+    "kind": {
+      "missing": "Ontbrekende bestanden",
+      "orphans": "Bestanden niet in de bibliotheek",
+      "tags": "Tagproblemen",
+      "archive_only": "Archiefregels zonder vermelding",
+      "archive_missing": "Vermeldingen zonder archiefregel"
+    },
+    "kind_help": {
+      "missing": "De vermelding wijst naar een bestand dat weg is",
+      "orphans": "Audio in de muziekmap die geen vermelding kent",
+      "tags": "Tags onleesbaar of zonder titel/id",
+      "archive_only": "Deze zouden nooit worden gedownload",
+      "archive_missing": "Deze kunnen opnieuw worden gedownload"
+    },
+    "problem": {
+      "unreadable": "onleesbaar",
+      "no_tags": "geen tags",
+      "no_title": "geen titel",
+      "no_id": "id-tag ontbreekt",
+      "wrong_id": "ander id in de tags"
+    },
+    "act": {
+      "relink": "Gevonden bestand koppelen",
+      "forget": "Vermelding verwijderen",
+      "retag": "Opnieuw taggen",
+      "archive_add": "Archiefregel toevoegen",
+      "archive_remove": "Archiefregel verwijderen",
+      "import": "Importeren …"
+    },
+    "confirm": {
+      "forget_title": "Vermelding verwijderen?",
+      "forget": "De vermelding verlaat de bibliotheek (er wordt geen bestand verwijderd). Ze blijft in het archief en wordt dus niet opnieuw gedownload.",
+      "archive_remove_title": "Archiefregel verwijderen?",
+      "archive_remove": "Zonder de regel kan de set opnieuw worden gedownload."
     }
   }
 });

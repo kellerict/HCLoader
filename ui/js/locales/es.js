@@ -818,7 +818,10 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "ms_paths": "Rutas y momento",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Huella",
-      "pace": "Ritmo de YouTube"
+      "pace": "Ritmo de YouTube",
+      "backup": "Copia de seguridad y restauración",
+      "care": "Importar y revisar",
+      "diagnostics": "Diagnóstico"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "update_repo": {
         "label": "Origen de actualizaciones (GitHub)",
         "help": "Repositorio con el formato «propietario/repo». Cámbialo solo para forks."
+      },
+      "import_fingerprint": {
+        "label": "Importar: comparar por audio",
+        "help": "Los archivos sin id se comparan por su huella de audio (requiere ffmpeg)."
+      },
+      "import_move": {
+        "label": "Importar: mover a la carpeta de música",
+        "help": "Valor por defecto para nuevas importaciones. Desactivado: los archivos se quedan donde están."
+      },
+      "backup_folder": {
+        "label": "Carpeta de copias",
+        "help": "Dónde se guardan las copias de seguridad. Vacío: «backups» en la carpeta de datos.",
+        "ph": "vacío = carpeta de datos\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "desc_more": "Hasta 100 resultados por búsqueda, duración/fecha exactas para los que no las tienen, como máximo 1 s entre solicitudes, 10–30 s entre descargas, al menos 60 búsquedas por hora. Sustituye los valores más estrictos de abajo.",
       "desc_unlimited": "Sin pausas entre solicitudes ni descargas, sin límite de búsquedas por hora, sin límite de velocidad, hasta 200 resultados por búsqueda. Los límites de descargas por ejecución y por día se mantienen.",
       "warn": "<b>YouTube puede bloquear con razón tu dirección IP, temporalmente o por más tiempo.</b> Úsalo bajo tu propio riesgo. El bloqueo temporal tras HTTP 429 / control anti-bot sigue activo para no insistir sobre un bloqueo."
+    },
+    "backup": {
+      "label": "Archivo de copia",
+      "help": "Un archivo con base de datos, ajustes (sin contraseñas ni tokens), archivo de descargas y metadatos – p. ej. para pasar a un PC nuevo.",
+      "create": "Crear copia de seguridad",
+      "creating": "Guardando …",
+      "restore": "Restaurar …",
+      "restoring": "Restaurando …",
+      "open": "Carpeta de copias",
+      "open_title": "Abrir la carpeta con las copias de seguridad",
+      "note": "Antes de restaurar se guarda el estado actual como copia. Los archivos de música no forman parte de la copia.",
+      "too_new": "Esta copia proviene de un HCLoader más reciente – actualiza primero."
+    },
+    "care": {
+      "label": "Colección",
+      "help": "Importa los mixes que ya tienes o revisa la biblioteca en busca de archivos que faltan y etiquetas dañadas.",
+      "import": "Importar colección …",
+      "check": "Revisar biblioteca …"
+    },
+    "diag": {
+      "label": "Paquete de diagnóstico",
+      "help": "Un ZIP con registros, versiones y ajustes para un informe de error.",
+      "create": "Crear paquete de diagnóstico",
+      "creating": "Recopilando …",
+      "note": "Se eliminan contraseñas, tokens y cookies; tu nombre de usuario en las rutas se reemplaza. Sin música ni base de datos."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "title": "¿Cambiar a «Sin consideración»?",
       "text": "HCLoader enviará entonces sus solicitudes a YouTube sin ninguna pausa y sin límite por hora.",
       "ok": "Usar bajo mi riesgo"
+    },
+    "restore": {
+      "title": "Restaurar copia de seguridad",
+      "text": "Esto reemplaza la biblioteca, los ajustes y el archivo actuales por los de la copia.",
+      "file": "Archivo",
+      "created": "Creada",
+      "version": "HCLoader",
+      "library": "Contenido",
+      "counts": {
+        "one": "{n} set · {sources} fuentes · {playlists} listas",
+        "other": "{n} sets · {sources} fuentes · {playlists} listas"
+      },
+      "migrate": "La copia es más antigua (base de datos versión {from}) y se actualiza a la versión {to}.",
+      "stripped": "Las contraseñas no se guardaron en la copia – se conservan las actuales.",
+      "warn": "Primero se guarda el estado actual como copia. Después la app se recarga.",
+      "ok": "Restaurar"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "analysis_done": "Volumen analizado: {n} archivos ({failed} con error)",
     "analysis_cancelled": "Análisis cancelado tras {n} archivos",
     "fp_done": "Biblioteca comparada: {n} archivos, {found} probables resubidas",
-    "fp_cancelled": "Comparación cancelada tras {n} archivos"
+    "fp_cancelled": "Comparación cancelada tras {n} archivos",
+    "backup_file_done": "Copia guardada: {path}",
+    "restored": "Copia restaurada",
+    "restored_reload": "Copia restaurada – recargando …",
+    "diag_done": "Paquete de diagnóstico guardado: {path}"
   },
   "upd": {
     "available": "Versión {v} disponible",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "title": "Falló la conexión con el backend",
     "text": "La interfaz no recibió respuesta de la parte Python de HCLoader. No se muestra ni se guarda nada que no sea real.",
     "waiting": "Esperando todavía al backend …",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "diag": "Paquete de diagnóstico",
+    "diag_hint": "No es posible sin el backend. Inicia HCLoader con --diagnostics o adjunta los archivos de la carpeta «logs» en %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Todas las series",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "tracklists": "Leyendo tracklists",
       "analysis": "Analizando volumen",
       "fingerprints": "Huellas"
+    }
+  },
+  "care": {
+    "nav": "Importar y revisar",
+    "open_title": "Importar una colección existente, revisar y reparar la biblioteca",
+    "title": "Importar y revisar",
+    "sub": "Sin conexión – tus archivos se quedan donde están",
+    "back": "Volver a la biblioteca",
+    "tab_import": "Importar",
+    "tab_check": "Revisar biblioteca",
+    "import_h": "Importar una colección existente",
+    "import_lead": "HCLoader lee una carpeta con los mixes que ya tienes, los asocia a tu biblioteca y los recuerda para no descargarlos nunca otra vez.",
+    "folder": "Carpeta",
+    "folder_ph": "p. ej. D:\\Música\\Mixes antiguos",
+    "opt_fp": "Comparar por audio los archivos sin id",
+    "opt_fp_help": "Encuentra el mismo set con otro nombre. Más lento: unos segundos por archivo.",
+    "opt_fp_off": "Requiere ffmpeg – no disponible, los archivos se comparan solo por etiquetas y nombres.",
+    "opt_move": "Mover los archivos a la carpeta de música",
+    "opt_move_help": "Desactivado: los archivos se quedan donde están y solo se vinculan. Activado: se mueven y renombran como las descargas.",
+    "scan": "Leer carpeta",
+    "safe_note": "Nada pasa por la red. Los archivos no se modifican.",
+    "resume_text": "La lectura de {path} se pausó tras {n} de {total} archivos.",
+    "resume": "Continuar",
+    "discard": "Descartar",
+    "pause": "Pausar",
+    "listing": "Buscando archivos de audio …",
+    "scanning": "Leyendo {done} de {total} archivos …",
+    "scan_hint": "Puedes pausar en cualquier momento – la lectura continúa donde se detuvo.",
+    "paused": "Lectura en pausa – continúa la próxima vez",
+    "last": "Última importación {when}: {added} añadidos, {relinked} revinculados",
+    "preview_h": "Vista previa",
+    "filter": "Mostrar",
+    "search": "Filtrar archivos …",
+    "select_all": "Seleccionar todos los visibles",
+    "select_none": "No seleccionar ninguno",
+    "truncated": "Se muestran los primeros {n} de {total} archivos.",
+    "col_include": "Añadir",
+    "col_file": "Archivo",
+    "col_cat": "Resultado",
+    "col_why": "Motivo",
+    "col_dur": "Duración",
+    "col_size": "Tamaño",
+    "include": "Añadir {name}",
+    "cat": {
+      "all": "Todos",
+      "new": "Nuevo",
+      "match": "Coincide con la biblioteca",
+      "duplicate": "Duplicado",
+      "unknown": "Desconocido"
+    },
+    "conf": {
+      "strong": "seguro",
+      "medium": "probable"
+    },
+    "via": {
+      "tag": "Encontrado por el id en las etiquetas",
+      "filename": "Encontrado por el id en el nombre del archivo",
+      "url": "Encontrado por el enlace en el comentario",
+      "title": "Encontrado por título, artista y duración",
+      "fingerprint": "Encontrado por la huella de audio",
+      "none": "Sin coincidencia"
+    },
+    "reason": {
+      "new": "Aún no está en la biblioteca – se añadirá",
+      "in_queue": "Esperando en la cola de descargas – se añadirá en su lugar",
+      "was_removed": "Eliminaste este set antes – ¿añadirlo de nuevo?",
+      "downloading": "Se está descargando ahora mismo",
+      "same_file": "Ya está en la biblioteca: {title}",
+      "in_library": "Ya está en la biblioteca con su archivo: {title}",
+      "file_missing": "Falta el archivo de la biblioteca – vincular este: {title}",
+      "same_id_in_folder": "Mismo set que {path}",
+      "same_audio_in_folder": "Mismo audio que {path}",
+      "no_id": "Sin id ni coincidencia – no se puede añadir",
+      "unreadable": "No es un archivo de audio legible"
+    },
+    "empty_h": "Nada por aquí",
+    "empty_filter": "Ningún archivo coincide con este filtro.",
+    "empty_text": "No se encontraron archivos de audio en esta carpeta.",
+    "chosen": {
+      "one": "{n} archivo elegido",
+      "other": "{n} archivos elegidos"
+    },
+    "commit": {
+      "one": "Añadir {n} archivo",
+      "other": "Añadir {n} archivos"
+    },
+    "commit_title": "Añadir a la biblioteca",
+    "commit_text": {
+      "one": "{n} archivo se añade a la biblioteca y al archivo de descargas. El archivo no se modifica.",
+      "other": "{n} archivos se añaden a la biblioteca y al archivo de descargas. Los archivos no se modifican."
+    },
+    "commit_text_move": {
+      "one": "{n} archivo se añade a la biblioteca y se mueve a la carpeta de música.",
+      "other": "{n} archivos se añaden a la biblioteca y se mueven a la carpeta de música."
+    },
+    "committing": "Añadiendo {done} de {total} …",
+    "committed": {
+      "one": "{n} set está ahora en la biblioteca ({failed} fallidos)",
+      "other": "{n} sets están ahora en la biblioteca ({failed} fallidos)"
+    },
+    "more": "Mostrar {n} más",
+    "check_h": "Revisar la biblioteca",
+    "check_lead": "Busca archivos que faltan, archivos de la carpeta de música que no están en la biblioteca, etiquetas dañadas y huecos en el archivo de descargas.",
+    "opt_tags": "Revisar también las etiquetas (lee cada archivo)",
+    "check": "Revisar biblioteca",
+    "check_again": "Revisar de nuevo",
+    "check_safe": "Sin conexión. Nunca se elimina ningún archivo.",
+    "checked": "Revisado {when}",
+    "check_files": "Recorriendo la carpeta de música …",
+    "check_progress": "Revisando {done} de {total} entradas …",
+    "repairing": "Reparando {done} de {total} …",
+    "found": {
+      "one": "{n} cosa por revisar",
+      "other": "{n} cosas por revisar"
+    },
+    "all_good": "Todo está en orden.",
+    "root_down": "La carpeta de música {path} no está accesible – sus archivos no se revisaron.",
+    "fix_safe": {
+      "one": "Reparar {n} segura",
+      "other": "Reparar las {n} seguras"
+    },
+    "fix_safe_title": "Reparar las seguras",
+    "fix_safe_text": {
+      "one": "Se ejecuta {n} reparación: vincular un archivo encontrado, reetiquetar o añadir una línea al archivo. No se elimina nada.",
+      "other": "Se ejecutan {n} reparaciones: vincular archivos encontrados, reetiquetar y añadir líneas al archivo. No se elimina nada."
+    },
+    "repaired": {
+      "one": "{n} problema reparado ({failed} fallidos)",
+      "other": "{n} problemas reparados ({failed} fallidos)"
+    },
+    "import_all": {
+      "one": "Importar {n} archivo …",
+      "other": "Importar {n} archivos …"
+    },
+    "capped": "Se muestran {n} de {total}.",
+    "found_at": "Encontrado en {path}",
+    "archive_status": "En el archivo, pero la entrada está «{status}» – se omitiría como ya descargada",
+    "archive_no_row": "En el archivo, pero no en la base de datos",
+    "kind": {
+      "missing": "Archivos que faltan",
+      "orphans": "Archivos fuera de la biblioteca",
+      "tags": "Problemas de etiquetas",
+      "archive_only": "Líneas de archivo sin entrada",
+      "archive_missing": "Entradas sin línea de archivo"
+    },
+    "kind_help": {
+      "missing": "La entrada apunta a un archivo que ya no existe",
+      "orphans": "Audio en la carpeta de música que ninguna entrada conoce",
+      "tags": "Etiquetas ilegibles o sin título/id",
+      "archive_only": "Estos nunca se descargarían",
+      "archive_missing": "Estos podrían descargarse otra vez"
+    },
+    "problem": {
+      "unreadable": "ilegible",
+      "no_tags": "sin etiquetas",
+      "no_title": "sin título",
+      "no_id": "falta la etiqueta id",
+      "wrong_id": "otro id en las etiquetas"
+    },
+    "act": {
+      "relink": "Vincular archivo encontrado",
+      "forget": "Quitar entrada",
+      "retag": "Reetiquetar",
+      "archive_add": "Añadir línea de archivo",
+      "archive_remove": "Quitar línea de archivo",
+      "import": "Importar …"
+    },
+    "confirm": {
+      "forget_title": "¿Quitar la entrada?",
+      "forget": "La entrada sale de la biblioteca (no se elimina ningún archivo). Sigue en el archivo, así que no se vuelve a descargar.",
+      "archive_remove_title": "¿Quitar la línea de archivo?",
+      "archive_remove": "Sin la línea, el set puede descargarse otra vez."
     }
   }
 });

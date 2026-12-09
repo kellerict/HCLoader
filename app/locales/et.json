@@ -102,7 +102,9 @@
     "run_watchlist": "kontrolli jälgitavaid allikaid (koos --headless)",
     "smoke": "tee täpselt üks allalaadimine (ainult QA)",
     "open": "ava vaade, nt inbox (ka hcloader://inbox teavitusest)",
-    "open_alone": "--open ei saa kombineerida valikutega --smoke, --headless või --run-watchlist."
+    "open_alone": "--open ei saa kombineerida valikutega --smoke, --headless või --run-watchlist.",
+    "diagnostics": "kirjuta diagnostikapakett (ZIP veateadete jaoks) ja näita seda",
+    "diagnostics_done": "Diagnostikapakett: {path}"
   },
   "collector": {
     "artist_required": "DJ / artist puudub",
@@ -239,7 +241,10 @@
     "task_check": "Ülesande kontroll",
     "tracklists": "Loe lugude nimekirjad",
     "update": "Uuendamine",
-    "update_check": "Uuenduste kontroll"
+    "update_check": "Uuenduste kontroll",
+    "restore": "Taastamine",
+    "diagnostics": "Diagnostikapakett",
+    "check_repair": "Kogu parandamine"
   },
   "library": {
     "copy_not_removed": "Koopiat sihtkohas ei eemaldatud: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "Rakenduse uuendamine katkes. Eelmist versiooni taastatakse – seejärel käivitub HCLoader ise uuesti.",
     "update_running": "HCLoaderit uuendatakse praegu – palun oota hetk. Seejärel käivitub rakendus ise uuesti.",
     "update_start_failed": "Rakenduse uuendamist ei õnnestunud alustada",
-    "webview2_missing": "HCLoader vajab akna kuvamiseks Microsoft Edge WebView2 Runtime’i, kuid see pole selles arvutis installitud.\n\nInstalli see (tasuta, Microsoftilt) ja käivita HCLoader uuesti:\n{url}"
+    "webview2_missing": "HCLoader vajab akna kuvamiseks Microsoft Edge WebView2 Runtime’i, kuid see pole selles arvutis installitud.\n\nInstalli see (tasuta, Microsoftilt) ja käivita HCLoader uuesti:\n{url}",
+    "diagnostics_saved": "\n\nVeateate jaoks salvestati diagnostikapakett:\n{path}"
   },
   "maint": {
     "backup_deleted": "Vana varukoopia kustutatud: {path}",
@@ -692,7 +698,8 @@
     "pass_started": "Kogu sõrmejälgi luuakse (võrguühenduseta, üks fail korraga) …",
     "pass_done": "Kogu läbi vaadatud: {n} faili, {found} tõenäolist uuesti üleslaadimist, {failed} ebaõnnestus",
     "pass_cancelled": "Katkestatud: {n} faili, {found} tõenäolist uuesti üleslaadimist, {failed} ebaõnnestus",
-    "pass_failed": "Kogu sõrmejäljed ebaõnnestusid: {error}"
+    "pass_failed": "Kogu sõrmejäljed ebaõnnestusid: {error}",
+    "original_present": "Algne fail on alles – pole midagi asendada"
   },
   "catchup": {
     "step": "Kogu vanemate kirjete järeletöötlus: {step}",
@@ -702,5 +709,57 @@
       "analysis": "valjus ja lainekujud",
       "fingerprints": "sõrmejäljed"
     }
+  },
+  "import": {
+    "busy": "Import või kogu kontroll on käimas",
+    "committed": "Import: {added} lisatud, {relinked} uuesti seotud, {moved} teisaldatud",
+    "cue_not_moved": "CUE-faili ei teisaldatud: {path}",
+    "downloading": "Seda setti laaditakse praegu alla",
+    "failed": "Import ebaõnnestus: {error}",
+    "file_failed": "Import: {path} jäi lisamata: {error}",
+    "file_gone": "Faili pole enam",
+    "folder_missing": "Kausta ei leitud: {path}",
+    "no_scan": "Pole midagi lugeda",
+    "nothing_chosen": "Ühtegi faili pole valitud",
+    "scan_cancelled": "Import: lugemine peatati pärast {n} faili – jätkub järgmisel korral",
+    "scan_done": "Import: loetud {n} faili ({skipped} eelmisest korrast muutmata)",
+    "started": "Import: loen {path}",
+    "too_many": "Import: üle {n} faili – loetakse ainult esimesed {n}"
+  },
+  "check": {
+    "archive_needed": "See kirje on kogus – selle arhiivirida jääb alles",
+    "archive_not_changed": "Arhiivirida ei leitud",
+    "busy": "Kogu kontroll on käimas",
+    "done": "Kogu kontroll: {missing} puudub, {orphans} kogust väljas, {tags} siltide probleemi, {archive} arhiivi lahknevust",
+    "failed": "Kogu kontroll ebaõnnestus: {error}",
+    "file_present": "Fail on alles – pole midagi unustada",
+    "no_report": "Käivita esmalt kontroll",
+    "not_same_id": "Failil on teine id",
+    "nothing_to_do": "Pole midagi parandada",
+    "repair_failed_log": "Kogu parandamine: {id} ebaõnnestus: {error}",
+    "repaired": "Kogu parandamine: {done} parandatud, {failed} ebaõnnestus",
+    "retag_failed": "Uuesti sildistamine ebaõnnestus",
+    "unknown_action": "Tundmatu toiming: {action}"
+  },
+  "backup": {
+    "busy_queue": "Allalaadimine käib – peata esmalt allalaadimised",
+    "config_unreadable": "Varukoopia seaded pole loetavad",
+    "created": "Varukoopia salvestatud: {path}",
+    "db_damaged": "Varukoopia andmebaas on kahjustatud",
+    "failed": "Varundamine ebaõnnestus: {error}",
+    "file_type": "HCLoaderi varukoopia",
+    "format_too_new": "Selle varukoopia tegi uuem HCLoader – uuenda esmalt",
+    "invalid": "See pole HCLoaderi varukoopiafail",
+    "migrate_failed": "Varukoopia andmebaasi ei õnnestunud uuendada: {error}",
+    "not_found": "Faili ei leitud: {path}",
+    "restore_failed": "Taastamine ebaõnnestus: {error}",
+    "restored": "Varukoopia {name} taastatud; eelmine seis salvestati nimega {safety}",
+    "safety_failed": "Praeguse seisu varundamine ebaõnnestus – midagi ei taastatud: {error}",
+    "sidecar_failed": "Metaandmefaili {path} ei taastatud: {error}",
+    "unreadable": "Varukoopiafail pole loetav: {path}"
+  },
+  "diag": {
+    "created": "Diagnostikapakett salvestatud: {path}",
+    "failed": "Diagnostikapakett ebaõnnestus: {error}"
   }
 }

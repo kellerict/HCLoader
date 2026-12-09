@@ -102,7 +102,9 @@
     "run_watchlist": "de volglijst controleren (met --headless)",
     "smoke": "precies één download uitvoeren (alleen QA)",
     "open": "een weergave openen, bv. inbox (ook hcloader://inbox vanuit een melding)",
-    "open_alone": "--open kan niet worden gecombineerd met --smoke, --headless of --run-watchlist."
+    "open_alone": "--open kan niet worden gecombineerd met --smoke, --headless of --run-watchlist.",
+    "diagnostics": "een diagnosepakket (ZIP voor foutmeldingen) schrijven en tonen",
+    "diagnostics_done": "Diagnosepakket: {path}"
   },
   "collector": {
     "artist_required": "DJ / artiest ontbreekt",
@@ -239,7 +241,10 @@
     "task_check": "Taakcontrole",
     "tracklists": "Tracklists inlezen",
     "update": "Update",
-    "update_check": "Updatecontrole"
+    "update_check": "Updatecontrole",
+    "restore": "Herstellen",
+    "diagnostics": "Diagnosepakket",
+    "check_repair": "Bibliotheekherstel"
   },
   "library": {
     "copy_not_removed": "Kopie in de doelmap niet verwijderd: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "Een app-update is onderbroken. De vorige versie wordt hersteld – daarna start HCLoader vanzelf opnieuw.",
     "update_running": "HCLoader wordt op dit moment bijgewerkt – even geduld. Daarna start de app vanzelf opnieuw.",
     "update_start_failed": "App-update kon niet worden gestart",
-    "webview2_missing": "HCLoader heeft de Microsoft Edge WebView2 Runtime nodig om zijn venster te tonen, maar die is niet geïnstalleerd op deze pc.\n\nInstalleer hem (gratis, van Microsoft) en start HCLoader opnieuw:\n{url}"
+    "webview2_missing": "HCLoader heeft de Microsoft Edge WebView2 Runtime nodig om zijn venster te tonen, maar die is niet geïnstalleerd op deze pc.\n\nInstalleer hem (gratis, van Microsoft) en start HCLoader opnieuw:\n{url}",
+    "diagnostics_saved": "\n\nEr is een diagnosepakket voor een foutmelding opgeslagen:\n{path}"
   },
   "maint": {
     "backup_deleted": "Oude back-up verwijderd: {path}",
@@ -692,7 +698,8 @@
     "pass_started": "Bibliotheek wordt vergeleken (vingerafdrukken offline, één bestand tegelijk) …",
     "pass_done": "Bibliotheek vergeleken: {n} bestanden, {found} waarschijnlijke heruploads, {failed} mislukt",
     "pass_cancelled": "Vergelijken geannuleerd: {n} bestanden, {found} waarschijnlijke heruploads, {failed} mislukt",
-    "pass_failed": "Vergelijken van de bibliotheek mislukt: {error}"
+    "pass_failed": "Vergelijken van de bibliotheek mislukt: {error}",
+    "original_present": "Het originele bestand is er nog – niets te vervangen"
   },
   "catchup": {
     "step": "Oudere bibliotheekitems worden ingehaald: {step}",
@@ -702,5 +709,57 @@
       "analysis": "luidheid en golfvormen",
       "fingerprints": "vingerafdrukken"
     }
+  },
+  "import": {
+    "busy": "Er loopt een import of bibliotheekcontrole",
+    "committed": "Import: {added} toegevoegd, {relinked} opnieuw gekoppeld, {moved} verplaatst",
+    "cue_not_moved": "CUE-bestand niet verplaatst: {path}",
+    "downloading": "Deze set wordt nu gedownload",
+    "failed": "Import mislukt: {error}",
+    "file_failed": "Import: {path} niet toegevoegd: {error}",
+    "file_gone": "Het bestand is er niet meer",
+    "folder_missing": "Map niet gevonden: {path}",
+    "no_scan": "Niets om in te lezen",
+    "nothing_chosen": "Geen bestand gekozen",
+    "scan_cancelled": "Import: inlezen gepauzeerd na {n} bestanden – gaat de volgende keer verder",
+    "scan_done": "Import: {n} bestanden ingelezen ({skipped} ongewijzigd sinds de vorige keer)",
+    "started": "Import: {path} inlezen",
+    "too_many": "Import: meer dan {n} bestanden – alleen de eerste {n} worden ingelezen"
+  },
+  "check": {
+    "archive_needed": "Deze vermelding staat in de bibliotheek – de archiefregel blijft",
+    "archive_not_changed": "De archiefregel is niet gevonden",
+    "busy": "Er loopt een bibliotheekcontrole",
+    "done": "Bibliotheekcontrole: {missing} ontbrekend, {orphans} niet in de bibliotheek, {tags} tagproblemen, {archive} archiefverschillen",
+    "failed": "Bibliotheekcontrole mislukt: {error}",
+    "file_present": "Het bestand is er nog – niets te vergeten",
+    "no_report": "Voer eerst de controle uit",
+    "not_same_id": "Het bestand heeft een ander id",
+    "nothing_to_do": "Niets te herstellen",
+    "repair_failed_log": "Bibliotheekherstel: {id} mislukt: {error}",
+    "repaired": "Bibliotheekherstel: {done} opgelost, {failed} mislukt",
+    "retag_failed": "Opnieuw taggen mislukt",
+    "unknown_action": "Onbekende actie: {action}"
+  },
+  "backup": {
+    "busy_queue": "Er loopt een download – pauzeer eerst de downloads",
+    "config_unreadable": "De instellingen in de back-up zijn niet leesbaar",
+    "created": "Back-up opgeslagen: {path}",
+    "db_damaged": "De database in de back-up is beschadigd",
+    "failed": "Back-up mislukt: {error}",
+    "file_type": "HCLoader-back-up",
+    "format_too_new": "Deze back-up is gemaakt door een nieuwere HCLoader – werk eerst bij",
+    "invalid": "Dit is geen HCLoader-back-upbestand",
+    "migrate_failed": "De database in de back-up kon niet worden bijgewerkt: {error}",
+    "not_found": "Bestand niet gevonden: {path}",
+    "restore_failed": "Herstellen mislukt: {error}",
+    "restored": "Back-up {name} hersteld; de vorige stand is opgeslagen als {safety}",
+    "safety_failed": "Back-up van de huidige stand mislukt – er is niets hersteld: {error}",
+    "sidecar_failed": "Metadatabestand {path} niet hersteld: {error}",
+    "unreadable": "Back-upbestand niet leesbaar: {path}"
+  },
+  "diag": {
+    "created": "Diagnosepakket opgeslagen: {path}",
+    "failed": "Diagnosepakket mislukt: {error}"
   }
 }

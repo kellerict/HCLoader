@@ -101,7 +101,9 @@
     "run_watchlist": "检查关注列表（配合 --headless）",
     "smoke": "只运行一次下载（仅用于 QA）",
     "open": "打开某个视图，例如 inbox（通知中的 hcloader://inbox 也可以）",
-    "open_alone": "--open 不能与 --smoke、--headless 或 --run-watchlist 同时使用。"
+    "open_alone": "--open 不能与 --smoke、--headless 或 --run-watchlist 同时使用。",
+    "diagnostics": "写入诊断包（用于错误报告的 ZIP）并显示",
+    "diagnostics_done": "诊断包：{path}"
   },
   "collector": {
     "artist_required": "缺少 DJ / 艺人",
@@ -238,7 +240,10 @@
     "task_check": "任务检查",
     "tracklists": "读取曲目表",
     "update": "更新",
-    "update_check": "更新检查"
+    "update_check": "更新检查",
+    "restore": "恢复",
+    "diagnostics": "诊断包",
+    "check_repair": "资料库修复"
   },
   "library": {
     "copy_not_removed": "目标位置的副本未移除：{path}",
@@ -280,7 +285,8 @@
     "update_recovering": "应用更新被中断。正在恢复之前的版本 – 完成后 HCLoader 会自动重启。",
     "update_running": "HCLoader 正在更新 – 请稍候。完成后应用会自动重启。",
     "update_start_failed": "无法启动应用更新",
-    "webview2_missing": "HCLoader 需要 Microsoft Edge WebView2 Runtime 才能显示窗口，但此电脑上尚未安装。\n\n请安装（免费，来自 Microsoft）后重新启动 HCLoader：\n{url}"
+    "webview2_missing": "HCLoader 需要 Microsoft Edge WebView2 Runtime 才能显示窗口，但此电脑上尚未安装。\n\n请安装（免费，来自 Microsoft）后重新启动 HCLoader：\n{url}",
+    "diagnostics_saved": "\n\n已保存用于错误报告的诊断包：\n{path}"
   },
   "maint": {
     "backup_deleted": "已删除旧备份：{path}",
@@ -681,7 +687,8 @@
     "pass_started": "正在为媒体库生成指纹（离线，逐个文件）…",
     "pass_done": "媒体库指纹完成：{n} 个文件，{found} 个可能的重复上传，{failed} 个失败",
     "pass_cancelled": "指纹已取消：{n} 个文件，{found} 个可能的重复上传，{failed} 个失败",
-    "pass_failed": "媒体库指纹失败：{error}"
+    "pass_failed": "媒体库指纹失败：{error}",
+    "original_present": "原文件仍在——无需替换"
   },
   "catchup": {
     "step": "正在补全媒体库旧条目：{step}",
@@ -691,5 +698,57 @@
       "analysis": "响度和波形",
       "fingerprints": "音频指纹"
     }
+  },
+  "import": {
+    "busy": "正在进行导入或资料库检查",
+    "committed": "导入：新增 {added}，重新关联 {relinked}，移动 {moved}",
+    "cue_not_moved": "CUE 文件未移动：{path}",
+    "downloading": "此 Set 正在下载",
+    "failed": "导入失败：{error}",
+    "file_failed": "导入：{path} 未添加：{error}",
+    "file_gone": "文件已不存在",
+    "folder_missing": "找不到文件夹：{path}",
+    "no_scan": "没有可读取的内容",
+    "nothing_chosen": "未选择文件",
+    "scan_cancelled": "导入：读取 {n} 个文件后暂停——下次继续",
+    "scan_done": "导入：已读取 {n} 个文件（{skipped} 个自上次以来未变）",
+    "started": "导入：正在读取 {path}",
+    "too_many": "导入：超过 {n} 个文件——只读取前 {n} 个"
+  },
+  "check": {
+    "archive_needed": "此条目在资料库中——保留其存档行",
+    "archive_not_changed": "未找到存档行",
+    "busy": "正在进行资料库检查",
+    "done": "资料库检查：缺失 {missing}，不在资料库 {orphans}，标签问题 {tags}，存档不一致 {archive}",
+    "failed": "资料库检查失败：{error}",
+    "file_present": "文件仍在——无需遗忘",
+    "no_report": "请先运行检查",
+    "not_same_id": "文件带有其他 id",
+    "nothing_to_do": "没有需要修复的",
+    "repair_failed_log": "资料库修复：{id} 失败：{error}",
+    "repaired": "资料库修复：已修复 {done}，失败 {failed}",
+    "retag_failed": "重写标签失败",
+    "unknown_action": "未知操作：{action}"
+  },
+  "backup": {
+    "busy_queue": "正在下载——请先暂停下载",
+    "config_unreadable": "备份中的设置无法读取",
+    "created": "备份已保存：{path}",
+    "db_damaged": "备份中的数据库已损坏",
+    "failed": "备份失败：{error}",
+    "file_type": "HCLoader 备份",
+    "format_too_new": "此备份由更新版本的 HCLoader 创建——请先更新",
+    "invalid": "这不是 HCLoader 备份文件",
+    "migrate_failed": "无法更新备份中的数据库：{error}",
+    "not_found": "找不到文件：{path}",
+    "restore_failed": "恢复失败：{error}",
+    "restored": "备份 {name} 已恢复；之前的状态已保存为 {safety}",
+    "safety_failed": "备份当前状态失败——未恢复任何内容：{error}",
+    "sidecar_failed": "元数据文件 {path} 未恢复：{error}",
+    "unreadable": "备份文件无法读取：{path}"
+  },
+  "diag": {
+    "created": "诊断包已保存：{path}",
+    "failed": "诊断包失败：{error}"
   }
 }

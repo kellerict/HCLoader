@@ -797,7 +797,10 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "ms_paths": "路径与时机",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "指纹",
-      "pace": "YouTube 速度"
+      "pace": "YouTube 速度",
+      "backup": "备份与恢复",
+      "care": "导入与检查",
+      "diagnostics": "诊断"
     },
     "general": {
       "language": {
@@ -1243,6 +1246,19 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "update_repo": {
         "label": "更新来源（GitHub）",
         "help": "格式为“owner/repo”的仓库。仅在使用 fork 时更改。"
+      },
+      "import_fingerprint": {
+        "label": "导入：按音频比对",
+        "help": "没有 id 的文件按音频指纹比对（需要 ffmpeg）。"
+      },
+      "import_move": {
+        "label": "导入：移动到音乐文件夹",
+        "help": "新导入的默认值。关闭：文件保留在原处。"
+      },
+      "backup_folder": {
+        "label": "备份文件夹",
+        "help": "备份文件的保存位置。留空：数据文件夹中的“backups”。",
+        "ph": "留空 = 数据文件夹\\backups"
       }
     },
     "db": {
@@ -1604,6 +1620,31 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "desc_more": "每次搜索最多 100 个结果，为缺少时长/日期的结果加载精确值，请求间隔最多 1 秒，下载间隔 10–30 秒，每小时至少 60 次搜索。覆盖下方更严格的值。",
       "desc_unlimited": "请求或下载之间无暂停，无每小时搜索上限，无速度限制，每次搜索最多 200 个结果。每次运行和每天的下载上限保持不变。",
       "warn": "<b>YouTube 可能有理由封锁你的 IP 地址 – 暂时或更久。</b>风险自负。HTTP 429 / 机器人检查后的退避仍然有效，以免继续冲击封锁。"
+    },
+    "backup": {
+      "label": "备份文件",
+      "help": "一个文件，包含数据库、设置（不含密码和令牌）、下载存档和元数据——例如用于迁移到新电脑。",
+      "create": "创建备份",
+      "creating": "正在保存 …",
+      "restore": "恢复 …",
+      "restoring": "正在恢复 …",
+      "open": "备份文件夹",
+      "open_title": "打开存放备份文件的文件夹",
+      "note": "恢复前会先把当前状态保存为备份。音乐文件不包含在备份中。",
+      "too_new": "此备份来自更新版本的 HCLoader——请先更新。"
+    },
+    "care": {
+      "label": "收藏",
+      "help": "导入你已有的混音，或检查资料库中缺失的文件和损坏的标签。",
+      "import": "导入收藏 …",
+      "check": "检查资料库 …"
+    },
+    "diag": {
+      "label": "诊断包",
+      "help": "包含日志、版本和设置的 ZIP，用于错误报告。",
+      "create": "创建诊断包",
+      "creating": "正在收集 …",
+      "note": "密码、令牌和 cookie 会被移除；路径中的用户名会被替换。不含音乐和数据库。"
     }
   },
   "opt": {
@@ -1736,6 +1777,21 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "title": "切换到“不加顾虑”？",
       "text": "HCLoader 将不加任何暂停、不受每小时限制地向 YouTube 发送请求。",
       "ok": "风险自负，继续使用"
+    },
+    "restore": {
+      "title": "恢复备份",
+      "text": "这会用备份替换当前的资料库、设置和存档。",
+      "file": "文件",
+      "created": "创建于",
+      "version": "HCLoader",
+      "library": "内容",
+      "counts": {
+        "other": "{n} 个 Set · {sources} 个来源 · {playlists} 个播放列表"
+      },
+      "migrate": "备份较旧（数据库版本 {from}），将更新到版本 {to}。",
+      "stripped": "备份中未保存密码——保留你当前的密码。",
+      "warn": "先把当前状态保存为备份，之后应用会重新加载。",
+      "ok": "恢复"
     }
   },
   "toast": {
@@ -1815,7 +1871,11 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "analysis_done": "响度已分析：{n} 个文件（{failed} 个失败）",
     "analysis_cancelled": "已在 {n} 个文件后取消分析",
     "fp_done": "媒体库已比对：{n} 个文件，{found} 个可能的重复上传",
-    "fp_cancelled": "比对在 {n} 个文件后取消"
+    "fp_cancelled": "比对在 {n} 个文件后取消",
+    "backup_file_done": "备份已保存：{path}",
+    "restored": "备份已恢复",
+    "restored_reload": "备份已恢复——正在重新加载 …",
+    "diag_done": "诊断包已保存：{path}"
   },
   "upd": {
     "available": "有新版本 {v}",
@@ -1889,7 +1949,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "title": "与后端的连接失败",
     "text": "界面没有收到 HCLoader Python 部分的响应。不会显示或保存任何不真实的内容。",
     "waiting": "仍在等待后端…",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "diag": "诊断包",
+    "diag_hint": "没有后端无法完成。请用 --diagnostics 启动 HCLoader，或附上 %APPDATA%\\HCLoader 中“logs”文件夹里的文件。"
   },
   "fest": {
     "all": "全部系列",
@@ -2478,6 +2540,168 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "tracklists": "正在读取曲目列表",
       "analysis": "正在分析响度",
       "fingerprints": "音频指纹"
+    }
+  },
+  "care": {
+    "nav": "导入与检查",
+    "open_title": "导入现有收藏，检查并修复资料库",
+    "title": "导入与检查",
+    "sub": "离线——你的文件保留在原处",
+    "back": "返回资料库",
+    "tab_import": "导入",
+    "tab_check": "检查资料库",
+    "import_h": "导入现有收藏",
+    "import_lead": "HCLoader 读取你已有混音的文件夹，将其与资料库匹配并记住它们，以后永远不会再次下载。",
+    "folder": "文件夹",
+    "folder_ph": "例如 D:\\音乐\\旧混音",
+    "opt_fp": "按音频比对没有 id 的文件",
+    "opt_fp_help": "能找到改了名字的同一个 Set。较慢：每个文件几秒钟。",
+    "opt_fp_off": "需要 ffmpeg——当前不可用，仅按标签和文件名比对。",
+    "opt_move": "将文件移动到音乐文件夹",
+    "opt_move_help": "关闭：文件保留在原处，仅建立关联。开启：像下载一样移动并重命名。",
+    "scan": "读取文件夹",
+    "safe_note": "不访问网络。文件不会被修改。",
+    "resume_text": "读取 {path} 时在 {n}/{total} 个文件后暂停。",
+    "resume": "继续",
+    "discard": "放弃",
+    "pause": "暂停",
+    "listing": "正在查找音频文件 …",
+    "scanning": "正在读取 {done}/{total} 个文件 …",
+    "scan_hint": "可随时暂停——读取会从中断处继续。",
+    "paused": "读取已暂停——下次继续",
+    "last": "上次导入 {when}：新增 {added}，重新关联 {relinked}",
+    "preview_h": "预览",
+    "filter": "显示",
+    "search": "筛选文件 …",
+    "select_all": "全选当前显示",
+    "select_none": "全不选",
+    "truncated": "显示前 {n} 个文件，共 {total} 个。",
+    "col_include": "添加",
+    "col_file": "文件",
+    "col_cat": "结果",
+    "col_why": "原因",
+    "col_dur": "时长",
+    "col_size": "大小",
+    "include": "添加 {name}",
+    "cat": {
+      "all": "全部",
+      "new": "新的",
+      "match": "与资料库匹配",
+      "duplicate": "重复",
+      "unknown": "未知"
+    },
+    "conf": {
+      "strong": "确定",
+      "medium": "可能"
+    },
+    "via": {
+      "tag": "通过标签中的 id 找到",
+      "filename": "通过文件名中的 id 找到",
+      "url": "通过注释中的链接找到",
+      "title": "通过标题、艺术家和时长找到",
+      "fingerprint": "通过音频指纹找到",
+      "none": "无匹配"
+    },
+    "reason": {
+      "new": "尚不在资料库中——将被添加",
+      "in_queue": "正在下载队列中等待——将改为直接添加",
+      "was_removed": "你之前移除了此 Set——要重新添加吗？",
+      "downloading": "正在下载",
+      "same_file": "已在资料库中：{title}",
+      "in_library": "已在资料库中且有文件：{title}",
+      "file_missing": "资料库文件缺失——关联此文件：{title}",
+      "same_id_in_folder": "与 {path} 是同一个 Set",
+      "same_audio_in_folder": "与 {path} 音频相同",
+      "no_id": "没有 id，也无匹配——无法添加",
+      "unreadable": "不是可读取的音频文件"
+    },
+    "empty_h": "这里什么都没有",
+    "empty_filter": "没有文件符合此筛选。",
+    "empty_text": "此文件夹中未找到音频文件。",
+    "chosen": {
+      "other": "已选 {n} 个文件"
+    },
+    "commit": {
+      "other": "添加 {n} 个文件"
+    },
+    "commit_title": "添加到资料库",
+    "commit_text": {
+      "other": "{n} 个文件将被添加到资料库和下载存档。文件不会被修改。"
+    },
+    "commit_text_move": {
+      "other": "{n} 个文件将被添加到资料库并移动到音乐文件夹。"
+    },
+    "committing": "正在添加 {done}/{total} …",
+    "committed": {
+      "other": "{n} 个 Set 已在资料库中（{failed} 个失败）"
+    },
+    "more": "再显示 {n} 个",
+    "check_h": "检查资料库",
+    "check_lead": "查找缺失的文件、音乐文件夹中不在资料库里的文件、损坏的标签以及下载存档中的缺漏。",
+    "opt_tags": "同时检查标签（读取每个文件）",
+    "check": "检查资料库",
+    "check_again": "重新检查",
+    "check_safe": "离线。绝不删除任何文件。",
+    "checked": "检查于 {when}",
+    "check_files": "正在浏览音乐文件夹 …",
+    "check_progress": "正在检查 {done}/{total} 个条目 …",
+    "repairing": "正在修复 {done}/{total} …",
+    "found": {
+      "other": "{n} 项需要查看"
+    },
+    "all_good": "一切正常。",
+    "root_down": "无法访问音乐文件夹 {path}——其中的文件未被检查。",
+    "fix_safe": {
+      "other": "修复全部 {n} 项安全问题"
+    },
+    "fix_safe_title": "修复安全项",
+    "fix_safe_text": {
+      "other": "将执行 {n} 项修复：关联找到的文件、重写标签和添加存档行。不会删除任何内容。"
+    },
+    "repaired": {
+      "other": "已修复 {n} 个问题（{failed} 个失败）"
+    },
+    "import_all": {
+      "other": "导入 {n} 个文件 …"
+    },
+    "capped": "显示 {n}/{total}。",
+    "found_at": "在 {path} 找到",
+    "archive_status": "在存档中，但条目状态为“{status}”——会被当作已下载而跳过",
+    "archive_no_row": "在存档中，但不在数据库中",
+    "kind": {
+      "missing": "缺失的文件",
+      "orphans": "不在资料库中的文件",
+      "tags": "标签问题",
+      "archive_only": "没有条目的存档行",
+      "archive_missing": "没有存档行的条目"
+    },
+    "kind_help": {
+      "missing": "条目指向的文件已不存在",
+      "orphans": "音乐文件夹中没有条目对应的音频",
+      "tags": "标签无法读取或缺少标题/id",
+      "archive_only": "这些永远不会被下载",
+      "archive_missing": "这些可能会被再次下载"
+    },
+    "problem": {
+      "unreadable": "无法读取",
+      "no_tags": "没有标签",
+      "no_title": "没有标题",
+      "no_id": "缺少 id 标签",
+      "wrong_id": "标签中是其他 id"
+    },
+    "act": {
+      "relink": "关联找到的文件",
+      "forget": "移除条目",
+      "retag": "重写标签",
+      "archive_add": "添加存档行",
+      "archive_remove": "移除存档行",
+      "import": "导入 …"
+    },
+    "confirm": {
+      "forget_title": "移除此条目？",
+      "forget": "条目将从资料库中移除（不删除文件）。它仍保留在存档中，因此不会被再次下载。",
+      "archive_remove_title": "移除此存档行？",
+      "archive_remove": "没有此行，该 Set 可能会被再次下载。"
     }
   }
 });

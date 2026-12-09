@@ -102,7 +102,9 @@
     "run_watchlist": "tarkista seuranta (valitsimen --headless kanssa)",
     "smoke": "suorita täsmälleen yksi lataus (vain laadunvarmistus)",
     "open": "avaa näkymä, esim. inbox (myös hcloader://inbox ilmoituksesta)",
-    "open_alone": "--open-valintaa ei voi yhdistää valintoihin --smoke, --headless tai --run-watchlist."
+    "open_alone": "--open-valintaa ei voi yhdistää valintoihin --smoke, --headless tai --run-watchlist.",
+    "diagnostics": "kirjoita diagnostiikkapaketti (ZIP virheraportteja varten) ja näytä se",
+    "diagnostics_done": "Diagnostiikkapaketti: {path}"
   },
   "collector": {
     "artist_required": "DJ / artisti puuttuu",
@@ -239,7 +241,10 @@
     "task_check": "Tehtävän tarkistus",
     "tracklists": "Lue kappalelistat",
     "update": "Päivitys",
-    "update_check": "Päivityksen tarkistus"
+    "update_check": "Päivityksen tarkistus",
+    "restore": "Palautus",
+    "diagnostics": "Diagnostiikkapaketti",
+    "check_repair": "Kirjaston korjaus"
   },
   "library": {
     "copy_not_removed": "Kopiota kohteessa ei poistettu: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "Sovelluksen päivitys keskeytyi. Edellistä versiota palautetaan – HCLoader käynnistyy sen jälkeen itsestään uudelleen.",
     "update_running": "HCLoaderia päivitetään juuri nyt – odota hetki. Sovellus käynnistyy sen jälkeen itsestään uudelleen.",
     "update_start_failed": "Sovelluksen päivitystä ei voitu aloittaa",
-    "webview2_missing": "HCLoader tarvitsee Microsoft Edge WebView2 Runtimen ikkunansa näyttämiseen, mutta sitä ei ole asennettu tähän tietokoneeseen.\n\nAsenna se (ilmainen, Microsoftilta) ja käynnistä HCLoader uudelleen:\n{url}"
+    "webview2_missing": "HCLoader tarvitsee Microsoft Edge WebView2 Runtimen ikkunansa näyttämiseen, mutta sitä ei ole asennettu tähän tietokoneeseen.\n\nAsenna se (ilmainen, Microsoftilta) ja käynnistä HCLoader uudelleen:\n{url}",
+    "diagnostics_saved": "\n\nVirheraporttia varten tallennettiin diagnostiikkapaketti:\n{path}"
   },
   "maint": {
     "backup_deleted": "Vanha varmuuskopio poistettu: {path}",
@@ -692,7 +698,8 @@
     "pass_started": "Kirjaston sormenjälkiä lasketaan (offline, yksi tiedosto kerrallaan) …",
     "pass_done": "Kirjasto käyty läpi: {n} tiedostoa, {found} todennäköistä uudelleenlatausta, {failed} epäonnistui",
     "pass_cancelled": "Keskeytetty: {n} tiedostoa, {found} todennäköistä uudelleenlatausta, {failed} epäonnistui",
-    "pass_failed": "Kirjaston sormenjäljet epäonnistuivat: {error}"
+    "pass_failed": "Kirjaston sormenjäljet epäonnistuivat: {error}",
+    "original_present": "Alkuperäinen tiedosto on yhä paikallaan – ei korvattavaa"
   },
   "catchup": {
     "step": "Kirjaston vanhempia kohteita käsitellään: {step}",
@@ -702,5 +709,57 @@
       "analysis": "äänenvoimakkuus ja aaltomuodot",
       "fingerprints": "sormenjäljet"
     }
+  },
+  "import": {
+    "busy": "Tuonti tai kirjaston tarkistus on käynnissä",
+    "committed": "Tuonti: {added} lisätty, {relinked} linkitetty uudelleen, {moved} siirretty",
+    "cue_not_moved": "CUE-tiedostoa ei siirretty: {path}",
+    "downloading": "Tätä settiä ladataan parhaillaan",
+    "failed": "Tuonti epäonnistui: {error}",
+    "file_failed": "Tuonti: {path} ei lisätty: {error}",
+    "file_gone": "Tiedostoa ei enää ole",
+    "folder_missing": "Kansiota ei löydy: {path}",
+    "no_scan": "Ei luettavaa",
+    "nothing_chosen": "Tiedostoa ei valittu",
+    "scan_cancelled": "Tuonti: lukeminen keskeytetty {n} tiedoston jälkeen – jatkuu ensi kerralla",
+    "scan_done": "Tuonti: {n} tiedostoa luettu ({skipped} muuttumatonta edellisestä kerrasta)",
+    "started": "Tuonti: luetaan {path}",
+    "too_many": "Tuonti: yli {n} tiedostoa – vain ensimmäiset {n} luetaan"
+  },
+  "check": {
+    "archive_needed": "Merkintä on kirjastossa – sen arkistorivi säilyy",
+    "archive_not_changed": "Arkistoriviä ei löytynyt",
+    "busy": "Kirjaston tarkistus on käynnissä",
+    "done": "Kirjaston tarkistus: {missing} puuttuu, {orphans} kirjaston ulkopuolella, {tags} tagiongelmaa, {archive} arkistoristiriitaa",
+    "failed": "Kirjaston tarkistus epäonnistui: {error}",
+    "file_present": "Tiedosto on yhä paikallaan – ei unohdettavaa",
+    "no_report": "Suorita tarkistus ensin",
+    "not_same_id": "Tiedostossa on eri id",
+    "nothing_to_do": "Ei korjattavaa",
+    "repair_failed_log": "Kirjaston korjaus: {id} epäonnistui: {error}",
+    "repaired": "Kirjaston korjaus: {done} korjattu, {failed} epäonnistui",
+    "retag_failed": "Uudelleentagitus epäonnistui",
+    "unknown_action": "Tuntematon toiminto: {action}"
+  },
+  "backup": {
+    "busy_queue": "Lataus on käynnissä – keskeytä lataukset ensin",
+    "config_unreadable": "Varmuuskopion asetuksia ei voi lukea",
+    "created": "Varmuuskopio tallennettu: {path}",
+    "db_damaged": "Varmuuskopion tietokanta on vaurioitunut",
+    "failed": "Varmuuskopiointi epäonnistui: {error}",
+    "file_type": "HCLoader-varmuuskopio",
+    "format_too_new": "Tämä varmuuskopio on tehty uudemmalla HCLoaderilla – päivitä ensin",
+    "invalid": "Tämä ei ole HCLoader-varmuuskopiotiedosto",
+    "migrate_failed": "Varmuuskopion tietokantaa ei voitu päivittää: {error}",
+    "not_found": "Tiedostoa ei löydy: {path}",
+    "restore_failed": "Palautus epäonnistui: {error}",
+    "restored": "Varmuuskopio {name} palautettu; edellinen tila tallennettu nimellä {safety}",
+    "safety_failed": "Nykyisen tilan varmuuskopiointi epäonnistui – mitään ei palautettu: {error}",
+    "sidecar_failed": "Metatietotiedostoa {path} ei palautettu: {error}",
+    "unreadable": "Varmuuskopiotiedostoa ei voi lukea: {path}"
+  },
+  "diag": {
+    "created": "Diagnostiikkapaketti tallennettu: {path}",
+    "failed": "Diagnostiikkapaketti epäonnistui: {error}"
   }
 }

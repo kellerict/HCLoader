@@ -839,7 +839,10 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "ms_paths": "Ceļi un laiks",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Pirkstu nospiedums",
-      "pace": "YouTube temps"
+      "pace": "YouTube temps",
+      "backup": "Rezerves kopija un atjaunošana",
+      "care": "Imports un pārbaude",
+      "diagnostics": "Diagnostika"
     },
     "general": {
       "language": {
@@ -1285,6 +1288,19 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "update_repo": {
         "label": "Atjauninājumu avots (GitHub)",
         "help": "Repozitorijs formātā “īpašnieks/repozitorijs”. Mainiet tikai forkiem."
+      },
+      "import_fingerprint": {
+        "label": "Imports: salīdzināt pēc skaņas",
+        "help": "Faili bez id tiek salīdzināti pēc audio pirkstu nospieduma (vajag ffmpeg)."
+      },
+      "import_move": {
+        "label": "Imports: pārvietot uz mūzikas mapi",
+        "help": "Noklusējums jauniem importiem. Izslēgts: faili paliek savā vietā."
+      },
+      "backup_folder": {
+        "label": "Rezerves kopiju mape",
+        "help": "Kur saglabāt rezerves kopijas. Tukšs: “backups” datu mapē.",
+        "ph": "tukšs = datu mape\\backups"
       }
     },
     "db": {
@@ -1648,6 +1664,31 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "desc_more": "Līdz 100 rezultātiem uz meklējumu, precīzs garums/datums rezultātiem bez tiem, ne vairāk kā 1 s starp pieprasījumiem, 10–30 s starp lejupielādēm, vismaz 60 meklējumi stundā. Aizstāj stingrākās vērtības zemāk.",
       "desc_unlimited": "Bez pauzēm starp pieprasījumiem vai lejupielādēm, bez stundas meklējumu limita, bez ātruma ierobežojuma, līdz 200 rezultātiem uz meklējumu. Lejupielāžu limiti uz palaišanu un dienu paliek.",
       "warn": "<b>YouTube var pamatoti bloķēt tavu IP adresi – uz laiku vai ilgāk.</b> Izmanto uz savu risku. Pauze pēc HTTP 429 / robotu pārbaudes paliek ieslēgta, lai bloķēšana netiktu vēl vairāk noslogota."
+    },
+    "backup": {
+      "label": "Rezerves kopijas fails",
+      "help": "Viens fails ar datubāzi, iestatījumiem (bez parolēm un žetoniem), lejupielāžu arhīvu un metadatiem – piem., lai pārceltos uz jaunu datoru.",
+      "create": "Izveidot rezerves kopiju",
+      "creating": "Saglabā …",
+      "restore": "Atjaunot …",
+      "restoring": "Atjauno …",
+      "open": "Rezerves kopiju mape",
+      "open_title": "Atvērt mapi ar rezerves kopijām",
+      "note": "Pirms atjaunošanas pašreizējais stāvoklis tiek saglabāts kā rezerves kopija. Mūzikas faili rezerves kopijā neietilpst.",
+      "too_new": "Šī kopija ir no jaunākas HCLoader versijas – vispirms atjauniniet."
+    },
+    "care": {
+      "label": "Kolekcija",
+      "help": "Importējiet jau esošos miksus vai pārbaudiet bibliotēku, vai nav trūkstošu failu un bojātu tagu.",
+      "import": "Importēt kolekciju …",
+      "check": "Pārbaudīt bibliotēku …"
+    },
+    "diag": {
+      "label": "Diagnostikas pakete",
+      "help": "ZIP ar žurnāliem, versijām un iestatījumiem kļūdas ziņojumam.",
+      "create": "Izveidot diagnostikas paketi",
+      "creating": "Vāc …",
+      "note": "Paroles, žetoni un sīkdatnes tiek noņemti; jūsu lietotājvārds ceļos tiek aizstāts. Bez mūzikas un bez datubāzes."
     }
   },
   "opt": {
@@ -1784,6 +1825,23 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "title": "Pārslēgties uz “Bez apdomas”?",
       "text": "Tad HCLoader sūtīs pieprasījumus uz YouTube bez jebkādām pauzēm un bez stundas limita.",
       "ok": "Izmantot uz savu risku"
+    },
+    "restore": {
+      "title": "Atjaunot rezerves kopiju",
+      "text": "Pašreizējā bibliotēka, iestatījumi un arhīvs tiks aizstāti ar kopijas saturu.",
+      "file": "Fails",
+      "created": "Izveidota",
+      "version": "HCLoader",
+      "library": "Saturs",
+      "counts": {
+        "zero": "{n} setu · avoti: {sources} · atskaņošanas saraksti: {playlists}",
+        "one": "{n} sets · avoti: {sources} · atskaņošanas saraksti: {playlists}",
+        "other": "{n} seti · avoti: {sources} · atskaņošanas saraksti: {playlists}"
+      },
+      "migrate": "Kopija ir vecāka (datubāzes versija {from}) un tiks atjaunināta uz versiju {to}.",
+      "stripped": "Paroles kopijā netika saglabātas – pašreizējās paliek.",
+      "warn": "Vispirms pašreizējais stāvoklis tiek saglabāts kā rezerves kopija. Pēc tam lietotne pārlādējas.",
+      "ok": "Atjaunot"
     }
   },
   "toast": {
@@ -1879,7 +1937,11 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "analysis_done": "Skaļums analizēts: {n} faili ({failed} neizdevās)",
     "analysis_cancelled": "Analīze atcelta pēc {n} failiem",
     "fp_done": "Bibliotēka salīdzināta: faili {n}, iespējamas atkārtotas augšupielādes {found}",
-    "fp_cancelled": "Salīdzināšana atcelta, apstrādāti faili: {n}"
+    "fp_cancelled": "Salīdzināšana atcelta, apstrādāti faili: {n}",
+    "backup_file_done": "Rezerves kopija saglabāta: {path}",
+    "restored": "Rezerves kopija atjaunota",
+    "restored_reload": "Rezerves kopija atjaunota – pārlādē …",
+    "diag_done": "Diagnostikas pakete saglabāta: {path}"
   },
   "upd": {
     "available": "Pieejama versija {v}",
@@ -1953,7 +2015,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "title": "Savienojums ar aizmugursistēmu neizdevās",
     "text": "Saskarne nesaņēma atbildi no HCLoader Python daļas. Netiek rādīts vai saglabāts nekas, kas nav īsts.",
     "waiting": "Joprojām gaida aizmugursistēmu …",
-    "reload": "Pārlādēt"
+    "reload": "Pārlādēt",
+    "diag": "Diagnostikas pakete",
+    "diag_hint": "Nav iespējams bez aizmugursistēmas. Palaidiet HCLoader ar --diagnostics vai pievienojiet failus no mapes “logs” vietā %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Visas sērijas",
@@ -2568,6 +2632,188 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "tracklists": "Nolasa celiņu sarakstus",
       "analysis": "Analizē skaļumu",
       "fingerprints": "Pirkstu nospiedumi"
+    }
+  },
+  "care": {
+    "nav": "Imports un pārbaude",
+    "open_title": "Importēt esošu kolekciju, pārbaudīt un salabot bibliotēku",
+    "title": "Imports un pārbaude",
+    "sub": "Bezsaistē – jūsu faili paliek savā vietā",
+    "back": "Atpakaļ uz bibliotēku",
+    "tab_import": "Imports",
+    "tab_check": "Pārbaudīt bibliotēku",
+    "import_h": "Importēt esošu kolekciju",
+    "import_lead": "HCLoader nolasa mapi ar jau esošiem miksiem, sasaista tos ar jūsu bibliotēku un atceras, lai tos nekad vairs nelejupielādētu.",
+    "folder": "Mape",
+    "folder_ph": "piem., D:\\Mūzika\\Veci miksi",
+    "opt_fp": "Salīdzināt failus bez id pēc skaņas",
+    "opt_fp_help": "Atrod to pašu setu ar citu nosaukumu. Lēnāk: dažas sekundes uz failu.",
+    "opt_fp_off": "Vajag ffmpeg – nav pieejams, faili tiek salīdzināti tikai pēc tagiem un nosaukumiem.",
+    "opt_move": "Pārvietot failus uz mūzikas mapi",
+    "opt_move_help": "Izslēgts: faili paliek vietā un tiek tikai sasaistīti. Ieslēgts: pārvietoti un pārdēvēti kā lejupielādes.",
+    "scan": "Nolasīt mapi",
+    "safe_note": "Nekas netiek sūtīts tīklā. Faili netiek mainīti.",
+    "resume_text": "{path} nolasīšana tika apturēta pēc {n} no {total} failiem.",
+    "resume": "Turpināt",
+    "discard": "Atmest",
+    "pause": "Apturēt",
+    "listing": "Meklē audio failus …",
+    "scanning": "Nolasa {done} no {total} failiem …",
+    "scan_hint": "Varat apturēt jebkurā brīdī – nolasīšana turpināsies no vietas, kur apstājās.",
+    "paused": "Nolasīšana apturēta – turpināsies nākamreiz",
+    "last": "Pēdējais imports {when}: pievienoti {added}, atkārtoti sasaistīti {relinked}",
+    "preview_h": "Priekšskatījums",
+    "filter": "Rādīt",
+    "search": "Filtrēt failus …",
+    "select_all": "Atlasīt visus redzamos",
+    "select_none": "Neatlasīt nevienu",
+    "truncated": "Rāda pirmos {n} no {total} failiem.",
+    "col_include": "Pievienot",
+    "col_file": "Fails",
+    "col_cat": "Rezultāts",
+    "col_why": "Kāpēc",
+    "col_dur": "Ilgums",
+    "col_size": "Izmērs",
+    "include": "Pievienot {name}",
+    "cat": {
+      "all": "Visi",
+      "new": "Jauni",
+      "match": "Atbilst bibliotēkai",
+      "duplicate": "Dublikāts",
+      "unknown": "Nezināmi"
+    },
+    "conf": {
+      "strong": "droši",
+      "medium": "iespējams"
+    },
+    "via": {
+      "tag": "Atrasts pēc id tagos",
+      "filename": "Atrasts pēc id faila nosaukumā",
+      "url": "Atrasts pēc saites komentārā",
+      "title": "Atrasts pēc nosaukuma, izpildītāja un ilguma",
+      "fingerprint": "Atrasts pēc audio pirkstu nospieduma",
+      "none": "Nav atbilstības"
+    },
+    "reason": {
+      "new": "Vēl nav bibliotēkā – tiks pievienots",
+      "in_queue": "Gaida lejupielāžu rindā – tā vietā tiks pievienots",
+      "was_removed": "Jūs iepriekš noņēmāt šo setu – pievienot vēlreiz?",
+      "downloading": "Pašlaik tiek lejupielādēts",
+      "same_file": "Jau bibliotēkā: {title}",
+      "in_library": "Jau bibliotēkā ar savu failu: {title}",
+      "file_missing": "Bibliotēkas fails trūkst – sasaistīt šo: {title}",
+      "same_id_in_folder": "Tas pats sets kā {path}",
+      "same_audio_in_folder": "Tā pati skaņa kā {path}",
+      "no_id": "Nav id un atbilstības – nevar pievienot",
+      "unreadable": "Nav nolasāms audio fails"
+    },
+    "empty_h": "Te nekā nav",
+    "empty_filter": "Neviens fails neatbilst šim filtram.",
+    "empty_text": "Šajā mapē netika atrasts neviens audio fails.",
+    "chosen": {
+      "zero": "Izvēlēti {n} faili",
+      "one": "Izvēlēts {n} fails",
+      "other": "Izvēlēti {n} faili"
+    },
+    "commit": {
+      "zero": "Pievienot {n} failus",
+      "one": "Pievienot {n} failu",
+      "other": "Pievienot {n} failus"
+    },
+    "commit_title": "Pievienot bibliotēkai",
+    "commit_text": {
+      "zero": "{n} faili tiek pievienoti bibliotēkai un lejupielāžu arhīvam. Faili netiek mainīti.",
+      "one": "{n} fails tiek pievienots bibliotēkai un lejupielāžu arhīvam. Fails netiek mainīts.",
+      "other": "{n} faili tiek pievienoti bibliotēkai un lejupielāžu arhīvam. Faili netiek mainīti."
+    },
+    "commit_text_move": {
+      "zero": "{n} faili tiek pievienoti bibliotēkai un pārvietoti uz mūzikas mapi.",
+      "one": "{n} fails tiek pievienots bibliotēkai un pārvietots uz mūzikas mapi.",
+      "other": "{n} faili tiek pievienoti bibliotēkai un pārvietoti uz mūzikas mapi."
+    },
+    "committing": "Pievieno {done} no {total} …",
+    "committed": {
+      "zero": "{n} seti tagad ir bibliotēkā (neizdevās: {failed})",
+      "one": "{n} sets tagad ir bibliotēkā (neizdevās: {failed})",
+      "other": "{n} seti tagad ir bibliotēkā (neizdevās: {failed})"
+    },
+    "more": "Rādīt vēl {n}",
+    "check_h": "Pārbaudīt bibliotēku",
+    "check_lead": "Meklē trūkstošus failus, mūzikas mapes failus, kas nav bibliotēkā, bojātus tagus un robus lejupielāžu arhīvā.",
+    "opt_tags": "Pārbaudīt arī tagus (nolasa katru failu)",
+    "check": "Pārbaudīt bibliotēku",
+    "check_again": "Pārbaudīt vēlreiz",
+    "check_safe": "Bezsaistē. Neviens fails nekad netiek dzēsts.",
+    "checked": "Pārbaudīts {when}",
+    "check_files": "Pārskata mūzikas mapi …",
+    "check_progress": "Pārbauda {done} no {total} ierakstiem …",
+    "repairing": "Labo {done} no {total} …",
+    "found": {
+      "zero": "{n} lietas, ko apskatīt",
+      "one": "{n} lieta, ko apskatīt",
+      "other": "{n} lietas, ko apskatīt"
+    },
+    "all_good": "Viss ir kārtībā.",
+    "root_down": "Mūzikas mape {path} nav pieejama – tajā esošie faili netika pārbaudīti.",
+    "fix_safe": {
+      "zero": "Labot visas {n} drošās",
+      "one": "Labot {n} drošo",
+      "other": "Labot visas {n} drošās"
+    },
+    "fix_safe_title": "Labot drošās",
+    "fix_safe_text": {
+      "zero": "Tiek veikti {n} labojumi: sasaistīt atrastos failus, pārrakstīt tagus un pievienot arhīva rindas. Nekas netiek dzēsts.",
+      "one": "Tiek veikts {n} labojums: sasaistīt atrasto failu, pārrakstīt tagus vai pievienot arhīva rindu. Nekas netiek dzēsts.",
+      "other": "Tiek veikti {n} labojumi: sasaistīt atrastos failus, pārrakstīt tagus un pievienot arhīva rindas. Nekas netiek dzēsts."
+    },
+    "repaired": {
+      "zero": "Salabotas {n} problēmas (neizdevās: {failed})",
+      "one": "Salabota {n} problēma (neizdevās: {failed})",
+      "other": "Salabotas {n} problēmas (neizdevās: {failed})"
+    },
+    "import_all": {
+      "zero": "Importēt {n} failus …",
+      "one": "Importēt {n} failu …",
+      "other": "Importēt {n} failus …"
+    },
+    "capped": "Rāda {n} no {total}.",
+    "found_at": "Atrasts: {path}",
+    "archive_status": "Arhīvā, bet ieraksta statuss ir “{status}” – tas tiktu izlaists kā jau lejupielādēts",
+    "archive_no_row": "Arhīvā, bet ne datubāzē",
+    "kind": {
+      "missing": "Trūkstošie faili",
+      "orphans": "Faili ārpus bibliotēkas",
+      "tags": "Tagu problēmas",
+      "archive_only": "Arhīva rindas bez ieraksta",
+      "archive_missing": "Ieraksti bez arhīva rindas"
+    },
+    "kind_help": {
+      "missing": "Ieraksts norāda uz failu, kura vairs nav",
+      "orphans": "Skaņa mūzikas mapē, ko nezina neviens ieraksts",
+      "tags": "Tagi nav nolasāmi vai bez nosaukuma/id",
+      "archive_only": "Šie nekad netiktu lejupielādēti",
+      "archive_missing": "Šos varētu lejupielādēt vēlreiz"
+    },
+    "problem": {
+      "unreadable": "nav nolasāms",
+      "no_tags": "nav tagu",
+      "no_title": "nav nosaukuma",
+      "no_id": "trūkst id taga",
+      "wrong_id": "tagos cits id"
+    },
+    "act": {
+      "relink": "Sasaistīt atrasto failu",
+      "forget": "Noņemt ierakstu",
+      "retag": "Pārrakstīt tagus",
+      "archive_add": "Pievienot arhīva rindu",
+      "archive_remove": "Noņemt arhīva rindu",
+      "import": "Importēt …"
+    },
+    "confirm": {
+      "forget_title": "Noņemt ierakstu?",
+      "forget": "Ieraksts tiek izņemts no bibliotēkas (neviens fails netiek dzēsts). Tas paliek arhīvā, tāpēc netiks lejupielādēts vēlreiz.",
+      "archive_remove_title": "Noņemt arhīva rindu?",
+      "archive_remove": "Bez šīs rindas setu var lejupielādēt vēlreiz."
     }
   }
 });

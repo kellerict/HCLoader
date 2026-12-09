@@ -818,7 +818,10 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "ms_paths": "Polut ja ajoitus",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Sormenjälki",
-      "pace": "YouTube-tahti"
+      "pace": "YouTube-tahti",
+      "backup": "Varmuuskopio ja palautus",
+      "care": "Tuonti ja tarkistus",
+      "diagnostics": "Diagnostiikka"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "update_repo": {
         "label": "Päivityslähde (GitHub)",
         "help": "Repo muodossa ”omistaja/repo”. Muuta vain forkeille."
+      },
+      "import_fingerprint": {
+        "label": "Tuonti: vertaa äänen perusteella",
+        "help": "Tiedostot ilman id:tä verrataan äänisormenjäljen perusteella (vaatii ffmpegin)."
+      },
+      "import_move": {
+        "label": "Tuonti: siirrä musiikkikansioon",
+        "help": "Oletus uusille tuonneille. Pois: tiedostot jäävät paikoilleen."
+      },
+      "backup_folder": {
+        "label": "Varmuuskopiokansio",
+        "help": "Minne varmuuskopiot tallennetaan. Tyhjä: ”backups” datakansiossa.",
+        "ph": "tyhjä = datakansio\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "desc_more": "Enintään 100 tulosta hakua kohden, tarkka pituus/päivä tuloksille ilman niitä, enintään 1 s pyyntöjen välillä, 10–30 s latausten välillä, vähintään 60 hakua tunnissa. Ohittaa alla olevat tiukemmat arvot.",
       "desc_unlimited": "Ei taukoja pyyntöjen tai latausten välillä, ei tuntirajaa hauille, ei nopeusrajaa, enintään 200 tulosta hakua kohden. Ajo- ja päiväkohtaiset latausrajat säilyvät.",
       "warn": "<b>YouTube voi aiheellisesti estää IP-osoitteesi – tilapäisesti tai pidempään.</b> Käyttö omalla vastuulla. Tauko HTTP 429:n / bottitarkistuksen jälkeen pysyy käytössä, jotta estoa ei kuormiteta lisää."
+    },
+    "backup": {
+      "label": "Varmuuskopiotiedosto",
+      "help": "Yksi tiedosto, jossa tietokanta, asetukset (ilman salasanoja ja tunnuksia), latausarkisto ja metatiedot – esim. siirtoon uudelle PC:lle.",
+      "create": "Luo varmuuskopio",
+      "creating": "Tallennetaan …",
+      "restore": "Palauta …",
+      "restoring": "Palautetaan …",
+      "open": "Varmuuskopiokansio",
+      "open_title": "Avaa varmuuskopiot sisältävä kansio",
+      "note": "Ennen palautusta nykyinen tila tallennetaan varmuuskopioksi. Musiikkitiedostot eivät kuulu varmuuskopioon.",
+      "too_new": "Tämä varmuuskopio on uudemmasta HCLoaderista – päivitä ensin."
+    },
+    "care": {
+      "label": "Kokoelma",
+      "help": "Tuo jo omistamasi miksaukset tai tarkista kirjasto puuttuvien tiedostojen ja rikkinäisten tagien varalta.",
+      "import": "Tuo kokoelma …",
+      "check": "Tarkista kirjasto …"
+    },
+    "diag": {
+      "label": "Diagnostiikkapaketti",
+      "help": "ZIP, jossa lokit, versiot ja asetukset virheraporttia varten.",
+      "create": "Luo diagnostiikkapaketti",
+      "creating": "Kerätään …",
+      "note": "Salasanat, tunnukset ja evästeet poistetaan; käyttäjänimesi poluissa korvataan. Ei musiikkia eikä tietokantaa."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "title": "Vaihdetaanko tahtiin ”Ilman varovaisuutta”?",
       "text": "HCLoader lähettää silloin pyyntönsä YouTubeen ilman taukoja ja ilman tuntirajaa.",
       "ok": "Käytä omalla vastuulla"
+    },
+    "restore": {
+      "title": "Palauta varmuuskopio",
+      "text": "Tämä korvaa nykyisen kirjaston, asetukset ja arkiston varmuuskopiolla.",
+      "file": "Tiedosto",
+      "created": "Luotu",
+      "version": "HCLoader",
+      "library": "Sisältö",
+      "counts": {
+        "one": "{n} setti · {sources} lähdettä · {playlists} soittolistaa",
+        "other": "{n} settiä · {sources} lähdettä · {playlists} soittolistaa"
+      },
+      "migrate": "Varmuuskopio on vanhempi (tietokantaversio {from}) ja päivitetään versioon {to}.",
+      "stripped": "Salasanoja ei tallennettu varmuuskopioon – nykyiset säilyvät.",
+      "warn": "Nykyinen tila tallennetaan ensin varmuuskopioksi. Sen jälkeen sovellus latautuu uudelleen.",
+      "ok": "Palauta"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "analysis_done": "Äänenvoimakkuus analysoitu: {n} tiedostoa ({failed} epäonnistui)",
     "analysis_cancelled": "Analyysi keskeytettiin {n} tiedoston jälkeen",
     "fp_done": "Kirjasto verrattu: {n} tiedostoa, {found} todennäköistä uudelleenlatausta",
-    "fp_cancelled": "Vertailu keskeytetty {n} tiedoston jälkeen"
+    "fp_cancelled": "Vertailu keskeytetty {n} tiedoston jälkeen",
+    "backup_file_done": "Varmuuskopio tallennettu: {path}",
+    "restored": "Varmuuskopio palautettu",
+    "restored_reload": "Varmuuskopio palautettu – ladataan uudelleen …",
+    "diag_done": "Diagnostiikkapaketti tallennettu: {path}"
   },
   "upd": {
     "available": "Versio {v} saatavilla",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "title": "Yhteys taustajärjestelmään epäonnistui",
     "text": "Käyttöliittymä ei saanut vastausta HCLoaderin Python-osalta. Mitään epätodellista ei näytetä eikä tallenneta.",
     "waiting": "Odotetaan edelleen taustajärjestelmää …",
-    "reload": "Lataa uudelleen"
+    "reload": "Lataa uudelleen",
+    "diag": "Diagnostiikkapaketti",
+    "diag_hint": "Ei mahdollista ilman taustaosaa. Käynnistä HCLoader valitsimella --diagnostics tai liitä tiedostot kansiosta ”logs” sijainnissa %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Kaikki sarjat",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "tracklists": "Kappalelistojen luku",
       "analysis": "Äänenvoimakkuuden analyysi",
       "fingerprints": "Sormenjäljet"
+    }
+  },
+  "care": {
+    "nav": "Tuonti ja tarkistus",
+    "open_title": "Tuo olemassa oleva kokoelma, tarkista ja korjaa kirjasto",
+    "title": "Tuonti ja tarkistus",
+    "sub": "Offline – tiedostosi jäävät paikoilleen",
+    "back": "Takaisin kirjastoon",
+    "tab_import": "Tuonti",
+    "tab_check": "Tarkista kirjasto",
+    "import_h": "Tuo olemassa oleva kokoelma",
+    "import_lead": "HCLoader lukee kansion, jossa on jo omistamiasi miksauksia, yhdistää ne kirjastoosi ja muistaa ne, jotta niitä ei koskaan ladata uudelleen.",
+    "folder": "Kansio",
+    "folder_ph": "esim. D:\\Musiikki\\Vanhat miksaukset",
+    "opt_fp": "Vertaa id:ttömiä tiedostoja äänen perusteella",
+    "opt_fp_help": "Löytää saman setin toisella nimellä. Hitaampi: muutama sekunti tiedostoa kohden.",
+    "opt_fp_off": "Vaatii ffmpegin – ei saatavilla, tiedostoja verrataan vain tagien ja nimien perusteella.",
+    "opt_move": "Siirrä tiedostot musiikkikansioon",
+    "opt_move_help": "Pois: tiedostot jäävät paikoilleen ja ne vain linkitetään. Päällä: siirretään ja nimetään kuten lataukset.",
+    "scan": "Lue kansio",
+    "safe_note": "Mitään ei lähetetä verkkoon. Tiedostoja ei muuteta.",
+    "resume_text": "Kansion {path} lukeminen keskeytettiin {n}/{total} tiedoston jälkeen.",
+    "resume": "Jatka",
+    "discard": "Hylkää",
+    "pause": "Keskeytä",
+    "listing": "Etsitään äänitiedostoja …",
+    "scanning": "Luetaan {done}/{total} tiedostoa …",
+    "scan_hint": "Voit keskeyttää milloin tahansa – lukeminen jatkuu siitä, mihin se jäi.",
+    "paused": "Lukeminen keskeytetty – jatkuu ensi kerralla",
+    "last": "Viimeisin tuonti {when}: {added} lisätty, {relinked} linkitetty uudelleen",
+    "preview_h": "Esikatselu",
+    "filter": "Näytä",
+    "search": "Suodata tiedostoja …",
+    "select_all": "Valitse kaikki näytetyt",
+    "select_none": "Poista valinnat",
+    "truncated": "Näytetään ensimmäiset {n}/{total} tiedostoa.",
+    "col_include": "Lisää",
+    "col_file": "Tiedosto",
+    "col_cat": "Tulos",
+    "col_why": "Miksi",
+    "col_dur": "Kesto",
+    "col_size": "Koko",
+    "include": "Lisää {name}",
+    "cat": {
+      "all": "Kaikki",
+      "new": "Uusi",
+      "match": "Vastaa kirjastoa",
+      "duplicate": "Kaksoiskappale",
+      "unknown": "Tuntematon"
+    },
+    "conf": {
+      "strong": "varma",
+      "medium": "todennäköinen"
+    },
+    "via": {
+      "tag": "Löytyi tagien id:n perusteella",
+      "filename": "Löytyi tiedostonimen id:n perusteella",
+      "url": "Löytyi kommentin linkin perusteella",
+      "title": "Löytyi nimen, artistin ja keston perusteella",
+      "fingerprint": "Löytyi äänisormenjäljen perusteella",
+      "none": "Ei vastaavuutta"
+    },
+    "reason": {
+      "new": "Ei vielä kirjastossa – lisätään",
+      "in_queue": "Odottaa latausjonossa – lisätään sen sijaan",
+      "was_removed": "Poistit tämän setin aiemmin – lisätäänkö uudelleen?",
+      "downloading": "Ladataan parhaillaan",
+      "same_file": "Jo kirjastossa: {title}",
+      "in_library": "Jo kirjastossa tiedostoineen: {title}",
+      "file_missing": "Kirjaston tiedosto puuttuu – linkitä tämä: {title}",
+      "same_id_in_folder": "Sama setti kuin {path}",
+      "same_audio_in_folder": "Sama ääni kuin {path}",
+      "no_id": "Ei id:tä, ei vastaavuutta – ei voi lisätä",
+      "unreadable": "Ei luettava äänitiedosto"
+    },
+    "empty_h": "Ei mitään",
+    "empty_filter": "Mikään tiedosto ei vastaa suodatinta.",
+    "empty_text": "Tästä kansiosta ei löytynyt äänitiedostoja.",
+    "chosen": {
+      "one": "{n} tiedosto valittu",
+      "other": "{n} tiedostoa valittu"
+    },
+    "commit": {
+      "one": "Lisää {n} tiedosto",
+      "other": "Lisää {n} tiedostoa"
+    },
+    "commit_title": "Lisää kirjastoon",
+    "commit_text": {
+      "one": "{n} tiedosto lisätään kirjastoon ja latausarkistoon. Tiedostoa ei muuteta.",
+      "other": "{n} tiedostoa lisätään kirjastoon ja latausarkistoon. Tiedostoja ei muuteta."
+    },
+    "commit_text_move": {
+      "one": "{n} tiedosto lisätään kirjastoon ja siirretään musiikkikansioon.",
+      "other": "{n} tiedostoa lisätään kirjastoon ja siirretään musiikkikansioon."
+    },
+    "committing": "Lisätään {done}/{total} …",
+    "committed": {
+      "one": "{n} setti on nyt kirjastossa ({failed} epäonnistui)",
+      "other": "{n} settiä on nyt kirjastossa ({failed} epäonnistui)"
+    },
+    "more": "Näytä {n} lisää",
+    "check_h": "Tarkista kirjasto",
+    "check_lead": "Etsii puuttuvia tiedostoja, musiikkikansion tiedostoja, jotka eivät ole kirjastossa, rikkinäisiä tageja ja aukkoja latausarkistossa.",
+    "opt_tags": "Tarkista myös tagit (lukee jokaisen tiedoston)",
+    "check": "Tarkista kirjasto",
+    "check_again": "Tarkista uudelleen",
+    "check_safe": "Offline. Mitään tiedostoa ei koskaan poisteta.",
+    "checked": "Tarkistettu {when}",
+    "check_files": "Käydään musiikkikansio läpi …",
+    "check_progress": "Tarkistetaan {done}/{total} merkintää …",
+    "repairing": "Korjataan {done}/{total} …",
+    "found": {
+      "one": "{n} katsottava asia",
+      "other": "{n} katsottavaa asiaa"
+    },
+    "all_good": "Kaikki on kunnossa.",
+    "root_down": "Musiikkikansioon {path} ei saada yhteyttä – sen tiedostoja ei tarkistettu.",
+    "fix_safe": {
+      "one": "Korjaa {n} turvallinen",
+      "other": "Korjaa kaikki {n} turvallista"
+    },
+    "fix_safe_title": "Korjaa turvalliset",
+    "fix_safe_text": {
+      "one": "{n} korjaus suoritetaan: löydetyn tiedoston linkitys, uudelleentagitus tai arkistorivin lisäys. Mitään ei poisteta.",
+      "other": "{n} korjausta suoritetaan: löydettyjen tiedostojen linkitys, uudelleentagitus ja arkistorivien lisäys. Mitään ei poisteta."
+    },
+    "repaired": {
+      "one": "{n} ongelma korjattu ({failed} epäonnistui)",
+      "other": "{n} ongelmaa korjattu ({failed} epäonnistui)"
+    },
+    "import_all": {
+      "one": "Tuo {n} tiedosto …",
+      "other": "Tuo {n} tiedostoa …"
+    },
+    "capped": "Näytetään {n}/{total}.",
+    "found_at": "Löytyi: {path}",
+    "archive_status": "Arkistossa, mutta merkinnän tila on ”{status}” – se ohitettaisiin jo ladattuna",
+    "archive_no_row": "Arkistossa, mutta ei tietokannassa",
+    "kind": {
+      "missing": "Puuttuvat tiedostot",
+      "orphans": "Kirjaston ulkopuoliset tiedostot",
+      "tags": "Tagiongelmat",
+      "archive_only": "Arkistorivit ilman merkintää",
+      "archive_missing": "Merkinnät ilman arkistoriviä"
+    },
+    "kind_help": {
+      "missing": "Merkintä osoittaa tiedostoon, jota ei enää ole",
+      "orphans": "Musiikkikansion ääntä, jota mikään merkintä ei tunne",
+      "tags": "Tagit lukukelvottomia tai ilman nimeä/id:tä",
+      "archive_only": "Näitä ei koskaan ladattaisi",
+      "archive_missing": "Nämä voitaisiin ladata uudelleen"
+    },
+    "problem": {
+      "unreadable": "lukukelvoton",
+      "no_tags": "ei tageja",
+      "no_title": "ei nimeä",
+      "no_id": "id-tagi puuttuu",
+      "wrong_id": "tageissa eri id"
+    },
+    "act": {
+      "relink": "Linkitä löydetty tiedosto",
+      "forget": "Poista merkintä",
+      "retag": "Tagita uudelleen",
+      "archive_add": "Lisää arkistorivi",
+      "archive_remove": "Poista arkistorivi",
+      "import": "Tuo …"
+    },
+    "confirm": {
+      "forget_title": "Poistetaanko merkintä?",
+      "forget": "Merkintä poistuu kirjastosta (tiedostoa ei poisteta). Se jää arkistoon, joten sitä ei ladata uudelleen.",
+      "archive_remove_title": "Poistetaanko arkistorivi?",
+      "archive_remove": "Ilman riviä setti voidaan ladata uudelleen."
     }
   }
 });

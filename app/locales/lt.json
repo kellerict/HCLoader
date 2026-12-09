@@ -104,7 +104,9 @@
     "run_watchlist": "patikrinti stebimus šaltinius (su --headless)",
     "smoke": "atlikti lygiai vieną atsisiuntimą (tik QA)",
     "open": "atidaryti rodinį, pvz., inbox (taip pat hcloader://inbox iš pranešimo)",
-    "open_alone": "--open negalima derinti su --smoke, --headless arba --run-watchlist."
+    "open_alone": "--open negalima derinti su --smoke, --headless arba --run-watchlist.",
+    "diagnostics": "sukurti diagnostikos paketą (ZIP klaidų pranešimams) ir jį parodyti",
+    "diagnostics_done": "Diagnostikos paketas: {path}"
   },
   "collector": {
     "artist_required": "Trūksta DJ / atlikėjo",
@@ -241,7 +243,10 @@
     "task_check": "Užduoties patikra",
     "tracklists": "Nuskaityti takelių sąrašus",
     "update": "Naujinimas",
-    "update_check": "Naujinimų patikra"
+    "update_check": "Naujinimų patikra",
+    "restore": "Atkūrimas",
+    "diagnostics": "Diagnostikos paketas",
+    "check_repair": "Bibliotekos taisymas"
   },
   "library": {
     "copy_not_removed": "Kopija paskirties vietoje nepašalinta: {path}",
@@ -283,7 +288,8 @@
     "update_recovering": "Programos naujinimas buvo nutrauktas. Atkuriama ankstesnė versija – po to HCLoader pasileis iš naujo pats.",
     "update_running": "HCLoader šiuo metu atnaujinamas – palaukite. Po to programa pasileis iš naujo pati.",
     "update_start_failed": "Programos naujinimo paleisti nepavyko",
-    "webview2_missing": "HCLoader reikia Microsoft Edge WebView2 Runtime, kad būtų rodomas langas, tačiau šiame kompiuteryje jis neįdiegtas.\n\nĮdiekite jį (nemokamai, iš Microsoft) ir vėl paleiskite HCLoader:\n{url}"
+    "webview2_missing": "HCLoader reikia Microsoft Edge WebView2 Runtime, kad būtų rodomas langas, tačiau šiame kompiuteryje jis neįdiegtas.\n\nĮdiekite jį (nemokamai, iš Microsoft) ir vėl paleiskite HCLoader:\n{url}",
+    "diagnostics_saved": "\n\nĮrašytas diagnostikos paketas klaidos pranešimui:\n{path}"
   },
   "maint": {
     "backup_deleted": "Sena atsarginė kopija ištrinta: {path}",
@@ -714,7 +720,8 @@
     "pass_started": "Kuriami bibliotekos piršto atspaudai (neprisijungus, po vieną failą) …",
     "pass_done": "Biblioteka patikrinta: failų {n}, tikėtinų pakartotinių įkėlimų {found}, nepavyko {failed}",
     "pass_cancelled": "Atšaukta: failų {n}, tikėtinų pakartotinių įkėlimų {found}, nepavyko {failed}",
-    "pass_failed": "Bibliotekos piršto atspaudai nepavyko: {error}"
+    "pass_failed": "Bibliotekos piršto atspaudai nepavyko: {error}",
+    "original_present": "Originalus failas vis dar yra – nėra ką keisti"
   },
   "catchup": {
     "step": "Atnaujinami senesni bibliotekos įrašai: {step}",
@@ -724,5 +731,57 @@
       "analysis": "garsumas ir bangų formos",
       "fingerprints": "piršto atspaudai"
     }
+  },
+  "import": {
+    "busy": "Vyksta importas arba bibliotekos patikra",
+    "committed": "Importas: pridėta {added}, iš naujo susieta {relinked}, perkelta {moved}",
+    "cue_not_moved": "CUE failas neperkeltas: {path}",
+    "downloading": "Šis setas šiuo metu atsisiunčiamas",
+    "failed": "Importas nepavyko: {error}",
+    "file_failed": "Importas: {path} nepridėtas: {error}",
+    "file_gone": "Failo nebėra",
+    "folder_missing": "Aplankas nerastas: {path}",
+    "no_scan": "Nėra ką nuskaityti",
+    "nothing_chosen": "Nepasirinktas joks failas",
+    "scan_cancelled": "Importas: nuskaitymas pristabdytas po {n} failų – bus tęsiamas kitą kartą",
+    "scan_done": "Importas: nuskaityta failų: {n} (nepakitusių nuo praėjusio karto: {skipped})",
+    "started": "Importas: nuskaitoma {path}",
+    "too_many": "Importas: daugiau nei {n} failų – nuskaitomi tik pirmieji {n}"
+  },
+  "check": {
+    "archive_needed": "Šis įrašas yra bibliotekoje – jo archyvo eilutė lieka",
+    "archive_not_changed": "Archyvo eilutė nerasta",
+    "busy": "Vyksta bibliotekos patikra",
+    "done": "Bibliotekos patikra: trūksta {missing}, ne bibliotekoje {orphans}, žymų problemų {tags}, archyvo neatitikimų {archive}",
+    "failed": "Bibliotekos patikra nepavyko: {error}",
+    "file_present": "Failas vis dar yra – nėra ką pamiršti",
+    "no_report": "Pirmiausia paleiskite patikrą",
+    "not_same_id": "Failas turi kitą id",
+    "nothing_to_do": "Nėra ką taisyti",
+    "repair_failed_log": "Bibliotekos taisymas: {id} nepavyko: {error}",
+    "repaired": "Bibliotekos taisymas: pataisyta {done}, nepavyko {failed}",
+    "retag_failed": "Nepavyko perrašyti žymų",
+    "unknown_action": "Nežinomas veiksmas: {action}"
+  },
+  "backup": {
+    "busy_queue": "Vyksta atsisiuntimas – pirmiausia pristabdykite atsisiuntimus",
+    "config_unreadable": "Kopijos nustatymai neperskaitomi",
+    "created": "Atsarginė kopija įrašyta: {path}",
+    "db_damaged": "Kopijos duomenų bazė sugadinta",
+    "failed": "Atsarginė kopija nepavyko: {error}",
+    "file_type": "HCLoader atsarginė kopija",
+    "format_too_new": "Šią kopiją sukūrė naujesnė HCLoader versija – pirmiausia atnaujinkite",
+    "invalid": "Tai ne HCLoader atsarginės kopijos failas",
+    "migrate_failed": "Nepavyko atnaujinti kopijos duomenų bazės: {error}",
+    "not_found": "Failas nerastas: {path}",
+    "restore_failed": "Atkūrimas nepavyko: {error}",
+    "restored": "Kopija {name} atkurta; ankstesnė būsena įrašyta kaip {safety}",
+    "safety_failed": "Nepavyko išsaugoti dabartinės būsenos – niekas neatkurta: {error}",
+    "sidecar_failed": "Metaduomenų failas {path} neatkurtas: {error}",
+    "unreadable": "Atsarginės kopijos failas neperskaitomas: {path}"
+  },
+  "diag": {
+    "created": "Diagnostikos paketas įrašytas: {path}",
+    "failed": "Diagnostikos paketas nepavyko: {error}"
   }
 }

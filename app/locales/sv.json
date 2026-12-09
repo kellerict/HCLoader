@@ -102,7 +102,9 @@
     "run_watchlist": "kontrollera bevakningen (med --headless)",
     "smoke": "kör exakt en nedladdning (endast QA)",
     "open": "öppna en vy, t.ex. inbox (även hcloader://inbox från en avisering)",
-    "open_alone": "--open kan inte kombineras med --smoke, --headless eller --run-watchlist."
+    "open_alone": "--open kan inte kombineras med --smoke, --headless eller --run-watchlist.",
+    "diagnostics": "skriv ett diagnostikpaket (ZIP för felrapporter) och visa det",
+    "diagnostics_done": "Diagnostikpaket: {path}"
   },
   "collector": {
     "artist_required": "DJ / artist saknas",
@@ -239,7 +241,10 @@
     "task_check": "Uppgiftskontroll",
     "tracklists": "Läs in spellistor",
     "update": "Uppdatering",
-    "update_check": "Uppdateringskontroll"
+    "update_check": "Uppdateringskontroll",
+    "restore": "Återställning",
+    "diagnostics": "Diagnostikpaket",
+    "check_repair": "Biblioteksreparation"
   },
   "library": {
     "copy_not_removed": "Kopian i målmappen togs inte bort: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "En appuppdatering avbröts. Den föregående versionen återställs – HCLoader startar sedan om av sig själv.",
     "update_running": "HCLoader uppdateras just nu – vänta en stund. Appen startar sedan om av sig själv.",
     "update_start_failed": "Appuppdateringen kunde inte startas",
-    "webview2_missing": "HCLoader behöver Microsoft Edge WebView2 Runtime för att visa sitt fönster, men den är inte installerad på den här datorn.\n\nInstallera den (gratis, från Microsoft) och starta HCLoader igen:\n{url}"
+    "webview2_missing": "HCLoader behöver Microsoft Edge WebView2 Runtime för att visa sitt fönster, men den är inte installerad på den här datorn.\n\nInstallera den (gratis, från Microsoft) och starta HCLoader igen:\n{url}",
+    "diagnostics_saved": "\n\nEtt diagnostikpaket för en felrapport sparades:\n{path}"
   },
   "maint": {
     "backup_deleted": "Gammal säkerhetskopia raderad: {path}",
@@ -692,7 +698,8 @@
     "pass_started": "Biblioteket fingeravtrycks (offline, en fil i taget) …",
     "pass_done": "Biblioteket klart: {n} filer, {found} troliga omuppladdningar, {failed} misslyckades",
     "pass_cancelled": "Avbrutet: {n} filer, {found} troliga omuppladdningar, {failed} misslyckades",
-    "pass_failed": "Fingeravtryck av biblioteket misslyckades: {error}"
+    "pass_failed": "Fingeravtryck av biblioteket misslyckades: {error}",
+    "original_present": "Originalfilen finns kvar – inget att ersätta"
   },
   "catchup": {
     "step": "Kör ikapp äldre biblioteksobjekt: {step}",
@@ -702,5 +709,57 @@
       "analysis": "ljudstyrka och vågformer",
       "fingerprints": "fingeravtryck"
     }
+  },
+  "import": {
+    "busy": "En import eller bibliotekskontroll pågår",
+    "committed": "Import: {added} tillagda, {relinked} omlänkade, {moved} flyttade",
+    "cue_not_moved": "CUE-fil inte flyttad: {path}",
+    "downloading": "Det här setet laddas ner just nu",
+    "failed": "Importen misslyckades: {error}",
+    "file_failed": "Import: {path} inte tillagd: {error}",
+    "file_gone": "Filen finns inte längre",
+    "folder_missing": "Mappen hittades inte: {path}",
+    "no_scan": "Inget att läsa",
+    "nothing_chosen": "Ingen fil vald",
+    "scan_cancelled": "Import: läsningen pausad efter {n} filer – fortsätter nästa gång",
+    "scan_done": "Import: {n} filer lästa ({skipped} oförändrade sedan förra gången)",
+    "started": "Import: läser {path}",
+    "too_many": "Import: fler än {n} filer – bara de första {n} läses"
+  },
+  "check": {
+    "archive_needed": "Posten finns i biblioteket – arkivraden behålls",
+    "archive_not_changed": "Arkivraden hittades inte",
+    "busy": "En bibliotekskontroll pågår",
+    "done": "Bibliotekskontroll: {missing} saknas, {orphans} utanför biblioteket, {tags} taggproblem, {archive} arkivavvikelser",
+    "failed": "Bibliotekskontrollen misslyckades: {error}",
+    "file_present": "Filen finns kvar – inget att glömma",
+    "no_report": "Kör kontrollen först",
+    "not_same_id": "Filen har ett annat id",
+    "nothing_to_do": "Inget att reparera",
+    "repair_failed_log": "Biblioteksreparation: {id} misslyckades: {error}",
+    "repaired": "Biblioteksreparation: {done} åtgärdade, {failed} misslyckades",
+    "retag_failed": "Omtaggningen misslyckades",
+    "unknown_action": "Okänd åtgärd: {action}"
+  },
+  "backup": {
+    "busy_queue": "En nedladdning pågår – pausa nedladdningarna först",
+    "config_unreadable": "Inställningarna i säkerhetskopian går inte att läsa",
+    "created": "Säkerhetskopia sparad: {path}",
+    "db_damaged": "Databasen i säkerhetskopian är skadad",
+    "failed": "Säkerhetskopieringen misslyckades: {error}",
+    "file_type": "HCLoader-säkerhetskopia",
+    "format_too_new": "Säkerhetskopian gjordes av en nyare HCLoader – uppdatera först",
+    "invalid": "Det här är ingen HCLoader-säkerhetskopia",
+    "migrate_failed": "Databasen i säkerhetskopian kunde inte uppdateras: {error}",
+    "not_found": "Filen hittades inte: {path}",
+    "restore_failed": "Återställningen misslyckades: {error}",
+    "restored": "Säkerhetskopian {name} återställd; föregående läge sparat som {safety}",
+    "safety_failed": "Säkerhetskopian av nuvarande läge misslyckades – inget återställdes: {error}",
+    "sidecar_failed": "Metadatafilen {path} återställdes inte: {error}",
+    "unreadable": "Säkerhetskopian går inte att läsa: {path}"
+  },
+  "diag": {
+    "created": "Diagnostikpaket sparat: {path}",
+    "failed": "Diagnostikpaketet misslyckades: {error}"
   }
 }

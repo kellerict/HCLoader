@@ -102,7 +102,9 @@
     "run_watchlist": "वॉचलिस्ट जाँचें (--headless के साथ)",
     "smoke": "ठीक एक डाउनलोड चलाएँ (केवल QA के लिए)",
     "open": "कोई व्यू खोलें, जैसे inbox (नोटिफ़िकेशन से hcloader://inbox भी)",
-    "open_alone": "--open को --smoke, --headless या --run-watchlist के साथ नहीं जोड़ा जा सकता।"
+    "open_alone": "--open को --smoke, --headless या --run-watchlist के साथ नहीं जोड़ा जा सकता।",
+    "diagnostics": "डायग्नोस्टिक्स बंडल (बग रिपोर्ट के लिए ZIP) लिखें और दिखाएँ",
+    "diagnostics_done": "डायग्नोस्टिक्स बंडल: {path}"
   },
   "collector": {
     "artist_required": "DJ / कलाकार आवश्यक है",
@@ -239,7 +241,10 @@
     "task_check": "टास्क जाँच",
     "tracklists": "ट्रैकलिस्ट पढ़ें",
     "update": "अपडेट",
-    "update_check": "अपडेट जाँच"
+    "update_check": "अपडेट जाँच",
+    "restore": "रिस्टोर",
+    "diagnostics": "डायग्नोस्टिक्स बंडल",
+    "check_repair": "लाइब्रेरी मरम्मत"
   },
   "library": {
     "copy_not_removed": "लक्ष्य पर मौजूद प्रति हटाई नहीं गई: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "ऐप अपडेट बीच में रुक गया। पिछला संस्करण बहाल हो रहा है – इसके बाद HCLoader अपने-आप दोबारा शुरू होगा।",
     "update_running": "HCLoader अभी अपडेट हो रहा है – कृपया थोड़ा इंतज़ार करें। इसके बाद ऐप अपने-आप दोबारा शुरू होगा।",
     "update_start_failed": "ऐप अपडेट शुरू नहीं हो सका",
-    "webview2_missing": "HCLoader को अपनी विंडो दिखाने के लिए Microsoft Edge WebView2 Runtime चाहिए, लेकिन यह इस PC पर इंस्टॉल नहीं है।\n\nइसे इंस्टॉल करें (मुफ़्त, Microsoft से) और HCLoader फिर से शुरू करें:\n{url}"
+    "webview2_missing": "HCLoader को अपनी विंडो दिखाने के लिए Microsoft Edge WebView2 Runtime चाहिए, लेकिन यह इस PC पर इंस्टॉल नहीं है।\n\nइसे इंस्टॉल करें (मुफ़्त, Microsoft से) और HCLoader फिर से शुरू करें:\n{url}",
+    "diagnostics_saved": "\n\nबग रिपोर्ट के लिए एक डायग्नोस्टिक्स बंडल सहेजा गया:\n{path}"
   },
   "maint": {
     "backup_deleted": "पुराना बैकअप हटाया गया: {path}",
@@ -692,7 +698,8 @@
     "pass_started": "लाइब्रेरी के फ़िंगरप्रिंट बन रहे हैं (ऑफ़लाइन, एक बार में एक फ़ाइल) …",
     "pass_done": "लाइब्रेरी फ़िंगरप्रिंट पूर्ण: {n} फ़ाइलें, {found} संभावित री-अपलोड, {failed} विफल",
     "pass_cancelled": "फ़िंगरप्रिंट रद्द: {n} फ़ाइलें, {found} संभावित री-अपलोड, {failed} विफल",
-    "pass_failed": "लाइब्रेरी फ़िंगरप्रिंट विफल: {error}"
+    "pass_failed": "लाइब्रेरी फ़िंगरप्रिंट विफल: {error}",
+    "original_present": "मूल फ़ाइल अभी भी मौजूद है – बदलने को कुछ नहीं"
   },
   "catchup": {
     "step": "लाइब्रेरी की पुरानी प्रविष्टियाँ पूरी की जा रही हैं: {step}",
@@ -702,5 +709,57 @@
       "analysis": "लाउडनेस और वेवफ़ॉर्म",
       "fingerprints": "फ़िंगरप्रिंट"
     }
+  },
+  "import": {
+    "busy": "इम्पोर्ट या लाइब्रेरी जाँच चल रही है",
+    "committed": "इम्पोर्ट: {added} जोड़े गए, {relinked} फिर से जोड़े गए, {moved} ले जाए गए",
+    "cue_not_moved": "CUE फ़ाइल नहीं ले जाई गई: {path}",
+    "downloading": "यह सेट अभी डाउनलोड हो रहा है",
+    "failed": "इम्पोर्ट विफल: {error}",
+    "file_failed": "इम्पोर्ट: {path} नहीं जोड़ा गया: {error}",
+    "file_gone": "फ़ाइल अब मौजूद नहीं है",
+    "folder_missing": "फ़ोल्डर नहीं मिला: {path}",
+    "no_scan": "पढ़ने को कुछ नहीं",
+    "nothing_chosen": "कोई फ़ाइल नहीं चुनी गई",
+    "scan_cancelled": "इम्पोर्ट: {n} फ़ाइलों के बाद पढ़ना रुका – अगली बार जारी रहेगा",
+    "scan_done": "इम्पोर्ट: {n} फ़ाइलें पढ़ी गईं ({skipped} पिछली बार से अपरिवर्तित)",
+    "started": "इम्पोर्ट: {path} पढ़ा जा रहा है",
+    "too_many": "इम्पोर्ट: {n} से ज़्यादा फ़ाइलें – केवल पहली {n} पढ़ी जाती हैं"
+  },
+  "check": {
+    "archive_needed": "यह प्रविष्टि लाइब्रेरी में है – इसकी आर्काइव पंक्ति बनी रहती है",
+    "archive_not_changed": "आर्काइव पंक्ति नहीं मिली",
+    "busy": "लाइब्रेरी जाँच चल रही है",
+    "done": "लाइब्रेरी जाँच: {missing} गायब, {orphans} लाइब्रेरी से बाहर, {tags} टैग समस्याएँ, {archive} आर्काइव विसंगतियाँ",
+    "failed": "लाइब्रेरी जाँच विफल: {error}",
+    "file_present": "फ़ाइल अभी भी मौजूद है – भूलने को कुछ नहीं",
+    "no_report": "पहले जाँच चलाएँ",
+    "not_same_id": "फ़ाइल में दूसरा id है",
+    "nothing_to_do": "ठीक करने को कुछ नहीं",
+    "repair_failed_log": "लाइब्रेरी मरम्मत: {id} विफल: {error}",
+    "repaired": "लाइब्रेरी मरम्मत: {done} ठीक, {failed} विफल",
+    "retag_failed": "फिर से टैग करना विफल",
+    "unknown_action": "अज्ञात क्रिया: {action}"
+  },
+  "backup": {
+    "busy_queue": "डाउनलोड चल रहा है – पहले डाउनलोड रोकें",
+    "config_unreadable": "बैकअप की सेटिंग्स पढ़ी नहीं जा सकतीं",
+    "created": "बैकअप सहेजा गया: {path}",
+    "db_damaged": "बैकअप का डेटाबेस क्षतिग्रस्त है",
+    "failed": "बैकअप विफल: {error}",
+    "file_type": "HCLoader बैकअप",
+    "format_too_new": "यह बैकअप नए HCLoader से बना है – पहले अपडेट करें",
+    "invalid": "यह HCLoader बैकअप फ़ाइल नहीं है",
+    "migrate_failed": "बैकअप का डेटाबेस अपडेट नहीं हो सका: {error}",
+    "not_found": "फ़ाइल नहीं मिली: {path}",
+    "restore_failed": "रिस्टोर विफल: {error}",
+    "restored": "बैकअप {name} रिस्टोर हुआ; पिछली स्थिति {safety} के रूप में सहेजी गई",
+    "safety_failed": "मौजूदा स्थिति का बैकअप विफल – कुछ भी रिस्टोर नहीं हुआ: {error}",
+    "sidecar_failed": "मेटाडेटा फ़ाइल {path} रिस्टोर नहीं हुई: {error}",
+    "unreadable": "बैकअप फ़ाइल पढ़ी नहीं जा सकती: {path}"
+  },
+  "diag": {
+    "created": "डायग्नोस्टिक्स बंडल सहेजा गया: {path}",
+    "failed": "डायग्नोस्टिक्स बंडल विफल: {error}"
   }
 }

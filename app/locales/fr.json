@@ -101,7 +101,9 @@
     "run_watchlist": "vérifier la liste de suivi (avec --headless)",
     "smoke": "exécuter exactement un téléchargement (QA uniquement)",
     "open": "ouvrir une vue, p. ex. inbox (aussi hcloader://inbox depuis une notification)",
-    "open_alone": "--open ne peut pas être combiné avec --smoke, --headless ou --run-watchlist."
+    "open_alone": "--open ne peut pas être combiné avec --smoke, --headless ou --run-watchlist.",
+    "diagnostics": "écrire un paquet de diagnostic (ZIP pour rapports de bug) et l’afficher",
+    "diagnostics_done": "Paquet de diagnostic : {path}"
   },
   "collector": {
     "artist_required": "DJ / artiste requis",
@@ -238,7 +240,10 @@
     "task_check": "Vérification de la tâche",
     "tracklists": "Lire les tracklists",
     "update": "Mise à jour",
-    "update_check": "Recherche de mises à jour"
+    "update_check": "Recherche de mises à jour",
+    "restore": "Restauration",
+    "diagnostics": "Paquet de diagnostic",
+    "check_repair": "Réparation de la bibliothèque"
   },
   "library": {
     "copy_not_removed": "Copie à la cible non supprimée : {path}",
@@ -280,7 +285,8 @@
     "update_recovering": "Une mise à jour de l’app a été interrompue. La version précédente est en cours de restauration – HCLoader redémarre ensuite tout seul.",
     "update_running": "HCLoader est en cours de mise à jour – veuillez patienter un instant. L’app redémarre ensuite toute seule.",
     "update_start_failed": "La mise à jour de l’app n’a pas pu démarrer",
-    "webview2_missing": "HCLoader a besoin de Microsoft Edge WebView2 Runtime pour afficher sa fenêtre, mais il n’est pas installé sur ce PC.\n\nInstallez-le (gratuit, de Microsoft) puis relancez HCLoader :\n{url}"
+    "webview2_missing": "HCLoader a besoin de Microsoft Edge WebView2 Runtime pour afficher sa fenêtre, mais il n’est pas installé sur ce PC.\n\nInstallez-le (gratuit, de Microsoft) puis relancez HCLoader :\n{url}",
+    "diagnostics_saved": "\n\nUn paquet de diagnostic pour un rapport de bug a été enregistré :\n{path}"
   },
   "maint": {
     "backup_deleted": "Ancienne sauvegarde supprimée : {path}",
@@ -691,7 +697,8 @@
     "pass_started": "Empreintes de la bibliothèque en cours (hors ligne, un fichier à la fois) …",
     "pass_done": "Empreintes terminées : {n} fichiers, {found} re-uploads probables, {failed} en échec",
     "pass_cancelled": "Empreintes annulées : {n} fichiers, {found} re-uploads probables, {failed} en échec",
-    "pass_failed": "Échec des empreintes de la bibliothèque : {error}"
+    "pass_failed": "Échec des empreintes de la bibliothèque : {error}",
+    "original_present": "Le fichier d’origine est toujours là – rien à remplacer"
   },
   "catchup": {
     "step": "Rattrapage des anciens éléments de la bibliothèque : {step}",
@@ -701,5 +708,57 @@
       "analysis": "volume et formes d’onde",
       "fingerprints": "empreintes"
     }
+  },
+  "import": {
+    "busy": "Un import ou une vérification de bibliothèque est en cours",
+    "committed": "Import : {added} ajoutés, {relinked} reliés, {moved} déplacés",
+    "cue_not_moved": "Fichier CUE non déplacé : {path}",
+    "downloading": "Ce set est en cours de téléchargement",
+    "failed": "Échec de l’import : {error}",
+    "file_failed": "Import : {path} non ajouté : {error}",
+    "file_gone": "Le fichier n’est plus là",
+    "folder_missing": "Dossier introuvable : {path}",
+    "no_scan": "Rien à lire",
+    "nothing_chosen": "Aucun fichier choisi",
+    "scan_cancelled": "Import : lecture en pause après {n} fichiers – elle reprendra la prochaine fois",
+    "scan_done": "Import : {n} fichiers lus ({skipped} inchangés depuis la dernière fois)",
+    "started": "Import : lecture de {path}",
+    "too_many": "Import : plus de {n} fichiers – seuls les {n} premiers sont lus"
+  },
+  "check": {
+    "archive_needed": "Cette entrée est dans la bibliothèque – sa ligne d’archive est conservée",
+    "archive_not_changed": "La ligne d’archive est introuvable",
+    "busy": "Une vérification de bibliothèque est en cours",
+    "done": "Vérification de la bibliothèque : {missing} manquants, {orphans} hors bibliothèque, {tags} problèmes de tags, {archive} écarts d’archive",
+    "failed": "Échec de la vérification de la bibliothèque : {error}",
+    "file_present": "Le fichier est toujours là – rien à oublier",
+    "no_report": "Lancez d’abord la vérification",
+    "not_same_id": "Le fichier porte un autre id",
+    "nothing_to_do": "Rien à réparer",
+    "repair_failed_log": "Réparation de la bibliothèque : échec pour {id} : {error}",
+    "repaired": "Réparation de la bibliothèque : {done} réglés, {failed} échecs",
+    "retag_failed": "Échec de la réécriture des tags",
+    "unknown_action": "Action inconnue : {action}"
+  },
+  "backup": {
+    "busy_queue": "Un téléchargement est en cours – mettez d’abord les téléchargements en pause",
+    "config_unreadable": "Les réglages de la sauvegarde sont illisibles",
+    "created": "Sauvegarde enregistrée : {path}",
+    "db_damaged": "La base de données de la sauvegarde est endommagée",
+    "failed": "Échec de la sauvegarde : {error}",
+    "file_type": "Sauvegarde HCLoader",
+    "format_too_new": "Cette sauvegarde a été faite par un HCLoader plus récent – veuillez d’abord mettre à jour",
+    "invalid": "Ce n’est pas un fichier de sauvegarde HCLoader",
+    "migrate_failed": "La base de données de la sauvegarde n’a pas pu être mise à jour : {error}",
+    "not_found": "Fichier introuvable : {path}",
+    "restore_failed": "Échec de la restauration : {error}",
+    "restored": "Sauvegarde {name} restaurée ; l’état précédent est enregistré sous {safety}",
+    "safety_failed": "La sauvegarde de l’état actuel a échoué – rien n’a été restauré : {error}",
+    "sidecar_failed": "Fichier de métadonnées {path} non restauré : {error}",
+    "unreadable": "Fichier de sauvegarde illisible : {path}"
+  },
+  "diag": {
+    "created": "Paquet de diagnostic enregistré : {path}",
+    "failed": "Échec du paquet de diagnostic : {error}"
   }
 }

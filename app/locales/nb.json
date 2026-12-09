@@ -102,7 +102,9 @@
     "run_watchlist": "sjekk overvåkingen (med --headless)",
     "smoke": "kjør nøyaktig én nedlasting (bare QA)",
     "open": "åpne en visning, f.eks. inbox (også hcloader://inbox fra et varsel)",
-    "open_alone": "--open kan ikke kombineres med --smoke, --headless eller --run-watchlist."
+    "open_alone": "--open kan ikke kombineres med --smoke, --headless eller --run-watchlist.",
+    "diagnostics": "skriv en diagnosepakke (ZIP for feilrapporter) og vis den",
+    "diagnostics_done": "Diagnosepakke: {path}"
   },
   "collector": {
     "artist_required": "DJ / artist mangler",
@@ -239,7 +241,10 @@
     "task_check": "Oppgavesjekk",
     "tracklists": "Les inn sporlister",
     "update": "Oppdatering",
-    "update_check": "Oppdateringssjekk"
+    "update_check": "Oppdateringssjekk",
+    "restore": "Gjenoppretting",
+    "diagnostics": "Diagnosepakke",
+    "check_repair": "Bibliotekreparasjon"
   },
   "library": {
     "copy_not_removed": "Kopien i målmappen ble ikke fjernet: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "En appoppdatering ble avbrutt. Forrige versjon gjenopprettes – HCLoader starter deretter på nytt av seg selv.",
     "update_running": "HCLoader oppdateres akkurat nå – vent et øyeblikk. Appen starter deretter på nytt av seg selv.",
     "update_start_failed": "Appoppdateringen kunne ikke startes",
-    "webview2_missing": "HCLoader trenger Microsoft Edge WebView2 Runtime for å vise vinduet sitt, men den er ikke installert på denne PC-en.\n\nInstaller den (gratis, fra Microsoft) og start HCLoader på nytt:\n{url}"
+    "webview2_missing": "HCLoader trenger Microsoft Edge WebView2 Runtime for å vise vinduet sitt, men den er ikke installert på denne PC-en.\n\nInstaller den (gratis, fra Microsoft) og start HCLoader på nytt:\n{url}",
+    "diagnostics_saved": "\n\nEn diagnosepakke for en feilrapport ble lagret:\n{path}"
   },
   "maint": {
     "backup_deleted": "Gammel sikkerhetskopi slettet: {path}",
@@ -692,7 +698,8 @@
     "pass_started": "Biblioteket får fingeravtrykk (frakoblet, én fil om gangen) …",
     "pass_done": "Biblioteket ferdig: {n} filer, {found} trolige omopplastinger, {failed} mislyktes",
     "pass_cancelled": "Avbrutt: {n} filer, {found} trolige omopplastinger, {failed} mislyktes",
-    "pass_failed": "Fingeravtrykk av biblioteket mislyktes: {error}"
+    "pass_failed": "Fingeravtrykk av biblioteket mislyktes: {error}",
+    "original_present": "Originalfilen er der fortsatt – ingenting å erstatte"
   },
   "catchup": {
     "step": "Henter inn eldre bibliotekselementer: {step}",
@@ -702,5 +709,57 @@
       "analysis": "lydstyrke og bølgeformer",
       "fingerprints": "fingeravtrykk"
     }
+  },
+  "import": {
+    "busy": "En import eller bibliotekkontroll pågår",
+    "committed": "Import: {added} lagt til, {relinked} koblet på nytt, {moved} flyttet",
+    "cue_not_moved": "CUE-fil ikke flyttet: {path}",
+    "downloading": "Dette settet lastes ned akkurat nå",
+    "failed": "Importen mislyktes: {error}",
+    "file_failed": "Import: {path} ikke lagt til: {error}",
+    "file_gone": "Filen er ikke der lenger",
+    "folder_missing": "Fant ikke mappen: {path}",
+    "no_scan": "Ingenting å lese",
+    "nothing_chosen": "Ingen fil valgt",
+    "scan_cancelled": "Import: lesingen satt på pause etter {n} filer – fortsetter neste gang",
+    "scan_done": "Import: {n} filer lest ({skipped} uendret siden sist)",
+    "started": "Import: leser {path}",
+    "too_many": "Import: mer enn {n} filer – bare de første {n} leses"
+  },
+  "check": {
+    "archive_needed": "Oppføringen er i biblioteket – arkivlinjen beholdes",
+    "archive_not_changed": "Fant ikke arkivlinjen",
+    "busy": "En bibliotekkontroll pågår",
+    "done": "Bibliotekkontroll: {missing} mangler, {orphans} utenfor biblioteket, {tags} taggproblemer, {archive} arkivavvik",
+    "failed": "Bibliotekkontrollen mislyktes: {error}",
+    "file_present": "Filen er der fortsatt – ingenting å glemme",
+    "no_report": "Kjør kontrollen først",
+    "not_same_id": "Filen har en annen id",
+    "nothing_to_do": "Ingenting å reparere",
+    "repair_failed_log": "Bibliotekreparasjon: {id} mislyktes: {error}",
+    "repaired": "Bibliotekreparasjon: {done} fikset, {failed} mislyktes",
+    "retag_failed": "Ny tagging mislyktes",
+    "unknown_action": "Ukjent handling: {action}"
+  },
+  "backup": {
+    "busy_queue": "En nedlasting pågår – sett nedlastingene på pause først",
+    "config_unreadable": "Innstillingene i sikkerhetskopien kan ikke leses",
+    "created": "Sikkerhetskopi lagret: {path}",
+    "db_damaged": "Databasen i sikkerhetskopien er skadet",
+    "failed": "Sikkerhetskopieringen mislyktes: {error}",
+    "file_type": "HCLoader-sikkerhetskopi",
+    "format_too_new": "Denne sikkerhetskopien ble laget av en nyere HCLoader – oppdater først",
+    "invalid": "Dette er ikke en HCLoader-sikkerhetskopi",
+    "migrate_failed": "Databasen i sikkerhetskopien kunne ikke oppdateres: {error}",
+    "not_found": "Fant ikke filen: {path}",
+    "restore_failed": "Gjenopprettingen mislyktes: {error}",
+    "restored": "Sikkerhetskopien {name} gjenopprettet; forrige tilstand er lagret som {safety}",
+    "safety_failed": "Sikkerhetskopi av nåværende tilstand mislyktes – ingenting ble gjenopprettet: {error}",
+    "sidecar_failed": "Metadatafilen {path} ble ikke gjenopprettet: {error}",
+    "unreadable": "Sikkerhetskopien kan ikke leses: {path}"
+  },
+  "diag": {
+    "created": "Diagnosepakke lagret: {path}",
+    "failed": "Diagnosepakken mislyktes: {error}"
   }
 }

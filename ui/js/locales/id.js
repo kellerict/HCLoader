@@ -797,7 +797,10 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "ms_paths": "Jalur & waktu",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Sidik jari",
-      "pace": "Tempo YouTube"
+      "pace": "Tempo YouTube",
+      "backup": "Cadangan & pemulihan",
+      "care": "Impor & periksa",
+      "diagnostics": "Diagnostik"
     },
     "general": {
       "language": {
@@ -1243,6 +1246,19 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "update_repo": {
         "label": "Sumber pembaruan (GitHub)",
         "help": "Repo dalam format “pemilik/repo”. Ubah hanya untuk fork."
+      },
+      "import_fingerprint": {
+        "label": "Impor: bandingkan lewat audio",
+        "help": "File tanpa id dicocokkan lewat sidik jari audionya (perlu ffmpeg)."
+      },
+      "import_move": {
+        "label": "Impor: pindahkan ke folder musik",
+        "help": "Bawaan untuk impor baru. Mati: file tetap di tempatnya."
+      },
+      "backup_folder": {
+        "label": "Folder cadangan",
+        "help": "Tempat file cadangan disimpan. Kosong: “backups” di folder data.",
+        "ph": "kosong = folder data\\backups"
       }
     },
     "db": {
@@ -1604,6 +1620,31 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "desc_more": "Hingga 100 hasil per pencarian, durasi/tanggal pasti untuk hasil yang belum punya, paling lama 1 dtk antar permintaan, 10–30 dtk antar unduhan, minimal 60 pencarian per jam. Menggantikan nilai yang lebih ketat di bawah.",
       "desc_unlimited": "Tanpa jeda antar permintaan atau unduhan, tanpa batas pencarian per jam, tanpa batas kecepatan, hingga 200 hasil per pencarian. Batas unduhan per proses dan per hari tetap berlaku.",
       "warn": "<b>YouTube berhak memblokir alamat IP Anda – sementara atau lebih lama.</b> Gunakan dengan risiko sendiri. Backoff setelah HTTP 429 / pemeriksaan bot tetap aktif, agar blokir tidak terus dibebani."
+    },
+    "backup": {
+      "label": "File cadangan",
+      "help": "Satu file berisi database, pengaturan (tanpa kata sandi dan token), arsip unduhan, dan metadata – mis. untuk pindah ke PC baru.",
+      "create": "Buat cadangan",
+      "creating": "Menyimpan …",
+      "restore": "Pulihkan …",
+      "restoring": "Memulihkan …",
+      "open": "Folder cadangan",
+      "open_title": "Buka folder berisi file cadangan",
+      "note": "Sebelum memulihkan, keadaan saat ini disimpan sebagai cadangan. File musik tidak termasuk dalam cadangan.",
+      "too_new": "Cadangan ini berasal dari HCLoader yang lebih baru – perbarui dulu."
+    },
+    "care": {
+      "label": "Koleksi",
+      "help": "Impor mix yang sudah kamu punya, atau periksa pustaka untuk file yang hilang dan tag yang rusak.",
+      "import": "Impor koleksi …",
+      "check": "Periksa pustaka …"
+    },
+    "diag": {
+      "label": "Paket diagnostik",
+      "help": "ZIP berisi log, versi, dan pengaturan untuk laporan bug.",
+      "create": "Buat paket diagnostik",
+      "creating": "Mengumpulkan …",
+      "note": "Kata sandi, token, dan cookie dihapus; nama pengguna di jalur diganti. Tanpa musik dan tanpa database."
     }
   },
   "opt": {
@@ -1736,6 +1777,21 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "title": "Beralih ke “Tanpa pertimbangan”?",
       "text": "HCLoader kemudian mengirim permintaannya ke YouTube tanpa jeda dan tanpa batas per jam.",
       "ok": "Gunakan dengan risiko sendiri"
+    },
+    "restore": {
+      "title": "Pulihkan cadangan",
+      "text": "Ini mengganti pustaka, pengaturan, dan arsip saat ini dengan isi cadangan.",
+      "file": "File",
+      "created": "Dibuat",
+      "version": "HCLoader",
+      "library": "Isi",
+      "counts": {
+        "other": "{n} set · {sources} sumber · {playlists} playlist"
+      },
+      "migrate": "Cadangan ini lebih lama (versi database {from}) dan akan diperbarui ke versi {to}.",
+      "stripped": "Kata sandi tidak disimpan di cadangan – yang sekarang tetap dipakai.",
+      "warn": "Keadaan saat ini disimpan dulu sebagai cadangan. Setelah itu aplikasi dimuat ulang.",
+      "ok": "Pulihkan"
     }
   },
   "toast": {
@@ -1815,7 +1871,11 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "analysis_done": "Kenyaringan dianalisis: {n} file ({failed} gagal)",
     "analysis_cancelled": "Analisis dibatalkan setelah {n} file",
     "fp_done": "Pustaka dicocokkan: {n} file, {found} kemungkinan unggahan ulang",
-    "fp_cancelled": "Pencocokan dibatalkan setelah {n} file"
+    "fp_cancelled": "Pencocokan dibatalkan setelah {n} file",
+    "backup_file_done": "Cadangan disimpan: {path}",
+    "restored": "Cadangan dipulihkan",
+    "restored_reload": "Cadangan dipulihkan – memuat ulang …",
+    "diag_done": "Paket diagnostik disimpan: {path}"
   },
   "upd": {
     "available": "Versi {v} tersedia",
@@ -1889,7 +1949,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "title": "Koneksi ke backend gagal",
     "text": "Antarmuka tidak menerima respons dari bagian Python HCLoader. Tidak ada yang tidak nyata yang ditampilkan atau disimpan.",
     "waiting": "Masih menunggu backend …",
-    "reload": "Muat ulang"
+    "reload": "Muat ulang",
+    "diag": "Paket diagnostik",
+    "diag_hint": "Tidak mungkin tanpa backend. Jalankan HCLoader dengan --diagnostics, atau lampirkan file dari folder “logs” di %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "Semua seri",
@@ -2478,6 +2540,168 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "tracklists": "Membaca tracklist",
       "analysis": "Menganalisis kenyaringan",
       "fingerprints": "Sidik jari"
+    }
+  },
+  "care": {
+    "nav": "Impor & periksa",
+    "open_title": "Impor koleksi yang ada, periksa dan perbaiki pustaka",
+    "title": "Impor & periksa",
+    "sub": "Offline – file kamu tetap di tempatnya",
+    "back": "Kembali ke pustaka",
+    "tab_import": "Impor",
+    "tab_check": "Periksa pustaka",
+    "import_h": "Impor koleksi yang ada",
+    "import_lead": "HCLoader membaca folder berisi mix yang sudah kamu punya, mencocokkannya dengan pustaka, dan mengingatnya agar tidak pernah diunduh lagi.",
+    "folder": "Folder",
+    "folder_ph": "mis. D:\\Musik\\Mix lama",
+    "opt_fp": "Bandingkan file tanpa id lewat audionya",
+    "opt_fp_help": "Menemukan set yang sama dengan nama lain. Lebih lambat: beberapa detik per file.",
+    "opt_fp_off": "Perlu ffmpeg – tidak tersedia, file hanya dicocokkan lewat tag dan nama.",
+    "opt_move": "Pindahkan file ke folder musik",
+    "opt_move_help": "Mati: file tetap di tempatnya dan hanya ditautkan. Nyala: dipindahkan dan diganti nama seperti unduhan.",
+    "scan": "Baca folder",
+    "safe_note": "Tidak ada yang lewat jaringan. File tidak diubah.",
+    "resume_text": "Pembacaan {path} dijeda setelah {n} dari {total} file.",
+    "resume": "Lanjutkan",
+    "discard": "Buang",
+    "pause": "Jeda",
+    "listing": "Mencari file audio …",
+    "scanning": "Membaca {done} dari {total} file …",
+    "scan_hint": "Kamu bisa menjeda kapan saja – pembacaan lanjut dari titik berhentinya.",
+    "paused": "Pembacaan dijeda – lanjut lain kali",
+    "last": "Impor terakhir {when}: {added} ditambahkan, {relinked} ditautkan ulang",
+    "preview_h": "Pratinjau",
+    "filter": "Tampilkan",
+    "search": "Saring file …",
+    "select_all": "Pilih semua yang tampil",
+    "select_none": "Kosongkan pilihan",
+    "truncated": "Menampilkan {n} pertama dari {total} file.",
+    "col_include": "Tambah",
+    "col_file": "File",
+    "col_cat": "Hasil",
+    "col_why": "Alasan",
+    "col_dur": "Durasi",
+    "col_size": "Ukuran",
+    "include": "Tambahkan {name}",
+    "cat": {
+      "all": "Semua",
+      "new": "Baru",
+      "match": "Cocok dengan pustaka",
+      "duplicate": "Duplikat",
+      "unknown": "Tidak dikenal"
+    },
+    "conf": {
+      "strong": "pasti",
+      "medium": "mungkin"
+    },
+    "via": {
+      "tag": "Ditemukan lewat id di tag",
+      "filename": "Ditemukan lewat id di nama file",
+      "url": "Ditemukan lewat tautan di komentar",
+      "title": "Ditemukan lewat judul, artis, dan durasi",
+      "fingerprint": "Ditemukan lewat sidik jari audio",
+      "none": "Tidak ada kecocokan"
+    },
+    "reason": {
+      "new": "Belum ada di pustaka – akan ditambahkan",
+      "in_queue": "Menunggu di antrean unduhan – akan ditambahkan sebagai gantinya",
+      "was_removed": "Kamu pernah menghapus set ini – tambahkan lagi?",
+      "downloading": "Sedang diunduh sekarang",
+      "same_file": "Sudah ada di pustaka: {title}",
+      "in_library": "Sudah ada di pustaka beserta filenya: {title}",
+      "file_missing": "File pustaka hilang – tautkan yang ini: {title}",
+      "same_id_in_folder": "Set yang sama dengan {path}",
+      "same_audio_in_folder": "Audio yang sama dengan {path}",
+      "no_id": "Tanpa id, tanpa kecocokan – tidak bisa ditambahkan",
+      "unreadable": "Bukan file audio yang bisa dibaca"
+    },
+    "empty_h": "Tidak ada apa-apa",
+    "empty_filter": "Tidak ada file yang cocok dengan saringan ini.",
+    "empty_text": "Tidak ditemukan file audio di folder ini.",
+    "chosen": {
+      "other": "{n} file dipilih"
+    },
+    "commit": {
+      "other": "Tambahkan {n} file"
+    },
+    "commit_title": "Tambahkan ke pustaka",
+    "commit_text": {
+      "other": "{n} file ditambahkan ke pustaka dan arsip unduhan. File tidak diubah."
+    },
+    "commit_text_move": {
+      "other": "{n} file ditambahkan ke pustaka dan dipindahkan ke folder musik."
+    },
+    "committing": "Menambahkan {done} dari {total} …",
+    "committed": {
+      "other": "{n} set kini ada di pustaka ({failed} gagal)"
+    },
+    "more": "Tampilkan {n} lagi",
+    "check_h": "Periksa pustaka",
+    "check_lead": "Mencari file yang hilang, file di folder musik yang tidak ada di pustaka, tag rusak, dan celah di arsip unduhan.",
+    "opt_tags": "Periksa juga tag (membaca setiap file)",
+    "check": "Periksa pustaka",
+    "check_again": "Periksa lagi",
+    "check_safe": "Offline. Tidak ada file yang pernah dihapus.",
+    "checked": "Diperiksa {when}",
+    "check_files": "Menelusuri folder musik …",
+    "check_progress": "Memeriksa {done} dari {total} entri …",
+    "repairing": "Memperbaiki {done} dari {total} …",
+    "found": {
+      "other": "{n} hal untuk dilihat"
+    },
+    "all_good": "Semuanya beres.",
+    "root_down": "Folder musik {path} tidak dapat dijangkau – file di sana tidak diperiksa.",
+    "fix_safe": {
+      "other": "Perbaiki semua {n} yang aman"
+    },
+    "fix_safe_title": "Perbaiki yang aman",
+    "fix_safe_text": {
+      "other": "{n} perbaikan dijalankan: menautkan file yang ditemukan, menulis ulang tag, dan menambah baris arsip. Tidak ada yang dihapus."
+    },
+    "repaired": {
+      "other": "{n} masalah diperbaiki ({failed} gagal)"
+    },
+    "import_all": {
+      "other": "Impor {n} file …"
+    },
+    "capped": "Menampilkan {n} dari {total}.",
+    "found_at": "Ditemukan di {path}",
+    "archive_status": "Ada di arsip, tetapi status entrinya “{status}” – akan dilewati karena dianggap sudah diunduh",
+    "archive_no_row": "Ada di arsip, tetapi tidak di database",
+    "kind": {
+      "missing": "File hilang",
+      "orphans": "File di luar pustaka",
+      "tags": "Masalah tag",
+      "archive_only": "Baris arsip tanpa entri",
+      "archive_missing": "Entri tanpa baris arsip"
+    },
+    "kind_help": {
+      "missing": "Entri menunjuk ke file yang sudah tidak ada",
+      "orphans": "Audio di folder musik yang tidak dikenal entri mana pun",
+      "tags": "Tag tak terbaca atau tanpa judul/id",
+      "archive_only": "Ini tidak akan pernah diunduh",
+      "archive_missing": "Ini bisa terunduh lagi"
+    },
+    "problem": {
+      "unreadable": "tak terbaca",
+      "no_tags": "tanpa tag",
+      "no_title": "tanpa judul",
+      "no_id": "tag id tidak ada",
+      "wrong_id": "id lain di tag"
+    },
+    "act": {
+      "relink": "Tautkan file yang ditemukan",
+      "forget": "Hapus entri",
+      "retag": "Tulis ulang tag",
+      "archive_add": "Tambah baris arsip",
+      "archive_remove": "Hapus baris arsip",
+      "import": "Impor …"
+    },
+    "confirm": {
+      "forget_title": "Hapus entri?",
+      "forget": "Entri keluar dari pustaka (tidak ada file yang dihapus). Entri tetap di arsip, jadi tidak diunduh lagi.",
+      "archive_remove_title": "Hapus baris arsip?",
+      "archive_remove": "Tanpa baris ini, set bisa diunduh lagi."
     }
   }
 });
