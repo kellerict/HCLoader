@@ -13,6 +13,7 @@
 - [Watchlist and Inbox](Watchlist-and-Inbox)
 - [Downloads and queue](Downloads-and-Queue)
 - [Library and player](Library-and-Player)
+  - [BPM, smart playlists, sync](Library-and-Player#bpm-and-key-v0140)
 - [Tracklist search](Tracklist-Search)
 - [DJ pages and playlists](DJ-Pages-and-Playlists)
 - [Statistics](Statistics)

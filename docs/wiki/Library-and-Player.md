@@ -140,6 +140,9 @@ the Python package numpy, one file at a time at low priority, no network.
   measurement is uncertain. Filter by **key** and a **BPM range**, sort by BPM.
 - Hard dance only: tempos are folded into **140–230 BPM**, so a 200 BPM uptempo set is not reported
   as 100 BPM and a 150 BPM hardstyle set not as 75 or 300.
+- Mixes with **tempo changes** show the range (e.g. *150–200 BPM*). Mixes without a clear beat, or a
+  very unsure measurement, stay **unknown** instead of showing a wrong value. An older BPM/key tag in
+  the file is never removed by such a measurement.
 - New downloads and imports are measured automatically (*Analyse after each download*). Settings ›
   Playback › **BPM & key** shows the progress and measures the existing library (*Measure N new*,
   *Measure all again*); it can be cancelled and continues where it stopped.
@@ -181,6 +184,9 @@ current library view to a phone, SD card or USB drive.
   copied earlier by HCLoader) are skipped.
 - *Remove deselected files* removes only files HCLoader copied there itself – they are listed in
   `.hcloader-sync.json` on the target – and only after a second click. Your own files stay untouched.
+  If the device changed since the preview, nothing is removed and the dialog shows the new plan.
+- A file or M3U you **changed on the device** (other content, even at the same size) is never
+  overwritten or removed; HCLoader uses another name instead.
 - File and folder names follow FAT32/exFAT rules and the Windows path length; files over 4 GB are left
   out on FAT32.
 - An **M3U** with relative paths is written next to the files. Progress and *Cancel* in the dialog; the

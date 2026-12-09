@@ -193,7 +193,7 @@
     },
     {
       "title": "v0.14.0 – BPM, smart playlists & sync",
-      "description": "Offline audio analysis and smarter playlists.",
+      "description": "Released 2026-12-10: https://github.com/kellerict/HCLoader/releases/tag/v0.14.0",
       "issues": [
         {
           "title": "Offline BPM and key detection",
@@ -248,6 +248,10 @@
         {
           "title": "New source: archive.org (optional)",
           "body": "Hardcore/gabber archive collections from the Internet Archive."
+        },
+        {
+          "title": "Ratings (1–5 stars) – candidate",
+          "body": "Rate sets with 1–5 stars in the library and player; a rating rule for smart playlists; optionally read/write the POPM tag. Candidate, not planned yet."
         }
       ]
     }

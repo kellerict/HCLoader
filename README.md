@@ -258,7 +258,7 @@ decisions, in German).
 
 ## Roadmap
 
-Released so far: multilingual UI (v0.2.0), festivals & series (v0.3.0), full back-catalogue import (v0.4.0), festival collector (v0.5.0), tracklist search (v0.6.0), loudness normalisation (v0.7.0), playlist export and DJ pages (v0.8.0), statistics and notifications (v0.9.0), re-upload detection with Mixcloud and hearthis.at (v0.10.0), calmer interface (v0.11.0), guided timetable import, filtered-out results with reasons, progressive detail loading and an opt-in YouTube pace (v0.12.0), collection import with library check, backup and diagnostics (v0.13.0). What comes next – see the [Roadmap](https://github.com/kellerict/HCLoader/wiki/Roadmap).
+Released so far: multilingual UI (v0.2.0), festivals & series (v0.3.0), full back-catalogue import (v0.4.0), festival collector (v0.5.0), tracklist search (v0.6.0), loudness normalisation (v0.7.0), playlist export and DJ pages (v0.8.0), statistics and notifications (v0.9.0), re-upload detection with Mixcloud and hearthis.at (v0.10.0), calmer interface (v0.11.0), guided timetable import, filtered-out results with reasons, progressive detail loading and an opt-in YouTube pace (v0.12.0), collection import with library check, backup and diagnostics (v0.13.0), BPM and key detection, smart playlists and sync to phone or USB drive (v0.14.0). What comes next – see the [Roadmap](https://github.com/kellerict/HCLoader/wiki/Roadmap).
 
 ## Code signing
 

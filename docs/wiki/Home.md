@@ -63,3 +63,4 @@ source platform as possible. Sources: YouTube, SoundCloud, Mixcloud and hearthis
 | [Statistics](Statistics) | | |
 | [File naming and tags](File-Naming-and-Tags) | | |
 | [Import and maintenance](Import-and-Maintenance) | | |
+| [BPM, smart playlists and sync](Library-and-Player#bpm-and-key-v0140) | | |
