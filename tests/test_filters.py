@@ -68,8 +68,9 @@ def test_duration_rules():
     assert filters.passes(V(duration=599), S()) == (False, "Zu kurz")
     assert filters.passes(V(duration=99999), S())[0]
     assert filters.passes(V(duration=5000), S(max_duration=4000)) == (False, "Zu lang")
-    assert filters.passes(V(duration=None), S())[1] == "Dauer unbekannt"
-    assert filters.passes(V(duration=0), S())[0] is False
+    # v0.12.0: unknown duration passes (UI hint, never auto-queued by the watchlist)
+    assert filters.passes(V(duration=None), S()) == (True, "")
+    assert filters.passes(V(duration=0), S())[0] is True
 
 
 def test_livestream_rejected():

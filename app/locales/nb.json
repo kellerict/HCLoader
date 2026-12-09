@@ -211,7 +211,9 @@
     "preview": "Bare forhåndsvisning (Go+)",
     "too_long": "For lang",
     "too_short": "For kort",
-    "select_only": "Bare abonnenter (Mixcloud Select)"
+    "select_only": "Bare abonnenter (Mixcloud Select)",
+    "live": "Direktesending",
+    "ignored": "Ignorert"
   },
   "genre": {
     "unknown": "Ukjent sjanger: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Søket mislyktes: {error}",
     "limit_hour": "Grensen «søk per time» er nådd ({n}/{max}){extra}",
     "log": "Søk «{query}» ({platform}): {n} resultater, {hidden} av dem filtrert bort",
-    "possible_from": " – mulig igjen fra {time}"
+    "possible_from": " – mulig igjen fra {time}",
+    "resolved": "YouTube-tempo: nøyaktig varighet/dato hentet for {n} treff"
   },
   "smoke": {
     "blocked": "BLOKKERT: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "nedlastinger per kjøring",
     "limit_reached": "Grense nådd: {what} ({count})",
     "limit_searches_hour": "søk per time",
-    "pause": "Pause mellom nedlastinger: {s} s"
+    "pause": "Pause mellom nedlastinger: {s} s",
+    "pace_more_active": "YouTube-tempo «Flere treff og detaljer» er aktivt – kortere pauser og flere søk per time (fortsatt én forespørsel om gangen).",
+    "pace_unlimited_active": "YouTube-tempo «Uten hensyn» er aktivt – ingen pauser, ingen timegrense. YouTube kan blokkere IP-adressen din. Backoff ved 429/botsjekk gjelder fortsatt."
   },
   "tracklist": {
     "pass_started": "Leser inn sporlister (frakoblet) …",
@@ -539,7 +544,8 @@
       "other": "Sjekk av overvåkingen startet · {n} kilder"
     },
     "until": " til {until}",
-    "skipped_platform_off": "Kilden «{name}» hoppet over: {platform} er slått av"
+    "skipped_platform_off": "Kilden «{name}» hoppet over: {platform} er slått av",
+    "duration_unknown_inbox": "Ukjent varighet – ikke lastet ned automatisk, venter i innboksen: {title}"
   },
   "yt": {
     "archive_not_writable": "Nedlastingsarkivet er ikke skrivbart ({path}): {error}",

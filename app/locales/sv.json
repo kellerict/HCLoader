@@ -211,7 +211,9 @@
     "preview": "Endast förhandslyssning (Go+)",
     "too_long": "För lång",
     "too_short": "För kort",
-    "select_only": "Bara prenumeranter (Mixcloud Select)"
+    "select_only": "Bara prenumeranter (Mixcloud Select)",
+    "live": "Livestream",
+    "ignored": "Ignorerad"
   },
   "genre": {
     "unknown": "Okänd genre: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Sökningen misslyckades: {error}",
     "limit_hour": "Gränsen ”sökningar per timme” är nådd ({n}/{max}){extra}",
     "log": "Sökning ”{query}” ({platform}): {n} resultat, varav {hidden} bortfiltrerade",
-    "possible_from": " – möjlig igen från {time}"
+    "possible_from": " – möjlig igen från {time}",
+    "resolved": "YouTube-tempo: exakt längd/datum hämtat för {n} träffar"
   },
   "smoke": {
     "blocked": "BLOCKERAD: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "nedladdningar per körning",
     "limit_reached": "Gräns nådd: {what} ({count})",
     "limit_searches_hour": "sökningar per timme",
-    "pause": "Paus mellan nedladdningar: {s} s"
+    "pause": "Paus mellan nedladdningar: {s} s",
+    "pace_more_active": "YouTube-tempo ”Fler träffar & detaljer” är aktivt – kortare pauser och fler sökningar per timme (fortfarande en förfrågan i taget).",
+    "pace_unlimited_active": "YouTube-tempo ”Utan hänsyn” är aktivt – inga pauser, ingen timgräns. YouTube kan blockera din IP-adress. Backoff vid 429/botkontroll gäller fortfarande."
   },
   "tracklist": {
     "pass_started": "Läser in spellistor (offline) …",
@@ -539,7 +544,8 @@
       "other": "Kontroll av bevakningen startad · {n} källor"
     },
     "until": " till {until}",
-    "skipped_platform_off": "Källan ”{name}” hoppades över: {platform} är avstängt"
+    "skipped_platform_off": "Källan ”{name}” hoppades över: {platform} är avstängt",
+    "duration_unknown_inbox": "Okänd längd – laddas inte ned automatiskt, väntar i inkorgen: {title}"
   },
   "yt": {
     "archive_not_writable": "Nedladdningsarkivet är inte skrivbart ({path}): {error}",

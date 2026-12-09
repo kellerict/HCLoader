@@ -581,6 +581,16 @@ class Ingest:
         dup = duplicates.find_duplicate(db, entry, same_platform=same) if ok else None
         if dup and self.hide_dups:
             ok = False
+        # v0.12.0: an unknown duration passes the filter but is never queued blindly - such a
+        # hit lands in the inbox, the user decides (docs/decisions.md)
+        blind = (
+            ok
+            and self.auto
+            and (existing is None or existing["status"] == "new")
+            and not filters.duration_known(entry.get("duration"))
+        )
+        if blind:
+            log.info(tr("watchlist.duration_unknown_inbox", title=entry.get("title") or vid))
         if existing is None:
             genre = detect_genre(
                 entry.get("title"), settings.genres.items, source_default=self.default
@@ -603,7 +613,7 @@ class Ingest:
                 )
             if not ok:
                 res.filtered += 1
-            elif self.auto and not dup:
+            elif self.auto and not dup and not blind:
                 self.to_queue.append(vid)
             else:
                 res.inbox += 1
@@ -623,7 +633,7 @@ class Ingest:
         self.touched.append(vid)
         if promote:
             res.adopted += 1
-            if self.auto and not dup:
+            if self.auto and not dup and not blind:
                 self.to_queue.append(vid)
             else:
                 res.inbox += 1

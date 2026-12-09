@@ -213,7 +213,9 @@
     "preview": "Tik peržiūra (Go+)",
     "too_long": "Per ilgas",
     "too_short": "Per trumpas",
-    "select_only": "Tik prenumeratoriams (Mixcloud Select)"
+    "select_only": "Tik prenumeratoriams (Mixcloud Select)",
+    "live": "Tiesioginė transliacija",
+    "ignored": "Ignoruojamas"
   },
   "genre": {
     "unknown": "Nežinomas žanras: {genre}"
@@ -395,7 +397,8 @@
     "failed": "Paieška nepavyko: {error}",
     "limit_hour": "Pasiektas limitas „paieškų per valandą“ ({n}/{max}){extra}",
     "log": "Paieška „{query}“ ({platform}): {n} rezultatų, iš jų {hidden} išfiltruota",
-    "possible_from": " – vėl įmanoma nuo {time}"
+    "possible_from": " – vėl įmanoma nuo {time}",
+    "resolved": "YouTube tempas: tiksli trukmė/data įkelta rezultatams: {n}"
   },
   "smoke": {
     "blocked": "UŽBLOKUOTA: {error}",
@@ -458,7 +461,9 @@
     "limit_downloads_run": "atsisiuntimų per paleidimą",
     "limit_reached": "Pasiektas limitas: {what} ({count})",
     "limit_searches_hour": "paieškų per valandą",
-    "pause": "Pauzė tarp atsisiuntimų: {s} s"
+    "pause": "Pauzė tarp atsisiuntimų: {s} s",
+    "pace_more_active": "YouTube tempas „Daugiau rezultatų ir detalių“ įjungtas – trumpesnės pauzės ir daugiau paieškų per valandą (vis tiek po vieną užklausą).",
+    "pace_unlimited_active": "YouTube tempas „Be atodairos“ įjungtas – jokių pauzių, jokio valandinio limito. YouTube gali užblokuoti jūsų IP adresą. Pauzė po 429/botų patikros vis tiek taikoma."
   },
   "tracklist": {
     "pass_started": "Nuskaitomi takelių sąrašai (neprisijungus) …",
@@ -551,7 +556,8 @@
       "other": "Stebimų šaltinių patikra pradėta · šaltinių: {n}"
     },
     "until": " iki {until}",
-    "skipped_platform_off": "Šaltinis „{name}“ praleistas: {platform} išjungta"
+    "skipped_platform_off": "Šaltinis „{name}“ praleistas: {platform} išjungta",
+    "duration_unknown_inbox": "Trukmė nežinoma – neatsisiųsta automatiškai, laukia gautuosiuose: {title}"
   },
   "yt": {
     "archive_not_writable": "Atsisiuntimų archyvas neįrašomas ({path}): {error}",

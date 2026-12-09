@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from collections.abc import Collection, Mapping
 from datetime import UTC, datetime
 from typing import Any
@@ -101,6 +102,23 @@ def _web_url(url: str, platform: str) -> bool:
     return url.startswith("https://") and platforms.url_platform(url) == platform
 
 
+def filter_code(
+    video: Mapping[str, Any],
+    settings: Settings,
+    status: str | None,
+    blacklist: Collection[str],
+    *,
+    year: int | None = None,
+) -> tuple[str, dict[str, str]] | None:
+    """(code, params) of the first saved filter (SPEC §4) the video fails, else None.
+
+    A year chosen for this search (opts.year) replaces the saved upload period."""
+    f = settings.filters
+    if year:
+        f = f.model_copy(update={"upload_period": "year", "upload_year": int(year)})
+    return filters.reason_code(video, f, status=status, blacklist=blacklist)
+
+
 def filter_reason(
     video: Mapping[str, Any],
     settings: Settings,
@@ -109,15 +127,9 @@ def filter_reason(
     *,
     year: int | None = None,
 ) -> str:
-    """'' if the video passes the saved filters (SPEC §4), else the German reason.
-
-    A year chosen for this search (opts.year) replaces the saved upload period.
-    """
-    f = settings.filters
-    if year:
-        f = f.model_copy(update={"upload_period": "year", "upload_year": int(year)})
-    ok, reason = filters.passes(video, f, status=status, blacklist=blacklist)
-    return "" if ok else reason
+    """'' if the video passes the saved filters (SPEC §4), else the translated reason."""
+    found = filter_code(video, settings, status, blacklist, year=year)
+    return filters.reason_text(*found) if found else ""
 
 
 def _genre_for(
@@ -152,7 +164,11 @@ def _result(
     out = video_dict(dict(row))
     out["is_live"] = bool(live)  # n1: the UI uses this flag, not the German filter text
     probe = {**out, "live_status": "is_live" if live else None}
-    out["filter_reason"] = filter_reason(probe, settings, out["status"], blacklist, year=year)
+    found = filter_code(probe, settings, out["status"], blacklist, year=year)
+    # v0.12.0: machine-readable reason (`filter_code`/`filter_params`) next to the text
+    out["filter_code"] = found[0] if found else ""
+    out["filter_params"] = dict(found[1]) if found else {}
+    out["filter_reason"] = filters.reason_text(*found) if found else ""
     annotate_duplicate(out, db, settings, set_reason=True)
     return out
 
@@ -179,6 +195,8 @@ def annotate_duplicate(
         and not out.get("filter_reason")
     ):
         out["filter_reason"] = duplicates.reason(dup)
+        out["filter_code"] = "duplicate"
+        out["filter_params"] = {"platform": platforms.label(dup["platform"])}
     return out
 
 
@@ -278,6 +296,11 @@ def run_search(
         text = redact(exc)  # n4: proxy credentials never reach the UI or the log
         log.error(tr("search.failed", error=text))
         return {"ok": False, "error": tr("search.failed", error=text)}
+    resolved = 0
+    if platform == platforms.YOUTUBE:
+        resolved = resolve_missing(
+            client, entries, settings.resolve_budget(platform), known=lambda i: _has_details(db, i)
+        )
     ids = store_results(db, entries, settings, genre_hint=genre)
     live = [e["id"] for e in entries if filters.is_live(e)]
     db.set_state(
@@ -309,7 +332,79 @@ def run_search(
         "year": year,
         "platform": platform,
         "hidden_count": hidden,
+        "resolved": resolved,
+        "pace": settings.youtube_pace if platform == platforms.YOUTUBE else "gentle",
     }
+
+
+def _has_details(db: Database, video_id: str) -> bool:
+    """The DB already knows duration and date of this video (an earlier resolve/download)."""
+    row = db.get_video(video_id) or {}
+    return filters.duration_known(row.get("duration")) and bool(row.get("upload_date"))
+
+
+# v0.12.0 «YouTube pace»: resolving details must never eat up the bridge timeout of a search
+RESOLVE_DEADLINE_S = 90.0
+
+
+def needs_details(entry: Mapping[str, Any]) -> bool:
+    """A flat hit without duration or without any upload date (never live/upcoming ones)."""
+    if filters.is_live(entry):
+        return False
+    return not filters.duration_known(entry.get("duration")) or not entry.get("upload_date")
+
+
+def resolve_missing(
+    client: Any,
+    entries: list[dict[str, Any]],
+    budget: int,
+    *,
+    deadline_s: float = RESOLVE_DEADLINE_S,
+    monotonic: Any = time.monotonic,
+    known: Any = None,
+) -> int:
+    """v0.12.0: with YouTube pace "more"/"unlimited", resolve up to `budget` hits (in search
+    order) whose flat entry lacks duration or date, one after another through the client (=
+    throttle: request spacing, backoff). Merges exact duration/date into `entries`. Stops at the
+    first backoff/limit/busy or rate-limit error and after `deadline_s`. Returns the number of
+    entries completed."""
+    if budget <= 0 or not hasattr(client, "resolve"):
+        return 0
+    todo = [
+        e
+        for e in entries
+        if e.get("id") and needs_details(e) and not (known and known(str(e["id"])))
+    ][:budget]
+    if not todo:
+        return 0
+    end = monotonic() + deadline_s
+    done = 0
+    for entry in todo:
+        if monotonic() >= end:
+            break
+        try:
+            info = client.resolve(str(entry["id"]))
+        except (BackoffActive, LimitReached, MetadataBusy):
+            break
+        except Exception as exc:
+            if getattr(exc, "rate_limited", False):
+                break
+            log.debug("resolve %s failed: %s", entry.get("id"), redact(exc))
+            continue
+        changed = False
+        if filters.duration_known(info.get("duration")):
+            entry["duration"] = int(info["duration"])
+            changed = True
+        if info.get("upload_date"):
+            entry["upload_date"] = info["upload_date"]
+            entry["date_approx"] = bool(info.get("date_approx"))
+            changed = True
+        if info.get("live_status"):
+            entry["live_status"] = info["live_status"]
+        done += int(changed)
+    if done:
+        log.info(tr("search.resolved", n=done))
+    return done
 
 
 def _annotated(

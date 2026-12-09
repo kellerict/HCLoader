@@ -339,7 +339,7 @@ def run_smoke(url: str) -> int:
     _reset_interrupted(db)
     throttle = Throttle(
         db,
-        lambda: settings.throttle,
+        lambda: settings.throttle_for("youtube"),
         platform_settings=config.platform_throttle_settings(lambda: settings),
     )
     # no GUI watchdog here: the smoke run starts (and stops) its own PO-token server if needed

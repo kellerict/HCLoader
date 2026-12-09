@@ -210,7 +210,9 @@
     "preview": "Aperçu uniquement (Go+)",
     "too_long": "Trop long",
     "too_short": "Trop court",
-    "select_only": "Abonnés uniquement (Mixcloud Select)"
+    "select_only": "Abonnés uniquement (Mixcloud Select)",
+    "live": "Diffusion en direct",
+    "ignored": "Ignoré"
   },
   "genre": {
     "unknown": "Genre inconnu : {genre}"
@@ -386,7 +388,8 @@
     "failed": "Échec de la recherche : {error}",
     "limit_hour": "Limite « recherches par heure » atteinte ({n}/{max}){extra}",
     "log": "Recherche « {query} » ({platform}) : {n} résultats, dont {hidden} filtrés",
-    "possible_from": " – de nouveau possible à partir de {time}"
+    "possible_from": " – de nouveau possible à partir de {time}",
+    "resolved": "Rythme YouTube : durée/date exacte chargée pour {n} résultats"
   },
   "smoke": {
     "blocked": "BLOQUÉ : {error}",
@@ -449,7 +452,9 @@
     "limit_downloads_run": "téléchargements par exécution",
     "limit_reached": "Limite atteinte : {what} ({count})",
     "limit_searches_hour": "recherches par heure",
-    "pause": "Pause entre les téléchargements : {s} s"
+    "pause": "Pause entre les téléchargements : {s} s",
+    "pace_more_active": "Rythme YouTube « Plus de résultats et de détails » actif – pauses plus courtes et plus de recherches par heure (toujours une requête à la fois).",
+    "pace_unlimited_active": "Rythme YouTube « Sans ménagement » actif – aucune pause, aucune limite horaire. YouTube peut bloquer votre adresse IP. Le blocage temporaire sur 429/contrôle anti-bot reste actif."
   },
   "tracklist": {
     "pass_started": "Lecture des tracklists (hors ligne) …",
@@ -538,7 +543,8 @@
       "other": "Vérification de la liste de suivi démarrée · {n} sources"
     },
     "until": " jusqu’à {until}",
-    "skipped_platform_off": "Source « {name} » ignorée : {platform} est désactivé"
+    "skipped_platform_off": "Source « {name} » ignorée : {platform} est désactivé",
+    "duration_unknown_inbox": "Durée inconnue – pas de téléchargement automatique, en attente dans la boîte de réception : {title}"
   },
   "yt": {
     "archive_not_writable": "L’archive des téléchargements n’est pas accessible en écriture ({path}) : {error}",

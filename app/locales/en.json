@@ -211,7 +211,9 @@
     "preview": "Preview only (Go+)",
     "too_long": "Too long",
     "too_short": "Too short",
-    "select_only": "Subscribers only (Mixcloud Select)"
+    "select_only": "Subscribers only (Mixcloud Select)",
+    "live": "Livestream",
+    "ignored": "Ignored"
   },
   "genre": {
     "unknown": "Unknown genre: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Search failed: {error}",
     "limit_hour": "Limit “searches per hour” reached ({n}/{max}){extra}",
     "log": "Search “{query}” ({platform}): {n} results, {hidden} of them filtered out",
-    "possible_from": " – possible again from {time}"
+    "possible_from": " – possible again from {time}",
+    "resolved": "YouTube pace: exact duration/date loaded for {n} results"
   },
   "smoke": {
     "blocked": "BLOCKED: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "downloads per run",
     "limit_reached": "Limit reached: {what} ({count})",
     "limit_searches_hour": "searches per hour",
-    "pause": "Pause between downloads: {s} s"
+    "pause": "Pause between downloads: {s} s",
+    "pace_more_active": "YouTube pace “More results & details” is active – shorter pauses and more searches per hour (still one request at a time).",
+    "pace_unlimited_active": "YouTube pace “No consideration” is active – no pauses, no hourly limit. YouTube may block your IP address. Backoff on 429/bot check still applies."
   },
   "tracklist": {
     "pass_started": "Reading tracklists (offline) …",
@@ -539,7 +544,8 @@
       "other": "Watchlist check started · {n} sources"
     },
     "until": " until {until}",
-    "skipped_platform_off": "Source “{name}” skipped: {platform} is turned off"
+    "skipped_platform_off": "Source “{name}” skipped: {platform} is turned off",
+    "duration_unknown_inbox": "Duration unknown – not downloaded automatically, waiting in the inbox: {title}"
   },
   "yt": {
     "archive_not_writable": "Download archive not writable ({path}): {error}",

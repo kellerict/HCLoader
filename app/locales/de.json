@@ -211,7 +211,9 @@
     "preview": "Nur Vorschau (Go+)",
     "too_long": "Zu lang",
     "too_short": "Zu kurz",
-    "select_only": "Nur für Abonnenten (Mixcloud Select)"
+    "select_only": "Nur für Abonnenten (Mixcloud Select)",
+    "live": "Livestream",
+    "ignored": "Ignoriert"
   },
   "genre": {
     "unknown": "Unbekanntes Genre: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Suche fehlgeschlagen: {error}",
     "limit_hour": "Limit «Suchen pro Stunde» erreicht ({n}/{max}){extra}",
     "log": "Suche «{query}» ({platform}): {n} Treffer, {hidden} davon ausgefiltert",
-    "possible_from": " – wieder möglich ab {time}"
+    "possible_from": " – wieder möglich ab {time}",
+    "resolved": "YouTube-Tempo: genaue Dauer/Datum für {n} Treffer nachgeladen"
   },
   "smoke": {
     "blocked": "GESPERRT: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "Downloads pro Lauf",
     "limit_reached": "Limit erreicht: {what} ({count})",
     "limit_searches_hour": "Suchen pro Stunde",
-    "pause": "Pause zwischen Downloads: {s} s"
+    "pause": "Pause zwischen Downloads: {s} s",
+    "pace_more_active": "YouTube-Tempo «Mehr Treffer & Details» ist aktiv – kürzere Pausen und mehr Suchen pro Stunde (weiterhin eine Anfrage nach der anderen).",
+    "pace_unlimited_active": "YouTube-Tempo «Ohne Rücksicht» ist aktiv – keine Pausen, keine Stundengrenze. YouTube kann deine IP-Adresse sperren. Backoff bei 429/Bot-Prüfung gilt weiterhin."
   },
   "tracklist": {
     "pass_started": "Tracklisten werden eingelesen (offline) …",
@@ -539,7 +544,8 @@
       "other": "Watchlist-Prüfung gestartet · {n} Quellen"
     },
     "until": " bis {until}",
-    "skipped_platform_off": "Quelle «{name}» übersprungen: {platform} ist ausgeschaltet"
+    "skipped_platform_off": "Quelle «{name}» übersprungen: {platform} ist ausgeschaltet",
+    "duration_unknown_inbox": "Dauer unbekannt – nicht automatisch geladen, wartet im Eingang: {title}"
   },
   "yt": {
     "archive_not_writable": "Download-Archiv nicht beschreibbar ({path}): {error}",

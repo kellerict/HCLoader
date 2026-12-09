@@ -211,7 +211,9 @@
     "preview": "केवल प्रीव्यू (Go+)",
     "too_long": "बहुत लंबा",
     "too_short": "बहुत छोटा",
-    "select_only": "केवल सब्सक्राइबर (Mixcloud Select)"
+    "select_only": "केवल सब्सक्राइबर (Mixcloud Select)",
+    "live": "लाइवस्ट्रीम",
+    "ignored": "अनदेखा किया गया"
   },
   "genre": {
     "unknown": "अज्ञात जॉनर: {genre}"
@@ -387,7 +389,8 @@
     "failed": "खोज विफल: {error}",
     "limit_hour": "सीमा “प्रति घंटा खोजें” पूरी ({n}/{max}){extra}",
     "log": "खोज “{query}” ({platform}): {n} नतीजे, उनमें से {hidden} छाँटे गए",
-    "possible_from": " – {time} से फिर संभव"
+    "possible_from": " – {time} से फिर संभव",
+    "resolved": "YouTube गति: {n} परिणामों के लिए सटीक अवधि/तारीख लोड की गई"
   },
   "smoke": {
     "blocked": "ब्लॉक: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "प्रति रन डाउनलोड",
     "limit_reached": "सीमा पूरी: {what} ({count})",
     "limit_searches_hour": "प्रति घंटा खोजें",
-    "pause": "डाउनलोड के बीच विराम: {s} सेकंड"
+    "pause": "डाउनलोड के बीच विराम: {s} सेकंड",
+    "pace_more_active": "YouTube गति “अधिक परिणाम और विवरण” सक्रिय है – छोटे विराम और प्रति घंटे अधिक खोजें (फिर भी एक बार में एक अनुरोध)।",
+    "pace_unlimited_active": "YouTube गति “बिना परवाह” सक्रिय है – कोई विराम नहीं, कोई प्रति घंटा सीमा नहीं। YouTube आपका IP पता ब्लॉक कर सकता है। 429/बॉट जाँच पर बैकऑफ़ अब भी लागू है।"
   },
   "tracklist": {
     "pass_started": "ट्रैकलिस्ट पढ़ी जा रही हैं (ऑफ़लाइन) …",
@@ -539,7 +544,8 @@
       "other": "वॉचलिस्ट जाँच शुरू · {n} स्रोत"
     },
     "until": " {until} तक",
-    "skipped_platform_off": "स्रोत “{name}” छोड़ा गया: {platform} बंद है"
+    "skipped_platform_off": "स्रोत “{name}” छोड़ा गया: {platform} बंद है",
+    "duration_unknown_inbox": "अवधि अज्ञात – अपने आप डाउनलोड नहीं हुआ, इनबॉक्स में प्रतीक्षा कर रहा है: {title}"
   },
   "yt": {
     "archive_not_writable": "डाउनलोड आर्काइव लिखने योग्य नहीं ({path}): {error}",

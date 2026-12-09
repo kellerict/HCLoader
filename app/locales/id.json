@@ -210,7 +210,9 @@
     "preview": "Hanya pratinjau (Go+)",
     "too_long": "Terlalu panjang",
     "too_short": "Terlalu pendek",
-    "select_only": "Khusus pelanggan (Mixcloud Select)"
+    "select_only": "Khusus pelanggan (Mixcloud Select)",
+    "live": "Siaran langsung",
+    "ignored": "Diabaikan"
   },
   "genre": {
     "unknown": "Genre tidak dikenal: {genre}"
@@ -383,7 +385,8 @@
     "failed": "Pencarian gagal: {error}",
     "limit_hour": "Batas “pencarian per jam” tercapai ({n}/{max}){extra}",
     "log": "Pencarian “{query}” ({platform}): {n} hasil, {hidden} di antaranya disaring",
-    "possible_from": " – dapat lagi mulai {time}"
+    "possible_from": " – dapat lagi mulai {time}",
+    "resolved": "Tempo YouTube: durasi/tanggal pasti dimuat untuk {n} hasil"
   },
   "smoke": {
     "blocked": "DIBLOKIR: {error}",
@@ -446,7 +449,9 @@
     "limit_downloads_run": "unduhan per sesi",
     "limit_reached": "Batas tercapai: {what} ({count})",
     "limit_searches_hour": "pencarian per jam",
-    "pause": "Jeda antar unduhan: {s} dtk"
+    "pause": "Jeda antar unduhan: {s} dtk",
+    "pace_more_active": "Tempo YouTube “Lebih banyak hasil & detail” aktif – jeda lebih pendek dan lebih banyak pencarian per jam (tetap satu permintaan sekaligus).",
+    "pace_unlimited_active": "Tempo YouTube “Tanpa pertimbangan” aktif – tanpa jeda, tanpa batas per jam. YouTube bisa memblokir alamat IP Anda. Backoff saat 429/pemeriksaan bot tetap berlaku."
   },
   "tracklist": {
     "pass_started": "Membaca tracklist (offline) …",
@@ -533,7 +538,8 @@
       "other": "Pemeriksaan daftar pantau dimulai · {n} sumber"
     },
     "until": " hingga {until}",
-    "skipped_platform_off": "Sumber “{name}” dilewati: {platform} dinonaktifkan"
+    "skipped_platform_off": "Sumber “{name}” dilewati: {platform} dinonaktifkan",
+    "duration_unknown_inbox": "Durasi tidak diketahui – tidak diunduh otomatis, menunggu di kotak masuk: {title}"
   },
   "yt": {
     "archive_not_writable": "Arsip unduhan tidak dapat ditulis ({path}): {error}",

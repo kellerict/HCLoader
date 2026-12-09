@@ -212,7 +212,9 @@
     "preview": "Tikai priekšskatījums (Go+)",
     "too_long": "Pārāk garš",
     "too_short": "Pārāk īss",
-    "select_only": "Tikai abonentiem (Mixcloud Select)"
+    "select_only": "Tikai abonentiem (Mixcloud Select)",
+    "live": "Tiešraide",
+    "ignored": "Ignorēts"
   },
   "genre": {
     "unknown": "Nezināms žanrs: {genre}"
@@ -391,7 +393,8 @@
     "failed": "Meklēšana neizdevās: {error}",
     "limit_hour": "Sasniegts limits “meklējumi stundā” ({n}/{max}){extra}",
     "log": "Meklējums “{query}” ({platform}): {n} rezultāti, no tiem {hidden} izfiltrēti",
-    "possible_from": " – atkal iespējams no {time}"
+    "possible_from": " – atkal iespējams no {time}",
+    "resolved": "YouTube temps: precīzs ilgums/datums ielādēts rezultātiem: {n}"
   },
   "smoke": {
     "blocked": "BLOĶĒTS: {error}",
@@ -454,7 +457,9 @@
     "limit_downloads_run": "lejupielādes uz palaišanu",
     "limit_reached": "Sasniegts limits: {what} ({count})",
     "limit_searches_hour": "meklējumi stundā",
-    "pause": "Pauze starp lejupielādēm: {s} s"
+    "pause": "Pauze starp lejupielādēm: {s} s",
+    "pace_more_active": "YouTube temps “Vairāk rezultātu un detaļu” ir ieslēgts – īsākas pauzes un vairāk meklējumu stundā (joprojām pa vienam pieprasījumam).",
+    "pace_unlimited_active": "YouTube temps “Bez apdomas” ir ieslēgts – bez pauzēm, bez stundas limita. YouTube var bloķēt tavu IP adresi. Pauze pēc 429/robotu pārbaudes joprojām darbojas."
   },
   "tracklist": {
     "pass_started": "Nolasa dziesmu sarakstus (bezsaistē) …",
@@ -545,7 +550,8 @@
       "zero": "Vērojamo avotu pārbaude sākta · avotu: {n}"
     },
     "until": " līdz {until}",
-    "skipped_platform_off": "Avots “{name}” izlaists: {platform} ir izslēgta"
+    "skipped_platform_off": "Avots “{name}” izlaists: {platform} ir izslēgta",
+    "duration_unknown_inbox": "Ilgums nav zināms – netiek lejupielādēts automātiski, gaida iesūtnē: {title}"
   },
   "yt": {
     "archive_not_writable": "Lejupielāžu arhīvā nevar rakstīt ({path}): {error}",

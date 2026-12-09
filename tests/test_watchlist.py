@@ -193,12 +193,13 @@ def test_filtered_entries_stay_new_not_in_inbox(db, settings):
     res = watchlist.check_source(
         s, client=FakeClient({s["url_or_query"]: entries}), db=db, settings=settings
     )
-    assert (res.new, res.inbox, res.filtered) == (4, 1, 3)
+    # v0.12.0: a past broadcast without duration passes (unknown duration) -> inbox
+    assert (res.new, res.inbox, res.filtered) == (4, 2, 2)
     assert [db.get_video(v)["status"] for v in ("ok1", "short1", "tut1", "live1")] == [
         "inbox",
         "new",
         "new",
-        "new",
+        "inbox",
     ]
 
 

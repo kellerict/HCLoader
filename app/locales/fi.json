@@ -211,7 +211,9 @@
     "preview": "Vain esikuuntelu (Go+)",
     "too_long": "Liian pitkä",
     "too_short": "Liian lyhyt",
-    "select_only": "Vain tilaajille (Mixcloud Select)"
+    "select_only": "Vain tilaajille (Mixcloud Select)",
+    "live": "Livestriimi",
+    "ignored": "Ohitettu"
   },
   "genre": {
     "unknown": "Tuntematon tyylilaji: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Haku epäonnistui: {error}",
     "limit_hour": "Raja ”hakuja tunnissa” saavutettu ({n}/{max}){extra}",
     "log": "Haku ”{query}” ({platform}): {n} tulosta, joista {hidden} suodatettu pois",
-    "possible_from": " – mahdollinen taas alkaen {time}"
+    "possible_from": " – mahdollinen taas alkaen {time}",
+    "resolved": "YouTube-tahti: tarkka kesto/päivä haettu {n} tulokselle"
   },
   "smoke": {
     "blocked": "ESTETTY: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "latauksia ajoa kohti",
     "limit_reached": "Raja saavutettu: {what} ({count})",
     "limit_searches_hour": "hakuja tunnissa",
-    "pause": "Tauko latausten välillä: {s} s"
+    "pause": "Tauko latausten välillä: {s} s",
+    "pace_more_active": "YouTube-tahti ”Enemmän tuloksia ja tietoja” on käytössä – lyhyemmät tauot ja enemmän hakuja tunnissa (edelleen yksi pyyntö kerrallaan).",
+    "pace_unlimited_active": "YouTube-tahti ”Ilman varovaisuutta” on käytössä – ei taukoja, ei tuntirajaa. YouTube voi estää IP-osoitteesi. Tauko 429-/bottitarkistuksen jälkeen on yhä voimassa."
   },
   "tracklist": {
     "pass_started": "Luetaan kappalelistoja (offline) …",
@@ -539,7 +544,8 @@
       "other": "Seurannan tarkistus aloitettu · {n} lähdettä"
     },
     "until": " asti {until}",
-    "skipped_platform_off": "Lähde ”{name}” ohitettiin: {platform} on pois päältä"
+    "skipped_platform_off": "Lähde ”{name}” ohitettiin: {platform} on pois päältä",
+    "duration_unknown_inbox": "Kesto tuntematon – ei ladattu automaattisesti, odottaa saapuneissa: {title}"
   },
   "yt": {
     "archive_not_writable": "Latausarkistoon ei voi kirjoittaa ({path}): {error}",

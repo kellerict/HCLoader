@@ -1503,13 +1503,13 @@ def per_hour(settings: Settings) -> int:
         1,
         min(
             int(settings.festivals.collector_searches_per_hour),
-            int(settings.throttle.max_searches_per_hour),
+            int(settings.throttle_for("youtube").max_searches_per_hour),
         ),
     )
 
 
 def interval(settings: Settings) -> float:
-    return max(3600.0 / per_hour(settings), float(settings.throttle.sleep_requests))
+    return max(3600.0 / per_hour(settings), float(settings.throttle_for("youtube").sleep_requests))
 
 
 def estimate(
@@ -1524,7 +1524,7 @@ def estimate(
     rows = _to_search(db, eid, restart)
     gap = interval(settings)
     used = throttle.searches_last_hour() if throttle is not None else 0
-    limit = int(settings.throttle.max_searches_per_hour)
+    limit = int(settings.throttle_for("youtube").max_searches_per_hour)
     available = throttle.search_available_at() if throttle is not None else None
     backoff = throttle.backoff_until() if throttle is not None else None
     job = get_job(db, eid)

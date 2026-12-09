@@ -210,7 +210,9 @@
     "preview": "Solo vista previa (Go+)",
     "too_long": "Demasiado largo",
     "too_short": "Demasiado corto",
-    "select_only": "Solo suscriptores (Mixcloud Select)"
+    "select_only": "Solo suscriptores (Mixcloud Select)",
+    "live": "Directo",
+    "ignored": "Ignorado"
   },
   "genre": {
     "unknown": "Género desconocido: {genre}"
@@ -386,7 +388,8 @@
     "failed": "Falló la búsqueda: {error}",
     "limit_hour": "Límite «búsquedas por hora» alcanzado ({n}/{max}){extra}",
     "log": "Búsqueda «{query}» ({platform}): {n} resultados, {hidden} de ellos filtrados",
-    "possible_from": " – posible de nuevo desde las {time}"
+    "possible_from": " – posible de nuevo desde las {time}",
+    "resolved": "Ritmo de YouTube: duración/fecha exacta cargada para {n} resultados"
   },
   "smoke": {
     "blocked": "BLOQUEADO: {error}",
@@ -449,7 +452,9 @@
     "limit_downloads_run": "descargas por ejecución",
     "limit_reached": "Límite alcanzado: {what} ({count})",
     "limit_searches_hour": "búsquedas por hora",
-    "pause": "Pausa entre descargas: {s} s"
+    "pause": "Pausa entre descargas: {s} s",
+    "pace_more_active": "Ritmo de YouTube «Más resultados y detalles» activo – pausas más cortas y más búsquedas por hora (sigue siendo una solicitud a la vez).",
+    "pace_unlimited_active": "Ritmo de YouTube «Sin consideración» activo – sin pausas ni límite por hora. YouTube puede bloquear tu dirección IP. El bloqueo temporal ante 429/control anti-bot sigue activo."
   },
   "tracklist": {
     "pass_started": "Leyendo tracklists (sin conexión) …",
@@ -538,7 +543,8 @@
       "other": "Revisión de la lista de seguimiento iniciada · {n} fuentes"
     },
     "until": " hasta las {until}",
-    "skipped_platform_off": "Fuente «{name}» omitida: {platform} está desactivado"
+    "skipped_platform_off": "Fuente «{name}» omitida: {platform} está desactivado",
+    "duration_unknown_inbox": "Duración desconocida – no se descarga automáticamente, espera en la bandeja de entrada: {title}"
   },
   "yt": {
     "archive_not_writable": "El archivo de descargas no se puede escribir ({path}): {error}",

@@ -177,7 +177,7 @@ class Api:
         self._db = db or Database(config.db_path())
         self._throttle = throttle or Throttle(
             self._db,
-            lambda: self._settings.throttle,
+            lambda: self._settings.throttle_for("youtube"),
             platform_settings=config.platform_throttle_settings(lambda: self._settings),
         )
         self._bus = bus or EventBus()
@@ -506,6 +506,8 @@ class Api:
             self._settings = parsed
         self._apply(old, parsed)
         log.info(tr("api.settings_saved"))
+        if parsed.youtube_pace != old.youtube_pace and config.pace_notice(parsed.youtube_pace):
+            log.warning(config.pace_notice(parsed.youtube_pace))
         return {"ok": True, "values": parsed.to_dict(), "language": i18n.current()}
 
     def reset_settings(self, section: str | None = None) -> dict[str, Any]:

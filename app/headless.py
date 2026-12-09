@@ -179,7 +179,7 @@ def run_watchlist(
             throttle
             or Throttle(
                 db,
-                lambda: settings.throttle,
+                lambda: settings.throttle_for("youtube"),
                 platform_settings=config.platform_throttle_settings(lambda: settings),
             ),
             pot_wait,
@@ -388,6 +388,9 @@ def _run(
             pot_wait=pot_wait,
             on_done=done_ids.append,
         )
+        notice = config.pace_notice(settings.youtube_pace)
+        if notice:  # v0.12.0: the headless run honours the YouTube pace (throttle_for)
+            log.warning(notice)
         throttle.start_run()
         client = factory()
         res = watchlist.check_all(

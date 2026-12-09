@@ -211,7 +211,9 @@
     "preview": "Ainult eelvaade (Go+)",
     "too_long": "Liiga pikk",
     "too_short": "Liiga lühike",
-    "select_only": "Ainult tellijatele (Mixcloud Select)"
+    "select_only": "Ainult tellijatele (Mixcloud Select)",
+    "live": "Otseülekanne",
+    "ignored": "Eiratud"
   },
   "genre": {
     "unknown": "Tundmatu žanr: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Otsing ebaõnnestus: {error}",
     "limit_hour": "Limiit „otsinguid tunnis” täis ({n}/{max}){extra}",
     "log": "Otsing „{query}” ({platform}): {n} tulemust, neist {hidden} filtreeritud välja",
-    "possible_from": " – taas võimalik alates {time}"
+    "possible_from": " – taas võimalik alates {time}",
+    "resolved": "YouTube'i tempo: täpne kestus/kuupäev laaditud {n} tulemusele"
   },
   "smoke": {
     "blocked": "BLOKEERITUD: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "allalaadimisi käivituse kohta",
     "limit_reached": "Limiit täis: {what} ({count})",
     "limit_searches_hour": "otsinguid tunnis",
-    "pause": "Paus allalaadimiste vahel: {s} s"
+    "pause": "Paus allalaadimiste vahel: {s} s",
+    "pace_more_active": "YouTube'i tempo „Rohkem tulemusi ja üksikasju“ on sees – lühemad pausid ja rohkem otsinguid tunnis (endiselt üks päring korraga).",
+    "pace_unlimited_active": "YouTube'i tempo „Ilma arvestamata“ on sees – pausideta, tunnipiiranguta. YouTube võib sinu IP-aadressi blokeerida. Paus 429/robotikontrolli järel kehtib endiselt."
   },
   "tracklist": {
     "pass_started": "Lugude nimekirjade lugemine (võrguühenduseta) …",
@@ -539,7 +544,8 @@
       "other": "Jälgitavate allikate kontroll alustatud · allikaid: {n}"
     },
     "until": " kuni {until}",
-    "skipped_platform_off": "Allikas „{name}“ jäeti vahele: {platform} on välja lülitatud"
+    "skipped_platform_off": "Allikas „{name}“ jäeti vahele: {platform} on välja lülitatud",
+    "duration_unknown_inbox": "Kestus teadmata – ei laadita automaatselt, ootab postkastis: {title}"
   },
   "yt": {
     "archive_not_writable": "Allalaadimisarhiivi ei saa kirjutada ({path}): {error}",

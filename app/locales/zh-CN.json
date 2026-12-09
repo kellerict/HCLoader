@@ -210,7 +210,9 @@
     "preview": "仅试听（Go+）",
     "too_long": "过长",
     "too_short": "过短",
-    "select_only": "仅限订阅者（Mixcloud Select）"
+    "select_only": "仅限订阅者（Mixcloud Select）",
+    "live": "直播",
+    "ignored": "已忽略"
   },
   "genre": {
     "unknown": "未知流派：{genre}"
@@ -383,7 +385,8 @@
     "failed": "搜索失败：{error}",
     "limit_hour": "已达“每小时搜索次数”上限（{n}/{max}）{extra}",
     "log": "搜索“{query}”（{platform}）：{n} 条结果，其中 {hidden} 条被过滤",
-    "possible_from": " – {time} 起可再次使用"
+    "possible_from": " – {time} 起可再次使用",
+    "resolved": "YouTube 速度：已为 {n} 个结果加载精确时长/日期"
   },
   "smoke": {
     "blocked": "已阻止：{error}",
@@ -446,7 +449,9 @@
     "limit_downloads_run": "每次运行下载数",
     "limit_reached": "已达上限：{what}（{count}）",
     "limit_searches_hour": "每小时搜索次数",
-    "pause": "下载间隔暂停：{s} 秒"
+    "pause": "下载间隔暂停：{s} 秒",
+    "pace_more_active": "YouTube 速度「更多结果和详情」已启用 – 暂停更短，每小时搜索更多（仍一次一个请求）。",
+    "pace_unlimited_active": "YouTube 速度「不加顾虑」已启用 – 无暂停、无每小时上限。YouTube 可能封锁你的 IP 地址。遇到 429/机器人检查时仍会退避。"
   },
   "tracklist": {
     "pass_started": "正在读取曲目表（离线）…",
@@ -533,7 +538,8 @@
       "other": "关注列表检查已开始 · {n} 个来源"
     },
     "until": " 至 {until}",
-    "skipped_platform_off": "已跳过来源“{name}”：{platform} 已关闭"
+    "skipped_platform_off": "已跳过来源“{name}”：{platform} 已关闭",
+    "duration_unknown_inbox": "时长未知 – 未自动下载，已放入收件箱：{title}"
   },
   "yt": {
     "archive_not_writable": "下载存档不可写（{path}）：{error}",

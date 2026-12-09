@@ -210,7 +210,9 @@
     "preview": "Somente prévia (Go+)",
     "too_long": "Longo demais",
     "too_short": "Curto demais",
-    "select_only": "Só assinantes (Mixcloud Select)"
+    "select_only": "Só assinantes (Mixcloud Select)",
+    "live": "Transmissão ao vivo",
+    "ignored": "Ignorado"
   },
   "genre": {
     "unknown": "Gênero desconhecido: {genre}"
@@ -386,7 +388,8 @@
     "failed": "A busca falhou: {error}",
     "limit_hour": "Limite “buscas por hora” atingido ({n}/{max}){extra}",
     "log": "Busca “{query}” ({platform}): {n} resultados, {hidden} deles filtrados",
-    "possible_from": " – possível de novo a partir de {time}"
+    "possible_from": " – possível de novo a partir de {time}",
+    "resolved": "Ritmo do YouTube: duração/data exata carregada para {n} resultados"
   },
   "smoke": {
     "blocked": "BLOQUEADO: {error}",
@@ -449,7 +452,9 @@
     "limit_downloads_run": "downloads por execução",
     "limit_reached": "Limite atingido: {what} ({count})",
     "limit_searches_hour": "buscas por hora",
-    "pause": "Pausa entre downloads: {s} s"
+    "pause": "Pausa entre downloads: {s} s",
+    "pace_more_active": "Ritmo do YouTube “Mais resultados e detalhes” ativo – pausas mais curtas e mais buscas por hora (ainda uma solicitação por vez).",
+    "pace_unlimited_active": "Ritmo do YouTube “Sem consideração” ativo – sem pausas, sem limite por hora. O YouTube pode bloquear seu endereço IP. O bloqueio temporário em 429/verificação de bot continua valendo."
   },
   "tracklist": {
     "pass_started": "Lendo tracklists (offline) …",
@@ -538,7 +543,8 @@
       "other": "Verificação da lista de monitoramento iniciada · {n} fontes"
     },
     "until": " até {until}",
-    "skipped_platform_off": "Fonte “{name}” ignorada: {platform} está desativado"
+    "skipped_platform_off": "Fonte “{name}” ignorada: {platform} está desativado",
+    "duration_unknown_inbox": "Duração desconhecida – não baixado automaticamente, aguardando na caixa de entrada: {title}"
   },
   "yt": {
     "archive_not_writable": "O arquivo de downloads não pode ser gravado ({path}): {error}",

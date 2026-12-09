@@ -64,13 +64,26 @@ def matches_any(text: str | None, keywords: Iterable[str]) -> str | None:
 def check_duration(
     duration: int | float | None, min_duration: int, max_duration: int
 ) -> str | None:
-    """Return a rejection reason or None if OK. Unknown duration is rejected."""
-    if duration is None or duration <= 0:
-        return tr("filter.duration_unknown")
-    if duration < min_duration:
-        return tr("filter.too_short")
-    if max_duration and duration > max_duration:
-        return tr("filter.too_long")
+    """Return a rejection reason or None if OK.
+
+    v0.12.0: an unknown duration (flat result without length) passes - the UI shows it with a
+    «duration unknown» hint, the watchlist never auto-queues it (docs/decisions.md)."""
+    code = duration_code(duration, min_duration, max_duration)
+    return tr(REASON_KEYS[code]) if code else None
+
+
+def duration_known(duration: Any) -> bool:
+    return isinstance(duration, (int, float)) and duration > 0
+
+
+def duration_code(duration: int | float | None, min_duration: int, max_duration: int) -> str | None:
+    """'too_short' | 'too_long' | None. Unknown duration -> None (see check_duration)."""
+    if not duration_known(duration):
+        return None
+    if duration < min_duration:  # type: ignore[operator]
+        return "too_short"
+    if max_duration and duration > max_duration:  # type: ignore[operator]
+        return "too_long"
     return None
 
 
@@ -169,31 +182,63 @@ def is_geo_blocked(video: Mapping[str, Any]) -> bool:
     return bool(video.get("geo_blocked"))
 
 
-def _period_reason(upload_date: str | None, period: str) -> str:
-    if parse_upload_date(upload_date) is None:
-        return tr("filter.date_unknown")
-    return tr("filter.outside_period")
+# v0.12.0: machine-readable filter reasons, the same codes as `HC.util.filterReason` in the UI
+# (ui/js/util.js; the UI adds the session-only code "genre"). Order = order of the checks.
+REASON_CODES = (
+    "live",
+    "geo",
+    "select_only",
+    "preview",
+    "too_short",
+    "too_long",
+    "date_unknown",
+    "outside_period",
+    "no_include",
+    "exclude_keyword",
+    "channel_blocked",
+    "downloaded",
+    "ignored",
+    "duplicate",
+)
+# message keys (app/locales) of the reasons
+REASON_KEYS = {
+    "live": "filter.live",
+    "geo": GEO_REASON,
+    "select_only": "filter.select_only",
+    "preview": PREVIEW_REASON,
+    "too_short": "filter.too_short",
+    "too_long": "filter.too_long",
+    "duration_unknown": "filter.duration_unknown",
+    "date_unknown": "filter.date_unknown",
+    "outside_period": "filter.outside_period",
+    "no_include": "filter.no_include",
+    "exclude_keyword": "filter.exclude_keyword",
+    "channel_blocked": "filter.channel_blocked",
+    "downloaded": "filter.downloaded",
+    "ignored": "filter.ignored",
+}
 
 
-def passes(
+def reason_code(
     video: Mapping[str, Any],
     settings: FilterSettingsLike,
     status: str | None = None,
     blacklist: Collection[str] | None = None,
-) -> tuple[bool, str]:
-    """Check all SPEC §4 rules. Returns (ok, reason); reason is '' on success (German text)."""
+) -> tuple[str, dict[str, str]] | None:
+    """The first SPEC §4 rule `video` fails as (code, params), or None if it passes.
+
+    Codes: REASON_CODES (without "duplicate", which `core.discover` adds). `params` carries
+    {"keyword": ...} for "exclude_keyword"."""
     if is_live(video):
-        return False, "Livestream"
+        return "live", {}
     if is_geo_blocked(video):
-        return False, tr(GEO_REASON)
+        return "geo", {}
     if is_preview(video):
         # v0.10.0: Mixcloud Select uploads (subscribers only) are never loadable either
-        if video.get("platform") == "mixcloud":
-            return False, tr("filter.select_only")
-        return False, tr(PREVIEW_REASON)
-    reason = check_duration(video.get("duration"), settings.min_duration, settings.max_duration)
-    if reason:
-        return False, reason
+        return ("select_only" if video.get("platform") == "mixcloud" else "preview"), {}
+    code = duration_code(video.get("duration"), settings.min_duration, settings.max_duration)
+    if code:
+        return code, {}
 
     period = getattr(settings, "upload_period", "all")
     if period != "all" and not within_upload_period(
@@ -205,21 +250,40 @@ def passes(
         title=video.get("title"),
         approx=bool(video.get("date_approx")),
     ):
-        return False, _period_reason(video.get("upload_date"), period)
+        known = parse_upload_date(video.get("upload_date")) is not None
+        return ("outside_period" if known else "date_unknown"), {}
 
     text = video.get("title") or ""
     if settings.match_description and video.get("description"):
         text = f"{text} {video['description']}"
 
     if settings.include_keywords and not matches_any(text, settings.include_keywords):
-        return False, tr("filter.no_include")
+        return "no_include", {}
     hit = matches_any(text, settings.exclude_keywords)
     if hit:
-        return False, tr("filter.exclude_keyword", keyword=hit)
+        return "exclude_keyword", {"keyword": hit}
 
     channel_id = video.get("channel_id")
     if settings.apply_channel_blacklist and blacklist and channel_id in blacklist:
-        return False, tr("filter.channel_blocked")
+        return "channel_blocked", {}
     if settings.hide_done_ignored and status in ("done", "ignored"):
-        return False, tr("filter.downloaded") if status == "done" else "Ignoriert"
-    return True, ""
+        return ("downloaded" if status == "done" else "ignored"), {}
+    return None
+
+
+def reason_text(code: str, params: Mapping[str, Any] | None = None) -> str:
+    """Translated text of a reason code."""
+    return tr(REASON_KEYS.get(code, code), **dict(params or {}))
+
+
+def passes(
+    video: Mapping[str, Any],
+    settings: FilterSettingsLike,
+    status: str | None = None,
+    blacklist: Collection[str] | None = None,
+) -> tuple[bool, str]:
+    """Check all SPEC §4 rules. Returns (ok, reason); reason is '' on success (translated)."""
+    found = reason_code(video, settings, status, blacklist)
+    if found is None:
+        return True, ""
+    return False, reason_text(*found)

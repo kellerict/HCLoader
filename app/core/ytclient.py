@@ -878,7 +878,7 @@ class YtClient:
             raise YtClientError(tr("api.unknown_platform_x", platform=platform))
         if not settings.platform_enabled(platform):
             raise YtClientError(off_message(platform))
-        n = n or settings.search.results_count
+        n = n or settings.search_results_for(platform)
         full_query = build_search_query(query, genre=genre, year=year, settings=settings)
         opts = build_ydl_opts(settings, "search", platform)
         prefix, ie_key = SEARCH_KEYS[platform]

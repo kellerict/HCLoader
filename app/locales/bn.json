@@ -211,7 +211,9 @@
     "preview": "শুধু প্রিভিউ (Go+)",
     "too_long": "বেশি লম্বা",
     "too_short": "বেশি ছোট",
-    "select_only": "শুধু সাবস্ক্রাইবার (Mixcloud Select)"
+    "select_only": "শুধু সাবস্ক্রাইবার (Mixcloud Select)",
+    "live": "লাইভস্ট্রিম",
+    "ignored": "উপেক্ষিত"
   },
   "genre": {
     "unknown": "অজানা জনরা: {genre}"
@@ -387,7 +389,8 @@
     "failed": "অনুসন্ধান ব্যর্থ: {error}",
     "limit_hour": "সীমা “প্রতি ঘণ্টায় অনুসন্ধান” পূর্ণ ({n}/{max}){extra}",
     "log": "অনুসন্ধান “{query}” ({platform}): {n}টি ফলাফল, তার মধ্যে {hidden}টি বাদ",
-    "possible_from": " – {time} থেকে আবার সম্ভব"
+    "possible_from": " – {time} থেকে আবার সম্ভব",
+    "resolved": "YouTube গতি: {n}টি ফলাফলের সঠিক দৈর্ঘ্য/তারিখ লোড হয়েছে"
   },
   "smoke": {
     "blocked": "আটকানো: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "প্রতি রানের ডাউনলোড",
     "limit_reached": "সীমা পূর্ণ: {what} ({count})",
     "limit_searches_hour": "প্রতি ঘণ্টার অনুসন্ধান",
-    "pause": "ডাউনলোডের মাঝে বিরতি: {s} সেকেন্ড"
+    "pause": "ডাউনলোডের মাঝে বিরতি: {s} সেকেন্ড",
+    "pace_more_active": "YouTube গতি “আরও ফলাফল ও বিবরণ” সক্রিয় – ছোট বিরতি ও ঘণ্টায় বেশি অনুসন্ধান (এখনও একবারে একটি অনুরোধ)।",
+    "pace_unlimited_active": "YouTube গতি “কোনো বিবেচনা ছাড়া” সক্রিয় – কোনো বিরতি নেই, ঘণ্টার সীমা নেই। YouTube আপনার IP ঠিকানা ব্লক করতে পারে। 429/বট পরীক্ষায় ব্যাকঅফ এখনও প্রযোজ্য।"
   },
   "tracklist": {
     "pass_started": "ট্র্যাকলিস্ট পড়া হচ্ছে (অফলাইন) …",
@@ -539,7 +544,8 @@
       "other": "ওয়াচলিস্ট যাচাই শুরু · {n}টি উৎস"
     },
     "until": " {until} পর্যন্ত",
-    "skipped_platform_off": "উৎস “{name}” বাদ দেওয়া হয়েছে: {platform} বন্ধ আছে"
+    "skipped_platform_off": "উৎস “{name}” বাদ দেওয়া হয়েছে: {platform} বন্ধ আছে",
+    "duration_unknown_inbox": "দৈর্ঘ্য অজানা – স্বয়ংক্রিয়ভাবে ডাউনলোড হয়নি, ইনবক্সে অপেক্ষা করছে: {title}"
   },
   "yt": {
     "archive_not_writable": "ডাউনলোড আর্কাইভে লেখা যাচ্ছে না ({path}): {error}",

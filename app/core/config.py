@@ -419,6 +419,68 @@ class ThrottleSettings(_Section):
         return v
 
 
+# v0.12.0 «YouTube pace» (docs/decisions.md): an explicit user opt-in that loosens the YouTube
+# throttle. "gentle" (default) = the values of this section unchanged. Every level stays sequential
+# (one request at a time, through `Throttle`) and keeps the immediate 429/bot-check backoff.
+YOUTUBE_PACES = ("gentle", "more", "unlimited")
+# "more": at most this request spacing / pause between downloads, at least this many searches per
+# hour and results per search; up to PACE_RESOLVE_MAX results without duration/date get resolved
+PACE_MORE = {
+    "sleep_requests": 1.0,
+    "sleep_interval": 10,
+    "max_sleep_interval": 30,
+    "max_searches_per_hour": 60,
+    "results_count": 100,
+}
+# "unlimited": no pauses, no hourly search cap, no speed cap (the daily/run download limits stay)
+PACE_UNLIMITED_SEARCHES = 1_000_000
+PACE_UNLIMITED_RESULTS = 200
+PACE_RESOLVE_MAX = {"gentle": 0, "more": 10, "unlimited": 25}
+
+
+class YouTubeThrottleSettings(ThrottleSettings):
+    """The YouTube section (`throttle`): the shared limits plus the v0.12.0 pace level."""
+
+    pace: Literal["gentle", "more", "unlimited"] = "gentle"
+    # with pace "more"/"unlimited": resolve search hits whose flat entry lacks duration or date
+    resolve_missing_details: bool = True
+
+
+def apply_pace(t: ThrottleSettings, pace: str) -> ThrottleSettings:
+    """Effective YouTube limits for `pace` (a copy; the stored values stay untouched)."""
+    if pace == "more":
+        return t.model_copy(
+            update={
+                "sleep_requests": min(t.sleep_requests, PACE_MORE["sleep_requests"]),
+                "sleep_interval": min(t.sleep_interval, PACE_MORE["sleep_interval"]),
+                "max_sleep_interval": min(t.max_sleep_interval, PACE_MORE["max_sleep_interval"]),
+                "max_searches_per_hour": max(
+                    t.max_searches_per_hour, PACE_MORE["max_searches_per_hour"]
+                ),
+            }
+        )
+    if pace == "unlimited":
+        return t.model_copy(
+            update={
+                "sleep_requests": 0.0,
+                "sleep_interval": 0,
+                "max_sleep_interval": 0,
+                "limit_rate_mb": 0.0,
+                "max_searches_per_hour": PACE_UNLIMITED_SEARCHES,
+            }
+        )
+    return t
+
+
+def pace_notice(pace: str) -> str | None:
+    """Log line (WARNING) for a YouTube pace other than "gentle", else None."""
+    if pace == "more":
+        return tr("throttle.pace_more_active")
+    if pace == "unlimited":
+        return tr("throttle.pace_unlimited_active")
+    return None
+
+
 class SoundCloudSettings(ThrottleSettings):
     """Phase 7a: SoundCloud on/off and its own throttle (same cautious defaults as YouTube).
     Counters and backoff are kept per platform: a 429 from SoundCloud never blocks YouTube."""
@@ -700,7 +762,7 @@ class Settings(BaseModel):
     genres: GenreSettings = Field(default_factory=GenreSettings)
     download: DownloadSettings = Field(default_factory=DownloadSettings)
     storage: StorageSettings = Field(default_factory=StorageSettings)
-    throttle: ThrottleSettings = Field(default_factory=ThrottleSettings)
+    throttle: YouTubeThrottleSettings = Field(default_factory=YouTubeThrottleSettings)
     network: NetworkSettings = Field(default_factory=NetworkSettings)
     soundcloud: SoundCloudSettings = Field(default_factory=SoundCloudSettings)
     mixcloud: MixcloudSettings = Field(default_factory=MixcloudSettings)
@@ -730,10 +792,34 @@ class Settings(BaseModel):
         return self.target_dir_path() / "Playlists"
 
     def throttle_for(self, platform: str) -> ThrottleSettings:
-        """Throttle limits of a platform (`throttle` = YouTube, otherwise the section of the
-        platform: `soundcloud`, `mixcloud`, `hearthis`)."""
+        """Effective throttle limits of a platform (`throttle` = YouTube with its pace level
+        applied, otherwise the section of the platform: `soundcloud`, `mixcloud`, `hearthis`)."""
         name = PLATFORM_SECTIONS.get(platform or "youtube", "throttle")
+        if name == "throttle":
+            return apply_pace(self.throttle, self.throttle.pace)
         return getattr(self, name)  # type: ignore[no-any-return]
+
+    @property
+    def youtube_pace(self) -> str:
+        """v0.12.0: "gentle" | "more" | "unlimited" (only YouTube)."""
+        return self.throttle.pace
+
+    def search_results_for(self, platform: str | None) -> int:
+        """Results per search: `search.results_count`, raised for YouTube by the pace level."""
+        n = int(self.search.results_count)
+        if (platform or "youtube") != "youtube":
+            return n
+        if self.throttle.pace == "more":
+            return max(n, int(PACE_MORE["results_count"]))
+        if self.throttle.pace == "unlimited":
+            return max(n, PACE_UNLIMITED_RESULTS)
+        return n
+
+    def resolve_budget(self, platform: str | None) -> int:
+        """How many YouTube search hits without duration/date a search may resolve (0 = none)."""
+        if (platform or "youtube") != "youtube" or not self.throttle.resolve_missing_details:
+            return 0
+        return PACE_RESOLVE_MAX.get(self.throttle.pace, 0)
 
     def platform_enabled(self, platform: str | None) -> bool:
         """YouTube is always on; the other platforms have `<section>.enabled`."""
@@ -964,6 +1050,8 @@ COMMENTS = {
     "throttle.max_searches_per_hour": "Maximale Suchen pro Stunde (1-200)",
     "throttle.backoff_initial_hours": "Sperrzeit nach HTTP 429 / Bot-Check in Stunden (0.5-168)",
     "throttle.backoff_max_hours": "Obergrenze der Sperrzeit (Verdopplung bis hierhin)",
+    "throttle.pace": "YouTube-Tempo (nur YouTube): gentle = schonend (Standard, Werte oben unverändert), more = mehr Treffer & Details (bis 100 Treffer, max. 1 s / 10-30 s Pause, mind. 60 Suchen/h), unlimited = ohne Rücksicht (keine Pausen, keine Stundengrenze) - YouTube kann die IP-Adresse sperren, auf eigenes Risiko. Immer nacheinander, Backoff bei 429/Bot-Check bleibt",
+    "throttle.resolve_missing_details": "Bei Tempo more/unlimited: Suchtreffer ohne Dauer/Datum einzeln nachladen (more: max. 10, unlimited: max. 25 pro Suche)",
     "network.po_token_mode": "PO-Token: off, script (Deno) oder http (Provider-Server)",
     "network.po_token_port": "Port des PO-Token-Servers (HTTP-Modus)",
     "network.po_token_ttl_hours": "Gültigkeit des PO-Tokens in Stunden",

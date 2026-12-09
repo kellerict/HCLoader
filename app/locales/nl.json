@@ -211,7 +211,9 @@
     "preview": "Alleen preview (Go+)",
     "too_long": "Te lang",
     "too_short": "Te kort",
-    "select_only": "Alleen abonnees (Mixcloud Select)"
+    "select_only": "Alleen abonnees (Mixcloud Select)",
+    "live": "Livestream",
+    "ignored": "Genegeerd"
   },
   "genre": {
     "unknown": "Onbekend genre: {genre}"
@@ -387,7 +389,8 @@
     "failed": "Zoeken mislukt: {error}",
     "limit_hour": "Limiet “zoekopdrachten per uur” bereikt ({n}/{max}){extra}",
     "log": "Zoekopdracht “{query}” ({platform}): {n} resultaten, waarvan {hidden} uitgefilterd",
-    "possible_from": " – weer mogelijk vanaf {time}"
+    "possible_from": " – weer mogelijk vanaf {time}",
+    "resolved": "YouTube-tempo: exacte duur/datum geladen voor {n} resultaten"
   },
   "smoke": {
     "blocked": "GEBLOKKEERD: {error}",
@@ -450,7 +453,9 @@
     "limit_downloads_run": "downloads per run",
     "limit_reached": "Limiet bereikt: {what} ({count})",
     "limit_searches_hour": "zoekopdrachten per uur",
-    "pause": "Pauze tussen downloads: {s} s"
+    "pause": "Pauze tussen downloads: {s} s",
+    "pace_more_active": "YouTube-tempo ‘Meer resultaten & details’ is actief – kortere pauzes en meer zoekopdrachten per uur (nog steeds één verzoek tegelijk).",
+    "pace_unlimited_active": "YouTube-tempo ‘Zonder rekening te houden’ is actief – geen pauzes, geen uurlimiet. YouTube kan je IP-adres blokkeren. Backoff bij 429/botcontrole blijft gelden."
   },
   "tracklist": {
     "pass_started": "Tracklists worden ingelezen (offline) …",
@@ -539,7 +544,8 @@
       "other": "Volglijstcontrole gestart · {n} bronnen"
     },
     "until": " tot {until}",
-    "skipped_platform_off": "Bron ‘{name}’ overgeslagen: {platform} staat uit"
+    "skipped_platform_off": "Bron ‘{name}’ overgeslagen: {platform} staat uit",
+    "duration_unknown_inbox": "Duur onbekend – niet automatisch gedownload, wacht in de inbox: {title}"
   },
   "yt": {
     "archive_not_writable": "Downloadarchief niet beschrijfbaar ({path}): {error}",
