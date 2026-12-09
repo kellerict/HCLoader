@@ -83,6 +83,9 @@ def test_smart_list_and_editor_preview(page):  # noqa: F811
     assert page.is_hidden("#lib-body")
     names = page.locator(".sm-card h3").all_inner_texts()
     assert "Uptempo 200+" in names
+    # one-sided range reads naturally: «BPM ≥ 200», not «BPM between ≥ 200»
+    chip = page.locator(".sm-card", has_text="Uptempo 200+").locator(".sm-chip").first.inner_text()
+    assert chip.startswith("BPM") and "200" in chip and "between" not in chip.lower(), chip
     page.locator(".sm-card", has_text="Uptempo 200+").locator("[data-sm=edit]").click()
     page.wait_for_selector(".sm-modal #sm-rules .sm-rule")
     _preview_settled(page)
@@ -219,7 +222,8 @@ def test_sync_dialog_plan_delete_confirmation_and_progress(page):  # noqa: F811
     assert n == 1  # nothing started yet
     page.click(".modal [data-act=ok]")
     page.wait_for_function("window.__sm.filter((c) => c[0] === 'start_sync').length === 2")
-    assert _calls(page, "start_sync")[-1][0]["remove"] is True
+    last = _calls(page, "start_sync")[-1][0]
+    assert last["remove"] is True and last["delete_key"]  # the confirmed deletions travel along
     page.wait_for_selector("#sy-cancel")
     page.click("#sy-cancel")
     page.wait_for_function(

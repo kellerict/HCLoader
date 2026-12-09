@@ -50,7 +50,9 @@
     if (r.field === 'series') return (v || []).map((id) => { const s = (series || []).find((x) => x.id === +id); return s ? s.name : `#${id}`; }).join(', ');
     return Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v);
   }
-  const ruleText = (r) => `${t('smart.field.' + r.field)} ${t('smart.op.' + r.op)} ${valueText(r)}`.trim();
+  /* einseitiger Bereich liest sich als «BPM ≥ 200» (ohne «zwischen») */
+  const oneSided = (r) => r.op === 'between' && Array.isArray(r.value) && [0, 1].some((i) => r.value[i] == null || r.value[i] === '');
+  const ruleText = (r) => (oneSided(r) ? `${t('smart.field.' + r.field)} ${valueText(r)}` : `${t('smart.field.' + r.field)} ${t('smart.op.' + r.op)} ${valueText(r)}`).trim();
 
   /* ---------- Gerüst + Liste ---------- */
   function shell() {
