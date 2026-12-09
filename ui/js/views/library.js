@@ -138,7 +138,7 @@
     const parts = [];
     if (l.bpm != null) parts.push(l.bpm_min != null && l.bpm_max != null && l.bpm_max - l.bpm_min >= 2 ? t('library.bpm_range', { bpm: Math.round(l.bpm), min: Math.round(l.bpm_min), max: Math.round(l.bpm_max) }) : t('library.bpm_one', { bpm: Math.round(l.bpm) }));
     if (l.key) parts.push(t('library.key_title', { key: l.key, camelot: l.camelot || '' }));
-    if (l.bpm_conf != null && l.bpm_conf < 0.4) parts.push(t('library.bpm_unsure'));
+    if (l.bpm_conf != null && l.bpm_conf < 0.55) parts.push(t('library.bpm_unsure'));
     return parts.join(' · ');
   };
   const bpmCell = (l) => (l.bpm == null && !l.key ? '–' : `${l.bpm != null ? `<b>${Math.round(l.bpm)}</b>` : ''}${l.camelot ? `<small>${esc(l.camelot)}</small>` : ''}`);

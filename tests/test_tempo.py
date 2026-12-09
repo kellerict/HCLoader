@@ -347,3 +347,133 @@ def test_queue_emits_events_and_drop_stops_decoding(db, settings):
     done = next(d for t, d in events if t == "tempo" and d["phase"] == "done")
     assert done["analysed"] == 1 and done["total"] == 1
     q.stop()
+
+
+# --------------------------------------------------------------------------- review/QA v0.14.0
+
+
+def test_abrupt_tempo_jump_shows_a_range():
+    """QA: a hard 150 -> 200 jump (five windows, then three) reports 150-200, not 150-150."""
+    x = np.concatenate([click_track(150, 150), click_track(200, 90, seed=5)])
+    res = tempo.analyse_samples(x)
+    assert res.bpm == pytest.approx(150, abs=0.5)
+    assert res.bpm_min == pytest.approx(150, abs=0.5)
+    assert res.bpm_max == pytest.approx(200, abs=1)
+
+
+@pytest.mark.parametrize("make", ["pad", "pad_noise", "pad_progression"])
+def test_beatless_audio_has_no_bpm(make):
+    """QA: a held Cm chord (also with hiss) or a chord progression has no beat: no BPM."""
+    pad = chord([0, 3, 7], 0, 90)
+    x = {
+        "pad": pad,
+        "pad_noise": pad + np.random.default_rng(7).normal(0, 0.05, pad.size),
+        "pad_progression": progression("Am", reps=3),
+    }[make]
+    res = tempo.analyse_samples(x)
+    assert res.bpm is None and res.bpm_min is None and res.bpm_max is None
+
+
+def test_stored_bpm_is_inside_the_hard_dance_range_or_unknown():
+    """QA: a tempo with no octave in 140-230 (120 BPM) is stored as unknown."""
+    res = tempo.analyse_samples(click_track(120, 90))
+    assert res.bpm is None
+    for b in (150, 200):
+        r = tempo.analyse_samples(click_track(b, 60))
+        assert 140 <= r.bpm_min <= r.bpm <= r.bpm_max <= 230
+
+
+def _set_tags(path, bpm, key):
+    t = tagging.ID3(path)
+    t.add(tagging.TBPM(encoding=3, text=[bpm]))
+    t.add(tagging.TKEY(encoding=3, text=[key]))
+    t.save(path)
+
+
+def test_mode_all_keeps_existing_tags_of_other_software(db, settings):
+    """Review M3: an imported file with TBPM/TKEY from DJ software keeps them in mode «all»;
+    missing tags are added."""
+    settings.tempo.write_tags = "all"
+    path = add(db, settings, "imp00000009", own=False)
+    _set_tags(path, "174", "8A")
+    tempo.process(db, settings, "imp00000009", analyser=fake(bpm=176.0, key="Am"))
+    assert tagging.read_tempo(path) == ("174", "8A")
+    bare = add(db, settings, "imp00000010", own=False)
+    tempo.process(db, settings, "imp00000010", analyser=fake(bpm=176.0, key="Am"))
+    assert tagging.read_tempo(bare) == ("176", "Am")
+    own = add(db, settings, "own00000010")
+    _set_tags(own, "100", "C")
+    tempo.process(db, settings, "own00000010", analyser=fake(bpm=176.0, key="Am"))
+    assert tagging.read_tempo(own) == ("176", "Am")  # our own file: our value
+
+
+def test_missing_estimate_never_removes_a_tag(tmp_path):
+    """Review M3: None means «no value», not «delete»."""
+    path = tmp_path / "x.mp3"
+    tagging.ID3().save(path)
+    _set_tags(path, "174", "Am")
+    assert tagging.write_tempo(path, bpm=None, key=None) is True
+    assert tagging.read_tempo(path) == ("174", "Am")
+    assert tagging.write_tempo(path, bpm=180, key=None) is True
+    assert tagging.read_tempo(path) == ("180", "Am")
+
+
+def test_uncertain_key_is_not_tagged(db, settings):
+    """Review m10: TKEY follows the same confidence rule as TBPM."""
+    path = add(db, settings, "own00000011")
+
+    def analyser(path, cancel=None):
+        r = tempo.Result(bpm=176.0, bpm_min=175, bpm_max=177, bpm_conf=0.9)
+        r.key, r.key_conf = "Am", 0.05
+        return r
+
+    tempo.process(db, settings, "own00000011", analyser=analyser)
+    assert tagging.read_tempo(path) == ("176", None)
+
+
+def test_own_file_check_is_cached(db, settings, monkeypatch):
+    """Review m9: status() does not read the sidecar of every imported file again."""
+    for i in range(3):
+        add(db, settings, f"imp0000002{i}", own=False)
+        tempo.process(db, settings, f"imp0000002{i}", analyser=fake())
+    reads = []
+    orig = sidecar.read
+    monkeypatch.setattr(sidecar, "read", lambda vid: reads.append(vid) or orig(vid))
+    tempo.status(db, settings)
+    first = len(reads)
+    tempo.status(db, settings)
+    tempo.status(db, settings)
+    assert len(reads) == first
+
+
+def test_watchdog_kills_a_hanging_ffmpeg(tmp_path):
+    """Review m8: ffmpeg that never writes and never exits is killed after the timeout."""
+    import threading as _t
+
+    class Hung:
+        pid = 0
+        returncode = None
+
+        def __init__(self, *a, **k):
+            self._dead = _t.Event()
+            self.stdout = self
+            self.stderr = self
+
+        def read(self, n=-1):
+            self._dead.wait(10)
+            return b""
+
+        def kill(self):
+            self.returncode = -9
+            self._dead.set()
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            return self.returncode
+
+    f = tmp_path / "a.mp3"
+    f.write_bytes(b"x")
+    with pytest.raises(tempo.TempoError):
+        tempo.decode_analyse(f, exe=f, popen=Hung, timeout_s=0.2)

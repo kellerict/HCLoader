@@ -2102,6 +2102,7 @@ class Api:
         analysis.forget(self._db, video_id)  # v0.7.0: measurement + waveform cache
         tempo.forget(self._db, video_id)  # v0.14.0
         playback.forget(self._db, video_id)
+        playback.forget_plays(self._db, video_id)  # v0.14.0 review m11
         fingerprint.forget(self._db, video_id)  # v0.10.0: fingerprint + marks
         self._bus.emit("video", {"id": video_id, "status": "ignored", "genre": None})
         self._push()

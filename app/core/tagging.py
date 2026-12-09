@@ -684,26 +684,39 @@ def _atomic(
             pass
 
 
-def write_tempo(path: Path, *, bpm: float | None, key: str | None, kind: str | None = None) -> bool:
+def write_tempo(
+    path: Path,
+    *,
+    bpm: float | None,
+    key: str | None,
+    kind: str | None = None,
+    overwrite: bool = True,
+) -> bool:
     """v0.14.0: tempo and key tags (mutagen tag write only, audio untouched). MP3: ID3 TBPM
     (integer, the ID3 convention) and TKEY («Am», «F#»); M4A: `tmpo` + freeform `initialkey`;
-    Opus: Vorbis comments BPM / INITIALKEY. A None value removes the tag. False for other
-    containers."""
+    Opus: Vorbis comments BPM / INITIALKEY. False for other containers.
+
+    Review v0.14.0 M3: a None value never removes a tag (an uncertain estimate leaves what is
+    there), and with `overwrite=False` an existing value (e.g. from Rekordbox or Mixed In Key)
+    is kept - only missing tags are added."""
     path = Path(path)
     ext = (kind or path.suffix).lower()
     bpm_text = str(int(round(bpm))) if bpm else None
+    key_text = str(key)[:3] if key else None
     if ext == ".mp3":
         try:
             tags = ID3(path)
         except ID3NoHeaderError:
             tags = ID3()
-        tags.delall("TBPM")
-        tags.delall("TKEY")
-        if bpm_text:
-            tags.add(TBPM(encoding=3, text=[bpm_text]))
-        if key:
-            tags.add(TKEY(encoding=3, text=[str(key)[:3]]))
-        tags.save(path, v2_version=4)
+        changed = False
+        for frame, cls, value in (("TBPM", TBPM, bpm_text), ("TKEY", TKEY, key_text)):
+            if not value or (not overwrite and tags.getall(frame)):
+                continue
+            tags.delall(frame)
+            tags.add(cls(encoding=3, text=[value]))
+            changed = True
+        if changed:
+            tags.save(path, v2_version=4)
         return True
     if ext in (".m4a", ".mp4"):
         from mutagen.mp4 import MP4, MP4FreeForm
@@ -711,31 +724,41 @@ def write_tempo(path: Path, *, bpm: float | None, key: str | None, kind: str | N
         audio = MP4(path)
         if audio.tags is None:
             audio.add_tags()
-        audio.tags.pop("tmpo", None)
-        audio.tags.pop(f"{_MP4_FREEFORM}initialkey", None)
-        if bpm_text:
+        changed = False
+        if bpm_text and (overwrite or not audio.tags.get("tmpo")):
             audio.tags["tmpo"] = [int(bpm_text)]
-        if key:
-            audio.tags[f"{_MP4_FREEFORM}initialkey"] = [MP4FreeForm(str(key).encode("utf-8"))]
-        audio.save()
+            changed = True
+        kname = f"{_MP4_FREEFORM}initialkey"
+        if key_text and (overwrite or not audio.tags.get(kname)):
+            audio.tags[kname] = [MP4FreeForm(key_text.encode("utf-8"))]
+            changed = True
+        if changed:
+            audio.save()
         return True
     if ext == ".opus":
         from mutagen.oggopus import OggOpus
 
         audio = OggOpus(path)
-        for name, value in (("bpm", bpm_text), ("initialkey", key)):
-            if value:
-                audio[name] = [str(value)]
-            elif name in audio:
-                del audio[name]
-        audio.save()
+        changed = False
+        for name, value in (("bpm", bpm_text), ("initialkey", key_text)):
+            if value and (overwrite or name not in audio):
+                audio[name] = [value]
+                changed = True
+        if changed:
+            audio.save()
         return True
     return False
 
 
-def write_tempo_atomic(path: Path, *, bpm: float | None, key: str | None, **kw: Any) -> bool:
+def write_tempo_atomic(
+    path: Path, *, bpm: float | None, key: str | None, overwrite: bool = True, **kw: Any
+) -> bool:
     """`write_tempo` on a copy + `os.replace` (see `write_replaygain_atomic`)."""
-    return _atomic(path, lambda tmp, ext: write_tempo(tmp, bpm=bpm, key=key, kind=ext), **kw)
+    return _atomic(
+        path,
+        lambda tmp, ext: write_tempo(tmp, bpm=bpm, key=key, kind=ext, overwrite=overwrite),
+        **kw,
+    )
 
 
 def read_tempo(path: Path) -> tuple[str | None, str | None]:

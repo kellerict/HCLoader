@@ -242,3 +242,5 @@ def test_delete_forgets_analysis_and_position(api, tmp_path):
     assert analysis.get_row(api._db, VID) is None
     assert not analysis.peaks_file(VID).exists()
     assert api._db.query("SELECT * FROM playback") == []
+    # review v0.14.0 m11: a removed and re-downloaded set starts as «not played»
+    assert api._db.query("SELECT * FROM plays") == []

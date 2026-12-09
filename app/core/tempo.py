@@ -10,8 +10,10 @@ Principles (docs/decisions.md «BPM and key detection»):
   envelope (spectral flux of the log spectrum, 125 frames/s) -> autocorrelation -> a comb
   score over BPM candidates (several beat multiples, fractional lags) -> the best tempo and a
   confidence. The mix tempo is the weighted median of the confident windows, its range the
-  10th-90th percentile (a mix changes tempo; single odd windows - breaks, intros - do not
-  widen the range).
+  10th-90th percentile of the windows near the median or shared by several windows (gradual
+  and abrupt tempo changes show; single odd windows - breaks, intros - do not widen it).
+  Without a beat (pads, drones: almost no onset flux) or outside the hard dance range or below
+  `MIN_STORE_CONF` the tempo is stored as unknown.
 - **Hard dance range.** Tempos are folded by octaves into `PREFERRED` (140-230 BPM): a
   half-time or double-time reading becomes the hard dance tempo. A tempo with no octave inside
   the range (e.g. 120 or 260) keeps its strongest raw reading.
@@ -62,6 +64,10 @@ MULTIPLES = 8  # beat multiples of the comb score
 MIN_KEY_CONTRAST = 0.05  # flatter chroma (noise, drums only) has no key
 AGREE = 0.15  # share around the median that still counts as the same set tempo
 MIN_WINDOW_CONF = 0.15  # windows below are not counted (breaks, ambient intros)
+MIN_STORE_CONF = 0.4  # QA v0.14.0: a weaker mix tempo (pads, noise, no beat) is «unknown»
+MIN_TAG_CONF = 0.15  # BPM and key are only written as tags from this confidence on
+MIN_FLUX_RATIO = 0.03  # onset flux / spectral level below this = no beat (pads, drones)
+CLUSTER = 0.03  # windows within ±3 % count as the same tempo
 FFMPEG_TIMEOUT_S = 45 * 60
 CHUNK = 64 * 1024
 K_LAST_PASS = "tempo.last_pass"
@@ -196,6 +202,11 @@ def onset_envelope(samples: Any, rate: int = RATE) -> Any:
     spec = np.abs(np.fft.rfft(x[idx] * win, axis=1))
     logspec = np.log1p(spec * (1000.0 / (np.max(spec) + 1e-9)))
     flux = np.maximum(0.0, np.diff(logspec, axis=0)).sum(axis=1)
+    # QA v0.14.0: a stationary sound (pads, held chords) has almost no flux - its tiny
+    # frame-to-frame ripple is periodic and must not read as a beat
+    level = float(logspec.sum(axis=1).mean())
+    if level <= 0 or float(flux.mean()) / level < MIN_FLUX_RATIO:
+        return np.zeros(frames, dtype=np.float32)
     flux = np.concatenate(([0.0], flux))
     k = int(FRAME_RATE)  # 1 s moving mean
     if flux.size > k:
@@ -388,16 +399,29 @@ class Analyzer:
         good = [w for w in self.windows if w.bpm and w.conf >= MIN_WINDOW_CONF]
         if good:
             med = _weighted_median([w.bpm for w in good], [w.conf for w in good])
-            # windows near the median (±AGREE) - octave errors of single windows and breaks
-            # do not widen the range, a mix that speeds up from 150 to 170 does
-            agree = [w for w in good if abs(w.bpm - med) <= med * AGREE]
+            # QA v0.14.0: the range comes from the windowed estimates. A window counts when it
+            # is near the median (±AGREE: gradual tempo changes) or when enough other windows
+            # share its tempo (an abrupt 150 -> 200 jump); single odd windows (breaks, octave
+            # errors) still do not widen the range.
+            need = max(2, math.ceil(0.2 * len(good)))
+
+            def supported(w: WindowTempo) -> bool:
+                same = sum(1 for o in good if abs(o.bpm - w.bpm) <= w.bpm * CLUSTER)
+                return abs(w.bpm - med) <= med * AGREE or same >= need
+
+            agree = [w for w in good if supported(w)]
             vals = sorted(w.bpm for w in agree) or [med]
-            res.bpm = round(med, 1)
-            res.bpm_min = round(_percentile(vals, 0.1), 1)
-            res.bpm_max = round(_percentile(vals, 0.9), 1)
             share = len(agree) / max(1, len([w for w in self.windows if w.bpm is not None]))
             mean_conf = sum(w.conf for w in agree) / max(1, len(agree))
-            res.bpm_conf = round(max(0.0, min(1.0, mean_conf * (0.4 + 0.6 * share))), 3)
+            conf = round(max(0.0, min(1.0, mean_conf * (0.4 + 0.6 * share))), 3)
+            lo, hi = PREFERRED
+            # QA v0.14.0: no beat (pads, noise) or a tempo outside the hard dance range is
+            # stored as unknown instead of a misleading number
+            if conf >= MIN_STORE_CONF and lo <= med <= hi:
+                res.bpm = round(med, 1)
+                res.bpm_min = round(max(lo, _percentile(vals, 0.1)), 1)
+                res.bpm_max = round(min(hi, _percentile(vals, 0.9)), 1)
+                res.bpm_conf = conf
         key, kconf = key_of_chroma(self._chroma)
         res.key, res.key_conf = key, kconf
         return res
@@ -428,8 +452,10 @@ def decode_analyse(
     cancel: threading.Event | None = None,
     exe: Path | str | None = None,
     popen: Callable[..., Any] = subprocess.Popen,
+    timeout_s: float = FFMPEG_TIMEOUT_S,
 ) -> Result | None:
-    """Decode the whole file with ffmpeg and analyse it while it streams. None = cancelled."""
+    """Decode the whole file with ffmpeg and analyse it while it streams. None = cancelled.
+    A watchdog kills ffmpeg after `timeout_s` even if it hangs without output."""
     np = _np()
     exe = exe or ffmpeg_path()
     if not Path(exe).exists() and popen is subprocess.Popen:
@@ -464,15 +490,26 @@ def decode_analyse(
     analyzer = Analyzer()
     rest = b""
     cancelled = False
-    started = datetime.now()
+    timed_out = threading.Event()
+
+    def watchdog() -> None:  # review m8: a hung ffmpeg would block read() forever
+        timed_out.set()
+        try:
+            proc.kill()
+        except OSError:
+            pass
+
+    timer = threading.Timer(timeout_s, watchdog)
+    timer.daemon = True
+    timer.start()
     try:
         while True:
             if cancel is not None and cancel.is_set():
                 cancelled = True
                 break
-            if (datetime.now() - started).total_seconds() > FFMPEG_TIMEOUT_S:
-                raise TempoError(tr("analysis.ffmpeg_failed", error="timeout"))
             data = proc.stdout.read(CHUNK)
+            if timed_out.is_set():
+                raise TempoError(tr("analysis.ffmpeg_failed", error="timeout"))
             if not data:
                 break
             data = rest + data
@@ -481,6 +518,7 @@ def decode_analyse(
             block = np.frombuffer(data[:cut], dtype="<i2")
             analyzer.feed(block)
     finally:
+        timer.cancel()
         if cancelled or proc.poll() is None:
             try:
                 if cancelled:
@@ -494,6 +532,8 @@ def decode_analyse(
         t.join(2)
     if cancelled:
         return None
+    if timed_out.is_set():
+        raise TempoError(tr("analysis.ffmpeg_failed", error="timeout"))
     if proc.returncode not in (0, None):
         text = b"".join(err_chunks).decode("utf-8", "replace").strip().splitlines()
         msg = tr("analysis.ffmpeg_failed", error=(text[-1] if text else proc.returncode))
@@ -554,6 +594,7 @@ def _store(db: Database, video_id: str, **fields: Any) -> None:
 
 def forget(db: Database, video_id: str) -> None:
     db.execute("DELETE FROM audio_tempo WHERE video_id = ?", (video_id,))
+    _forget_own(video_id)
 
 
 def _iso_ts(value: Any) -> float | None:
@@ -565,20 +606,40 @@ def _iso_ts(value: Any) -> float | None:
         return None
 
 
-def own_file(video_id: str) -> bool:
+_OWN_CACHE: dict[tuple[str, str], bool] = {}
+_OWN_LOCK = threading.Lock()
+
+
+def own_file(video_id: str, file_path: str | None = None) -> bool:
     """A file HCLoader downloaded itself: it has a metadata sidecar (written after every
-    download, never by the import)."""
+    download, never by the import). Review m9: cached per (id, path) - `status()` and the
+    catch-up check would otherwise read thousands of sidecars; `forget`/a new analysis clear it."""
+    key = (video_id, str(file_path or ""))
+    with _OWN_LOCK:
+        if key in _OWN_CACHE:
+            return _OWN_CACHE[key]
     try:
-        return sidecar.read(video_id) is not None
+        own = sidecar.read(video_id) is not None
     except (ValueError, OSError):
-        return False
+        own = False
+    with _OWN_LOCK:
+        if len(_OWN_CACHE) > 50000:
+            _OWN_CACHE.clear()
+        _OWN_CACHE[key] = own
+    return own
+
+
+def _forget_own(video_id: str) -> None:
+    with _OWN_LOCK:
+        for k in [k for k in _OWN_CACHE if k[0] == video_id]:
+            del _OWN_CACHE[k]
 
 
 def may_tag(settings: config.Settings, video_id: str, file_path: str | None) -> bool:
     mode = settings.tempo.write_tags
     if mode == "off" or Path(str(file_path or "")).suffix.lower() not in TAGGABLE:
         return False
-    return mode == "all" or own_file(video_id)
+    return mode == "all" or own_file(video_id, file_path)
 
 
 def needs(row: Mapping[str, Any], settings: config.Settings, *, scope: str = "new") -> dict:
@@ -675,6 +736,7 @@ def process(
     path = Path(row["file_path"])
     out: dict[str, Any] = {"ok": True, "id": video_id, "tagged": False}
     if analyse:
+        _forget_own(video_id)  # a fresh download may have brought a sidecar
         try:
             if not path.is_file():
                 raise TempoError(tr("player.file_missing"), permanent=False)
@@ -722,9 +784,13 @@ def _write_tags(db: Database, video_id: str, cur: Mapping[str, Any]) -> bool | s
         path = Path(row["file_path"]) if row and row.get("file_path") else None
         if path is None or path.suffix.lower() not in TAGGABLE:
             return False
-        bpm = cur.get("bpm") if (cur.get("bpm_conf") or 0) >= MIN_WINDOW_CONF else None
+        bpm = cur.get("bpm") if (cur.get("bpm_conf") or 0) >= MIN_TAG_CONF else None
+        key = cur.get("key") if (cur.get("key_conf") or 0) >= MIN_TAG_CONF else None  # m10
+        # review M3: files of others (imports, mode «all») only get missing tags; values from
+        # DJ software stay. A missing estimate (None) never removes a tag.
+        overwrite = own_file(video_id, str(path))
         try:
-            ok = tagging.write_tempo_atomic(path, bpm=bpm, key=cur.get("key"))
+            ok = tagging.write_tempo_atomic(path, bpm=bpm, key=key, overwrite=overwrite)
         except tagging.FileBusyError:
             log.info(tr("analysis.tag_deferred", path=path.name))
             return "deferred"

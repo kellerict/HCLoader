@@ -116,6 +116,11 @@ def forget(db: Database, video_id: str) -> None:
     db.execute("DELETE FROM playback WHERE video_id = ?", (video_id,))
 
 
+def forget_plays(db: Database, video_id: str) -> None:
+    """The item left the library: a later re-download starts as «not played» (review m11)."""
+    db.execute("DELETE FROM plays WHERE video_id = ?", (video_id,))
+
+
 def get(db: Database, settings: Settings, video_id: str) -> dict[str, Any] | None:
     """{position, duration, updated} to resume from, or None."""
     if settings.player.resume == "off":
