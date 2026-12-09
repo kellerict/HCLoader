@@ -29,9 +29,11 @@ from mutagen.id3 import (
     CTOC,
     ID3,
     TALB,
+    TBPM,
     TCON,
     TDRC,
     TIT2,
+    TKEY,
     TPE1,
     TPE2,
     TRCK,
@@ -635,6 +637,25 @@ def write_replaygain_atomic(
     `moov` in front) - done in place that is neither atomic nor safe for a reader of the
     file. A sharing violation on the replace is retried a few times, then `FileBusyError`
     (original untouched, copy removed)."""
+    return _atomic(
+        path,
+        lambda tmp, ext: write_replaygain(tmp, rg, kind=ext),
+        retries=retries,
+        delay=delay,
+        replace=replace,
+        sleep=sleep,
+    )
+
+
+def _atomic(
+    path: Path,
+    writer: Any,
+    *,
+    retries: int = REPLACE_RETRIES,
+    delay: float = REPLACE_DELAY_S,
+    replace: Any = None,
+    sleep: Any = None,
+) -> bool:
     replace = replace or os.replace
     sleep = sleep or time.sleep
     path = Path(path)
@@ -645,7 +666,7 @@ def write_replaygain_atomic(
     try:
         tmp.unlink(missing_ok=True)  # leftover of a crash
         shutil.copy2(path, tmp)
-        if not write_replaygain(tmp, rg, kind=ext):
+        if not writer(tmp, ext):
             return False
         for attempt in range(max(1, retries)):
             try:
@@ -661,6 +682,71 @@ def write_replaygain_atomic(
             tmp.unlink(missing_ok=True)
         except OSError:
             pass
+
+
+def write_tempo(path: Path, *, bpm: float | None, key: str | None, kind: str | None = None) -> bool:
+    """v0.14.0: tempo and key tags (mutagen tag write only, audio untouched). MP3: ID3 TBPM
+    (integer, the ID3 convention) and TKEY («Am», «F#»); M4A: `tmpo` + freeform `initialkey`;
+    Opus: Vorbis comments BPM / INITIALKEY. A None value removes the tag. False for other
+    containers."""
+    path = Path(path)
+    ext = (kind or path.suffix).lower()
+    bpm_text = str(int(round(bpm))) if bpm else None
+    if ext == ".mp3":
+        try:
+            tags = ID3(path)
+        except ID3NoHeaderError:
+            tags = ID3()
+        tags.delall("TBPM")
+        tags.delall("TKEY")
+        if bpm_text:
+            tags.add(TBPM(encoding=3, text=[bpm_text]))
+        if key:
+            tags.add(TKEY(encoding=3, text=[str(key)[:3]]))
+        tags.save(path, v2_version=4)
+        return True
+    if ext in (".m4a", ".mp4"):
+        from mutagen.mp4 import MP4, MP4FreeForm
+
+        audio = MP4(path)
+        if audio.tags is None:
+            audio.add_tags()
+        audio.tags.pop("tmpo", None)
+        audio.tags.pop(f"{_MP4_FREEFORM}initialkey", None)
+        if bpm_text:
+            audio.tags["tmpo"] = [int(bpm_text)]
+        if key:
+            audio.tags[f"{_MP4_FREEFORM}initialkey"] = [MP4FreeForm(str(key).encode("utf-8"))]
+        audio.save()
+        return True
+    if ext == ".opus":
+        from mutagen.oggopus import OggOpus
+
+        audio = OggOpus(path)
+        for name, value in (("bpm", bpm_text), ("initialkey", key)):
+            if value:
+                audio[name] = [str(value)]
+            elif name in audio:
+                del audio[name]
+        audio.save()
+        return True
+    return False
+
+
+def write_tempo_atomic(path: Path, *, bpm: float | None, key: str | None, **kw: Any) -> bool:
+    """`write_tempo` on a copy + `os.replace` (see `write_replaygain_atomic`)."""
+    return _atomic(path, lambda tmp, ext: write_tempo(tmp, bpm=bpm, key=key, kind=ext), **kw)
+
+
+def read_tempo(path: Path) -> tuple[str | None, str | None]:
+    """(TBPM text, TKEY text) of an MP3, else (None, None)."""
+    try:
+        tags = ID3(path)
+    except Exception:
+        return None, None
+    b = tags.get("TBPM")
+    k = tags.get("TKEY")
+    return (str(b.text[0]) if b and b.text else None, str(k.text[0]) if k and k.text else None)
 
 
 def read_replaygain(path: Path) -> ReplayGain | None:

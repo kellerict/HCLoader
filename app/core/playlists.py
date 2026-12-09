@@ -10,7 +10,7 @@ whose file is missing are skipped (`skipped`).
 A spec says what is exported (language-neutral, stored with saved playlists):
   {kind: "edition", edition_id} | {kind: "series", series_id} | {kind: "genre", genre}
   {kind: "artist", key} | {kind: "filter", filters: {search, genre, channel, year, ...}, sort}
-  {kind: "checklist", edition_id} | {kind: "continue"}
+  {kind: "checklist", edition_id} | {kind: "continue"} | {kind: "smart", id} (v0.14.0)
 Every export is remembered in the table `playlists` (by path); those marked `sync` are
 rewritten after downloads when `playlists.sync_after_download` is on.
 """
@@ -31,7 +31,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from . import artists, library, paths, playback, series
+from . import artists, library, paths, playback, series, smartlists
 from .config import UNSORTED, Settings, expand_path
 from .db import Database, now_iso
 from .filters import normalize
@@ -42,7 +42,7 @@ log = logging.getLogger(__name__)
 EXT = ".m3u8"
 # length of the temporary file name «.hcl-XXXXXXXX.tmp» (tempfile.mkstemp)
 TMP_NAME_LEN = 17
-KINDS = ("edition", "series", "genre", "artist", "filter", "checklist", "continue")
+KINDS = ("edition", "series", "genre", "artist", "filter", "checklist", "continue", "smart")
 MAX_NAME = 120
 CONTINUE_MAX = 20
 SORTS = ("newest", "title", "channel", "duration")
@@ -76,9 +76,12 @@ def clean_spec(spec: Any) -> dict[str, Any]:
             out["key"] = str(spec["key"]).strip()
             if not out["key"]:
                 raise ValueError
+        elif kind == "smart":
+            out["id"] = int(spec["id"])
         elif kind == "filter":
             f = spec.get("filters") if isinstance(spec.get("filters"), Mapping) else {}
             keep = ("search", "genre", "channel", "year", "platform", "series_id", "edition_id")
+            keep += ("bpm_min", "bpm_max", "key")  # v0.14.0
             out["filters"] = {k: f[k] for k in keep if f.get(k) not in (None, "")}
             out["sort"] = spec.get("sort") if spec.get("sort") in SORTS else "newest"
     except (KeyError, TypeError, ValueError) as exc:
@@ -107,6 +110,9 @@ def default_name(db: Database, settings: Settings, spec: Mapping[str, Any]) -> s
         return d["artist"]["name"] if d else spec["key"]
     if kind == "continue":
         return tr("playlist.name_continue")
+    if kind == "smart":
+        sp = smartlists.get(db, spec["id"])
+        return sp["name"] if sp else tr("smart.unknown")
     f = spec.get("filters") or {}
     parts = [str(f[k]) for k in ("search", "genre", "channel", "year") if f.get(k)]
     if f.get("edition_id"):
@@ -161,6 +167,8 @@ def resolve(db: Database, settings: Settings, spec: Mapping[str, Any]) -> list[d
     if kind == "continue":
         items = playback.continue_listening(db, settings, CONTINUE_MAX)
         return _by_ids(db, [i["id"] for i in items])
+    if kind == "smart":  # v0.14.0
+        return _by_ids(db, smartlists.resolve_ids(db, settings, spec["id"]))
     # filter: same rules as the library list (search also matches the festival name)
     items = library.list_library(db, {k: v for k, v in spec["filters"].items() if k != "search"})
     q = normalize(str(spec["filters"].get("search") or ""))

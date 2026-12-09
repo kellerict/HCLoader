@@ -708,7 +708,8 @@
       "festivals": "Festivals zuordnen",
       "tracklists": "Tracklisten einlesen",
       "analysis": "Lautheit und Wellenformen",
-      "fingerprints": "Fingerabdrücke"
+      "fingerprints": "Fingerabdrücke",
+      "tempo": "BPM und Tonart"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnose-Paket gespeichert: {path}",
     "failed": "Diagnose-Paket fehlgeschlagen: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy fehlt – BPM und Tonart können nicht analysiert werden. HCLoader aktualisieren oder scripts\\setup.ps1 erneut ausführen.",
+    "no_ffmpeg": "ffmpeg fehlt – BPM und Tonart können nicht analysiert werden (Einstellungen › Wartung)",
+    "item_failed": "BPM/Tonart-Analyse von {id} fehlgeschlagen: {error}",
+    "pass_started": "BPM und Tonart werden analysiert (offline, eine Datei nach der anderen) …",
+    "pass_done": "BPM und Tonart analysiert: {n} Dateien, {analysed} fertig, {failed} fehlgeschlagen",
+    "pass_cancelled": "BPM/Tonart-Analyse abgebrochen: {n} Dateien, {analysed} fertig, {failed} fehlgeschlagen",
+    "pass_failed": "BPM/Tonart-Analyse fehlgeschlagen: {error}"
+  },
+  "smart": {
+    "invalid": "Die intelligente Playlist ist ungültig",
+    "rule_invalid": "Regel «{field}» ist unvollständig oder ungültig",
+    "too_many_rules": "Höchstens {max} Regeln pro intelligenter Playlist",
+    "name_missing": "Bitte einen Namen eingeben",
+    "name_taken": "Es gibt schon eine intelligente Playlist namens «{name}»",
+    "unknown": "Intelligente Playlist nicht gefunden"
+  },
+  "sync": {
+    "no_target": "Bitte einen Zielordner oder ein Laufwerk wählen",
+    "no_sources": "Bitte mindestens eine Playlist oder einen Filter wählen",
+    "target_relative": "Das Ziel muss ein vollständiger Pfad sein (z. B. E:\\Musik)",
+    "target_is_library": "Das Ziel darf nicht der Musikordner sein, nicht darin liegen und ihn nicht enthalten",
+    "target_missing": "Ziel nicht gefunden: {path} – ist das Laufwerk angeschlossen?",
+    "path_too_long": "Pfad zu lang für das Ziel (max. {max} Zeichen)",
+    "changed_kept": "Abgleich: {path} wurde auf dem Ziel geändert – bleibt liegen",
+    "copy_failed": "Abgleich: Kopieren von {path} fehlgeschlagen: {error}",
+    "busy": "Ein Abgleich läuft bereits",
+    "started": "Abgleich nach {target} gestartet: {n} Dateien zu kopieren",
+    "done": "Abgleich fertig: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt, {failed} fehlgeschlagen",
+    "cancelled": "Abgleich abgebrochen: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt, {failed} fehlgeschlagen – erneut starten, um fortzufahren",
+    "failed": "Abgleich fehlgeschlagen: {error}"
   }
 }

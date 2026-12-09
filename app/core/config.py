@@ -605,6 +605,22 @@ class LoudnessSettings(_Section):
     waveforms: bool = True
 
 
+class TempoSettings(_Section):
+    """v0.14.0: offline BPM and key detection (core/tempo.py, ffmpeg + numpy, no network).
+
+    - `analyse_after_download`: analyse every new download (and the library once as a
+      catch-up pass), low priority, one file at a time
+    - `write_tags`: TBPM/TKEY into the files: off | own (only files HCLoader downloaded
+      itself) | all (also imported files)
+    - `genre_hint`: show a genre suggestion from the tempo for unsorted sets (never applied
+      automatically)
+    """
+
+    analyse_after_download: bool = True
+    write_tags: Literal["off", "own", "all"] = "own"
+    genre_hint: bool = True
+
+
 class PlaylistSettings(_Section):
     """v0.8.0 playlist export (M3U8). `folder` empty = «Playlists» inside the target folder."""
 
@@ -817,6 +833,7 @@ class Settings(BaseModel):
     maintenance: MaintenanceSettings = Field(default_factory=MaintenanceSettings)
     player: PlayerSettings = Field(default_factory=PlayerSettings)
     loudness: LoudnessSettings = Field(default_factory=LoudnessSettings)
+    tempo: TempoSettings = Field(default_factory=TempoSettings)
     festivals: FestivalSettings = Field(default_factory=FestivalSettings)
     playlists: PlaylistSettings = Field(default_factory=PlaylistSettings)
     notifications: NotificationSettings = Field(default_factory=NotificationSettings)
@@ -1046,6 +1063,7 @@ SECTION_TITLES = {
     "maintenance": "Wartung",
     "player": "Player",
     "loudness": "Lautheit & Wellenform",
+    "tempo": "BPM & Tonart",
     "festivals": "Festivals & Serien",
     "playlists": "Playlists (M3U8)",
     "notifications": "Benachrichtigungen",
@@ -1154,6 +1172,9 @@ COMMENTS = {
     "loudness.analyse_after_download": "Nach jedem Download Lautheit und Wellenform offline mit ffmpeg berechnen (niedrige Priorität, eine Datei nach der anderen)",
     "loudness.write_tags": "ReplayGain-2.0-Tags in die Dateien schreiben (MP3: TXXX, M4A: Atome, Opus: R128_TRACK_GAIN); nie neu kodieren",
     "loudness.waveforms": "Wellenform bei Analyse/Durchlauf vorberechnen (aus = erst beim ersten Abspielen)",
+    "tempo.analyse_after_download": "Nach jedem Download Tempo (BPM) und Tonart offline berechnen (ffmpeg + numpy, niedrige Priorität)",
+    "tempo.write_tags": "TBPM/TKEY in die Dateien schreiben: off, own (nur selbst geladene Dateien), all (auch importierte)",
+    "tempo.genre_hint": "Bei unsortierten Sets ein Genre aus dem Tempo vorschlagen (wird nie automatisch gesetzt)",
     "playlists.folder": "Ordner für exportierte Playlists; leer = «Playlists» im Zielordner",
     "playlists.relative_paths": "Pfade in der Playlist relativ zum Ort der Playlist (anderes Laufwerk: absolut)",
     "playlists.sync_after_download": "Gespeicherte Playlists mit «Aktuell halten» nach jedem Download neu schreiben",

@@ -733,6 +733,57 @@ def _m19_weak_ids(conn: sqlite3.Connection) -> None:
     conn.execute("ALTER TABLE videos ADD COLUMN id_weak INTEGER NOT NULL DEFAULT 0")
 
 
+def _m20_tempo_smart_plays(conn: sqlite3.Connection) -> None:
+    """v0.14.0 BPM/key, smart playlists, played state (core/tempo.py, core/smartlists.py).
+
+    - `audio_tempo`: one row per analysed library item. `bpm` = median tempo of the windows
+      (hard dance range 140-230 preferred), `bpm_min`/`bpm_max` = range across the windows
+      (mixes change tempo), `bpm_conf`/`key_conf` = 0..1, `key` = «Am», «F#» (NULL = not found),
+      `version` = algorithm version (a new one analyses again), `tagged` = TBPM/TKEY written,
+      `analysed`/`error` like `audio_analysis`. Own table (not columns on `videos`) so the DJ
+      index triggers do not fire.
+    - `smart_playlists`: rule-based playlists. `rules` = JSON list of {field, op, value},
+      `match` all | any, `sort`, `max_items` (NULL = no limit).
+    - `plays`: a set counts as played once the player reached 30 s (`playback.save`);
+      `count` = sessions, `last_played` for «played within» rules and the sync strategy.
+    """
+    conn.execute(
+        """CREATE TABLE audio_tempo(
+          video_id TEXT PRIMARY KEY REFERENCES videos(id) ON DELETE CASCADE,
+          bpm REAL,
+          bpm_min REAL,
+          bpm_max REAL,
+          bpm_conf REAL,
+          key TEXT,
+          key_conf REAL,
+          version INTEGER,
+          tagged INTEGER NOT NULL DEFAULT 0,
+          analysed TEXT,
+          error TEXT
+        )"""
+    )
+    conn.execute(
+        """CREATE TABLE smart_playlists(
+          id INTEGER PRIMARY KEY,
+          name TEXT NOT NULL,
+          match TEXT NOT NULL DEFAULT 'all' CHECK(match IN ('all','any')),
+          rules TEXT NOT NULL DEFAULT '[]',
+          sort TEXT NOT NULL DEFAULT 'newest',
+          max_items INTEGER,
+          created TEXT NOT NULL,
+          updated TEXT NOT NULL
+        )"""
+    )
+    conn.execute(
+        """CREATE TABLE plays(
+          video_id TEXT PRIMARY KEY REFERENCES videos(id) ON DELETE CASCADE,
+          count INTEGER NOT NULL DEFAULT 1,
+          first_played TEXT NOT NULL,
+          last_played TEXT NOT NULL
+        )"""
+    )
+
+
 MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m1_initial,
     _m2_queue,
@@ -753,6 +804,7 @@ MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m17_festival_checks,
     _m18_import_files,
     _m19_weak_ids,
+    _m20_tempo_smart_plays,
 ]
 # statuses a user may put into the download queue (enqueue / retry)
 ENQUEUEABLE = ("new", "inbox", "failed")

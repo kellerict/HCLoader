@@ -331,6 +331,15 @@ loudness:
   # Wellenform bei Analyse/Durchlauf vorberechnen (aus = erst beim ersten Abspielen)
   waveforms: true
 
+# --- BPM & Tonart ---
+tempo:
+  # Nach jedem Download Tempo (BPM) und Tonart offline berechnen (ffmpeg + numpy, niedrige Priorität)
+  analyse_after_download: true
+  # TBPM/TKEY in die Dateien schreiben: off, own (nur selbst geladene Dateien), all (auch importierte)
+  write_tags: own
+  # Bei unsortierten Sets ein Genre aus dem Tempo vorschlagen (wird nie automatisch gesetzt)
+  genre_hint: true
+
 # --- Festivals & Serien ---
 festivals:
   # Festival/Serie, Jahr, Bühne und Set-Art aus Titel/Kanal erkennen (offline, keine Zusatzanfragen)

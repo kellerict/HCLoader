@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from .core import analysis, binaries, fingerprint, locks, preflight, watchlist
+from .core import analysis, binaries, devicesync, fingerprint, locks, preflight, tempo, watchlist
 from .core.discover import format_until
 from .core.i18n import tr
 from .core.logging_setup import live_handler
@@ -1574,9 +1574,10 @@ class AnalysisQueue:
             self._cond.notify_all()
         self.start()
 
-    def set_playing(self, video_id: str | None) -> None:
+    def set_playing(self, video_id: str | None) -> str | None:
         """The player has `video_id` loaded (None = nothing). Its file is never tagged while
-        loaded (`analysis.in_use`); once released, a deferred tag write is queued."""
+        loaded (`analysis.in_use`); once released, a deferred tag write is queued. Returns the
+        id loaded before (v0.14.0: the tempo queue retries its deferred TBPM/TKEY write)."""
         prev = analysis.set_in_use(video_id)
         if prev and prev != (str(video_id) if video_id else None):
             try:
@@ -1590,6 +1591,7 @@ class AnalysisQueue:
                 and not row.get("tagged")
             ):
                 self.request(prev)
+        return prev
 
     def start_pass(self, scope: str = "new", *, auto: bool = False) -> bool:
         """False if a pass is already queued or running. `auto` (v0.10.1): started by the
@@ -1896,6 +1898,11 @@ class FingerprintQueue:
         with self._cond:
             return not (self._items or self._pass_running or self._pass_scope or self.current)
 
+    def decoding(self) -> bool:
+        """ffmpeg reads a file for this queue right now (v0.14.0: the other decoders wait)."""
+        with self._cond:
+            return self._decoding is not None
+
     def _loop(self) -> None:
         while not self._stop.is_set():
             with self._cond:
@@ -2012,6 +2019,185 @@ class FingerprintQueue:
         self._bus.emit(
             "fingerprint", {"phase": "done", "scope": scope, "auto": self._pass_auto, **res}
         )
+
+
+class TempoQueue(FingerprintQueue):
+    """v0.14.0 BPM/key detection (core/tempo.py): same thread model as the fingerprint queue
+    (one daemon thread, one file at a time, ffmpeg at lowered priority, `drop` before a
+    delete/move, waits while another decoder works), never the network.
+
+    1. items after a download (`request`) -> event `tempo_analysed` {id, ok, bpm, bpm_min,
+       bpm_max, bpm_conf, key, camelot, key_conf, tagged, error?}
+    2. one library pass (`start_pass`, cancellable, resumable) -> events `tempo` {phase:
+       start|progress|done|error, scope, auto, done, total, analysed, failed} and
+       `tempo_analysed` per item."""
+
+    def __init__(
+        self,
+        db: Any,
+        settings_provider: Callable[[], Any],
+        bus: EventBus,
+        *,
+        analyser: Callable[..., Any] | None = None,
+        busy: Callable[[], bool] | None = None,
+        name: str = "hcloader-tempo",
+        idle_wait: float = 1.0,
+    ) -> None:
+        super().__init__(
+            db, settings_provider, bus, decoder=None, busy=busy, name=name, idle_wait=idle_wait
+        )
+        self._raw_decoder = analyser or tempo.decode_analyse
+
+    def _decode(self, path: Any, *, cancel: Any = None) -> Any:  # type: ignore[override]
+        with self._cond:
+            self._decoding = str(path)
+            self._drop.clear()
+        try:
+            ev = _AnyEvent(self._drop, *([cancel] if cancel is not None else []))
+            out = self._raw_decoder(path, cancel=ev)
+            if out is None and self._drop.is_set() and not (cancel is not None and cancel.is_set()):
+                raise tempo.TempoError(tr("library.not_in_library"), permanent=False)
+            return out
+        finally:
+            with self._cond:
+                self._decoding = None
+                self._drop.clear()
+                self._cond.notify_all()
+
+    def _emit_item(self, res: dict[str, Any]) -> None:
+        if res.get("cancelled") or res.get("skipped"):
+            return
+        data = {k: res.get(k) for k in ("id", "ok", "tagged", "error")}
+        data.update({k: res.get(k) for k in tempo.view(None)})
+        self._bus.emit("tempo_analysed", data)
+
+    def _item(self, vid: str) -> None:
+        try:
+            res = tempo.process_pending(
+                self._db, self._settings(), vid, cancel=self._stop, analyser=self._decoder
+            )
+        except Exception as exc:
+            log.warning("Tempo analysis failed: %s", vid, exc_info=True)
+            res = {"ok": False, "id": vid, "error": str(exc)}
+        if not res.get("ok"):
+            log.warning(tr("tempo.item_failed", id=vid, error=res.get("error") or "?"))
+        self._emit_item(res)
+
+    def _run_pass(self, scope: str) -> None:
+        auto = self._pass_auto
+        self._bus.emit("tempo", {"phase": "start", "scope": scope, "auto": auto})
+        log.info(tr("tempo.pass_started"))
+
+        def progress(data: dict[str, Any]) -> None:
+            self._bus.emit("tempo", {"phase": "progress", "scope": scope, "auto": auto, **data})
+
+        def between() -> None:
+            self._serve()
+            self._yield()
+
+        try:
+            res = tempo.run_pass(
+                self._db,
+                self._settings,
+                scope=scope,
+                progress=progress,
+                cancel=_AnyEvent(self._pass_cancel, self._stop),
+                between=between,
+                item_done=self._emit_item,
+                analyser=self._decoder,
+            )
+        except Exception as exc:
+            log.error(tr("tempo.pass_failed", error=exc))
+            err = {"ok": False, "error": tr("tempo.pass_failed", error=exc)}
+            self._bus.emit("tempo", {"phase": "error", "scope": scope, "auto": auto, **err})
+            return
+        if not res.get("ok"):
+            log.error(res.get("error") or "")
+            self._bus.emit("tempo", {"phase": "error", "scope": scope, "auto": auto, **res})
+            return
+        key = "tempo.pass_cancelled" if res["cancelled"] else "tempo.pass_done"
+        log_ok(log, tr(key, n=res["done"], analysed=res["analysed"], failed=res["failed"]))
+        self._bus.emit("tempo", {"phase": "done", "scope": scope, "auto": auto, **res})
+
+    def cancel_pass(self) -> None:
+        with self._cond:
+            if self._pass_scope is not None and not self._pass_running:
+                scope, self._pass_scope = self._pass_scope, None
+                done = {"ok": True, "cancelled": True, "total": 0, "done": 0}
+                done |= {"analysed": 0, "failed": 0}
+                self._bus.emit(
+                    "tempo", {"phase": "done", "scope": scope, "auto": self._pass_auto, **done}
+                )
+            self._pass_cancel.set()
+
+
+class SyncJob:
+    """v0.14.0 sync to a phone/USB drive (core/devicesync.py): one run at a time in its own
+    thread, cancellable, resumable (the next run skips what is already on the target). Local
+    file copies only. Events `sync` {phase: "start" | "progress" | "done" | "error", target,
+    copied, skipped, deleted, failed, bytes, total_bytes, total, current?, cancelled?, errors?,
+    error?}."""
+
+    def __init__(self, bus: EventBus, name: str = "hcloader-sync") -> None:
+        self._bus = bus
+        self._name = name
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+        self._cancel = threading.Event()
+        self.state: dict[str, Any] | None = None  # last progress/result (for get_sync_state)
+
+    def running(self) -> bool:
+        with self._lock:
+            return self._thread is not None and self._thread.is_alive()
+
+    def start(self, plan: Any, *, labels: dict[str, str] | None = None) -> bool:
+        with self._lock:
+            if self._thread is not None and self._thread.is_alive():
+                return False
+            self._cancel.clear()
+            self._thread = threading.Thread(
+                target=self._run, args=(plan, labels or {}), name=self._name, daemon=True
+            )
+            self._thread.start()
+        return True
+
+    def cancel(self) -> None:
+        self._cancel.set()
+
+    def join(self, timeout: float | None = None) -> None:
+        t = self._thread
+        if t is not None:
+            t.join(timeout)
+
+    def stop(self, timeout: float = 5.0) -> None:
+        self._cancel.set()
+        t = self._thread
+        if t is not None and t.is_alive() and t is not threading.current_thread():
+            t.join(timeout)
+
+    def _emit(self, phase: str, data: dict[str, Any]) -> None:
+        self.state = {"phase": phase, **data}
+        self._bus.emit("sync", self.state)
+
+    def _run(self, plan: Any, labels: dict[str, str]) -> None:
+        base = {"target": plan.target, "total": len(plan.copy)}
+        base["total_bytes"] = sum(i.size for i in plan.copy)
+        self._emit("start", base)
+        log.info(tr("sync.started", target=plan.target, n=len(plan.copy)))
+        try:
+            res = devicesync.run(
+                plan,
+                cancel=self._cancel,
+                progress=lambda d: self._emit("progress", {**base, **d}),
+                labels=labels,
+            )
+        except Exception as exc:
+            log.error(tr("sync.failed", error=exc))
+            self._emit("error", {**base, "ok": False, "error": tr("sync.failed", error=exc)})
+            return
+        key = "sync.cancelled" if res["cancelled"] else "sync.done"
+        log_ok(log, tr(key, **{k: res[k] for k in ("copied", "skipped", "deleted", "failed")}))
+        self._emit("done", {**base, **res})
 
 
 @dataclass

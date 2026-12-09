@@ -708,7 +708,8 @@
       "festivals": "assigning festivals",
       "tracklists": "reading tracklists",
       "analysis": "loudness and waveforms",
-      "fingerprints": "fingerprints"
+      "fingerprints": "fingerprints",
+      "tempo": "BPM and key"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnostics bundle saved: {path}",
     "failed": "Diagnostics bundle failed: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy is missing – BPM and key cannot be analysed. Update HCLoader or run scripts\\setup.ps1 again.",
+    "no_ffmpeg": "ffmpeg is missing – BPM and key cannot be analysed (Settings › Maintenance)",
+    "item_failed": "BPM/key analysis of {id} failed: {error}",
+    "pass_started": "Analysing BPM and key (offline, one file at a time) …",
+    "pass_done": "BPM and key analysed: {n} files, {analysed} done, {failed} failed",
+    "pass_cancelled": "BPM/key analysis cancelled: {n} files, {analysed} done, {failed} failed",
+    "pass_failed": "BPM/key analysis failed: {error}"
+  },
+  "smart": {
+    "invalid": "The smart playlist is not valid",
+    "rule_invalid": "Rule «{field}» is incomplete or invalid",
+    "too_many_rules": "At most {max} rules per smart playlist",
+    "name_missing": "Please enter a name",
+    "name_taken": "A smart playlist named «{name}» already exists",
+    "unknown": "Smart playlist not found"
+  },
+  "sync": {
+    "no_target": "Please choose a target folder or drive",
+    "no_sources": "Please choose at least one playlist or filter",
+    "target_relative": "The target must be a full path (e.g. E:\\Music)",
+    "target_is_library": "The target must not be the music folder, a folder inside it or a folder that contains it",
+    "target_missing": "Target not found: {path} – is the drive connected?",
+    "path_too_long": "Path too long for the target (max. {max} characters)",
+    "changed_kept": "Sync: {path} was changed on the target – left in place",
+    "copy_failed": "Sync: copying {path} failed: {error}",
+    "busy": "A sync is already running",
+    "started": "Sync to {target} started: {n} files to copy",
+    "done": "Sync finished: {copied} copied, {skipped} already there, {deleted} removed, {failed} failed",
+    "cancelled": "Sync cancelled: {copied} copied, {skipped} already there, {deleted} removed, {failed} failed – start again to continue",
+    "failed": "Sync failed: {error}"
   }
 }

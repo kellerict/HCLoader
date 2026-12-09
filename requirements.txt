@@ -4,3 +4,4 @@ mutagen
 pydantic>=2
 ruamel.yaml
 pywebview
+numpy

@@ -12,6 +12,7 @@ Rules (docs/decisions.md «Player memory»):
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 
 from .config import Settings
@@ -47,9 +48,8 @@ def save(
     position: Any,
     duration: Any = None,
 ) -> dict[str, Any]:
-    """Remember or clear the position. -> {ok, stored}."""
-    if settings.player.resume == "off":
-        return {"ok": True, "stored": False}
+    """Remember or clear the position. -> {ok, stored}. v0.14.0: from 30 s on the set also
+    counts as played (`plays`, smart playlists / sync), also with `player.resume` «off»."""
     row = db.get_video(video_id)
     if not row or row.get("status") != "done":
         return {"ok": False, "stored": False}
@@ -57,6 +57,10 @@ def save(
         pos = float(position)
     except (TypeError, ValueError):
         return {"ok": False, "stored": False}
+    if pos == pos and pos >= MARGIN_S:
+        mark_played(db, video_id)
+    if settings.player.resume == "off":
+        return {"ok": True, "stored": False}
     dur: float | None
     try:
         dur = float(duration) if duration not in (None, "") else None
@@ -74,6 +78,37 @@ def save(
         (video_id, round(pos, 2), dur, now_iso()),
     )
     return {"ok": True, "stored": True}
+
+
+SESSION_S = 3600  # saves within an hour belong to the same listening session
+
+
+def mark_played(db: Database, video_id: str, now: str | None = None) -> None:
+    """Count a listening session (v0.14.0 played/unplayed rules)."""
+    now = now or now_iso()
+    row = db.query_one("SELECT count, last_played FROM plays WHERE video_id = ?", (video_id,))
+    if row is None:
+        db.execute(
+            "INSERT INTO plays(video_id, count, first_played, last_played) VALUES (?, 1, ?, ?)",
+            (video_id, now, now),
+        )
+        return
+    try:
+        gap = (
+            datetime.fromisoformat(now) - datetime.fromisoformat(row["last_played"])
+        ).total_seconds()
+    except (TypeError, ValueError):
+        gap = SESSION_S + 1
+    inc = 1 if gap > SESSION_S else 0
+    db.execute(
+        "UPDATE plays SET count = count + ?, last_played = ? WHERE video_id = ?",
+        (inc, now, video_id),
+    )
+
+
+def plays_map(db: Database) -> dict[str, dict[str, Any]]:
+    """{video_id: {count, last_played}}"""
+    return {r["video_id"]: r for r in db.query("SELECT video_id, count, last_played FROM plays")}
 
 
 def forget(db: Database, video_id: str) -> None:

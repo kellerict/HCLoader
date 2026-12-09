@@ -163,6 +163,8 @@ def library_item(
     root: Path | None = None,
     root_ok: bool = True,
     editions: Mapping[int, dict[str, Any]] | None = None,
+    tempo_row: Mapping[str, Any] | None = None,
+    plays: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """`root_ok=False` (target folder unreachable): for files below `root` nothing is probed, the
     state is unknown (`unknown: true`, `missing: false`) instead of «missing».
@@ -199,7 +201,17 @@ def library_item(
         "thumbnail": row.get("thumbnail") or None,
         "festival": festival,
         "festival_suggestion": suggestion,
+        # v0.14.0: BPM/key (core/tempo.py, null = not analysed) and played state
+        **_tempo_view(tempo_row),
+        "plays": int((plays or {}).get("count") or 0),
+        "last_played": (plays or {}).get("last_played"),
     }
+
+
+def _tempo_view(r: Mapping[str, Any] | None) -> dict[str, Any]:
+    from .tempo import view  # lazy: tempo imports library
+
+    return view(r)
 
 
 def list_library(
@@ -217,6 +229,7 @@ def list_library(
     reachable, see `target_reachable`) files below `root` are neither present nor missing.
     v0.3.0: `series_id`, `edition_id`, `event_year`, `stage`, `set_type` (assigned values) and
     `festival` ("assigned" | "none" = no edition | "suggested" = only a suggestion).
+    v0.14.0: `bpm_min`, `bpm_max` (only analysed items), `key` («Am»).
     """
     f = filters or {}
     genre = str(f.get("genre") or "").strip()
@@ -225,8 +238,14 @@ def list_library(
     search = normalize(str(f.get("search") or ""))
     want_missing = f.get("missing")
     want_platform = str(f.get("platform") or "").strip()
+    bpm_lo, bpm_hi = _num(f.get("bpm_min")), _num(f.get("bpm_max"))
+    want_key = str(f.get("key") or "").strip()
     rows = db.list_videos(status="done", order_by="downloaded_at")
     editions = series.edition_map(db)
+    from . import playback, tempo  # lazy: both import modules that import library
+
+    tempos = tempo.tempo_map(db)
+    plays = playback.plays_map(db)
     out: list[dict[str, Any]] = []
     for row in rows:
         if want_platform and (row.get("platform") or "youtube") != want_platform:
@@ -245,11 +264,35 @@ def list_library(
             )
             if search not in hay:
                 continue
-        item = library_item(row, root=root, root_ok=root_ok, editions=editions)
+        t = tempos.get(row["id"])
+        bpm = (t or {}).get("bpm")
+        if (bpm_lo is not None or bpm_hi is not None) and not bpm:
+            continue
+        if bpm_lo is not None and bpm < bpm_lo:
+            continue
+        if bpm_hi is not None and bpm > bpm_hi:
+            continue
+        if want_key and (t or {}).get("key") != tempo.normalize_key(want_key):
+            continue
+        item = library_item(
+            row,
+            root=root,
+            root_ok=root_ok,
+            editions=editions,
+            tempo_row=t,
+            plays=plays.get(row["id"]),
+        )
         if want_missing is not None and bool(want_missing) != item["missing"]:
             continue
         out.append(item)
     return out
+
+
+def _num(value: Any) -> float | None:
+    try:
+        return float(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _festival_filter(

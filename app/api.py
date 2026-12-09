@@ -32,6 +32,7 @@ from .core import (
     collector,
     config,
     credentials,
+    devicesync,
     diagnostics,
     discover,
     fingerprint,
@@ -54,7 +55,9 @@ from .core import (
     selfupdate,
     series,
     sidecar,
+    smartlists,
     stats,
+    tempo,
     tracklist,
     watchlist,
 )
@@ -78,6 +81,8 @@ from .worker import (
     MediaScanQueue,
     NotificationService,
     PotWatchdog,
+    SyncJob,
+    TempoQueue,
     Ticker,
     WatchdogPotServer,
     WatchlistScheduler,
@@ -237,8 +242,16 @@ class Api:
             self._db,
             lambda: self._settings,
             self._bus,
-            busy=lambda: not self._analysis.idle(),
+            busy=lambda: not self._analysis.idle() or self._tempo.decoding(),
         )
+        # v0.14.0 BPM/key detection: same thread model, waits while another decoder works
+        self._tempo = TempoQueue(
+            self._db,
+            lambda: self._settings,
+            self._bus,
+            busy=lambda: not self._analysis.idle() or self._fp.decoding(),
+        )
+        self._sync = SyncJob(self._bus)  # v0.14.0 sync to phone/USB drive
         # Watchlist checks: own thread (never blocks maintenance jobs), one check at a time
         self._wl_worker = Worker("hcloader-watchlist")
         self._wl_cancel = threading.Event()
@@ -353,6 +366,7 @@ class Api:
         self._update_worker.start()
         self._analysis.start()
         self._fp.start()
+        self._tempo.start()
         try:
             self._update_result = self._updater.take_result()  # outcome of apply_update.ps1
             self._updater.restore()  # an update staged in an earlier session is ready again
@@ -394,6 +408,8 @@ class Api:
         collector.release_running(self._db, tr("collector.note_interrupted"))
         self._analysis.stop()  # v0.7.0: a running ffmpeg analysis is killed (nothing written)
         self._fp.stop()  # v0.10.0: a running fingerprint decode is killed (nothing stored)
+        self._tempo.stop()  # v0.14.0: a running BPM/key decode is killed (nothing stored)
+        self._sync.stop()  # v0.14.0: a running copy stops (its temp file is removed)
         self._pl_worker.stop()  # v0.8.0: a running playlist export finishes its file first
         self._sizes_cancel.set()  # v0.9.0: size measuring stops after the current batch
         self._stats_worker.stop()
@@ -432,6 +448,7 @@ class Api:
             self._startup_collector()
             self._startup_analysis()
             self._startup_fingerprints()
+            self._startup_tempo()
             self._catchup.start()  # v0.10.1
 
     def _on_run_finished(self, row: dict[str, Any]) -> None:
@@ -2016,6 +2033,8 @@ class Api:
         self._lib_status = {"target_ok": ok, "target": str(root)}
         f = filters if isinstance(filters, dict) else None
         items = library.list_library(self._db, f, root=root, root_ok=ok)
+        if self._cfg.tempo.genre_hint:  # v0.14.0: weak hint from the tempo (never applied)
+            tempo.annotate_genre_hints(items, [g.name for g in self._cfg.genres.items])
         # v0.10.0: «probable re-upload of X» (+ state of the original, review M1)
         return library.annotate_reuploads(
             self._db, items, root, ok, only_open=bool(f and f.get("reupload"))
@@ -2066,15 +2085,22 @@ class Api:
 
     def delete_library_item(self, video_id: str, delete_file: bool = True) -> dict[str, Any]:
         """Datei + CUE (+ leere Ordner) löschen, Eintrag auf `ignored`. Bestätigung: UI."""
-        self._fp.drop(str(video_id), (self._db.get_video(str(video_id)) or {}).get("file_path"))
+        self._drop_decoders(str(video_id))
         res = library.delete_item(self._db, self._cfg, str(video_id), delete_file=bool(delete_file))
         if res.get("ok"):
             self._forget_item(str(video_id))
         return res
 
+    def _drop_decoders(self, video_id: str) -> None:
+        """The file is about to be deleted/moved: fingerprint and tempo decoders let go of it."""
+        path = (self._db.get_video(video_id) or {}).get("file_path")
+        self._fp.drop(video_id, path)
+        self._tempo.drop(video_id, path)
+
     def _forget_item(self, video_id: str) -> None:
         """A library item left the library: caches, fingerprint, marks; tell the UI."""
         analysis.forget(self._db, video_id)  # v0.7.0: measurement + waveform cache
+        tempo.forget(self._db, video_id)  # v0.14.0
         playback.forget(self._db, video_id)
         fingerprint.forget(self._db, video_id)  # v0.10.0: fingerprint + marks
         self._bus.emit("video", {"id": video_id, "status": "ignored", "genre": None})
@@ -2341,6 +2367,20 @@ class Api:
                 and files_ok()
             )
 
+        def tempo_needed() -> bool:
+            return (
+                self._settings.tempo.analyse_after_download
+                and tempo.numpy_available()
+                and bool(tempo.pending(self._db, self._settings))
+                and files_ok()
+            )
+
+        def tempo_run(cancel: threading.Event) -> None:
+            if self._restoring():
+                return
+            if self._tempo.start_pass("new", auto=True):
+                wait_while(self._tempo.pass_running, cancel)
+
         def analysis_run(cancel: threading.Event) -> None:
             if self._restoring():
                 return  # next start
@@ -2370,6 +2410,7 @@ class Api:
             CatchUpStep(
                 "fingerprints", fingerprints_needed, fingerprints_run, self._fp.cancel_pass
             ),
+            CatchUpStep("tempo", tempo_needed, tempo_run, self._tempo.cancel_pass),
         ]
 
     def get_catchup_status(self) -> dict[str, Any]:
@@ -2479,6 +2520,8 @@ class Api:
         rp = self._settings.reupload
         if rp.enabled and rp.fingerprint_after_download:  # v0.10.0 re-upload detection
             self._fp.request(vid)
+        if self._settings.tempo.analyse_after_download:  # v0.14.0 BPM/key
+            self._tempo.request(vid)
 
     def _on_queue_session_end(self, session: dict[str, Any]) -> None:
         """v0.9.0: one aggregated notification per queue run (done / failed)."""
@@ -2526,7 +2569,10 @@ class Api:
     def set_now_playing(self, video_id: str | None = None) -> dict[str, Any]:
         """The set loaded in the player (file open), None/"" = nothing. Its file is never
         tagged meanwhile; deferred ReplayGain tags are written after it is released."""
-        self._analysis.set_playing(str(video_id) if video_id else None)
+        new = str(video_id) if video_id else None
+        prev = self._analysis.set_playing(new)
+        if prev and prev != new:
+            self._tempo.request(prev)  # v0.14.0: deferred TBPM/TKEY write (cheap if none)
         return {"ok": True}
 
     def save_position(self, video_id: str, position: Any, duration: Any = None) -> dict[str, Any]:
@@ -2623,7 +2669,7 @@ class Api:
         present) | adopt (original missing: this copy replaces it) | open (undo keep/link)."""
         vid = str(video_id or "")
         if action == "delete_new":
-            self._fp.drop(vid, (self._db.get_video(vid) or {}).get("file_path"))
+            self._drop_decoders(vid)
             res = library.delete_reupload(self._db, self._cfg, vid)
             if res.get("ok"):
                 self._forget_item(vid)
@@ -2804,6 +2850,117 @@ class Api:
         res = self._pl("pl-sync-now", lambda: playlists.sync_all(self._db, self._cfg, only=only))
         self._bus.emit("playlists_synced", {k: res[k] for k in ("synced", "failed")})
         return res
+
+    # ================================================ BPM/key, smart playlists, sync (v0.14.0)
+
+    def _startup_tempo(self) -> None:
+        """Downloads since the first v0.14.0 start without BPM/key (e.g. from the headless run)
+        are queued once after the start; older items are left to the catch-up pass."""
+        try:
+            ids = tempo.since_pending(self._db, self._settings)
+        except Exception:
+            log.debug("Tempo backlog not readable", exc_info=True)
+            return
+        if self._settings.tempo.analyse_after_download:
+            for vid in ids:
+                self._tempo.request(vid)
+
+    def get_tempo_status(self) -> dict[str, Any]:
+        """Counts of the BPM/key analysis, whether a pass runs."""
+        st = tempo.status(self._db, self._settings)
+        return {"ok": True, **st, "running": self._tempo.pass_running()}
+
+    def analyse_tempo_library(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """BPM/key pass over the library (offline, one file at a time, low priority); progress
+        via `tempo`, results via `tempo_analysed`. opts {scope: "new" | "all"}."""
+        o = opts if isinstance(opts, dict) else {}
+        scope = "all" if o.get("scope") == "all" else "new"
+        if not binaries.ffmpeg_path().exists():
+            return {"ok": False, "error": tr("tempo.no_ffmpeg")}
+        if not tempo.numpy_available():
+            return {"ok": False, "error": tr("tempo.no_numpy")}
+        if self._restoring():
+            return {"ok": False, "error": tr("backup.restore_busy")}
+        if not self._tempo.start_pass(scope):
+            if self._after_auto_pass("tempo", self._tempo, scope):
+                return {"ok": True, "started": True, "scope": scope, "after_auto": True}
+            return {"ok": True, "started": False, "running": True}
+        return {"ok": True, "started": True, "scope": scope}
+
+    def cancel_tempo_library(self) -> dict[str, Any]:
+        self._tempo.cancel_pass()
+        return {"ok": True, "running": self._tempo.pass_running()}
+
+    def get_smart_playlists(self) -> dict[str, Any]:
+        """Saved smart playlists with their current count: {ok, playlists:[SmartPlaylist]}."""
+        return {
+            "ok": True,
+            "playlists": self._pl("smart-list", smartlists.list_all, self._db, self._cfg),
+        }
+
+    def preview_smart_playlist(self, data: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Live count of the editor's rules: {ok, count, missing, seconds, size_mb, sample}."""
+        try:
+            return {
+                "ok": True,
+                **self._pl("smart-preview", smartlists.preview, self._db, self._cfg, data or {}),
+            }
+        except smartlists.SmartError as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def save_smart_playlist(self, data: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Create/update {id?, name, match, rules, sort, max_items} -> {ok, playlist}."""
+        try:
+            sp = self._pl("smart-edit", smartlists.save, self._db, data or {})
+        except smartlists.SmartError as exc:
+            return {"ok": False, "error": str(exc)}
+        self._request_playlist_sync()  # an exported M3U of it follows (if kept up to date)
+        return {"ok": True, "playlist": sp}
+
+    def delete_smart_playlist(self, playlist_id: int | None = None) -> dict[str, Any]:
+        pid = _int_or_none(playlist_id)
+        if pid is None or not self._pl("smart-edit", smartlists.delete, self._db, pid):
+            return {"ok": False, "error": tr("smart.unknown")}
+        return {"ok": True}
+
+    def get_sync_state(self) -> dict[str, Any]:
+        """{ok, running, state: last `sync` event | null, last: last options | null}."""
+        return {
+            "ok": True,
+            "running": self._sync.running(),
+            "state": self._sync.state,
+            "last": devicesync.last(self._db),
+        }
+
+    def plan_sync(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """What a sync would do (nothing is written): {ok, plan: SyncPlan}. opts {target,
+        sources:[playlist spec], limit_mb, strategy, remove, m3u, m3u_name}."""
+        try:
+            p, o = self._pl("sync-plan", devicesync.plan, self._db, self._cfg, opts or {})
+        except devicesync.SyncError as exc:
+            return {"ok": False, "error": str(exc)}
+        return {"ok": True, "plan": devicesync.plan_view(p, o)}
+
+    def start_sync(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Plan again and copy in the background; progress via `sync`. With `remove` the UI
+        has asked before (only files listed in the target's manifest are deleted)."""
+        if self._sync.running():
+            return {"ok": False, "error": tr("sync.busy")}
+        try:
+            p, o = self._pl("sync-plan", devicesync.plan, self._db, self._cfg, opts or {})
+            labels = self._pl(
+                "sync-labels", devicesync.labels_for, self._db, self._cfg, p.selected()
+            )
+        except devicesync.SyncError as exc:
+            return {"ok": False, "error": str(exc)}
+        devicesync.remember(self._db, {k: v for k, v in (opts or {}).items() if k != "seed"})
+        if not self._sync.start(p, labels=labels):
+            return {"ok": False, "error": tr("sync.busy")}
+        return {"ok": True, "started": True, "plan": devicesync.plan_view(p, o)}
+
+    def cancel_sync(self) -> dict[str, Any]:
+        self._sync.cancel()
+        return {"ok": True, "running": self._sync.running()}
 
     def _request_playlist_sync(self) -> None:
         self._pl_dirty.set()
@@ -3029,7 +3186,12 @@ class Api:
         analysis/fingerprint/catch-up passes; while it runs, none of them starts."""
         if self._wl_worker.other_job("") is not None or watchlist.running_since(self._db):
             return tr("backup.busy_watchlist")
-        if self._catchup.running() or not self._analysis.idle() or not self._fp.idle():
+        if (
+            self._catchup.running()
+            or not self._analysis.idle()
+            or not self._fp.idle()
+            or not self._tempo.idle()
+        ):
             return tr("backup.busy_passes")
         return None
 
@@ -3139,7 +3301,9 @@ class Api:
         """Low priority: while a download converts or the analysis/fingerprint pass decodes,
         the scan waits between files (at most one second each time)."""
         for _ in range(4):
-            if self._care_cancel.is_set() or (self._analysis.idle() and self._fp.idle()):
+            if self._care_cancel.is_set() or (
+                self._analysis.idle() and self._fp.idle() and self._tempo.idle()
+            ):
                 return
             self._care_cancel.wait(0.25)
 
@@ -3205,6 +3369,8 @@ class Api:
                 self._analysis.request(vid)
             if rp.enabled and rp.fingerprint_after_download:
                 self._fp.request(vid)
+            if self._cfg.tempo.analyse_after_download:
+                self._tempo.request(vid)
         if res["ids"]:
             self._request_playlist_sync()
             self._push()

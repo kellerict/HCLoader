@@ -12,6 +12,7 @@ dependencies = [
     "pydantic>=2",
     "ruamel.yaml",
     "pywebview",
+    "numpy",  # v0.14.0 BPM/key detection (core/tempo.py), docs/decisions.md
 ]
 
 [project.optional-dependencies]
