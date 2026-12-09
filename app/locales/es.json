@@ -455,7 +455,8 @@
     "limit_searches_hour": "búsquedas por hora",
     "pause": "Pausa entre descargas: {s} s",
     "pace_more_active": "Ritmo de YouTube «Más resultados y detalles» activo – pausas más cortas y más búsquedas por hora (sigue siendo una solicitud a la vez).",
-    "pace_unlimited_active": "Ritmo de YouTube «Sin consideración» activo – sin pausas ni límite por hora. YouTube puede bloquear tu dirección IP. El bloqueo temporal ante 429/control anti-bot sigue activo."
+    "pace_unlimited_active": "Ritmo de YouTube «Sin consideración» activo – sin pausas ni límite por hora. YouTube puede bloquear tu dirección IP. El bloqueo temporal ante 429/control anti-bot sigue activo.",
+    "limit_details_hour": "consultas de detalles por hora"
   },
   "tracklist": {
     "pass_started": "Leyendo tracklists (sin conexión) …",

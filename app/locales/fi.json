@@ -456,7 +456,8 @@
     "limit_searches_hour": "hakuja tunnissa",
     "pause": "Tauko latausten välillä: {s} s",
     "pace_more_active": "YouTube-tahti ”Enemmän tuloksia ja tietoja” on käytössä – lyhyemmät tauot ja enemmän hakuja tunnissa (edelleen yksi pyyntö kerrallaan).",
-    "pace_unlimited_active": "YouTube-tahti ”Ilman varovaisuutta” on käytössä – ei taukoja, ei tuntirajaa. YouTube voi estää IP-osoitteesi. Tauko 429-/bottitarkistuksen jälkeen on yhä voimassa."
+    "pace_unlimited_active": "YouTube-tahti ”Ilman varovaisuutta” on käytössä – ei taukoja, ei tuntirajaa. YouTube voi estää IP-osoitteesi. Tauko 429-/bottitarkistuksen jälkeen on yhä voimassa.",
+    "limit_details_hour": "tietohakuja tunnissa"
   },
   "tracklist": {
     "pass_started": "Luetaan kappalelistoja (offline) …",

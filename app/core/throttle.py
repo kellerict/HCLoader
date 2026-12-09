@@ -35,6 +35,7 @@ K_BACKOFF_UNTIL = "backoff_until"
 K_BACKOFF_LEVEL = "backoff_level"
 K_BACKOFF_REASON = "backoff_reason"
 K_SEARCH_TIMES = "search_times"
+K_DETAIL_TIMES = "detail_times"  # v0.12.0 detail lookups, own hourly quota
 K_DL_DAY = "downloads_day"
 K_DL_TODAY = "downloads_today"
 K_DL_RUN = "downloads_run"
@@ -122,13 +123,15 @@ class RequestBudgetSpent(Exception):
 
 
 class LimitReached(ThrottleError):
-    """kind: 'searches_per_hour' | 'downloads_per_run' | 'downloads_per_day'."""
+    """kind: 'searches_per_hour' | 'details_per_hour' | 'downloads_per_run' |
+    'downloads_per_day'."""
 
     def __init__(self, kind: str, limit: int) -> None:
         self.kind = kind
         self.limit = limit
         names = {
             "searches_per_hour": tr("throttle.limit_searches_hour"),
+            "details_per_hour": tr("throttle.limit_details_hour"),
             "downloads_per_run": tr("throttle.limit_downloads_run"),
             "downloads_per_day": tr("throttle.limit_downloads_day"),
         }
@@ -367,16 +370,30 @@ class Throttle:
 
     # ------------------------------------------------------------------ requests
 
-    def _search_times(self) -> list[float]:
+    def _times(self, key: str) -> list[float]:
         try:
-            times = json.loads(self._get(K_SEARCH_TIMES, "[]") or "[]")
+            times = json.loads(self._get(key, "[]") or "[]")
         except ValueError:
+            times = []
+        if not isinstance(times, list):
             times = []
         horizon = self._now().timestamp() - 3600
         return [t for t in times if isinstance(t, (int, float)) and t > horizon]
 
+    def _search_times(self) -> list[float]:
+        return self._times(K_SEARCH_TIMES)
+
     def searches_last_hour(self) -> int:
         return len(self._search_times())
+
+    def details_last_hour(self) -> int:
+        """v0.12.0: detail lookups (search hits without a duration) in the last hour."""
+        return len(self._times(K_DETAIL_TIMES))
+
+    @property
+    def max_details_per_hour(self) -> int:
+        """Own hourly quota of detail lookups (YouTube section only; other platforms: 0)."""
+        return int(getattr(self.cfg, "max_details_per_hour", 0) or 0)
 
     def search_available_at(self) -> datetime | None:
         """When the next search is allowed again if the hourly limit is used up, else None."""
@@ -414,7 +431,9 @@ class Throttle:
         count_attempt: bool = False,
         retry: bool = False,
     ) -> None:
-        """Call before every network request (kind: 'search', 'list', 'resolve', 'download').
+        """Call before every network request (kind: 'search', 'details', 'list', 'resolve',
+        'download'). 'details' (v0.12.0) counts against its own hourly quota
+        `max_details_per_hour`, not against the searches.
 
         Raises BackoffActive / LimitReached; otherwise sleeps so that at least `sleep_requests`
         seconds lie between two requests. For kind 'download' it additionally enforces the
@@ -453,6 +472,13 @@ class Throttle:
                     raise LimitReached("searches_per_hour", cfg.max_searches_per_hour)
                 times.append(self._now().timestamp())
                 self._set(K_SEARCH_TIMES, json.dumps(times))
+            elif kind == "details":
+                times = self._times(K_DETAIL_TIMES)
+                limit = self.max_details_per_hour
+                if len(times) >= limit:
+                    raise LimitReached("details_per_hour", limit)
+                times.append(self._now().timestamp())
+                self._set(K_DETAIL_TIMES, json.dumps(times))
             last = self._last_request()
             if last is not None and cfg.sleep_requests > 0:
                 since = (self._now() - last).total_seconds()
@@ -682,6 +708,8 @@ class Throttle:
             "backoff_level": self.backoff_level(),
             "searches_last_hour": self.searches_last_hour(),
             "max_searches_per_hour": cfg.max_searches_per_hour,
+            "details_last_hour": self.details_last_hour(),
+            "max_details_per_hour": self.max_details_per_hour,
             "downloads_this_run": self.downloads_this_run(),
             "max_downloads_per_run": cfg.max_downloads_per_run,
             "downloads_today": self.downloads_today(),

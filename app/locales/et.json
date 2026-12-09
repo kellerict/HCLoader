@@ -456,7 +456,8 @@
     "limit_searches_hour": "otsinguid tunnis",
     "pause": "Paus allalaadimiste vahel: {s} s",
     "pace_more_active": "YouTube'i tempo „Rohkem tulemusi ja üksikasju“ on sees – lühemad pausid ja rohkem otsinguid tunnis (endiselt üks päring korraga).",
-    "pace_unlimited_active": "YouTube'i tempo „Ilma arvestamata“ on sees – pausideta, tunnipiiranguta. YouTube võib sinu IP-aadressi blokeerida. Paus 429/robotikontrolli järel kehtib endiselt."
+    "pace_unlimited_active": "YouTube'i tempo „Ilma arvestamata“ on sees – pausideta, tunnipiiranguta. YouTube võib sinu IP-aadressi blokeerida. Paus 429/robotikontrolli järel kehtib endiselt.",
+    "limit_details_hour": "üksikasjapäringuid tunnis"
   },
   "tracklist": {
     "pass_started": "Lugude nimekirjade lugemine (võrguühenduseta) …",

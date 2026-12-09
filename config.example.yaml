@@ -176,8 +176,10 @@ throttle:
   backoff_max_hours: 48.0
   # YouTube-Tempo (nur YouTube): gentle = schonend (Standard, Werte oben unverändert), more = mehr Treffer & Details (bis 100 Treffer, max. 1 s / 10-30 s Pause, mind. 60 Suchen/h), unlimited = ohne Rücksicht (keine Pausen, keine Stundengrenze) - YouTube kann die IP-Adresse sperren, auf eigenes Risiko. Immer nacheinander, Backoff bei 429/Bot-Check bleibt
   pace: gentle
-  # Suchtreffer ohne Dauer nach der Suche einzeln nachladen (über den Throttle, zählt als Suche): bei gentle höchstens so viele pro Suche (0-30, 0 = aus), bei more/unlimited alle
+  # Suchtreffer ohne Dauer nach der Suche einzeln nachladen (über den Throttle, eigenes Stundenkontingent): bei gentle höchstens so viele pro Suche (0-30, 0 = aus), bei more/unlimited alle
   resolve_missing_per_search: 10
+  # Detail-Abfragen pro Stunde (Treffer ohne Dauer nachladen; eigenes Kontingent, zählt nicht als Suche; 0-200, 0 = keine automatischen Abfragen; more: mind. 120, unlimited: ohne Grenze)
+  max_details_per_hour: 30
 
 # --- Netzwerk & PO-Token ---
 network:

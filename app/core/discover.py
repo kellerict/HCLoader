@@ -333,7 +333,7 @@ def run_search(
 
 # v0.12.0 progressive details: stop reasons of `resolve_pending`
 STOP_CANCELLED = "cancelled"
-STOP_CODES = ("backoff", "limit", "rate_limited", "busy", STOP_CANCELLED)
+STOP_CODES = ("backoff", "detail_limit", "limit", "rate_limited", "busy", STOP_CANCELLED)
 
 
 def needs_details(entry: Mapping[str, Any]) -> bool:
@@ -376,7 +376,8 @@ def resolve_pending(
     on_item: Any = None,
 ) -> dict[str, Any]:
     """v0.12.0: complete search hits without a duration, one after another, through the client
-    (= throttle: request spacing, backoff; each request counts as a search). After every hit
+    (= throttle: request spacing, backoff; each request counts against the own hourly quota
+    `max_details_per_hour`, not as a search). After every hit
     `on_item(result, done, total)` gets the annotated search result (new duration/date, filter
     reason). Stops at the first backoff / hourly limit / 429-bot check / busy metadata lock or
     when `cancel` is set; a plain error of one video only skips it. Returns {done, total,
@@ -394,7 +395,7 @@ def resolve_pending(
         info: Mapping[str, Any] | None = None
         if row is not None and needs_details(row):
             try:
-                info = client.resolve(vid, count_as_search=True, cancel_event=cancel)
+                info = client.resolve(vid, as_detail=True, cancel_event=cancel)
             except WaitCancelled:
                 out["stopped"] = STOP_CANCELLED
                 break
@@ -402,7 +403,9 @@ def resolve_pending(
                 out.update(stopped="backoff", message=str(exc))
                 break
             except LimitReached as exc:
-                out.update(stopped="limit", message=str(exc))
+                # v0.12.0: normally the own detail quota (max_details_per_hour)
+                code = "detail_limit" if exc.kind == "details_per_hour" else "limit"
+                out.update(stopped=code, message=str(exc))
                 break
             except MetadataBusy as exc:
                 out.update(stopped="busy", message=str(exc))

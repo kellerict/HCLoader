@@ -431,6 +431,7 @@ PACE_MORE = {
     "max_sleep_interval": 30,
     "max_searches_per_hour": 60,
     "results_count": 100,
+    "max_details_per_hour": 120,
 }
 # "unlimited": no pauses, no hourly search cap, no speed cap (the daily/run download limits stay)
 PACE_UNLIMITED_SEARCHES = 1_000_000
@@ -440,7 +441,9 @@ PACE_UNLIMITED_RESULTS = 200
 RESOLVE_MAX_PER_SEARCH = 30
 RESOLVE_ALL = 1000
 # only the GUI may loosen the YouTube throttle: never taken over from installer-defaults.json
-INSTALLER_BLOCKED = {"throttle": ("pace", "resolve_missing_per_search")}
+INSTALLER_BLOCKED = {"throttle": ("pace", "resolve_missing_per_search", "max_details_per_hour")}
+# detail lookups (search hits without a duration, v0.12.0) have their own hourly quota
+DETAILS_PER_HOUR_MAX = 200
 
 
 class YouTubeThrottleSettings(ThrottleSettings):
@@ -448,8 +451,11 @@ class YouTubeThrottleSettings(ThrottleSettings):
 
     pace: Literal["gentle", "more", "unlimited"] = "gentle"
     # search hits without a duration are completed one by one after the search (through the
-    # throttle, counted as searches); "gentle": at most this many, "more"/"unlimited": all; 0 = off
+    # throttle); "gentle": at most this many, "more"/"unlimited": all; 0 = off
     resolve_missing_per_search: int = Field(10, ge=0, le=RESOLVE_MAX_PER_SEARCH)
+    # own hourly quota of those detail lookups (not counted as searches); 0 = no automatic
+    # lookups. "more" raises it to at least 120, "unlimited" removes it (0 stays off)
+    max_details_per_hour: int = Field(30, ge=0, le=DETAILS_PER_HOUR_MAX)
 
 
 def apply_pace(t: ThrottleSettings, pace: str) -> ThrottleSettings:
@@ -463,6 +469,7 @@ def apply_pace(t: ThrottleSettings, pace: str) -> ThrottleSettings:
                 "max_searches_per_hour": max(
                     t.max_searches_per_hour, PACE_MORE["max_searches_per_hour"]
                 ),
+                **_details_update(t, max(_details(t), int(PACE_MORE["max_details_per_hour"]))),
             }
         )
     if pace == "unlimited":
@@ -473,9 +480,21 @@ def apply_pace(t: ThrottleSettings, pace: str) -> ThrottleSettings:
                 "max_sleep_interval": 0,
                 "limit_rate_mb": 0.0,
                 "max_searches_per_hour": PACE_UNLIMITED_SEARCHES,
+                **_details_update(t, PACE_UNLIMITED_SEARCHES),
             }
         )
     return t
+
+
+def _details(t: ThrottleSettings) -> int:
+    return int(getattr(t, "max_details_per_hour", 0) or 0)
+
+
+def _details_update(t: ThrottleSettings, value: int) -> dict[str, int]:
+    """Pace value for `max_details_per_hour`; 0 (= off) stays off on every level."""
+    if not hasattr(t, "max_details_per_hour") or _details(t) <= 0:
+        return {}
+    return {"max_details_per_hour": value}
 
 
 def pace_notice(pace: str) -> str | None:
@@ -827,6 +846,8 @@ class Settings(BaseModel):
         cap = int(self.throttle.resolve_missing_per_search)
         if (platform or "youtube") != "youtube" or cap <= 0:
             return 0
+        if int(self.throttle.max_details_per_hour) <= 0:  # no automatic detail lookups
+            return 0
         return cap if self.throttle.pace == "gentle" else RESOLVE_ALL
 
     def platform_enabled(self, platform: str | None) -> bool:
@@ -1059,7 +1080,8 @@ COMMENTS = {
     "throttle.backoff_initial_hours": "Sperrzeit nach HTTP 429 / Bot-Check in Stunden (0.5-168)",
     "throttle.backoff_max_hours": "Obergrenze der Sperrzeit (Verdopplung bis hierhin)",
     "throttle.pace": "YouTube-Tempo (nur YouTube): gentle = schonend (Standard, Werte oben unverändert), more = mehr Treffer & Details (bis 100 Treffer, max. 1 s / 10-30 s Pause, mind. 60 Suchen/h), unlimited = ohne Rücksicht (keine Pausen, keine Stundengrenze) - YouTube kann die IP-Adresse sperren, auf eigenes Risiko. Immer nacheinander, Backoff bei 429/Bot-Check bleibt",
-    "throttle.resolve_missing_per_search": "Suchtreffer ohne Dauer nach der Suche einzeln nachladen (über den Throttle, zählt als Suche): bei gentle höchstens so viele pro Suche (0-30, 0 = aus), bei more/unlimited alle",
+    "throttle.resolve_missing_per_search": "Suchtreffer ohne Dauer nach der Suche einzeln nachladen (über den Throttle, eigenes Stundenkontingent): bei gentle höchstens so viele pro Suche (0-30, 0 = aus), bei more/unlimited alle",
+    "throttle.max_details_per_hour": "Detail-Abfragen pro Stunde (Treffer ohne Dauer nachladen; eigenes Kontingent, zählt nicht als Suche; 0-200, 0 = keine automatischen Abfragen; more: mind. 120, unlimited: ohne Grenze)",
     "network.po_token_mode": "PO-Token: off, script (Deno) oder http (Provider-Server)",
     "network.po_token_port": "Port des PO-Token-Servers (HTTP-Modus)",
     "network.po_token_ttl_hours": "Gültigkeit des PO-Tokens in Stunden",

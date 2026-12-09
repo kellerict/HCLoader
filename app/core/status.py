@@ -75,6 +75,7 @@ def build_status(
             "downloads_run": th["downloads_this_run"],
             "downloads_day": th["downloads_today"],
             "searches_hour": th["searches_last_hour"],
+            "details_hour": th["details_last_hour"],  # v0.12.0 detail lookups (YouTube)
         },
         # Phase 7a: per platform; `backoff`/`counters` above stay = YouTube (compatibility)
         "platforms": platform_status(settings, throttle),
@@ -97,11 +98,13 @@ def _one(th: Any, enabled: bool) -> dict[str, Any]:
             "downloads_run": st["downloads_this_run"],
             "downloads_day": st["downloads_today"],
             "searches_hour": st["searches_last_hour"],
+            "details_hour": st["details_last_hour"],
         },
         "limits": {
             "downloads_run": st["max_downloads_per_run"],
             "downloads_day": st["max_downloads_per_day"],
             "searches_hour": st["max_searches_per_hour"],
+            "details_hour": st["max_details_per_hour"],  # v0.12.0, 0 outside YouTube
         },
     }
 

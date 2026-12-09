@@ -464,7 +464,8 @@
     "limit_searches_hour": "paieškų per valandą",
     "pause": "Pauzė tarp atsisiuntimų: {s} s",
     "pace_more_active": "YouTube tempas „Daugiau rezultatų ir detalių“ įjungtas – trumpesnės pauzės ir daugiau paieškų per valandą (vis tiek po vieną užklausą).",
-    "pace_unlimited_active": "YouTube tempas „Be atodairos“ įjungtas – jokių pauzių, jokio valandinio limito. YouTube gali užblokuoti jūsų IP adresą. Pauzė po 429/botų patikros vis tiek taikoma."
+    "pace_unlimited_active": "YouTube tempas „Be atodairos“ įjungtas – jokių pauzių, jokio valandinio limito. YouTube gali užblokuoti jūsų IP adresą. Pauzė po 429/botų patikros vis tiek taikoma.",
+    "limit_details_hour": "informacijos užklausų per valandą"
   },
   "tracklist": {
     "pass_started": "Nuskaitomi takelių sąrašai (neprisijungus) …",

@@ -456,7 +456,8 @@
     "limit_searches_hour": "searches per hour",
     "pause": "Pause between downloads: {s} s",
     "pace_more_active": "YouTube pace “More results & details” is active – shorter pauses and more searches per hour (still one request at a time).",
-    "pace_unlimited_active": "YouTube pace “No consideration” is active – no pauses, no hourly limit. YouTube may block your IP address. Backoff on 429/bot check still applies."
+    "pace_unlimited_active": "YouTube pace “No consideration” is active – no pauses, no hourly limit. YouTube may block your IP address. Backoff on 429/bot check still applies.",
+    "limit_details_hour": "detail lookups per hour"
   },
   "tracklist": {
     "pass_started": "Reading tracklists (offline) …",

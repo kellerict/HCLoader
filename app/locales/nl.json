@@ -456,7 +456,8 @@
     "limit_searches_hour": "zoekopdrachten per uur",
     "pause": "Pauze tussen downloads: {s} s",
     "pace_more_active": "YouTube-tempo ‘Meer resultaten & details’ is actief – kortere pauzes en meer zoekopdrachten per uur (nog steeds één verzoek tegelijk).",
-    "pace_unlimited_active": "YouTube-tempo ‘Zonder rekening te houden’ is actief – geen pauzes, geen uurlimiet. YouTube kan je IP-adres blokkeren. Backoff bij 429/botcontrole blijft gelden."
+    "pace_unlimited_active": "YouTube-tempo ‘Zonder rekening te houden’ is actief – geen pauzes, geen uurlimiet. YouTube kan je IP-adres blokkeren. Backoff bij 429/botcontrole blijft gelden.",
+    "limit_details_hour": "detailopvragingen per uur"
   },
   "tracklist": {
     "pass_started": "Tracklists worden ingelezen (offline) …",

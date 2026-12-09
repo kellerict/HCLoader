@@ -456,7 +456,8 @@
     "limit_searches_hour": "Suchen pro Stunde",
     "pause": "Pause zwischen Downloads: {s} s",
     "pace_more_active": "YouTube-Tempo «Mehr Treffer & Details» ist aktiv – kürzere Pausen und mehr Suchen pro Stunde (weiterhin eine Anfrage nach der anderen).",
-    "pace_unlimited_active": "YouTube-Tempo «Ohne Rücksicht» ist aktiv – keine Pausen, keine Stundengrenze. YouTube kann deine IP-Adresse sperren. Backoff bei 429/Bot-Prüfung gilt weiterhin."
+    "pace_unlimited_active": "YouTube-Tempo «Ohne Rücksicht» ist aktiv – keine Pausen, keine Stundengrenze. YouTube kann deine IP-Adresse sperren. Backoff bei 429/Bot-Prüfung gilt weiterhin.",
+    "limit_details_hour": "Detail-Abfragen pro Stunde"
   },
   "tracklist": {
     "pass_started": "Tracklisten werden eingelesen (offline) …",

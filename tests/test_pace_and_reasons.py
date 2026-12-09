@@ -263,7 +263,7 @@ def test_resolve_pending_completes_hits_one_by_one_with_reason(db):
     )
     res, items = _resolve(db, _settings(), client, ids)
     assert client.resolved == ids
-    assert all(k == {"count_as_search": True, "cancel_event": None} for k in client.kwargs)
+    assert all(k == {"as_detail": True, "cancel_event": None} for k in client.kwargs)
     assert [(v["id"], done, total) for v, done, total in items] == [
         ("nodur1", 1, 3),
         ("short1", 2, 3),
@@ -293,6 +293,7 @@ class _Limited(Exception):
     ("err", "code"),
     [
         (BackoffActive(datetime.now(UTC) + timedelta(hours=6)), "backoff"),
+        (LimitReached("details_per_hour", 30), "detail_limit"),
         (LimitReached("searches_per_hour", 1), "limit"),
         (MetadataBusy(), "busy"),
         (_Limited("HTTP Error 429"), "rate_limited"),
@@ -319,12 +320,14 @@ def test_resolve_pending_honours_cancel_between_hits(db):
     assert res["stopped"] == "cancelled" and res["done"] == 1
 
 
-def test_resolve_counts_as_search_through_the_throttle(db, tmp_path):
-    """Each details request takes a throttle slot of kind "search" (hourly limit)."""
+def test_detail_lookups_have_their_own_hourly_quota(db, tmp_path):
+    """Each details request takes a throttle slot of kind "details": own hourly quota
+    (max_details_per_hour), persisted like the search counter, never counted as a search."""
     from app.core.ytclient import YtClient
 
     s = _settings("gentle")
     s.throttle.max_searches_per_hour = 1
+    s.throttle.max_details_per_hour = 2
     s.throttle.sleep_requests = 0
     s.network.po_token_mode = "off"
     kinds: list[str] = []
@@ -337,10 +340,39 @@ def test_resolve_counts_as_search_through_the_throttle(db, tmp_path):
 
     th.before_request = spy
     client = YtClient(lambda: s, db, th)
-    th.before_request("search")  # the search itself used the only slot
-    with pytest.raises(LimitReached):
-        client.resolve("dQw4w9WgXcQ", count_as_search=True)
-    assert kinds == ["search", "search"]
+    th.before_request("search")  # the search itself used the only search slot
+    for _ in range(2):  # detail slots are free although the searches are used up
+        th.before_request("details")
+    assert th.searches_last_hour() == 1 and th.details_last_hour() == 2
+    # persisted in the DB state: a second Throttle (e.g. the headless run) sees the count
+    th2 = Throttle(db, lambda: s.throttle_for("youtube"), sleep=lambda x: None)
+    assert th2.details_last_hour() == 2 and th2.status()["max_details_per_hour"] == 2
+    with pytest.raises(LimitReached) as err:
+        client.resolve("dQw4w9WgXcQ", as_detail=True)
+    assert err.value.kind == "details_per_hour"
+    assert kinds == ["search", "details", "details", "details"]
+    assert th.searches_last_hour() == 1
+
+
+def test_detail_quota_per_pace_and_off():
+    s = _settings("gentle")
+    assert s.throttle.max_details_per_hour == 30
+    assert s.throttle_for("youtube").max_details_per_hour == 30
+    s.throttle.pace = "more"
+    assert s.throttle_for("youtube").max_details_per_hour == 120
+    s.throttle.max_details_per_hour = 150  # a looser user value stays
+    assert s.throttle_for("youtube").max_details_per_hour == 150
+    s.throttle.pace = "unlimited"
+    assert s.throttle_for("youtube").max_details_per_hour >= 1_000_000
+    s.throttle.max_details_per_hour = 0  # 0 = no automatic lookups, on every level
+    for pace in config.YOUTUBE_PACES:
+        s.throttle.pace = pace
+        assert s.throttle_for("youtube").max_details_per_hour == 0
+        assert s.resolve_budget("youtube") == 0
+    _parsed, errors = config.parse_settings(
+        {**s.to_dict(), "throttle": {**s.to_dict()["throttle"], "max_details_per_hour": 201}}
+    )
+    assert "throttle.max_details_per_hour" in errors
 
 
 # --------------------------------------------------------------------------- pace levels

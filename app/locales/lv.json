@@ -460,7 +460,8 @@
     "limit_searches_hour": "meklējumi stundā",
     "pause": "Pauze starp lejupielādēm: {s} s",
     "pace_more_active": "YouTube temps “Vairāk rezultātu un detaļu” ir ieslēgts – īsākas pauzes un vairāk meklējumu stundā (joprojām pa vienam pieprasījumam).",
-    "pace_unlimited_active": "YouTube temps “Bez apdomas” ir ieslēgts – bez pauzēm, bez stundas limita. YouTube var bloķēt tavu IP adresi. Pauze pēc 429/robotu pārbaudes joprojām darbojas."
+    "pace_unlimited_active": "YouTube temps “Bez apdomas” ir ieslēgts – bez pauzēm, bez stundas limita. YouTube var bloķēt tavu IP adresi. Pauze pēc 429/robotu pārbaudes joprojām darbojas.",
+    "limit_details_hour": "informācijas vaicājumi stundā"
   },
   "tracklist": {
     "pass_started": "Nolasa dziesmu sarakstus (bezsaistē) …",

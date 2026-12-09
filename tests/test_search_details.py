@@ -42,11 +42,11 @@ class DetailsClient:
         self.throttle.before_request("search")
         return [dict(e) for e in self.entries]
 
-    def resolve(self, vid, *, count_as_search=False, cancel_event=None):
+    def resolve(self, vid, *, as_detail=False, cancel_event=None):
         self.throttle.before_request(
-            "search" if count_as_search else "resolve", cancel_event=cancel_event
+            "details" if as_detail else "resolve", cancel_event=cancel_event
         )
-        self.calls.append((vid, count_as_search))
+        self.calls.append((vid, as_detail))
         if self.gate is not None:
             self.gate.wait(5)
         if vid in self.errors:
@@ -99,7 +99,7 @@ def test_search_answers_at_once_then_details_arrive_one_by_one(env):  # noqa: F8
     assert started["ok"] and started["total"] == 3 and isinstance(started["job"], int)
     _drain(a)
 
-    assert client.calls == [(v, True) for v in IDS]  # sequential, each counts as a search
+    assert client.calls == [(v, True) for v in IDS]  # sequential, each one a detail lookup
     items = env.window.events_of("details")
     assert [(e["video"]["id"], e["done"], e["total"]) for e in items] == [
         (IDS[0], 1, 3),
@@ -114,8 +114,10 @@ def test_search_answers_at_once_then_details_arrive_one_by_one(env):  # noqa: F8
     assert done["job"] == started["job"] and done["stopped"] == ""
     assert done["done"] == 3 and done["resolved"] == 2
     assert a._db.get_video(IDS[0])["duration"] == 1862
-    # 1 search + 3 details requests in the hourly search counter
-    assert a._throttle.searches_last_hour() == 4
+    # own hourly quota: 1 search, 3 detail lookups (shown in the status push)
+    assert a._throttle.searches_last_hour() == 1 and a._throttle.details_last_hour() == 3
+    yt = env.window.events_of("status")[-1]["platforms"]["youtube"]
+    assert yt["counters"]["details_hour"] == 3 and yt["limits"]["details_hour"] == 30
     # a second search knows the duration from the DB: nothing pending any more for IDS[0]
     assert IDS[0] not in a.search("melbourne shuffle")["pending"]
 
@@ -189,14 +191,29 @@ def test_backoff_stops_and_reports_the_reason(env):  # noqa: F811
     assert len(env.window.events_of("details")) == 1
 
 
-def test_hourly_limit_stops_details(env):  # noqa: F811
-    a, client = _make(env, [], {})
-    a._settings.throttle.max_searches_per_hour = 2
+def test_detail_quota_stops_details_but_not_searches(env):  # noqa: F811
+    a, client = _make(env, [_hit(v) for v in IDS], {})
+    a._settings.throttle.max_details_per_hour = 2
     _rows(a, IDS)
     a.resolve_details(IDS)
     _drain(a)
     (done,) = env.window.events_of("details_done")
-    assert done["stopped"] == "limit" and done["done"] == 2
+    assert done["stopped"] == "detail_limit" and done["done"] == 2
+    assert "detail lookups per hour" in done["message"]
+    assert a._throttle.searches_last_hour() == 0
+    # searches keep their own limit and still work; nothing new pending is started
+    res = a.search("melbourne shuffle")
+    assert res["ok"] and a._throttle.searches_last_hour() == 1
+
+
+def test_zero_detail_quota_means_no_lookups(env):  # noqa: F811
+    a, client = _make(env, [_hit(v) for v in IDS], {})
+    a._settings.throttle.max_details_per_hour = 0
+    res = a.search("melbourne shuffle")
+    assert res["pending"] == []
+    assert a.resolve_details(IDS) == {"ok": True, "job": None, "total": 0}
+    _drain(a)
+    assert client.calls == []
 
 
 # --------------------------------------------------------------------------- watchlist (m3)
@@ -237,7 +254,7 @@ def test_installer_defaults_cannot_raise_pace_or_details(tmp_path):
     f = tmp_path / "installer-defaults.json"
     f.write_text(
         '{"throttle": {"pace": "unlimited", "resolve_missing_per_search": 30,'
-        ' "max_downloads_per_day": 5}}',
+        ' "max_details_per_hour": 200, "max_downloads_per_day": 5}}',
         encoding="utf-8",
     )
     assert config.installer_defaults(f) == {"throttle": {"max_downloads_per_day": 5}}

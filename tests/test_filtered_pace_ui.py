@@ -254,9 +254,13 @@ def test_progressive_details_in_gentle(page):  # noqa: F811
     assert int(page.inner_text("#count b")) == len(cards)
     page.click("#hid-toggle")
     page.wait_for_selector('#hidden-box .hid-row[data-id="mShuffM1ni5"][data-code="too_short"]')
-    # every details request counted as a search (1 search + 5 details)
+    # detail lookups have their own hourly quota next to the searches (1 search, 5 details)
     page.wait_for_function(
-        f"document.querySelector('#quota b').textContent.trim() === '{before + 6}'"
+        f"document.querySelector('#quota b').textContent.trim() === '{before + 1}'"
+    )
+    page.wait_for_function(
+        "(document.querySelector('#quota-details') || {}).textContent"
+        " === 'Details this hour: 5 / 30'"
     )
 
 
@@ -336,3 +340,30 @@ def test_status_bar_tooltip_shows_infinity_for_unlimited(page):  # noqa: F811
     page.click("#btn-save")
     page.wait_for_function("HC.settings.values.throttle.pace === 'unlimited'")
     page.wait_for_function("(document.getElementById('sb-backoff-it').title || '').includes('∞')")
+    page.wait_for_function(
+        "(document.getElementById('sb-day-it').title || '').includes('/∞ detail lookups')"
+    )
+
+
+def test_detail_quota_setting_and_stop_reason(page):  # noqa: F811
+    """Own hourly quota of detail lookups: Settings › Throttling, stop with a clear reason."""
+    _throttle_tab(page)
+    field = '.field[data-k="throttle.max_details_per_hour"] [data-c]'
+    assert page.input_value(field) == "30"
+    page.fill(field, "201")
+    page.click("#btn-save")
+    page.wait_for_selector('.field.has-error[data-k="throttle.max_details_per_hour"]')
+    page.fill(field, "2")
+    page.click("#btn-save")
+    page.wait_for_function("HC.settings.values.throttle.max_details_per_hour === 2")
+    _shuffle(page)
+    page.wait_for_selector(f"{BAR}.stopped")
+    txt = page.inner_text(f"{BAR} .dtxt")
+    assert "hourly limit of detail lookups reached" in txt and "Not loaded: 3" in txt
+    for vid in PENDING[2:]:
+        page.wait_for_selector(f'#grid .card[data-id="{vid}"] .cnote.nodur')
+    assert page.inner_text("#quota-details").strip() == "Details this hour: 2 / 2"
+    # the status bar tooltip shows the detail quota too
+    page.wait_for_function(
+        "(document.getElementById('sb-day-it').title || '').includes('2/2 detail lookups')"
+    )

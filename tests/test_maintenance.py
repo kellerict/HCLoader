@@ -284,7 +284,12 @@ def test_build_status_uses_given_binaries(db):
         },
     )
     assert st["ytdlp_version"] == "2026.11.2" and st["deno_ok"] and not st["ffmpeg_ok"]
-    assert st["counters"] == {"downloads_run": 0, "downloads_day": 0, "searches_hour": 0}
+    assert st["counters"] == {
+        "downloads_run": 0,
+        "downloads_day": 0,
+        "searches_hour": 0,
+        "details_hour": 0,
+    }
     assert SimpleNamespace(**st).queue_paused is False
 
 

@@ -456,7 +456,8 @@
     "limit_searches_hour": "søk per time",
     "pause": "Pause mellom nedlastinger: {s} s",
     "pace_more_active": "YouTube-tempo «Flere treff og detaljer» er aktivt – kortere pauser og flere søk per time (fortsatt én forespørsel om gangen).",
-    "pace_unlimited_active": "YouTube-tempo «Uten hensyn» er aktivt – ingen pauser, ingen timegrense. YouTube kan blokkere IP-adressen din. Backoff ved 429/botsjekk gjelder fortsatt."
+    "pace_unlimited_active": "YouTube-tempo «Uten hensyn» er aktivt – ingen pauser, ingen timegrense. YouTube kan blokkere IP-adressen din. Backoff ved 429/botsjekk gjelder fortsatt.",
+    "limit_details_hour": "detaljoppslag per time"
   },
   "tracklist": {
     "pass_started": "Leser inn sporlister (frakoblet) …",

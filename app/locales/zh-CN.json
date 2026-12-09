@@ -452,7 +452,8 @@
     "limit_searches_hour": "每小时搜索次数",
     "pause": "下载间隔暂停：{s} 秒",
     "pace_more_active": "YouTube 速度「更多结果和详情」已启用 – 暂停更短，每小时搜索更多（仍一次一个请求）。",
-    "pace_unlimited_active": "YouTube 速度「不加顾虑」已启用 – 无暂停、无每小时上限。YouTube 可能封锁你的 IP 地址。遇到 429/机器人检查时仍会退避。"
+    "pace_unlimited_active": "YouTube 速度「不加顾虑」已启用 – 无暂停、无每小时上限。YouTube 可能封锁你的 IP 地址。遇到 429/机器人检查时仍会退避。",
+    "limit_details_hour": "每小时详情查询次数"
   },
   "tracklist": {
     "pass_started": "正在读取曲目表（离线）…",

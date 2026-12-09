@@ -1069,12 +1069,13 @@ class YtClient:
         self,
         video_id: str,
         *,
-        count_as_search: bool = False,
+        as_detail: bool = False,
         cancel_event: threading.Event | None = None,
     ) -> dict[str, Any]:
-        """Full metadata of one video/track. `count_as_search` (v0.12.0 progressive search
-        details): the request counts against `max_searches_per_hour` like a search (LimitReached
-        when used up); `cancel_event` aborts the wait for the throttle slot (WaitCancelled)."""
+        """Full metadata of one video/track. `as_detail` (v0.12.0 progressive search details):
+        the request counts against the own hourly quota `max_details_per_hour` (throttle kind
+        "details", LimitReached when used up), never against the searches; `cancel_event` aborts
+        the wait for the throttle slot (WaitCancelled)."""
         settings = self.settings
         permalink = soundcloud_track_url(video_id)
         ht_page = platforms.hearthis_track_url(video_id)
@@ -1094,7 +1095,7 @@ class YtClient:
             raise YtClientError(off_message(platform))
         opts = build_ydl_opts(settings, "resolve", platform)
         info = self._metadata_call(
-            "search" if count_as_search else "resolve",
+            "details" if as_detail else "resolve",
             url,
             opts,
             settings,

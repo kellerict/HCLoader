@@ -452,7 +452,8 @@
     "limit_searches_hour": "pencarian per jam",
     "pause": "Jeda antar unduhan: {s} dtk",
     "pace_more_active": "Tempo YouTube “Lebih banyak hasil & detail” aktif – jeda lebih pendek dan lebih banyak pencarian per jam (tetap satu permintaan sekaligus).",
-    "pace_unlimited_active": "Tempo YouTube “Tanpa pertimbangan” aktif – tanpa jeda, tanpa batas per jam. YouTube bisa memblokir alamat IP Anda. Backoff saat 429/pemeriksaan bot tetap berlaku."
+    "pace_unlimited_active": "Tempo YouTube “Tanpa pertimbangan” aktif – tanpa jeda, tanpa batas per jam. YouTube bisa memblokir alamat IP Anda. Backoff saat 429/pemeriksaan bot tetap berlaku.",
+    "limit_details_hour": "pencarian detail per jam"
   },
   "tracklist": {
     "pass_started": "Membaca tracklist (offline) …",
