@@ -170,6 +170,78 @@
       ]
     },
     {
+      "title": "v0.13.0 – Import & library care",
+      "description": "Bring an existing collection in and keep the library healthy.",
+      "issues": [
+        {
+          "title": "Import an existing MP3 collection",
+          "body": "Scan a folder, match files to the library via tags, file name and audio fingerprint, detect duplicates, never download them again."
+        },
+        {
+          "title": "Library check and repair",
+          "body": "Find missing files, orphaned files in the music folder and broken tags; offer repairs."
+        },
+        {
+          "title": "Backup and restore",
+          "body": "Database, settings and download archive as one file, e.g. to move to a new PC."
+        },
+        {
+          "title": "Diagnostics bundle",
+          "body": "Logs, version and settings as a ZIP with secrets removed, for bug reports."
+        }
+      ]
+    },
+    {
+      "title": "v0.14.0 – BPM, smart playlists & sync",
+      "description": "Offline audio analysis and smarter playlists.",
+      "issues": [
+        {
+          "title": "Offline BPM and key detection",
+          "body": "Analyse tempo and key offline; filter and sort by BPM; feeds genre detection."
+        },
+        {
+          "title": "Smart playlists",
+          "body": "Rule-based playlists (genre, year, length, BPM, played) that update themselves."
+        },
+        {
+          "title": "Sync to phone or USB drive",
+          "body": "Copy a playlist or filter to a drive with a size limit, skipping what is already there."
+        }
+      ]
+    },
+    {
+      "title": "v0.15.0 – DJ export & comfort",
+      "description": "Export for DJ software and faster navigation.",
+      "issues": [
+        {
+          "title": "Export for DJ software (rekordbox XML, Serato crates)",
+          "body": "Sets by festival, DJ or genre with chapter marks as cue points."
+        },
+        {
+          "title": "Command palette (Ctrl+K)",
+          "body": "Find views, DJs, festivals and actions by keyboard; shortcut overview."
+        },
+        {
+          "title": "First-start setup assistant",
+          "body": "Language, music folder, favourite genres, first watchlist sources."
+        }
+      ]
+    },
+    {
+      "title": "v0.16.0 – Recognise tracks in a mix",
+      "description": "Which track plays when: offline against your own tracks, gaps optionally via a recognition service.",
+      "issues": [
+        {
+          "title": "Recognise tracks in a mix against your own tracks (offline)",
+          "body": "Fingerprint single tracks from a folder and find them inside mixes; merge hits into time ranges; confirm in a preview; write tracklist, CUE and chapters."
+        },
+        {
+          "title": "Fill gaps via a recognition service (opt-in, own API key)",
+          "body": "Send short snippets only for unrecognised ranges to a service such as ACRCloud or AudD; own throttle, request/cost display; check current terms before building."
+        }
+      ]
+    },
+    {
       "title": "Later",
       "description": "Postponed or optional items without a release date.",
       "issues": [

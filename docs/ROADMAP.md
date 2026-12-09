@@ -1,6 +1,6 @@
 # Roadmap
 
-Agreed with the user on 2026-11-17. Order may change; each release ends with QA, review and an
+Agreed with the user on 2026-11-17, extended on 2026-12-09. Order may change; each release ends with QA, review and an
 automated GitHub release (see v0.2.0).
 
 | Version | Content |
@@ -17,6 +17,10 @@ automated GitHub release (see v0.2.0).
 | v0.10.0 | Re-upload detection via audio fingerprint · more sources: Mixcloud, hearthis.at (7b); archive.org (7c, optional) postponed – yt-dlp supports single items only (`docs/decisions.md`) |
 | v0.11.0 | Calmer interface – surfaces instead of frames, row «⋯» menus, library sections next to the title, collapsed «System OK» status, grouped settings tabs (done) |
 | v0.12.0 | Guided timetable import – preview of every pasted line, column/stage/time mapping remembered per festival, no longer beta; Discover lists filtered-out results with their reason, unknown durations are shown; opt-in «YouTube pace» (gentle / more results & details / no consideration) (done) |
+| v0.13.0 | Import & library care – import an existing MP3 collection (tags, file name, fingerprint, duplicates), library check and repair, backup/restore, diagnostics bundle |
+| v0.14.0 | Offline BPM and key detection · smart playlists · sync to phone/USB drive |
+| v0.15.0 | Export for DJ software (rekordbox XML, Serato crates) · command palette (Ctrl+K) · first-start setup assistant |
+| v0.16.0 | Recognise tracks in a mix – offline against your own tracks, gaps optionally via a recognition service with your own API key |
 | any time | **Signed installer** – code signing certificate (e.g. SignPath Foundation for open source), signing in the release workflow, no more SmartScreen warning |
 
 Principles stay the same for every release: gentle on YouTube (central throttle), cheap before
