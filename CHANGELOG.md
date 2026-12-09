@@ -17,15 +17,26 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - **Guided timetable import**: see how every pasted line was read and fix it in place
 - Pick a meaning per column, or where stages and times come from in free text
 - The import remembers your choices per festival and is no longer marked beta
+- **Filtered out, explained**: a click on «N filtered out» in Discover lists every hidden result with its reason
+- **YouTube pace** in Settings › Throttling: gentle (default), more results & details, or no consideration at your own risk
 
 ### Added
 - Mark single lines as set, stage heading, day heading or ignored
 - Time-zone offset, joining of wrapped lines and removal of MC credits when pasting
 - Chat forwards, «TBA» slots and times in two zones are read correctly
+- Discover: a summary per reason above the list of hidden results
+- «More results & details» loads up to 100 results per search and the exact length/date of results without them
+- A badge in Discover shows when the YouTube pace is not «Gentle»
+
+### Changed
+- Results without a known length are shown with a «Duration unknown» hint instead of being hidden
+- The watchlist never downloads such a result automatically; it waits in the inbox
+- «No consideration» asks for confirmation and shows a red warning; the backoff after HTTP 429 / bot check always stays
 
 ### Fixed
 - View titles no longer get cut off in the smallest window (e.g. Finnish watchlist)
 - An unchanged interpretation is no longer remembered for the festival
+- Sorting by length no longer mixes up results without a length
 
 ## [0.11.0] - 2026-11-20
 

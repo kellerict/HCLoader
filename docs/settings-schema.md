@@ -50,6 +50,8 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | | `max_searches_per_hour` | int | 20 | 1–200 |
 | | `backoff_initial_hours` | float | 6 | 0.5–168 |
 | | `backoff_max_hours` | float | 48 | ≥ initial |
+| | `pace` | str | `gentle` | gentle, more, unlimited (v0.12.0 YouTube-Tempo, nur YouTube; wirksame Werte über `Settings.throttle_for("youtube")`, gespeicherte Zahlen bleiben) |
+| | `resolve_missing_details` | bool | true | bei `more`/`unlimited`: Treffer ohne Dauer/Datum nachladen (10 / 25 pro Suche) |
 | `network` (Netzwerk & PO-Token) | `po_token_mode` | str | `script` | off, script, http |
 | | `po_token_port` | int | 4416 | 1024–65535 |
 | | `po_token_ttl_hours` | float | 6 | 0.5–48 |

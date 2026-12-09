@@ -190,7 +190,7 @@ kein Throttle.
 | Methode | Parameter | Rückgabe | Phase |
 |---|---|---|---|
 | `get_last_search()` | – | `{query, effective_query, genre, year, results:[SearchVideo], hidden_count}` \| `null` – aus der DB, ohne Netzwerk | 3 |
-| `search(query, opts)` | Suchtext, `{genre: str\|null, year: int\|null}` | `{ok:true, results:[SearchVideo], effective_query, query, genre, year, hidden_count}` \| `{ok:false, error}` | 3 |
+| `search(query, opts)` | Suchtext, `{genre: str\|null, year: int\|null}` | `{ok:true, results:[SearchVideo], effective_query, query, genre, year, hidden_count, resolved, pace}` \| `{ok:false, error}` (v0.12.0: `resolved`, `pace`) | 3 |
 | `get_inbox()` | – | `[Video]` (Status `inbox`, aus DB; gefüllt durch die Watchlist) | 4 |
 | `enqueue(ids)` | `[id]` | `{ok:true, ids:[übernommen], skipped?: n, skipped_unloadable?: n}` – Go+-Vorschauen (`preview`) und regionsgesperrte Tracks (`geo_blocked`) werden nie eingereiht (`skipped_unloadable`) | 3/7a |
 | `set_video_status(id, status)` | `"ignored"` \| `"new"` | `{ok}` (nicht für queued/downloading/done) | 2 |
@@ -1081,6 +1081,7 @@ Status). Ergänzungen der Python-Seite:
   „Zu kurz“, „Dauer unbekannt“, „Livestream“, „Kein Include-Keyword“, „Exclude-Keyword: tutorial“,
   „Kanal blockiert“, „Bereits geladen“, „Ignoriert“, „Ausserhalb des Zeitraums“,
   „Upload-Datum unbekannt“). Mit `opts.year` gilt für den Grund der Zeitraum „Jahr“ = `year`.
+  v0.12.0: „Dauer unbekannt“ ist kein Grund mehr (unbekannte Dauer besteht).
 - `QueueItem`: `{id, video:Video, state, phase, pct, speed, eta, error, target}`, in der Pause
   zusätzlich `sleep_total` (s). `state`: `waiting` (auch während `phase:"sleep"`), `active`
   (`download`/`convert`/`tag`), `failed` (`phase:"download"`, `error` gesetzt). `speed` MB/s,
@@ -1278,3 +1279,20 @@ eine `id` schickt oder bekommt (Video, QueueItem, LibraryItem, Events). `channel
 mit `error`), Quellen der anderen Plattform laufen weiter; `check_sources` wird nur abgelehnt, wenn
 **jede** Plattform mit aktiver Quelle im Backoff ist. Treffer mit `duplicate_of` landen auch bei
 Auto-Download-Quellen im Eingang, nie direkt in der Warteschlange.
+
+## v0.12.0 – Filtergründe und YouTube-Tempo
+
+- `SearchVideo` zusätzlich `filter_code` (`""` = besteht; sonst einer der Codes von
+  `core/filters.REASON_CODES`: `live`, `geo`, `select_only`, `preview`, `too_short`, `too_long`,
+  `date_unknown`, `outside_period`, `no_include`, `exclude_keyword`, `channel_blocked`, `downloaded`,
+  `ignored`, `duplicate`) und `filter_params` (`{keyword}` bei `exclude_keyword`, `{platform}` bei
+  `duplicate`, sonst `{}`). `filter_reason` bleibt der übersetzte Text. Die UI rechnet den Grund mit
+  `HC.util.filterReason(v, f, ctx)` selbst (Sitzungsfilter; dieselben Codes und Reihenfolge, dazu `genre`)
+  und zeigt ihn über `discover.why.<code>`.
+- `search` liefert zusätzlich `resolved` (int: Treffer, deren genaue Dauer/Datum mit YouTube-Tempo
+  `more`/`unlimited` nachgeladen wurde; jeder ist ein `resolve`-Request über den Throttle) und `pace`
+  (`gentle` | `more` | `unlimited`; bei anderen Plattformen immer `gentle`).
+- Einstellungen: `throttle.pace` (`gentle` | `more` | `unlimited`) und `throttle.resolve_missing_details`
+  (bool) in `get_settings`/`save_settings`. `Status.platforms.youtube.limits` zeigt die **wirksamen**
+  Grenzen (bei `unlimited` `searches_hour` = 1 000 000; die UI zeigt «∞»). Keine neuen Methoden, keine
+  neuen Events.

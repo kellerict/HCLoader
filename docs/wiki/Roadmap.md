@@ -19,7 +19,7 @@ Progress per version is tracked in the [milestones](https://github.com/kellerict
 | **v0.9.0** | ✅&nbsp;Released | **Statistics** · Windows notifications for new sets · Plex/Jellyfin library scan after downloads |
 | **v0.10.0** | ✅&nbsp;Released | **Re-upload detection** via an offline audio fingerprint · more sources: Mixcloud and hearthis.at (archive.org postponed – see [Supported sources](Supported-Sources)) |
 | **v0.11.0** | ✅&nbsp;Released | **Calmer interface**: surfaces instead of frames, «⋯» row menus, library sections next to the title, «System OK» status, grouped settings tabs |
-| **v0.12.0** | ✅&nbsp;Released | **Guided timetable import**: preview of every pasted line, column mapping remembered per festival, no longer beta |
+| **v0.12.0** | ✅&nbsp;Released | **Guided timetable import**: preview of every pasted line, column mapping remembered per festival, no longer beta · **Filtered out, explained** in Discover · opt-in **YouTube pace** |
 
 ## Any time
 

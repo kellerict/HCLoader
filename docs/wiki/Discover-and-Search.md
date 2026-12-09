@@ -30,7 +30,7 @@ can override them temporarily here.
 
 | Filter | Notes |
 |---|---|
-| Duration (minutes) | Minimum default 10 min, maximum open. Livestreams and videos of unknown duration are always dropped. |
+| Duration (minutes) | Minimum default 10 min, maximum open. Livestreams are always dropped. A result whose flat entry has no length is **shown** with a «Duration unknown» hint (v0.12.0); the watchlist never downloads such a result automatically. |
 | Upload period | All, last 7 days, last 30 days, last 12 months, a specific year, or a custom range. |
 | Genre | Multiple selection, including Unsortiert. |
 | Include keywords | At least one must match the title (if the list is not empty). |
@@ -53,7 +53,20 @@ About dates: a flat search only returns an approximate upload date ("3 years ago
 therefore accepts a video if the year appears as a separate word in the title **or** the approximate
 upload year matches (one year of tolerance at the edges when the date is approximate). Unknown date
 and no year in the title: the video is filtered out. Filtered-out results are counted, not lost:
-the header shows "N hits, M filtered out".
+the header shows "N results · M filtered out".
+
+### Why was a result hidden? (v0.12.0)
+
+Click **M filtered out**: below the grid a calm list opens with every hidden result and its reason,
+plus a count per reason. Reasons, in the order they are checked: livestream, not available in your
+region, subscribers only / preview only (only while "Hide downloaded & ignored" is on), too short,
+too long, upload date unknown, outside the upload period, no include keyword, excluded keyword «x»,
+channel blacklisted, already downloaded, ignored, cross-platform duplicate, genre not selected (the
+genre chips). Loosen the matching filter on the left and the result moves back into the grid.
+
+A mix that appears neither in the grid nor in this list was **not returned by the search** at all.
+Try other words, or raise the number of results (Settings › Filter & Keywords › results per search,
+or the YouTube pace «More results & details», see [Throttling and backoff](Throttling-and-Backoff#youtube-pace-v0120)).
 
 ## Actions on a card
 

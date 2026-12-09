@@ -1,7 +1,8 @@
 ![](images/divider.svg)
 
 > 🛡️ HCLoader's first principle is to **be nice to the platform**. Every network access goes through
-> one central throttle. New features must never bypass it.
+> one central throttle. New features must never bypass it. The only exception is the user's own,
+> explicit choice of a faster **YouTube pace** (default: gentle), see below.
 
 ## Rules
 
@@ -46,6 +47,22 @@ When the platform answers with HTTP 429 or "confirm you're not a bot":
 
 You can lift a backoff manually (**Manuell aufheben**) after a warning. Doing so right away is
 usually a bad idea: it makes a longer block more likely.
+
+## YouTube pace (v0.12.0)
+
+Settings › Schonung (throttle) › **YouTube pace** is a slider with three steps. It applies to YouTube
+only; SoundCloud, Mixcloud and hearthis.at keep their own values. Every step stays **sequential** (one
+request at a time, through the throttle), and HTTP 429 / a bot check **always** starts the backoff.
+
+| Step | What changes |
+|---|---|
+| **Gentle** (default) | Nothing: the values of this tab apply unchanged. |
+| **More results & details** | Up to 100 results per search; results without length or upload date are resolved one by one (up to 10 per search, setting *Load missing details*); at most 1 s between requests, 10–30 s between downloads, at least 60 searches per hour. Stricter values of this tab are overridden, looser ones stay. |
+| **No consideration** | No pause between requests or downloads, no hourly search limit, no speed cap, up to 200 results and 25 resolves per search. The run and daily download limits stay. Switching asks for confirmation and shows a red warning: YouTube may rightfully block your IP address, temporarily or longer. Use at your own risk. |
+
+While the pace is not *Gentle*, Discover shows a small badge next to the search quota (a click opens
+the tab), and the headless watchlist run writes a warning to the log. Saved numbers in this tab are
+never changed by the slider; switching back to *Gentle* restores them as they were.
 
 ## Per platform
 

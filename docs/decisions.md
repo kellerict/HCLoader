@@ -1847,3 +1847,33 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   Sets (`tests/test_timetable_mapping.py`), 15 davon ohne jede Korrektur; damit ist der Import nicht mehr
   «Beta». Der Dialog importiert immer die Zeilen der Vorschau (was man sieht, wird gespeichert).
 
+
+## 2026-12-09 – Filtergründe sichtbar, unbekannte Dauer besteht, «YouTube-Tempo» als Opt-in (v0.12.0)
+
+- **Filtergründe:** jede Regel von SPEC §4 hat einen Code (`filters.reason_code` → `(code, params)`;
+  `passes()` übersetzt nur noch). Das UI hat dieselbe Funktion (`HC.util.filterReason`, gleiche Codes
+  und Reihenfolge in `util.REASONS`, dazu «genre» für die Genre-Chips der Sitzung); ein Test vergleicht
+  die Listen. Suchtreffer tragen zusätzlich `filter_code`/`filter_params`. Das UI rechnet weiterhin
+  selbst, weil die Sitzungsfilter (Dauer, Keywords, Chips) nicht gespeichert sind. «N ausgefiltert» ist
+  ein Knopf, der darunter eine ruhige Liste mit Grund pro Treffer und Zusammenfassung je Grund öffnet –
+  was weder im Raster noch dort steht, hat die Suche gar nicht geliefert.
+- **Unbekannte Dauer besteht:** flache Treffer ohne Länge (z.B. ein 31-Minuten-Mix von 2012) wurden
+  bisher stillschweigend verworfen. Jetzt sind sie sichtbar mit Hinweis «Dauer unbekannt». **Auto-Download:**
+  die Watchlist reiht so einen Treffer nie blind ein, er landet im Eingang (Log-Zeile), der User
+  entscheidet. Grund: ohne Länge kann ein 2-Minuten-Teaser die Mindestdauer umgehen; ein Nachladen pro
+  Treffer im Hintergrund würde dagegen pro Quelle zusätzliche Requests kosten. Livestreams/Premieren
+  bleiben immer verworfen.
+- **YouTube-Tempo** (`throttle.pace`: `gentle` | `more` | `unlimited`, Default `gentle`): ausdrückliche
+  Ausnahme vom Prinzip «YouTube schonen», auf Wunsch des Owners. Umsetzung nur an einer Stelle:
+  `Settings.throttle_for("youtube")` liefert die wirksamen Werte (`config.apply_pace`), der Throttle von
+  GUI, Headless und Smoke liest sie live. Gespeicherte Zahlen ändert der Schieber nie.
+  `more`: höchstens 1 s Request-Abstand, 10–30 s Downloadpause, mind. 60 Suchen/h, bis 100 Treffer pro
+  Suche, optional Nachladen von Treffern ohne Dauer/Datum (max. 10 pro Suche, 90 s Zeitbudget, Abbruch bei
+  Backoff/Limit/429, schon bekannte Zeilen werden übersprungen). `unlimited`: keine Pausen, keine
+  Stundengrenze für Suchen, kein Tempolimit, bis 200 Treffer / 25 Nachladungen pro Suche; Download-Grenzen
+  pro Lauf/Tag bleiben (Mengen-, nicht Tempo-Grenzen). **Bleibt in jeder Stufe:** sequenziell (eine Anfrage
+  nach der anderen), alles über den `Throttle`, sofortiger Backoff bei 429/Bot-Check (sonst würde man nur
+  eine Sperre weiter hämmern), keine Retry-Schleifen, keine zusätzlichen Zufallspausen. Nur YouTube:
+  die anderen Plattformen behalten ihre eigenen Abschnitte. «Ohne Rücksicht» braucht eine Bestätigung und
+  zeigt eine rote Warnung; Entdecken zeigt bei Stufe ≠ schonend ein Badge, der Headless-Lauf loggt eine
+  Warnung. SPEC §5 trägt den Ausnahme-Hinweis.

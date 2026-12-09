@@ -64,16 +64,19 @@ Nicht-Ziele: kein Streaming von YouTube/SoundCloud (abgespielt werden nur bereit
 ## 4. Filterlogik (core/filters.py)
 
 - Ein Video besteht, wenn **alle** zutreffen:
-  1. Dauer ≥ `min_duration` (Default **600 s**) und ≤ `max_duration` (0 = unbegrenzt). Unbekannte Dauer (Livestreams/Premieren) → verwerfen; Livestreams immer verwerfen.
+  1. Dauer ≥ `min_duration` (Default **600 s**) und ≤ `max_duration` (0 = unbegrenzt). Livestreams/Premieren immer verwerfen. Unbekannte Dauer (flacher Treffer ohne Länge) besteht ab v0.12.0 mit Hinweis «Dauer unbekannt»; die Watchlist lädt so einen Treffer nie automatisch (Eingang), siehe docs/decisions.md.
   2. Include-Liste leer **oder** mindestens ein Include-Keyword trifft.
   3. Kein Exclude-Keyword trifft.
   4. Kanal nicht auf Blacklist.
   5. Status nicht `done`/`ignored` (sofern ausblenden aktiv).
+- Jede Regel hat einen Grund-Code (`filters.reason_code`, im UI `HC.util.filterReason`, gleiche Codes und Reihenfolge); «N ausgefiltert» in Entdecken listet die ausgeblendeten Treffer mit Grund (v0.12.0).
 - Matching: case-insensitive, Wortgrenzen, Umlaute/Akzente normalisiert. Geprüft wird der Titel; Beschreibung optional (Setting, Default aus, weil flache Abfragen sie oft nicht liefern).
 - Default Include: `mix, set, liveset, live set, podcast, continuous, megamix, yearmix, radio show, session, warm up, closing`
 - Default Exclude: `reaction, tutorial, how to, shorts, trailer, aftermovie, teaser, preview, lyrics, karaoke, sample pack, ableton, fl studio`
 
 ## 5. Schonung von YouTube (core/throttle.py)
+
+> Ausnahme nur per ausdrücklicher User-Einstellung «YouTube-Tempo» (`throttle.pace`, Default schonend), siehe docs/decisions.md. Auch dann: immer nacheinander, immer über den `Throttle`, Backoff bei 429/Bot-Check bleibt.
 
 Alle Werte in den Einstellungen änderbar, Defaults:
 
