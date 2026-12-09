@@ -673,5 +673,5 @@
     inp.focus();
     inp.select();
   }
-  HC.views.discover = { init, show, prefill, reset() { loaded = false; results = null; last = null; sel.clear(); Object.keys(stash).forEach((k) => delete stash[k]); } };
+  HC.views.discover = { init, show, prefill, reset() { loaded = false; results = null; last = null; showHidden = false; sel.clear(); Object.keys(stash).forEach((k) => delete stash[k]); } };
 })();
