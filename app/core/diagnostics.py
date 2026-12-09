@@ -4,8 +4,8 @@ One ZIP with: `README.txt` (what is inside), `versions.json` (app, yt-dlp, plugi
 Python, Windows, portable/installed), `settings.json` (secrets removed, user names in paths
 replaced), `summary.json` (schema version, counts per status, recent runs, backoff state),
 `errors.txt` (recent warnings and errors grouped by message) and `logs/` (the log files, every
-line through `redact()` and the path redaction). Never included: the database itself, cookies,
-tokens, the download archive, sidecars, music files.
+line through `redact()`, `redact_secrets()` and the path redaction). Never included: the
+database itself, cookies, tokens, the download archive, sidecars, music files.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from .db import Database
-from .redact import redact, redact_paths, strip_secrets
+from .redact import redact, redact_paths, redact_secrets, strip_secrets
 
 log = logging.getLogger(__name__)
 
@@ -50,7 +50,9 @@ Not included: the database, cookies, tokens, the download archive and any music 
 
 
 def clean(text: object, home: str | None) -> str:
-    return redact_paths(redact(text), home)
+    """URL credentials, free-text secrets (`token=`, `Cookie:`, `X-Plex-Token` … - QA v0.13.0)
+    and user names in paths removed."""
+    return redact_paths(redact_secrets(redact(text)), home)
 
 
 def _home() -> str:

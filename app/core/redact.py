@@ -103,3 +103,54 @@ def redact_paths(text: object, home: str | None = None) -> str:
                 out = re.sub(re.escape(v), "~", out, flags=re.I)
     out = _USERS_RE.sub(r"\1<user>", out)
     return _HOME_RE.sub(r"\1<user>", out)
+
+
+# --------------------------------------------------------------- free text (QA v0.13.0 #1)
+
+# names whose value is a secret in free text: `token=…`, `"api_key": "…"`, `Cookie: …`,
+# `X-Plex-Token=…` in a URL, `Authorization: Bearer …` (case-insensitive; the name must stand
+# alone, so `po_token_mode=auto` stays readable)
+_SECRET_NAMES = (
+    r"(?:x-(?:plex|emby|mediabrowser|jellyfin)-token|(?:access|refresh|id|po|auth|bearer)[_-]?token"
+    r"|token|api[_-]?key|apikey|client[_-]?secret|secret|password|passwd|pwd|pass"
+    r"|set-cookie|cookies?|proxy-authorization|authorization|auth|session[_-]?id|sessionid"
+    r"|session|sid|hsid|ssid|apisid|sapisid|secure-[13]psid|login_info|visitor[_-]?data)"
+)
+# header-like names whose value runs to the end of the line when it is not quoted
+_LINE_VALUE = {"cookie", "cookies", "set-cookie", "authorization", "proxy-authorization"}
+_KV_RE = re.compile(
+    rf"(?<![\w-])(?P<q>[\"']?)(?P<key>{_SECRET_NAMES})(?P=q)(?P<sep>\s*[=:]\s*)"
+    r"(?:(?P<quote>[\"'])(?P<quoted>.*?)(?P=quote)|(?P<bare>[^\r\n]*))",
+    re.I,
+)
+_BARE_STOP_RE = re.compile(r"[\s\"'&;,<>)\]}]")
+_BEARER_RE = re.compile(r"\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]{6,}", re.I)
+
+
+def _mask_kv(m: re.Match[str]) -> str:
+    head = f"{m.group('q')}{m.group('key')}{m.group('q')}{m.group('sep')}"
+    if m.group("quote"):
+        return f"{head}{m.group('quote')}{MASK}{m.group('quote')}"
+    bare = m.group("bare") or ""
+    if not bare.strip():
+        return head + bare
+    if m.group("key").lower() in _LINE_VALUE:
+        return head + MASK
+    stop = _BARE_STOP_RE.search(bare)
+    # `Authorization: Bearer abc` / `token=Bearer abc`: the scheme word and the value go
+    scheme = re.match(r"(?i)(bearer|basic)\s+", bare)
+    if scheme:
+        rest = bare[scheme.end() :]
+        stop2 = _BARE_STOP_RE.search(rest)
+        return head + MASK + (_KV_RE.sub(_mask_kv, rest[stop2.start() :]) if stop2 else "")
+    # the rest of the line may hold the next secret (`api_key=a; password=b`)
+    return head + MASK + (_KV_RE.sub(_mask_kv, bare[stop.start() :]) if stop else "")
+
+
+def redact_secrets(text: object) -> str:
+    """Free-text secrets masked (diagnostics logs): values of token/cookie/authorization/
+    api_key/password/X-Plex-Token … after `=` or `:` (quoted or bare, in URLs, headers, JSON or
+    Python reprs) and `Bearer …` credentials become `***`."""
+    out = str(text if text is not None else "")
+    out = _KV_RE.sub(_mask_kv, out)
+    return _BEARER_RE.sub(lambda m: f"{m.group(1)} {MASK}", out)
