@@ -242,3 +242,20 @@ def build_target_path(
         if fits(path):
             return path
     raise PathTooLongError(tr("paths.too_long", max=max_path_length, path=path))
+
+
+WINDOWS_MAX_PATH = 260  # classic MAX_PATH incl. the terminating NUL
+
+
+def long_path(path: Path | str) -> str:
+    """Path string that also opens on Windows when it is longer than MAX_PATH (v0.13.0 import
+    and library check read existing collections, whose names HCLoader did not choose): an
+    absolute Windows path of 260+ UTF-16 units gets the `\\\\?\\` prefix (UNC: `\\\\?\\UNC\\`).
+    Everywhere else the path is returned unchanged."""
+    text = str(path)
+    if os.name != "nt" or windows_length(text) < WINDOWS_MAX_PATH - 1 or text.startswith("\\\\?\\"):
+        return text
+    text = os.path.abspath(text)
+    if text.startswith("\\\\"):
+        return "\\\\?\\UNC\\" + text[2:]
+    return "\\\\?\\" + text

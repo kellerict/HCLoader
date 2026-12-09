@@ -685,9 +685,10 @@ def list_reuploads(
     return items
 
 
-def archive_forget(video_id: str) -> bool:
-    """Remove the `archive.txt` line of `video_id` (atomic rewrite). True if one was removed."""
-    archive = config.archive_path()
+def archive_forget(video_id: str, archive: Path | None = None) -> bool:
+    """Remove the `archive.txt` line of `video_id` (atomic rewrite). True if one was removed.
+    `archive` = another archive file (tests, library check); default `config.archive_path()`."""
+    archive = archive or config.archive_path()
     line = platforms.archive_line(video_id)
     try:
         lines = archive.read_text(encoding="utf-8").splitlines()

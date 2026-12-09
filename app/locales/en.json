@@ -102,7 +102,9 @@
     "run_watchlist": "check the watchlist (with --headless)",
     "smoke": "run exactly one download (QA only)",
     "open": "open a view, e.g. inbox (also hcloader://inbox from a notification)",
-    "open_alone": "--open cannot be combined with --smoke, --headless or --run-watchlist."
+    "open_alone": "--open cannot be combined with --smoke, --headless or --run-watchlist.",
+    "diagnostics": "write a diagnostics bundle (ZIP for bug reports) and show it",
+    "diagnostics_done": "Diagnostics bundle: {path}"
   },
   "collector": {
     "artist_required": "DJ / artist is required",
@@ -239,7 +241,10 @@
     "task_check": "Task check",
     "tracklists": "Read tracklists",
     "update": "Update",
-    "update_check": "Update check"
+    "update_check": "Update check",
+    "restore": "Restore",
+    "diagnostics": "Diagnostics bundle",
+    "check_repair": "Library repair"
   },
   "library": {
     "copy_not_removed": "Copy at the target not removed: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "An app update was interrupted. The previous version is being restored – HCLoader restarts by itself afterwards.",
     "update_running": "HCLoader is being updated right now – please wait a moment. The app restarts by itself afterwards.",
     "update_start_failed": "App update could not be started",
-    "webview2_missing": "HCLoader needs the Microsoft Edge WebView2 Runtime to show its window, but it is not installed on this PC.\n\nInstall it (free, from Microsoft) and start HCLoader again:\n{url}"
+    "webview2_missing": "HCLoader needs the Microsoft Edge WebView2 Runtime to show its window, but it is not installed on this PC.\n\nInstall it (free, from Microsoft) and start HCLoader again:\n{url}",
+    "diagnostics_saved": "\n\nA diagnostics bundle for a bug report was saved:\n{path}"
   },
   "maint": {
     "backup_deleted": "Old backup deleted: {path}",
@@ -703,5 +709,57 @@
       "analysis": "loudness and waveforms",
       "fingerprints": "fingerprints"
     }
+  },
+  "import": {
+    "busy": "An import or library check is running",
+    "committed": "Import: {added} added, {relinked} relinked, {moved} moved",
+    "cue_not_moved": "CUE file not moved: {path}",
+    "downloading": "This set is being downloaded right now",
+    "failed": "Import failed: {error}",
+    "file_failed": "Import: {path} not added: {error}",
+    "file_gone": "The file is no longer there",
+    "folder_missing": "Folder not found: {path}",
+    "no_scan": "Nothing to read",
+    "nothing_chosen": "No file chosen",
+    "scan_cancelled": "Import: reading paused after {n} files – it continues next time",
+    "scan_done": "Import: {n} files read ({skipped} unchanged since last time)",
+    "started": "Import: reading {path}",
+    "too_many": "Import: more than {n} files – only the first {n} are read"
+  },
+  "check": {
+    "archive_needed": "This entry is in the library – its archive line stays",
+    "archive_not_changed": "The archive line was not found",
+    "busy": "A library check is running",
+    "done": "Library check: {missing} missing, {orphans} not in the library, {tags} tag problems, {archive} archive mismatches",
+    "failed": "Library check failed: {error}",
+    "file_present": "The file is still there – nothing to forget",
+    "no_report": "Run the check first",
+    "not_same_id": "The file carries another id",
+    "nothing_to_do": "Nothing to repair",
+    "repair_failed_log": "Library repair: {id} failed: {error}",
+    "repaired": "Library repair: {done} fixed, {failed} failed",
+    "retag_failed": "Re-tagging failed",
+    "unknown_action": "Unknown action: {action}"
+  },
+  "backup": {
+    "busy_queue": "A download is running – pause the downloads first",
+    "config_unreadable": "The settings in the backup are not readable",
+    "created": "Backup saved: {path}",
+    "db_damaged": "The database in the backup is damaged",
+    "failed": "Backup failed: {error}",
+    "file_type": "HCLoader backup",
+    "format_too_new": "This backup was made by a newer HCLoader – please update first",
+    "invalid": "This is not an HCLoader backup file",
+    "migrate_failed": "The database in the backup could not be updated: {error}",
+    "not_found": "File not found: {path}",
+    "restore_failed": "Restore failed: {error}",
+    "restored": "Backup {name} restored; the previous state is saved as {safety}",
+    "safety_failed": "Backup of the current state failed – nothing was restored: {error}",
+    "sidecar_failed": "Metadata file {path} not restored: {error}",
+    "unreadable": "Backup file not readable: {path}"
+  },
+  "diag": {
+    "created": "Diagnostics bundle saved: {path}",
+    "failed": "Diagnostics bundle failed: {error}"
   }
 }

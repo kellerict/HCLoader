@@ -32,6 +32,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--run-watchlist", action="store_true", help=tr("cli.run_watchlist"))
     # v0.9.0: open a view (a click on a Windows notification starts `--open hcloader://inbox`)
     p.add_argument("--open", metavar="VIEW", default=None, help=tr("cli.open"))
+    # v0.13.0: diagnostics bundle without the GUI (e.g. when the window does not start)
+    p.add_argument("--diagnostics", action="store_true", help=tr("cli.diagnostics"))
     return p
 
 
@@ -233,8 +235,51 @@ def run_gui(view: str | None = None) -> int:
         return EXIT_FAILED
     except Exception as exc:
         log.exception(tr("main.gui_failed"))
-        show_fatal(tr("main.start_failed_log", error=exc, logs=config.logs_dir()))
+        msg = tr("main.start_failed_log", error=exc, logs=config.logs_dir())
+        bundle = write_diagnostics()
+        if bundle is not None:
+            msg += tr("main.diagnostics_saved", path=bundle)
+        show_fatal(msg)
         return EXIT_FAILED
+
+
+def write_diagnostics() -> Path | None:
+    """v0.13.0: diagnostics bundle (secrets removed) into `<data>/diagnostics`, also without a
+    database or a running GUI (start errors, `--diagnostics`). None if it failed."""
+    from .core import diagnostics, maintenance
+
+    try:
+        settings = config.load()
+        try:
+            versions: dict[str, Any] = maintenance.versions_info(
+                db_path=config.db_path(), db_entries=0, last_update_check=None
+            )
+        except Exception:
+            versions = {"app": maintenance.app_version()}
+        return diagnostics.build(
+            config.app_home() / "diagnostics",
+            settings=settings.to_dict(),
+            logs_dir=config.logs_dir(),
+            versions=versions,
+        )
+    except Exception:
+        log.warning("Diagnostics bundle not written", exc_info=True)
+        return None
+
+
+def run_diagnostics() -> int:
+    path = write_diagnostics()
+    if path is None:
+        return EXIT_FAILED
+    print(tr("cli.diagnostics_done", path=path))
+    if sys.platform == "win32" and _dialog_allowed():
+        from .core import library, maintenance
+
+        try:
+            library.reveal(path, opener=maintenance.open_in_shell)
+        except Exception:
+            log.debug("Explorer not opened", exc_info=True)
+    return EXIT_OK
 
 
 def _run_gui(view: str | None = None) -> int:
@@ -430,6 +475,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_USAGE
     if args.smoke:
         return run_smoke(args.smoke)
+    if args.diagnostics:
+        return run_diagnostics()
     if (args.run_watchlist or not args.headless) and _recover_interrupted_update(args):
         return EXIT_BUSY
     if (args.run_watchlist or not args.headless) and selfupdate.update_in_progress(update_dir()):

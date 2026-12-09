@@ -697,6 +697,32 @@ def _m17_festival_checks(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m18_import_files(conn: sqlite3.Connection) -> None:
+    """v0.13.0 «Import an existing collection» (core/importer.py, docs/decisions.md «Import and
+    library care»).
+
+    `import_files`: one row per audio file of the folder being scanned - the scan state that
+    makes a scan resumable (a file with the same size and modification time is not read again)
+    and the input of the preview. `info` = JSON of what the file says (tags, ids, duration),
+    `fp*` = the audio fingerprint of files without an id (same format as `fingerprints`).
+    Rows are dropped when the import is committed or discarded. No foreign key: the files are
+    not library items yet.
+    """
+    conn.execute(
+        """CREATE TABLE import_files(
+          path TEXT PRIMARY KEY,
+          size INTEGER,
+          mtime REAL,
+          info TEXT NOT NULL,
+          fp BLOB,
+          fp_segments TEXT,
+          fp_duration REAL,
+          fp_error TEXT,
+          scanned TEXT NOT NULL
+        )"""
+    )
+
+
 # Append new steps at the end; never edit existing ones. Step i upgrades version i -> i+1.
 MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m1_initial,
@@ -716,6 +742,7 @@ MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m15_stats,
     _m16_fingerprints,
     _m17_festival_checks,
+    _m18_import_files,
 ]
 # statuses a user may put into the download queue (enqueue / retry)
 ENQUEUEABLE = ("new", "inbox", "failed")

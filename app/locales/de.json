@@ -102,7 +102,9 @@
     "run_watchlist": "Watchlist prüfen (mit --headless)",
     "smoke": "genau einen Download ausführen (nur QA)",
     "open": "eine Ansicht öffnen, z.B. inbox (auch hcloader://inbox aus einer Benachrichtigung)",
-    "open_alone": "--open lässt sich nicht mit --smoke, --headless oder --run-watchlist kombinieren."
+    "open_alone": "--open lässt sich nicht mit --smoke, --headless oder --run-watchlist kombinieren.",
+    "diagnostics": "Diagnose-Paket schreiben (ZIP für Fehlermeldungen) und zeigen",
+    "diagnostics_done": "Diagnose-Paket: {path}"
   },
   "collector": {
     "artist_required": "DJ / Artist fehlt",
@@ -239,7 +241,10 @@
     "task_check": "Aufgabenprüfung",
     "tracklists": "Tracklisten einlesen",
     "update": "Update",
-    "update_check": "Update-Prüfung"
+    "update_check": "Update-Prüfung",
+    "restore": "Wiederherstellen",
+    "diagnostics": "Diagnose-Paket",
+    "check_repair": "Bibliothek reparieren"
   },
   "library": {
     "copy_not_removed": "Kopie am Ziel nicht entfernt: {path}",
@@ -281,7 +286,8 @@
     "update_recovering": "Ein App-Update wurde unterbrochen. Die vorherige Version wird wiederhergestellt – HCLoader startet danach von selbst neu.",
     "update_running": "HCLoader wird gerade aktualisiert – bitte einen Moment warten. Die App startet danach von selbst neu.",
     "update_start_failed": "App-Update konnte nicht gestartet werden",
-    "webview2_missing": "HCLoader braucht die Microsoft Edge WebView2 Runtime, um sein Fenster anzuzeigen, sie ist auf diesem PC aber nicht installiert.\n\nBitte installieren (kostenlos, von Microsoft) und HCLoader neu starten:\n{url}"
+    "webview2_missing": "HCLoader braucht die Microsoft Edge WebView2 Runtime, um sein Fenster anzuzeigen, sie ist auf diesem PC aber nicht installiert.\n\nBitte installieren (kostenlos, von Microsoft) und HCLoader neu starten:\n{url}",
+    "diagnostics_saved": "\n\nEin Diagnose-Paket für eine Fehlermeldung wurde gespeichert:\n{path}"
   },
   "maint": {
     "backup_deleted": "Altes Backup gelöscht: {path}",
@@ -703,5 +709,57 @@
       "analysis": "Lautheit und Wellenformen",
       "fingerprints": "Fingerabdrücke"
     }
+  },
+  "import": {
+    "busy": "Ein Import oder eine Bibliotheksprüfung läuft",
+    "committed": "Import: {added} hinzugefügt, {relinked} neu verknüpft, {moved} verschoben",
+    "cue_not_moved": "CUE-Datei nicht verschoben: {path}",
+    "downloading": "Dieses Set wird gerade heruntergeladen",
+    "failed": "Import fehlgeschlagen: {error}",
+    "file_failed": "Import: {path} nicht hinzugefügt: {error}",
+    "file_gone": "Die Datei ist nicht mehr da",
+    "folder_missing": "Ordner nicht gefunden: {path}",
+    "no_scan": "Nichts einzulesen",
+    "nothing_chosen": "Keine Datei gewählt",
+    "scan_cancelled": "Import: Einlesen nach {n} Dateien angehalten – geht beim nächsten Mal weiter",
+    "scan_done": "Import: {n} Dateien eingelesen ({skipped} seit dem letzten Mal unverändert)",
+    "started": "Import: lese {path}",
+    "too_many": "Import: mehr als {n} Dateien – nur die ersten {n} werden gelesen"
+  },
+  "check": {
+    "archive_needed": "Dieser Eintrag ist in der Bibliothek – seine Archivzeile bleibt",
+    "archive_not_changed": "Die Archivzeile wurde nicht gefunden",
+    "busy": "Eine Bibliotheksprüfung läuft",
+    "done": "Bibliotheksprüfung: {missing} fehlen, {orphans} nicht in der Bibliothek, {tags} Tag-Probleme, {archive} Archiv-Abweichungen",
+    "failed": "Bibliotheksprüfung fehlgeschlagen: {error}",
+    "file_present": "Die Datei ist noch da – nichts zu vergessen",
+    "no_report": "Zuerst die Prüfung starten",
+    "not_same_id": "Die Datei trägt eine andere ID",
+    "nothing_to_do": "Nichts zu reparieren",
+    "repair_failed_log": "Bibliothek reparieren: {id} fehlgeschlagen: {error}",
+    "repaired": "Bibliothek repariert: {done} behoben, {failed} fehlgeschlagen",
+    "retag_failed": "Neu taggen fehlgeschlagen",
+    "unknown_action": "Unbekannte Aktion: {action}"
+  },
+  "backup": {
+    "busy_queue": "Ein Download läuft – zuerst die Downloads pausieren",
+    "config_unreadable": "Die Einstellungen im Backup sind nicht lesbar",
+    "created": "Backup gespeichert: {path}",
+    "db_damaged": "Die Datenbank im Backup ist beschädigt",
+    "failed": "Backup fehlgeschlagen: {error}",
+    "file_type": "HCLoader-Backup",
+    "format_too_new": "Dieses Backup stammt von einem neueren HCLoader – bitte zuerst aktualisieren",
+    "invalid": "Das ist keine HCLoader-Backup-Datei",
+    "migrate_failed": "Die Datenbank im Backup konnte nicht aktualisiert werden: {error}",
+    "not_found": "Datei nicht gefunden: {path}",
+    "restore_failed": "Wiederherstellen fehlgeschlagen: {error}",
+    "restored": "Backup {name} wiederhergestellt; der vorherige Stand liegt in {safety}",
+    "safety_failed": "Backup des aktuellen Stands fehlgeschlagen – nichts wurde wiederhergestellt: {error}",
+    "sidecar_failed": "Metadaten-Datei {path} nicht wiederhergestellt: {error}",
+    "unreadable": "Backup-Datei nicht lesbar: {path}"
+  },
+  "diag": {
+    "created": "Diagnose-Paket gespeichert: {path}",
+    "failed": "Diagnose-Paket fehlgeschlagen: {error}"
   }
 }

@@ -1006,6 +1006,9 @@ def test_every_method_json_serializable(env):
         "save_position": ("abcdefghijk", 120.0, 3600.0),
         "forget_position": ("abcdefghijk",),
         "set_now_playing": ("abcdefghijk",),
+        # v0.13.0 import & library care (missing file -> {ok:false, …})
+        "inspect_backup": ("nope.zip",),
+        "restore_backup": ("nope.zip",),
         # v0.8.0 DJ pages + playlist export (unknown artist / playlist -> {ok:false, …})
         "get_artist": ("nobody",),
         "save_artist": ({"name": ""},),

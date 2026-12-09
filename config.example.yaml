@@ -302,6 +302,12 @@ maintenance:
   apply_update_on_exit: true
   # GitHub-Repo für App-Updates (besitzer/repo), für Forks änderbar
   update_repo: kellerict/HCLoader
+  # Import: Dateien ohne ID per Audio-Fingerabdruck abgleichen (braucht ffmpeg)
+  import_fingerprint: true
+  # Import: Dateien in den Musikordner verschieben (sonst bleiben sie, wo sie sind)
+  import_move: false
+  # Ordner für Backup-Dateien (leer = backups im Datenordner)
+  backup_folder: ''
 
 # --- Player ---
 player:

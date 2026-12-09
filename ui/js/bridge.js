@@ -37,7 +37,7 @@
                                            sie live in der Konsole (Wartung); output dient nur als Ersatz, wenn
                                            keine Zeile ankam. restart_required -> Hinweis «Neustart nötig».
      backup_db()                        -> {ok:true, path} | {ok:false, error}      (es bleiben die 10 neuesten Backups)
-     open_path(kind)                    -> {ok}       kind: "data" | "target" | "logs"
+     open_path(kind)                    -> {ok}       kind: "data" | "target" | "logs" | "backups" | "diagnostics" (v0.13.0)
      pick_folder(current?)              -> {path} | null                 (nativer Ordnerdialog)
      test_po_token()                    -> {ok, state, detail, ms}       state: "active" | "inactive" | "error"
                                            Fehler: {ok:false, state:"error", detail, error, ms:0}
@@ -331,6 +331,30 @@
      cancel_checklist_matching(edition_id) -> {ok, job}
      queue_checklist(edition_id, ids?)  -> {ok, queued:[video_id], retag, skipped:{unchecked, unconfirmed, missing, other}}
 
+   Import & Bibliothekspflege (v0.13.0, offline; Vertrag + Datenformen: docs/bridge-api.md «Import and library care»)
+     get_import_status()                -> ImportStatus {root, files, fingerprint, scanned, total, finished, cancelled,
+                                            resumable, has_result, last, running, committing, ffmpeg}
+     start_import(opts)                 -> {ok, started, root} | {ok:false, error}   opts {folder, files?:[Pfade],
+                                           fingerprint?}; gleicher Ordner = fortsetzen; Fortschritt per Event "import"
+     cancel_import()                    -> {ok}     Einlesen/Übernehmen hält nach der aktuellen Datei an
+     get_import_preview()               -> {ok, root, rows:[ImportRow], counts:{new, match, duplicate, unknown},
+                                            included, total, truncated}
+     commit_import(opts)                -> {ok, started} | {ok:false, error}   opts {include:[Pfade], move?}; Ergebnis per
+                                           Event "import" phase "committed"
+     discard_import()                   -> {ok}     Einlesen verwerfen (Dateien bleiben unberührt)
+     start_library_check(opts?)         -> {ok, started} | {ok:false, error}   opts {tags?: bool}; Event "library_check"
+     get_library_check()                -> {ok, running, report: CheckReport|null}
+     cancel_library_check()             -> {ok}
+     repair_library(opts)               -> {ok, done, failed, errors, fixed} | {ok:false, error}
+                                           opts {safe:true} («alle sicheren beheben») | {actions:[{kind, action, id?, path?}]}
+                                           action: relink | forget | retag | archive_add | archive_remove (löscht nie Dateien)
+     pick_backup_file()                 -> {path} | null      nativer Dialog «Datei öffnen» (*.zip)
+     create_backup(opts?)               -> {ok, path, manifest} | {ok:false, error}   opts {folder?}
+     inspect_backup(path)               -> {ok, path, name, manifest, supported_schema, migrate, too_new} | {ok:false, error}
+     restore_backup(path)               -> {ok, safety_backup, migrated_from, schema_version, counts, archive_added,
+                                            sidecars, config} | {ok:false, error}   danach Event "restored" (UI lädt neu)
+     create_diagnostics()               -> {ok, path} | {ok:false, error}   ZIP ohne Geheimnisse, Ordner wird gezeigt
+
    Protokoll
      get_log(filters?)                  -> {lines:[LogLine], runs:[Run]}
                                            filters = {level?, levels?, search?, limit?, kind?, runs_limit?}.
@@ -498,6 +522,12 @@
      stats_sizes     {phase: "progress"|"done", done, total, missing?}   v0.9.0 Dateigrössen werden gemessen
      media_scan      {ok, server, files, requests?, partial?, at, error?, code?}   v0.9.0 Plex/Jellyfin-Scan ausgelöst
      navigate        {view}                            v0.9.0 zweiter Start mit --open / Klick auf Windows-Benachrichtigung
+     import          {phase, scanned?, total?, skipped?, current?, done?, error?, …}   v0.13.0 Import: phase "listing" |
+                     "scanning" | "done" | "cancelled" | "error" | "committing" | "committed" (mit added, relinked,
+                     moved, archived, failed, errors)
+     library_check   {phase, done?, total?, counts?, safe?, error?}   v0.13.0 Bibliotheksprüfung: phase "files" |
+                     "library" | "done" | "cancelled" | "error" | "repair" | "repaired"
+     restored        {name, counts}                    v0.13.0 Backup zurückgespielt -> die UI lädt neu
      toast           {msg, kind?}                      kind: "ok"|"info"|"warn"|"err"
 
    UI-seitig abonnieren:  HC.bridge.on('progress', fn)

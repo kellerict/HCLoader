@@ -761,6 +761,25 @@ class MaintenanceSettings(_Section):
     check_app_updates_on_start: bool = True
     apply_update_on_exit: bool = True
     update_repo: str = DEFAULT_UPDATE_REPO
+    # v0.13.0 import & library care (core/importer.py, core/backup.py)
+    import_fingerprint: bool = True  # compare files without an id by their audio
+    import_move: bool = False  # move imported files into the music folder (default: leave them)
+    backup_folder: str = ""  # "" = <data folder>/backups
+
+    @field_validator("backup_folder", mode="before")
+    @classmethod
+    def _backup_folder(cls, v: Any) -> Any:
+        if v is None:
+            return ""
+        if isinstance(v, str):
+            v = v.strip()
+            if len(v) > 400 or any(c in v for c in "\r\n\x00"):
+                raise ValueError(tr("config.invalid_format"))
+        return v
+
+    def backup_dir(self) -> Path:
+        """Where backup files go (`backup_folder`, default `<data folder>/backups`)."""
+        return expand_path(self.backup_folder) if self.backup_folder else app_home() / "backups"
 
     @field_validator("update_repo", mode="before")
     @classmethod
@@ -1162,6 +1181,9 @@ COMMENTS = {
     "maintenance.check_app_updates_on_start": "Beim Start prüfen, ob eine neue HCLoader-Version da ist (GitHub)",
     "maintenance.apply_update_on_exit": "Ein heruntergeladenes App-Update beim Beenden automatisch einspielen",
     "maintenance.update_repo": "GitHub-Repo für App-Updates (besitzer/repo), für Forks änderbar",
+    "maintenance.import_fingerprint": "Import: Dateien ohne ID per Audio-Fingerabdruck abgleichen (braucht ffmpeg)",
+    "maintenance.import_move": "Import: Dateien in den Musikordner verschieben (sonst bleiben sie, wo sie sind)",
+    "maintenance.backup_folder": "Ordner für Backup-Dateien (leer = backups im Datenordner)",
     "festivals.detect": "Festival/Serie, Jahr, Bühne und Set-Art aus Titel/Kanal erkennen (offline, keine Zusatzanfragen)",
     "festivals.min_confidence": "Mindest-Sicherheit für eine automatische Zuordnung (0.3-1.0); darunter nur Vorschlag",
     "festivals.year_from_upload_date": "Ohne Jahreszahl im Titel das Upload-Jahr nehmen",

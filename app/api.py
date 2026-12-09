@@ -27,14 +27,18 @@ from .core import (
     analysis,
     artists,
     backfill,
+    backup,
     binaries,
     collector,
     config,
     credentials,
+    diagnostics,
     discover,
     fingerprint,
     i18n,
+    importer,
     library,
+    librarycheck,
     locks,
     logview,
     maintenance,
@@ -110,6 +114,10 @@ POT_START_WAIT_S = 20.0
 # message keys (app/locales), translated when used
 _JOB_LABELS = {
     "update": "job.update",
+    "backup_file": "job.backup",
+    "restore": "job.restore",
+    "diagnostics": "job.diagnostics",
+    "check_repair": "job.check_repair",
     "update_check": "job.update_check",
     "backup": "job.backup",
     "po_test": "job.po_test",
@@ -310,6 +318,11 @@ class Api:
         )
         self._ms_worker = Worker("hcloader-mediaserver")
         self._open_view: str | None = None
+        # v0.13.0 import & library care: scans, commits and checks one at a time in their own
+        # thread (offline, low priority); the last check report stays in memory
+        self._care_worker = Worker("hcloader-import")
+        self._care_cancel = threading.Event()
+        self._check_report: dict[str, Any] | None = None
 
     # ================================================================== lifecycle (internal)
 
@@ -383,6 +396,8 @@ class Api:
         self._notifier.stop()
         self._media.stop()
         self._ms_worker.stop()
+        self._care_cancel.set()  # v0.13.0: a scan/commit/check stops after the current file
+        self._care_worker.stop(WATCHLIST_STOP_TIMEOUT_S)
         self._updater.stop()  # a running app-update download is aborted and discarded
         self._update_worker.stop()
         ended = self._queue.stop(queue_timeout)
@@ -876,6 +891,8 @@ class Api:
             "data": config.app_home,
             "target": self._cfg.target_dir_path,
             "logs": config.logs_dir,
+            "backups": self._cfg.maintenance.backup_dir,  # v0.13.0
+            "diagnostics": lambda: config.app_home() / "diagnostics",
         }
         if kind not in targets:
             return {"ok": False, "error": tr("api.unknown_folder", kind=kind)}
@@ -2967,6 +2984,400 @@ class Api:
             )
         except FutureTimeout:
             return {"ok": False, "code": "timeout", "error": tr("media.err_timeout")}
+
+    # ======================================================== import & library care (v0.13.0)
+
+    def _care_busy(self) -> str | None:
+        """Refusal while an import scan/commit or a library check runs (one at a time)."""
+        w = self._care_worker
+        if w.busy("library_check"):
+            return tr("check.busy")
+        if w.busy("import") or w.busy("import_commit"):
+            return tr("import.busy")
+        return None
+
+    def get_import_status(self) -> dict[str, Any]:
+        """Scan state: {root, files, fingerprint, scanned, total, finished, cancelled,
+        resumable, has_result, last, running, committing, ffmpeg}."""
+        st = importer.status(self._db)
+        st["running"] = self._care_worker.busy("import")
+        st["committing"] = self._care_worker.busy("import_commit")
+        st["ffmpeg"] = binaries.ffmpeg_path().exists()
+        return st
+
+    def start_import(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Scan a folder (or `files`) in the import worker; progress via `import`.
+        opts {folder, files?: [paths], fingerprint?: bool}. Same folder again = resume."""
+        o = opts if isinstance(opts, dict) else {}
+        folder = str(o.get("folder") or "").strip()
+        files = o.get("files") if isinstance(o.get("files"), list) else None
+        if files is not None:
+            files = [str(f) for f in files if isinstance(f, str) and f][: importer.MAX_FILES]
+            if not files:
+                return {"ok": False, "error": tr("import.no_scan")}
+            folder = folder or str(self._cfg.target_dir_path())
+        if not folder:
+            return {"ok": False, "error": tr("import.folder_missing", path="")}
+        root = config.expand_path(folder)
+        if files is None and not root.is_dir():
+            return {"ok": False, "error": tr("import.folder_missing", path=str(root))}
+        busy = self._care_busy()
+        if busy:
+            return {"ok": False, "error": busy}
+        use_fp = bool(o.get("fingerprint", self._cfg.maintenance.import_fingerprint))
+        self._care_cancel.clear()
+        self._care_worker.submit("import", self._do_import_scan, root, files, use_fp)
+        return {"ok": True, "started": True, "root": str(root)}
+
+    def _do_import_scan(self, root: Path, files: list[str] | None, use_fp: bool) -> dict[str, Any]:
+        log.info(tr("import.started", path=root))
+
+        def progress(data: dict[str, Any]) -> None:
+            self._bus.emit("import", data)
+
+        try:
+            res = importer.scan(
+                self._db,
+                self._cfg,
+                root,
+                files=files,
+                use_fingerprint=use_fp,
+                cancel=self._care_cancel,
+                progress=progress,
+                pause=self._care_pause,
+            )
+        except Exception as exc:
+            log.exception(tr("import.failed", error=exc))
+            res = {"ok": False, "error": tr("import.failed", error=exc)}
+        if not res.get("ok"):
+            self._bus.emit("import", {"phase": "error", "error": res.get("error")})
+            return res
+        if res["cancelled"]:
+            log.info(tr("import.scan_cancelled", n=res["scanned"] + res["skipped"]))
+        else:
+            log_ok(log, tr("import.scan_done", n=res["total"], skipped=res["skipped"]))
+        phase = "cancelled" if res["cancelled"] else "done"
+        self._bus.emit("import", {"phase": phase, **res})
+        return res
+
+    def _care_pause(self) -> None:
+        """Low priority: while a download converts or the analysis/fingerprint pass decodes,
+        the scan waits between files (at most one second each time)."""
+        for _ in range(4):
+            if self._care_cancel.is_set() or (self._analysis.idle() and self._fp.idle()):
+                return
+            self._care_cancel.wait(0.25)
+
+    def cancel_import(self) -> dict[str, Any]:
+        """Stop the scan after the current file (it resumes next time) or a commit after the
+        current file."""
+        self._care_cancel.set()
+        return {"ok": True}
+
+    def get_import_preview(self) -> dict[str, Any]:
+        """Classified files: {ok, root, rows: [ImportRow], counts, included, total, truncated}."""
+        if self._care_worker.busy("import") or self._care_worker.busy("import_commit"):
+            return {"ok": False, "error": tr("import.busy")}
+        return importer.preview(self._db, self._cfg)
+
+    def commit_import(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Add the chosen files to the library (import worker); result via `import` phase
+        `committed`. opts {include: [paths], move?: bool}."""
+        o = opts if isinstance(opts, dict) else {}
+        include = [str(p) for p in (o.get("include") or []) if isinstance(p, str)]
+        if not include:
+            return {"ok": False, "error": tr("import.nothing_chosen")}
+        busy = self._care_busy()
+        if busy:
+            return {"ok": False, "error": busy}
+        move = bool(o.get("move", self._cfg.maintenance.import_move))
+        self._care_cancel.clear()
+        self._care_worker.submit("import_commit", self._do_import_commit, include, move)
+        return {"ok": True, "started": True}
+
+    def _do_import_commit(self, include: list[str], move: bool) -> dict[str, Any]:
+        def progress(data: dict[str, Any]) -> None:
+            self._bus.emit("import", data)
+
+        try:
+            res = importer.commit(
+                self._db,
+                self._cfg,
+                include,
+                archive=config.archive_path(),
+                move=move,
+                progress=progress,
+                cancel=self._care_cancel,
+            )
+        except Exception as exc:
+            log.exception(tr("import.failed", error=exc))
+            self._bus.emit("import", {"phase": "error", "error": tr("import.failed", error=exc)})
+            return {"ok": False, "error": tr("import.failed", error=exc)}
+        log_ok(
+            log,
+            tr(
+                "import.committed",
+                added=res["added"],
+                relinked=res["relinked"],
+                moved=res["moved"],
+            ),
+        )
+        rp = self._cfg.reupload
+        lo = self._cfg.loudness
+        for vid in res["ids"]:
+            self._bus.emit("video", {"id": vid, "status": "done"})
+            if lo.analyse_after_download:
+                self._analysis.request(vid)
+            if rp.enabled and rp.fingerprint_after_download:
+                self._fp.request(vid)
+        if res["ids"]:
+            self._request_playlist_sync()
+            self._push()
+        summary = {k: v for k, v in res.items() if k != "ids"}
+        self._bus.emit("import", {"phase": "committed", **summary})
+        return res
+
+    def discard_import(self) -> dict[str, Any]:
+        """Forget the scan (files are never touched)."""
+        busy = self._care_busy()
+        if busy:
+            return {"ok": False, "error": busy}
+        importer.discard(self._db)
+        return {"ok": True}
+
+    def start_library_check(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Offline check of library, music folder and archive (import worker); progress and
+        the report via `library_check`. opts {tags?: bool (default true)}."""
+        o = opts if isinstance(opts, dict) else {}
+        busy = self._care_busy()
+        if busy:
+            return {"ok": False, "error": busy}
+        self._care_cancel.clear()
+        self._care_worker.submit("library_check", self._do_library_check, o.get("tags", True))
+        return {"ok": True, "started": True}
+
+    def _do_library_check(self, tags: Any = True) -> dict[str, Any]:
+        root = self._cfg.target_dir_path()
+
+        def progress(data: dict[str, Any]) -> None:
+            self._bus.emit("library_check", data)
+
+        try:
+            rep = librarycheck.check(
+                self._db,
+                self._cfg,
+                archive=config.archive_path(),
+                root_ok=library.target_reachable(root),
+                check_tags=bool(tags),
+                cancel=self._care_cancel,
+                progress=progress,
+            )
+        except Exception as exc:
+            log.exception(tr("check.failed", error=exc))
+            err = {"ok": False, "error": tr("check.failed", error=exc)}
+            self._bus.emit("library_check", {"phase": "error", **err})
+            return err
+        self._check_report = rep
+        c = rep["counts"]
+        log.info(
+            tr(
+                "check.done",
+                missing=c["missing"],
+                orphans=c["orphans"],
+                tags=c["tags"],
+                archive=c["archive_only"] + c["archive_missing"],
+            )
+        )
+        phase = "cancelled" if rep["cancelled"] else "done"
+        self._bus.emit("library_check", {"phase": phase, "counts": c, "safe": rep["safe"]})
+        return rep
+
+    def get_library_check(self) -> dict[str, Any]:
+        """{ok, running, report: CheckReport | null} (the report of the last check)."""
+        return {
+            "ok": True,
+            "running": self._care_worker.busy("library_check"),
+            "report": self._check_report,
+        }
+
+    def cancel_library_check(self) -> dict[str, Any]:
+        self._care_cancel.set()
+        return {"ok": True}
+
+    def repair_library(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Apply repairs (maintenance worker). opts {safe: true} = «fix all safe ones» of the
+        last report, or {actions: [{kind, action, id?, path?}]} chosen per item. Never deletes
+        a file. -> {ok, done, failed, errors, fixed}."""
+        o = opts if isinstance(opts, dict) else {}
+        if o.get("safe"):
+            if not self._check_report:
+                return {"ok": False, "error": tr("check.no_report")}
+            actions = librarycheck.safe_actions(self._check_report)
+        else:
+            actions = [a for a in (o.get("actions") or []) if isinstance(a, dict)]
+        if not actions:
+            return {"ok": False, "error": tr("check.nothing_to_do")}
+        busy = self._care_busy()
+        if busy:
+            return {"ok": False, "error": busy}
+        return self._job("check_repair", lambda: self._do_repair(actions), JOB_TIMEOUT_S)
+
+    def _do_repair(self, actions: list[dict[str, Any]]) -> dict[str, Any]:
+        def progress(data: dict[str, Any]) -> None:
+            self._bus.emit("library_check", data)
+
+        res = librarycheck.repair(
+            self._db,
+            self._cfg,
+            actions,
+            archive=config.archive_path(),
+            retag=self._do_retag,
+            forget=self._forget_item,
+            progress=progress,
+        )
+        log_ok(log, tr("check.repaired", done=res["done"], failed=res["failed"]))
+        rep = self._check_report
+        if rep and res["fixed"]:
+            fixed = {(f.get("kind"), f.get("id")) for f in res["fixed"]}
+            for kind, entries in rep["items"].items():
+                keep = [e for e in entries if (kind, e.get("id")) not in fixed]
+                rep["counts"][kind] -= len(entries) - len(keep)
+                rep["items"][kind] = keep
+            rep["safe"] = len(librarycheck.safe_actions(rep))
+        self._bus.emit(
+            "library_check", {"phase": "repaired", **{k: res[k] for k in ("done", "failed")}}
+        )
+        self._push()
+        return res
+
+    def pick_backup_file(self) -> dict[str, Any] | None:
+        """Native «open file» dialog for a backup ZIP -> {path} | null."""
+        window = self._window
+        if window is None:
+            return None
+        import webview  # lazy: only present in the GUI process
+
+        kind = getattr(getattr(webview, "FileDialog", None), "OPEN", None)
+        if kind is None:
+            kind = webview.OPEN_DIALOG
+        start = str(self._cfg.maintenance.backup_dir())
+        chosen = window.create_file_dialog(
+            kind, directory=start, file_types=(tr("backup.file_type") + " (*.zip)",)
+        )
+        if not chosen:
+            return None
+        return {"path": str(chosen[0] if isinstance(chosen, (list, tuple)) else chosen)}
+
+    def create_backup(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Backup file (ZIP) of database, settings without secrets, archive and metadata into
+        `maintenance.backup_folder` (or opts.folder).
+        -> {ok, path, manifest} | {ok:false, error}."""
+        o = opts if isinstance(opts, dict) else {}
+        folder = str(o.get("folder") or "").strip()
+        dest = config.expand_path(folder) if folder else self._cfg.maintenance.backup_dir()
+        return self._job("backup_file", lambda: self._do_backup_file(dest), JOB_TIMEOUT_S)
+
+    def _do_backup_file(self, dest: Path) -> dict[str, Any]:
+        try:
+            res = backup.create(
+                dest,
+                db_path=Path(self._db.path),
+                config_file=self._config_file,
+                archive=config.archive_path(),
+                meta_dir=sidecar.meta_dir(),
+                app_version=maintenance.app_version(),
+            )
+        except Exception as exc:
+            log.error(tr("backup.failed", error=exc))
+            return {"ok": False, "error": tr("backup.failed", error=exc)}
+        self._db.set_state(maintenance.K_LAST_BACKUP, _now_iso())
+        log_ok(log, tr("backup.created", path=res["path"]))
+        return {"ok": True, **res}
+
+    def inspect_backup(self, path: str) -> dict[str, Any]:
+        """Preview before a restore: {ok, path, name, manifest {app_version, schema_version,
+        created, counts, stripped}, supported_schema, migrate, too_new} | {ok:false, error}."""
+        p = Path(str(path or ""))
+        if not str(path or "").strip() or not p.is_file():
+            return {"ok": False, "error": tr("backup.not_found", path=str(path or ""))}
+        return backup.inspect(p)
+
+    def restore_backup(self, path: str) -> dict[str, Any]:
+        """Restore a backup file (maintenance worker): automatic backup of the current state
+        first, older schema migrated, settings re-read. Refused while a download or an import
+        runs. -> {ok, safety_backup, migrated_from, counts, ...} | {ok:false, error}; event
+        `restored` (the UI reloads)."""
+        p = Path(str(path or ""))
+        if not str(path or "").strip() or not p.is_file():
+            return {"ok": False, "error": tr("backup.not_found", path=str(path or ""))}
+        if any(i["state"] == "active" for i in self._queue.snapshot()["items"]):
+            return {"ok": False, "error": tr("backup.busy_queue")}
+        busy = self._care_busy()
+        if busy:
+            return {"ok": False, "error": busy}
+        return self._job("restore", lambda: self._do_restore(p), JOB_TIMEOUT_S)
+
+    def _do_restore(self, path: Path) -> dict[str, Any]:
+        was_paused = self._queue.paused
+        self._queue.set_paused(True)
+        try:
+            res = backup.restore(
+                path,
+                db=self._db,
+                config_file=self._config_file,
+                archive=config.archive_path(),
+                meta_dir=sidecar.meta_dir(),
+                safety_dir=self._cfg.maintenance.backup_dir(),
+                app_version=maintenance.app_version(),
+            )
+        except Exception as exc:
+            log.exception(tr("backup.restore_failed", error=exc))
+            res = {"ok": False, "error": tr("backup.restore_failed", error=exc)}
+        finally:
+            if not was_paused:
+                self._queue.set_paused(False)
+        if not res.get("ok"):
+            log.error(tr("backup.restore_failed", error=res.get("error")))
+            return res
+        with self._lock:
+            old = self._cfg
+            fresh = config.load(self._config_file)
+            # the scheduled task is OS state (like reset_settings): it stays as it is
+            fresh.schedule.task_scheduler_enabled = old.schedule.task_scheduler_enabled
+            fresh.schedule.task_time = old.schedule.task_time
+            try:
+                config.save(fresh, self._config_file)
+            except OSError as exc:
+                log.error(tr("api.save_failed", error=exc))
+            self._settings = fresh
+        self._apply(old, fresh)
+        self._check_report = None
+        log_ok(log, tr("backup.restored", name=path.name, safety=res["safety_backup"]))
+        self._bus.emit("restored", {"name": path.name, "counts": res.get("counts")})
+        return res
+
+    def create_diagnostics(self) -> dict[str, Any]:
+        """Diagnostics bundle (ZIP) for bug reports in `<data folder>/diagnostics`, shown in
+        Explorer. Secrets removed, user names in paths replaced. -> {ok, path}."""
+        return self._job("diagnostics", self._do_diagnostics, JOB_TIMEOUT_S)
+
+    def _do_diagnostics(self) -> dict[str, Any]:
+        try:
+            versions = self.get_versions()
+            versions.pop("backups", None)
+            path = diagnostics.build(
+                config.app_home() / "diagnostics",
+                settings=self._cfg.to_dict(),
+                logs_dir=config.logs_dir(),
+                versions=versions,
+                db=self._db,
+            )
+        except Exception as exc:
+            log.error(tr("diag.failed", error=exc))
+            return {"ok": False, "error": tr("diag.failed", error=exc)}
+        log_ok(log, tr("diag.created", path=path))
+        _quiet(self._reveal, path)
+        return {"ok": True, "path": str(path)}
 
 
 def _int_or_none(value: Any) -> int | None:
