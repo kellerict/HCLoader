@@ -103,21 +103,25 @@ def test_unknown_duration_is_visible_with_a_hint(page):  # noqa: F811
 def test_client_reason_function_matches_backend_rules(page):  # noqa: F811
     r = page.evaluate(
         """(() => {
-      const f = { min: 10, max: 60, period: 'all', year: 0, from: '', to: '', inc: ['mix'], exc: ['tutorial'],
-                  hide: true, blacklist: true, genres: new Set(['Hardcore']) };
+      const f = { min: 10, max: 60, period: 'all', year: 0, from: '', to: '',
+                  inc: ['mix'], exc: ['tutorial'], hide: true, blacklist: true,
+                  genres: new Set(['Hardcore']) };
       const ctx = { blocked: new Set(['UCbad']), hideDup: true };
-      const v = (o) => Object.assign({ title: 'Hardcore Mix', duration: 3600, channel_id: 'UC1', status: 'new',
-                                        genre: 'Hardcore', upload_date: '2012-03-04' }, o);
+      const base = { title: 'Hardcore Mix', duration: 3600, channel_id: 'UC1', status: 'new',
+                     genre: 'Hardcore', upload_date: '2012-03-04' };
+      const v = (o) => Object.assign({}, base, o);
       const c = (o) => { const x = HC.util.filterReason(v(o), f, ctx); return x ? x.code : null; };
+      const p30 = Object.assign({}, f, { period: '30d' });
       return {
-        ok: c({}), unknown: c({ duration: null }), live: c({ is_live: true }), short: c({ duration: 300 }),
-        long: c({ duration: 9000 }), inc: c({ title: 'Hardcore Remix' }), exc: c({ title: 'Mix tutorial' }),
-        chan: c({ channel_id: 'UCbad' }), done: c({ status: 'done' }), ign: c({ status: 'ignored' }),
-        dup: c({ duplicate_of: { id: 'x' } }), genre: c({ genre: 'Uptempo' }),
-        prev: c({ preview: true, duration: 30 }), sel: c({ preview: true, platform: 'mixcloud' }),
-        geo: c({ geo_blocked: true }),
-        period: HC.util.filterReason(v({}), Object.assign({}, f, { period: '30d' }), ctx).code,
-        nodate: HC.util.filterReason(v({ upload_date: '' }), Object.assign({}, f, { period: '30d' }), ctx).code,
+        ok: c({}), unknown: c({ duration: null }), live: c({ is_live: true }),
+        short: c({ duration: 300 }), long: c({ duration: 9000 }),
+        inc: c({ title: 'Hardcore Remix' }), exc: c({ title: 'Mix tutorial' }),
+        chan: c({ channel_id: 'UCbad' }), done: c({ status: 'done' }),
+        ign: c({ status: 'ignored' }), dup: c({ duplicate_of: { id: 'x' } }),
+        genre: c({ genre: 'Uptempo' }), prev: c({ preview: true, duration: 30 }),
+        sel: c({ preview: true, platform: 'mixcloud' }), geo: c({ geo_blocked: true }),
+        period: HC.util.filterReason(v({}), p30, ctx).code,
+        nodate: HC.util.filterReason(v({ upload_date: '' }), p30, ctx).code,
       };
     })()"""
     )
