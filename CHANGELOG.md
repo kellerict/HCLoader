@@ -42,7 +42,7 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - A guessed id never gets an archive line or an id tag
 
 ### Fixed
-- Restoring a backup no longer resets the YouTube throttle: an active backoff and the hourly and daily counters stay as they are
+- Restoring a backup no longer resets the YouTube throttle, its backoff or its counters
 - Restore checks backup files strictly and replaces the settings only once the new ones are ready
 - An import that cannot move a file no longer leaves a half-added entry behind
 - A new import of single files no longer shows files from the previous one
