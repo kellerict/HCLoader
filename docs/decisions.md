@@ -1826,3 +1826,24 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
 - **Grund:** der Sonderfall mit Mousedown-Flag in `app.js` galt nur für das System-Popover und konnte
   nach einem abgebrochenen Klick hängen bleiben; ohne Zustand zwischen mousedown und click verhalten
   sich alle Anker gleich (Review v0.11.0 m1–m5).
+
+## 2026-12-09 – Geführte Spaltenzuordnung beim Timetable-Einfügen, «Beta» entfällt (v0.12.0)
+
+- **Entscheid:** Statt einer weiteren Heuristik-Runde zeigt der Einfüge-Dialog, wie jede Zeile gelesen
+  wurde, und lässt den User die Deutung korrigieren: global (Text/Tabelle, Trennzeichen, Kopfzeile,
+  Bedeutung pro Spalte; Bühne aus Überschrift/Zeilenanfang/keine; Zeiten; Zeitzonen-Verschiebung;
+  umbrochene Zeilen; nur Zeilen mit Zeit; MC-Angaben) und pro Zeile (Set/Bühne/Tag/ignorieren,
+  Überschriftentext, Zellen). `timetable.analyze(text, mapping)` ist eine reine Funktion neben `parse`
+  (gleiche Zeilen-Heuristik, erweitert um Zeilennummern und erzwungene Rollen) und liefert ohne Mapping
+  dieselben Sets wie `parse` (Test über alle Korpora). `api.analyze_timetable` delegiert nur.
+- **Gemerkt pro Serie in DB `state`** (`timetable_mapping:<series key>`, JSON des globalen Teils), nicht
+  in `config.yaml`: es ist kein Wert, den man in den Einstellungen sucht, sondern Arbeitszustand pro
+  Serie; `state` braucht keine Migration und reist mit dem DB-Backup. Einzelzeilen und Zelländerungen
+  gehören zu einem Text und werden nie gemerkt.
+- **«A & B» bleibt eine Zeile** (QA 2 Nr. 29): ein Duo («D-Block & S-te-Fan») sieht gleich aus; die
+  Suche nimmt bei b2b-Zeilen ohnehin beide Teile.
+- **Grund:** QA 2 von v0.10.2 (31 exotische Pastes, 9/31 strikt) zeigte, dass weitere Heuristiken
+  immer neue Familien verfehlen. Mit der geführten Zuordnung ergeben alle 31 Pastes genau die erwarteten
+  Sets (`tests/test_timetable_mapping.py`), 15 davon ohne jede Korrektur; damit ist der Import nicht mehr
+  «Beta». Der Dialog importiert immer die Zeilen der Vorschau (was man sieht, wird gespeichert).
+

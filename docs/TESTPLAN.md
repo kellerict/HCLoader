@@ -139,7 +139,7 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 
 - Installer und Portable sind **nicht signiert**: SmartScreen-Warnung beim ersten Start.
 - Portable kann WebView2 nicht selbst installieren (nur Meldung mit Link); Fixed-Version-Runtime braucht `HCLOADER_SKIP_WEBVIEW2_CHECK=1`.
-- Timetable-Text-Import (Beta): Vorschau vor dem Import prüfen – häufige Formate klappen, exotische (Weiterleitungen, Zeitzonen, umgebrochene PDF-Zeilen) noch nicht immer.
+- Timetable-Text-Import mit geführter Zuordnung: nach dem Einfügen zeigt die Vorschau jede Zeile mit ihrer Deutung (Set, Bühnen-/Tages-Überschrift, nicht verstanden). Exotische Quelle einfügen (WhatsApp-/Telegram-Weiterleitung, Newsletter, PDF mit umbrochenen Zeilen, «20:00 CET / 14:00 EST», TBA, «ft. MC …»), Deutung anpassen (Lesen als Text/Tabelle, Spaltenbedeutung, Bühne aus, Zeiten, Zeitzonen-Verschiebung, «Nur Zeilen mit Zeit», «MC-Angaben entfernen»), einzelne Zeilen als Set/Bühne/Tag/ignorieren setzen, eine Überschrift kürzen, eine Zelle korrigieren → nur die erwarteten Sets werden importiert. Erneut einfügen für dieselbe Serie: Deutung ist vorgewählt («gemerkt»), «Zurücksetzen» geht zurück zur Vermutung. Alles per Tastatur bedienbar; kein «(Beta)» mehr im Titel.
 - Erster YouTube-Zugriff kann durch Bot-Check/429 gebremst werden; das ist gewollt (Backoff statt Wiederholung).
 - Neu taggen/Löschen einer Datei, die gerade analysiert/fingerprintet wird, kann einmalig scheitern; wiederholen.
 - Der Lautstärke-Fallback kann nur absenken, nicht anheben (wenn Web Audio stumm bleibt).

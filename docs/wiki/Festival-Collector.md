@@ -27,7 +27,7 @@ navigation or the arrow in the header returns to the library.
 | Source | What happens |
 |---|---|
 | **Import organiser playlist** | Paste the link of the official liveset playlist (YouTube playlist or SoundCloud set). One flat listing, read page by page through the throttle; nothing is downloaded. Every entry becomes a confirmed row, with DJ, stage and set type taken from the title. Entries that are too short, aftermovies and trailers are added unticked. |
-| **Paste timetable** | Paste the timetable as text or CSV. The preview on the right shows live what was recognised; lines that were not understood are listed below it. Nothing is saved until you press **Import**. |
+| **Paste timetable** | Paste the timetable as text or a table. The preview lists every pasted line with how it was read (set, stage heading, day heading, not understood) – fix the reading where needed (see *Guided mapping* below). Nothing is saved until you press **Import**. |
 | **Shipped timetables** | Timetable files curated in the repository and shipped with updates. v0.5.0 ships none yet – only verified data is added. |
 | **Add row** | One set by hand. |
 
@@ -50,7 +50,24 @@ Rebelion | 21:00–22:00
 
 Times may be written `18:00`, `18.00`, `18h00` or `6pm`, before or after the name. Cells separated
 by `|` or tabs work in any order. A plain list of names without times works too. CSV, TSV and
-Markdown tables need a header row (`artist`, `stage`, `day`, `start`, `end`).
+Markdown tables are recognised with a header row (`artist`, `stage`, `day`, `start`, `end`);
+without one, pick *Table* under *Read as* and give each column its meaning.
+
+### Guided mapping
+
+Forwards from WhatsApp or Telegram, newsletters, PDF copies and foreign-language pages are read as
+well as possible; whatever the guess gets wrong you fix in the dialog instead of editing the text:
+
+| Where | What you can do |
+|---|---|
+| **Interpretation** (right of the text) | *Read as* text or table. For tables: the separator, *First line is a header* and one meaning per column (DJ, stage, day, time, start, end, set type, ignore). For text: where the stage comes from (automatic, heading lines, line prefix like `RED: 18:00 …`, none). For both: *Times are* (automatic, start only, start–end with the end taken from the next set, ignored), a time-zone offset in hours, *Join wrapped lines* (`Technoboy &` / `Tuneboy`), *Only lines with a time are sets* (drops greetings and footers) and *Remove MC credits* (`Headhunterz ft. MC …` → `Headhunterz`). |
+| **Each line** | *Auto* (the guess), *Set*, *Stage heading*, *Day heading* or *Ignore*. A heading's text can be shortened (`Q-BASE hosted by Q-dance` → `Q-BASE`); it applies to the sets below. |
+| **Each set** | Correct time, DJ, stage and day right in the row. |
+
+The first 15 lines are shown; *Show all* lists the rest. Chat prefixes (`[12/06/2026, 18:42] Marco:`),
+`Forwarded from …`, `TBA` slots and second time zones (`20:00 CET / 14:00 EST`) are handled
+automatically. The interpretation (not single lines or cell edits) is remembered per festival
+series and pre-selected for the next paste; *Reset* goes back to the guess.
 
 ### Contributing a timetable
 
@@ -60,7 +77,7 @@ it as an issue or pull request.
 
 ## The checklist
 
-![Paste a timetable with live preview](images/screenshot-collector-timetable.jpg)
+![Paste a timetable: every line with its reading, the interpretation on the right](images/screenshot-collector-timetable.jpg)
 
 - The tiles at the top count the rows per status and work as a **filter**: *Found*, *Queued*,
   *Downloaded*, *Missing*, *Ignored*. Next to the sources you can filter by **stage**, **day** and DJ.

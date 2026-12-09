@@ -11,6 +11,16 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Highlights
+- **Guided timetable import**: see how every pasted line was read and fix it in place
+- Pick a meaning per column, or where stages and times come from in free text
+- The import remembers your choices per festival and is no longer marked beta
+
+### Added
+- Mark single lines as set, stage heading, day heading or ignored
+- Time-zone offset, joining of wrapped lines and removal of MC credits when pasting
+- Chat forwards, «TBA» slots and times in two zones are read correctly
+
 ### Fixed
 - View titles no longer get cut off in the smallest window (e.g. Finnish watchlist)
 

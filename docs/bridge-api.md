@@ -902,7 +902,8 @@ Timetable (Text/CSV), mitgelieferte Timetable-Datei, von Hand. **Kein Scraping**
 | `delete_checklist(edition_id)` | | `{ok:true, deleted}` – Zeilen + Suchauftrag weg (ein laufender wird gestoppt); Videos/Dateien bleiben |
 | `get_checklist(edition_id)` | | `{ok:true, edition:CollectorEdition, rows:[ChecklistRow]}` (Reihenfolge = `position`) \| `{ok:false, errors, error}` |
 | `parse_timetable(text)` | eingefügter Text | `{ok:true, rows:[TimetableRow], skipped:[Zeile], days:[str], stages:[str], csv:bool}` – nur Vorschau, nichts gespeichert. `skipped` = jede Zeile, die weder Set noch Überschrift/Kommentar/Trennzeile ist (Originaltext; auch Titel- und Freitextzeilen wie Sätze, URLs, Hashtags, «tickets», «doors open», Schwänze wie «and many more»); `csv` auch bei CSV ohne Kopfzeile |
-| `import_timetable(edition_id, data)` | `data` = Text **oder** `[TimetableRow]` (bearbeitete Vorschau: der Dialog schickt die Zeilen, sobald der User eine geändert oder entfernt hat) | `{ok:true, added, merged, invalid, skipped:[Zeile], ids:[Zeilen-id], matched}` + Event `collector_rows` |
+| `analyze_timetable(text, mapping?, edition_id?)` | eingefügter Text; `mapping` = `TimetableMapping` (`null` = die für die Serie von `edition_id` gemerkte, sonst die Vermutung des Parsers); v0.12.0 | `{ok:true, mode, mapping, remembered, table:TimetableTable\|null, delimiters:[str], lines:[TimetableLine], rows:[TimetableRow+{line, part, dup}], skipped:[Zeile], days, stages, csv}` – geführte Vorschau, nichts gespeichert, offline. Ohne `mapping` gleich wie `parse_timetable` (plus harmlose Bereinigungen, s.u.) |
+| `import_timetable(edition_id, data, mapping?)` | `data` = Text **oder** `[TimetableRow]` (der Einfüge-Dialog schickt seit v0.12.0 immer die Zeilen der Vorschau); `mapping` = die gewählte Deutung → wird pro Serie gemerkt (ohne Einzelzeilen/Zellen) | `{ok:true, added, merged, invalid, skipped:[Zeile], ids:[Zeilen-id], matched}` + Event `collector_rows` |
 | `get_timetable_files()` | | `[TimetableFile]` |
 | `import_timetable_file(file)` | `TimetableFile.file` | `{ok:true, edition_id, added, merged, invalid, skipped, ids, matched}` (Checkliste der Ausgabe wird angelegt) \| `{ok:false, errors:{file}, error}` |
 | `import_checklist_playlist(edition_id, url)` | YouTube-Playlist (`playlist?list=` oder `watch?…&list=`) oder SoundCloud-Set | `{ok:true, started:true, url}` (normalisiert) \| `{ok:true, started:false, running:true}` \| `{ok:false, errors:{url}, error}` \| `{ok:false, error}` (Backoff, yt-dlp-Update, Neustart nötig) + Events `collector_import`, `collector_rows` |
@@ -945,7 +946,42 @@ Timetable (Text/CSV), mitgelieferte Timetable-Datei, von Hand. **Kein Scraping**
   `paused` (3 Fehler in Folge), `done`, `cancelled` (vom User; «Start» setzt fort). `total`/`done` =
   Zeilen dieses Auftrags, `searches` = Suchanfragen, `hits` = Zeilen mit Treffer, `note` = übersetzter
   Grund (z.B. «Nächste Suche um 14:30 …», «Backoff bis …», «Fehler: …»).
-- `TimetableRow` = `{artist, stage, day, start, end, set_type}` (Parser-Ergebnis, bearbeitbar).
+- `TimetableRow` = `{artist, stage, day, start, end, set_type}` (Parser-Ergebnis, bearbeitbar). In
+  `analyze_timetable` zusätzlich `line` (0-basierte Zeilennummer im eingefügten Text, Leerzeilen
+  mitgezählt), `part` (n-tes Set dieser Zeile, z.B. `RED: 18:00 A, 19:00 B`) und `dup` (Duplikat einer
+  früheren Zeile – nicht in `rows`, nur in `lines[].rows`).
+- `TimetableMapping` (v0.12.0, geführte Zuordnung; ungültige Werte → Standard, nie ein Fehler) =
+  `{mode:"auto"|"text"|"table", delimiter:"\t"|";"|","|"|"|null, header:bool|null,
+  columns:[Rolle]|null, stage:"auto"|"headings"|"prefix"|"none", times:"auto"|"start"|"range"|"none",
+  timed_only:bool, tz:Minuten (-720…840, 15er-Schritte), join:bool (Standard true),
+  credits:"keep"|"strip", lines:{"<Zeile>": "set"|"stage"|"day"|"ignore"},
+  edits:{"<Zeile>:<part>": {artist?, stage?, day?, start?, end?, label?}}}`.
+  - Tabelle: `delimiter`/`header`/`columns` (`null` = erkannt); Rolle = `artist` | `stage` | `day` |
+    `time` (Bereich) | `start` | `end` | `set_type` | `ignore`. Eine Spaltenliste anderer Breite (anderer
+    Paste derselben Serie) wird ignoriert.
+  - Text: `stage` `headings` = nie eine Bühne vom Zeilenanfang abtrennen, `prefix` = jedes kurze
+    `Label: 18:00 A` ist die Bühne (bzw. der Tag), `none` = keine Bühnen. `join` fügt umbrochene Zeilen
+    zusammen (Zeile endet auf `&`, `b2b`, `vs`, `feat.`, `x`, `+`, `A, B,`; oder nächste beginnt mit `& `).
+  - Beide: `times` `start` = Enden weg, `range` = fehlendes Ende = Start des nächsten Sets gleicher
+    Bühne/Tag, `none` = keine Zeiten; `tz` wird zu jeder Zeit addiert (über Mitternacht); `timed_only`
+    = Zeilen ohne Zeit sind keine Sets (→ `skip`), ausser der User setzt sie auf `set`; `credits:"strip"`
+    entfernt `ft./feat./w//with/&/+ MC …` und `hosted by MC …` am Namensende.
+  - `lines`/`edits` gelten nur für diesen Text: `lines` schlägt jede Vermutung; `edits.label` ist der Text
+    einer als `stage`/`day` gesetzten Überschrift, die übrigen Felder überschreiben die Zelle des Sets.
+  - Gemerkt pro Serie wird nur der globale Teil (`mode` … `credits`): DB-Tabelle `state`, Schlüssel
+    `timetable_mapping:<series key>` (JSON). `remembered:true` = die Antwort nutzt die gemerkte Deutung.
+- `TimetableLine` = `{n, text, kind, forced, label, rows:[TimetableRow+{line, part, dup}], into?}` – eine
+  pro nicht-leerer Zeile, in Reihenfolge. `kind`: `set` (ergibt `rows`), `stage` / `day` (Überschrift,
+  `label` = gesetzter Wert), `ignore` (vom User), `skip` (nicht verstanden / ausgefiltert, steht in
+  `skipped`), `info` (Zeit- oder Bühnenzeile einer App-Karte, Trennzeile, Kommentar), `header`
+  (Kopfzeile der Tabelle), `joined` (in die Zeile `into` umbrochen). `forced` = vom User gesetzt.
+- `TimetableTable` = `{delimiter, delimiters:[str], header:bool, width, guess:[Rolle],
+  columns:[{role, head, samples:[str]}]}` (nur im Modus `table`); `delimiters` (auch oben in der Antwort,
+  in jedem Modus) = Trennzeichen, mit denen der Text als Tabelle lesbar ist → Wahl «Tabelle» im Dialog.
+- Immer (auch ohne `mapping`, nicht in `parse_timetable`): Chat-Präfixe (`[12/06/2026, 18:42] Name: `,
+  `12/06/2026, 18:42 - Name: `) und Backticks weg, `→`/`->` als Trenner, `20:00 CET / 14:00 EST` → `20:00`;
+  `Forwarded from …` (und Übersetzungen) sowie Platzhalter (`TBA`, `TBC`, `to be announced` …) landen in
+  `skipped`.
 - `TimetableFile` = `{file, series_key, series_id, series, edition, year, variant, source, updated, sets}`
   oder `{file, error, series_key?: …}` bei einer kaputten Datei (`series` `null` = Serie hier unbekannt
   oder ausgeblendet → Import nicht möglich).

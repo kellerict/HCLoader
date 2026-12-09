@@ -55,7 +55,11 @@ untick unwanted DJs/sets.
   1. **Organiser playlists** (preferred, cheapest): e.g. the official «Defqon.1 2024 | Livesets»
      playlist of the organiser channel – one flat listing gives most sets at once.
   2. **Paste the timetable** as text (lines like `18:00 – 19:00 Headhunterz`, or CSV); a parser
-     builds the rows, the user can edit them.
+     builds the rows, the user can edit them. Since v0.12.0 with a **guided mapping**: the preview
+     lists every pasted line with its reading; the user fixes the interpretation globally (text or
+     table, column meanings, stage source, times, time-zone offset, wrapped lines, MC credits) or per
+     line (set / stage / day / ignore, heading text, cells). The global part is remembered per series
+     (docs/decisions.md 2026-12-09, docs/bridge-api.md `analyze_timetable`).
   3. **Shared timetable files** (`timetables/<series>/<year>.json`) curated in the repository and
      shipped with updates; users can contribute via issues/PRs.
 - **Matching**: rows not covered by the playlist are searched one by one (`<DJ> <festival> <year>`,
