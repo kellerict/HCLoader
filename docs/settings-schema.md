@@ -126,6 +126,9 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | | `check_app_updates_on_start` | bool | true | HCLoader-Update (GitHub-Release) einmal pro Start prüfen |
 | | `apply_update_on_exit` | bool | true | bereitgelegtes App-Update beim Beenden einspielen |
 | | `update_repo` | str | `kellerict/HCLoader` | `besitzer/repo` (auch `https://github.com/…` wird angenommen) |
+| | `import_fingerprint` | bool | true | v0.13.0: Import vergleicht Dateien ohne ID per Audio-Fingerprint (braucht ffmpeg) |
+| | `import_move` | bool | false | v0.13.0: Vorgabe «beim Import in den Musikordner verschieben»; aus = Dateien bleiben, wo sie sind |
+| | `backup_folder` | str | `""` | v0.13.0: Zielordner für Backup-Dateien; leer = `%APPDATA%\HCLoader\backups` |
 
 Installer-Vorgaben: Die Datenschutzseite des Installers schreibt `installer-defaults.json` in den Programmordner (`maintenance.check_app_updates_on_start`, `maintenance.check_updates_on_start`). Diese Werte gelten nur, solange keine `config.yaml` existiert (erster Start), und landen mit dem ersten Speichern darin. Vorrang: vorhandene `config.yaml` > `installer-defaults.json` > Standardwerte.
 

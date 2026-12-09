@@ -11,6 +11,27 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Highlights
+- **Import your existing collection**: HCLoader reads a folder of mixes and never downloads them again
+- A preview sorts every file into new, matches library, duplicate or unknown – you choose what to add
+- **Check the library**: missing files, stray files, broken tags and archive gaps, with *Fix all safe ones*
+- **Backup and restore** in one file, with a preview and an automatic backup of the current state
+- **Diagnostics bundle** for bug reports, with passwords and your user name removed
+
+### Added
+- Import reads tags, ids, comment links, file names and the length – fully offline
+- Files without an id can be matched by their audio fingerprint
+- Reading a large folder can be paused and continues where it stopped
+- Imported files stay where they are unless you choose *Move files into the music folder*
+- Library check offers relink, re-tag, archive fixes and import of stray files; it never deletes files
+- Restore updates backups from older versions and keeps your current passwords
+- A diagnostics button in Settings › Maintenance and on the error screen; also `--diagnostics`
+- New settings: import defaults and the backup folder
+
+### Changed
+- Settings › Maintenance groups backup, import & check and diagnostics in their own sections
+- A start error now writes a diagnostics bundle and names it in the message
+
 ## [0.12.0] - 2026-12-09
 
 ### Highlights

@@ -1909,3 +1909,34 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   Grund: Nachladungen sollen die Suchen nicht aufbrauchen – 10 Detail-Abfragen hätten sonst die
   Hälfte der 20 Suchen pro Stunde gekostet; ein eigenes, sichtbares Kontingent («Details diese
   Stunde: 5 / 30») bleibt schonend und für den User nachvollziehbar.
+
+## 2026-12-09 – Import and library care: offline, eigener Worker, nichts wird ungefragt verändert (v0.13.0)
+
+- **Entscheid (Import):** Bestehende Sammlungen werden ganz **offline** eingelesen (mutagen-Tags,
+  TXXX-IDs, Kommentar-URLs, Dateinamen-Muster, Dauer; optional der v0.10-Fingerprint über ffmpeg).
+  Der Zustand liegt in einer eigenen Tabelle `import_files` (Migration 18), damit ein abgebrochenes
+  Einlesen nach Grösse + mtime fortsetzt. Übernommen werden nur Dateien mit Plattform-ID (stark: ID
+  oder Fingerprint; mittel: Titel/Künstler/Dauer, nicht vorgewählt). Dateien ohne ID und ohne Treffer
+  bleiben «Unbekannt» und lassen sich nicht hinzufügen.
+- **Grund:** Eine DB-Zeile braucht eine Plattform-ID («Nie doppelt»: DB + Archiv sind die Wahrheit);
+  eine erfundene ID würde später Downloads blockieren oder doppeln. Eine Online-Suche nach dem Titel
+  würde YouTube belasten und widerspricht «Billig vor teuer» – das bleibt bewusst offen.
+- **Entscheid (Dateien):** Import verschiebt nur mit «In den Musikordner verschieben» (Default aus);
+  sonst wird nichts geschrieben, auch keine Tags. Die Prüfung löscht **nie** Dateien; «Eintrag
+  entfernen» geht nur, wenn die Datei fehlt, und behält die Archivzeile. «Sicher» (Sammelknopf) sind
+  nur `relink`, `retag` und `archive_add`.
+- **Entscheid (Worker):** Import, Prüfung, Reparatur und Restore-Vorarbeit laufen in einem eigenen
+  Worker `hcloader-import`, nicht in der Download-Queue. Er gibt Analyse/Fingerprint Vorrang (wartet
+  ≤ 1 s pro Datei) und lässt sich nach der aktuellen Datei anhalten. Grund: Ein Import von Tausenden
+  Dateien darf Downloads und die UI nicht blockieren; ohne Netzwerk gibt es keine Throttle-Frage.
+- **Entscheid (Backup):** Ein ZIP mit Whitelist (`manifest.json`, `hcloader.db` über die sqlite-
+  Backup-API, `config.yaml` ohne Geheimnisse, `archive.txt`, `meta/*.json`). Restore prüft und
+  migriert eine **Kopie**, legt vorher ein «before-restore»-Backup an (5 behalten) und kopiert dann
+  per Backup-API in die laufende Verbindung (kein Dateitausch unter offenen Handles unter Windows).
+  Entfernte Geheimnisse behalten ihren lokalen Wert; das Archiv wird vereinigt, nie gekürzt.
+  Restore ist gesperrt, solange ein Download läuft. Plex/Jellyfin-Tokens bleiben im Credential
+  Manager und gehören nicht ins Backup.
+- **Entscheid (Diagnose):** Das Paket enthält Logs, Versionen, Einstellungen und eine Fehler-
+  Zusammenfassung; Geheimnisse (Schlüssel-Muster wie `token`, `password`, `cookie`, URL-Zugangsdaten)
+  werden entfernt, Home-Pfade zu `~` und Benutzernamen zu `<user>`. Ist das Backend tot, zeigt der
+  Fehlerbildschirm den Weg über `--diagnostics`; Startfehler schreiben das Paket selbst.

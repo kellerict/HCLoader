@@ -1328,3 +1328,103 @@ Nach jedem Event folgt ein `status`-Push: `Status.counters.details_hour` und
 vor der Antwort von `resolve_details` eintreffen) und ignoriert ältere Jobs. Wartende Treffer stehen
 weder im Raster noch in «N ausgefiltert»; nach `details_done` erscheinen die nicht geladenen mit
 «Dauer unbekannt», bei `stopped` ≠ `cancelled` zeigt die Leiste den Grund.
+
+## v0.13.0 – Import and library care
+
+Alles hier ist **offline**: kein Netzwerkzugriff, kein `ytclient`, kein Throttle. Lange Arbeiten
+(Einlesen, Übernehmen, Prüfen, Reparieren) laufen im eigenen Worker `hcloader-import` (ein Thread,
+sequenziell, niedrige Priorität: wartet höchstens 1 s pro Datei, solange Analyse/Fingerprint
+beschäftigt sind), nie im pywebview-Callback-Thread. Import und Prüfung schliessen sich gegenseitig
+aus (`{ok:false, error}` «läuft schon»).
+
+### Import einer bestehenden Sammlung
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_import_status()` | – | `ImportStatus` |
+| `start_import(opts)` | `{folder, files?: [Pfade], fingerprint?: bool}` | `{ok:true, started:true, root}` · `{ok:false, error}` (Ordner fehlt, läuft schon) |
+| `cancel_import()` | – | `{ok:true}` – hält nach der aktuellen Datei an (Einlesen **und** Übernehmen) |
+| `get_import_preview()` | – | `{ok:true, root, rows:[ImportRow], counts:{new, match, duplicate, unknown}, included, total, truncated}` · `{ok:false, error}` |
+| `commit_import(opts)` | `{include: [Pfade], move?: bool}` | `{ok:true, started:true}` · `{ok:false, error}` (nichts gewählt) |
+| `discard_import()` | – | `{ok:true}` – verwirft das Eingelesene, Dateien bleiben unberührt |
+
+- **Fortsetzbar:** Das Einlesen speichert jede Datei in `import_files` (Pfad, Grösse, mtime, Tags,
+  Fingerprint). Derselbe Ordner liest beim nächsten `start_import` nur neue/geänderte Dateien
+  (`skipped` = unverändert). `files` liest nur diese Dateien (z.B. «Dateien nicht in der Bibliothek»
+  aus der Prüfung).
+- **Erkennung:** ID aus TXXX-Tags, Kommentar-/WOAS-URLs oder Dateiname (`[<11 Zeichen>]`,
+  `[yt-…]`, `[sc-…]`, `[mc-…]`, `[ht-…]`). Ohne ID: Titel + Künstler + Dauer (±10 s, Jaccard ≥ 0.6)
+  = `medium`; Audio-Fingerprint (v0.10, nur wenn `fingerprint` und ffmpeg da) = `strong`.
+- **Übernehmen:** setzt Zeilen auf `done` mit Dateipfad (`add`) oder verknüpft eine fehlende Datei
+  neu (`relink`), füllt nur leere Felder, hängt die IDs ans Download-Archiv, speichert Fingerprints
+  und erkennt Genre/Festival offline. Dateien werden nur bei `move:true` verschoben (wie ein Download
+  benannt, CUE mit), sonst nie angefasst. Pro ID ein Event `video {id, status:"done"}`.
+
+`ImportStatus`: `{root|null, files: bool, fingerprint: bool, scanned, total|null, finished: ISO|null,
+cancelled, resumable, has_result, last: {added, relinked, moved, archived, failed, at}|null,
+running, committing, ffmpeg}`
+
+`ImportRow`: `{path, name, folder, size_mb, duration|null, title, artist, id|null, platform|null,
+via: "tag"|"filename"|"url"|"title"|"fingerprint"|null, category: "new"|"match"|"duplicate"|"unknown",
+action: "add"|"relink"|"none", confidence: "strong"|"medium"|null, reason, match|null, include,
+can_include, readable}`. `reason` ∈ `new`, `in_queue`, `was_removed`, `downloading`, `same_file`,
+`in_library`, `file_missing`, `same_id_in_folder`, `same_audio_in_folder`, `no_id`, `unreadable`
+(UI-Text `care.reason.<reason>`); `match` = `{id, title, file_path, present}` (Bibliothek) oder
+`{path}` (Duplikat im Ordner). Vorauswahl `include`: nur `strong` und nicht `was_removed`.
+
+### Bibliothek prüfen und reparieren
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `start_library_check(opts?)` | `{tags?: bool}` (Default true: jede Datei lesen) | `{ok:true, started:true}` · `{ok:false, error}` |
+| `get_library_check()` | – | `{ok:true, running, report: CheckReport|null}` |
+| `cancel_library_check()` | – | `{ok:true}` |
+| `repair_library(opts)` | `{safe:true}` oder `{actions:[{kind, action, id?, path?}]}` | `{ok:true, done, failed, errors:[{id|path, error}], fixed}` · `{ok:false, error}` |
+
+`CheckReport`: `{ok, checked_at, root, root_ok, counts:{missing, orphans, tags, archive_only,
+archive_missing}, items:{<kind>:[Item]}, safe, cancelled}` (höchstens 2000 Items pro Art).
+Item je nach Art: `{id, title, artist, file_path, candidate|null, actions}` (missing),
+`{path, name, size_mb, id|null, actions}` (orphans), `{id, title, file_path, problem: "unreadable"|"no_tags"|"no_title"|"no_id"|"wrong_id", actions}` (tags),
+`{id, line, status|null, actions}` (archive_only) und `{id, title, actions}` (archive_missing).
+Der Ordner «Playlists» im Musikordner wird übersprungen; ein nicht erreichbarer Musikordner
+(`root_ok:false`) meldet keine fehlenden Dateien.
+
+Aktionen: `relink` (Kandidat mit derselben ID), `forget` (nur wenn die Datei fehlt; Eintrag als
+entfernt markiert, Archivzeile bleibt), `retag`, `archive_add`, `archive_remove` (nie für `done`/
+`ignored`), `import` (UI: startet `start_import` mit `files`). «Sichere» = `relink`, `retag`,
+`archive_add`; **keine Aktion löscht eine Datei**. `forget` und `archive_remove` fragt die UI nach.
+
+### Backup, Wiederherstellen, Diagnose
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `pick_backup_file()` | – | `{path}` · `null` (abgebrochen) – nativer Dialog, `*.zip` |
+| `create_backup(opts?)` | `{folder?}` (Default `maintenance.backup_folder` bzw. `%APPDATA%\HCLoader\backups`) | `{ok:true, path, manifest}` · `{ok:false, error}` |
+| `inspect_backup(path)` | Pfad zur ZIP | `{ok:true, path, name, manifest, supported_schema, migrate, too_new}` · `{ok:false, error}` |
+| `restore_backup(path)` | Pfad zur ZIP | `{ok:true, safety_backup, migrated_from|null, schema_version, counts, archive_added, sidecars, config}` · `{ok:false, error}` |
+| `create_diagnostics()` | – | `{ok:true, path}` · `{ok:false, error}` – Ordner wird im Explorer gezeigt |
+
+`manifest`: `{app:"HCLoader", format:1, app_version, schema_version, created, counts:{library, videos,
+sources, playlists, checklists, series, sidecars}, stripped:[Schlüssel], has_config, has_archive}`.
+Das ZIP enthält nur `manifest.json`, `hcloader.db` (sqlite-Backup-API), `config.yaml` (ohne
+Geheimnisse; Plex/Jellyfin-Tokens bleiben im Credential Manager), `archive.txt`, `meta/*.json`.
+Restore: verweigert während eines Downloads, prüft `integrity_check`, migriert eine Kopie, legt
+zuerst `HCLoader-before-restore-<ts>.zip` an (5 werden behalten), kopiert die DB in die laufende
+Verbindung, übernimmt Einstellungen (entfernte Geheimnisse behalten den lokalen Wert), vereinigt
+das Archiv (Zeilen kommen nur dazu) und stellt Metadaten-Dateien her.
+
+Diagnose-ZIP: `README.txt`, `versions.json`, `settings.json` (Geheimnisse entfernt, Home-Pfade →
+`~`, Benutzername → `<user>`), `summary.json`, `errors.txt` (gruppierte letzte Fehler), `logs/`
+(ebenfalls bereinigt). Auch per CLI: `python -m app.main --diagnostics`; Startfehler schreiben es
+automatisch.
+
+| Event | Daten | Wann |
+|---|---|---|
+| `import` | `{phase:"listing"|"scanning", scanned, total, skipped, current?}` | Einlesen läuft |
+| `import` | `{phase:"done"|"cancelled", ok, root, total, scanned, skipped, cancelled, fingerprint, errors}` | Einlesen fertig/angehalten |
+| `import` | `{phase:"committing", done, total}` | Übernehmen läuft |
+| `import` | `{phase:"committed", ok, added, relinked, moved, archived, failed, errors, cancelled}` | Übernehmen fertig |
+| `import` | `{phase:"error", error}` | Fehler |
+| `library_check` | `{phase:"files"|"library"|"repair", done, total}` | Prüfung/Reparatur läuft |
+| `library_check` | `{phase:"done"|"cancelled", counts, safe}` · `{phase:"repaired", done, failed}` · `{phase:"error", error}` | Ende |
+| `restored` | `{name, counts}` | nach erfolgreichem Restore; die UI lädt neu |
