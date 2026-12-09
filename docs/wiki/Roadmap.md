@@ -4,7 +4,7 @@ What is planned for HCLoader after the first public release. The order may chang
 feedback are welcome in [Issues](https://github.com/kellerict/HCLoader/issues).
 Progress per version is tracked in the [milestones](https://github.com/kellerict/HCLoader/milestones).
 
-![Roadmap timeline: v0.1 to v0.12 released, signed installer planned for later](images/roadmap.svg)
+![Roadmap timeline: v0.1 to v0.13 released; v0.14 BPM, v0.15 DJ export and v0.16 track ID planned; signed installer later](images/roadmap.svg)
 
 | Version | Status | Planned |
 |---|---|---|
