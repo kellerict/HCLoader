@@ -517,3 +517,21 @@ def test_throttle_follows_a_pace_change_live_and_other_platforms_stay(db):
 def test_pace_notice():
     assert config.pace_notice("gentle") is None
     assert config.pace_notice("more") and config.pace_notice("unlimited")
+
+
+def test_detail_quota_frees_up_after_an_hour(db):
+    """Review v0.12.0 detail quota m1: lookups older than one hour no longer count."""
+    from datetime import UTC, datetime, timedelta
+
+    s = _settings("gentle")
+    s.throttle.max_details_per_hour = 2
+    s.throttle.sleep_requests = 0
+    now = [datetime(2026, 12, 9, 12, 0, tzinfo=UTC)]
+    th = Throttle(db, lambda: s.throttle_for("youtube"), clock=lambda: now[0], sleep=lambda x: None)
+    th.before_request("details")
+    th.before_request("details")
+    with pytest.raises(LimitReached):
+        th.before_request("details")
+    now[0] += timedelta(minutes=61)
+    th.before_request("details")  # the hour has passed: free again
+    assert th.max_details_per_hour == 2

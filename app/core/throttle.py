@@ -475,6 +475,8 @@ class Throttle:
             elif kind == "details":
                 times = self._times(K_DETAIL_TIMES)
                 limit = self.max_details_per_hour
+                # 0 = automatic lookups off: callers never get here (resolve_budget() is 0
+                # then); should one do, the first lookup fails with LimitReached - the safe side
                 if len(times) >= limit:
                     raise LimitReached("details_per_hour", limit)
                 times.append(self._now().timestamp())
