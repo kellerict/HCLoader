@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import json
 import logging
-import time
 from collections.abc import Collection, Mapping
 from datetime import UTC, datetime
 from typing import Any
@@ -296,11 +295,6 @@ def run_search(
         text = redact(exc)  # n4: proxy credentials never reach the UI or the log
         log.error(tr("search.failed", error=text))
         return {"ok": False, "error": tr("search.failed", error=text)}
-    resolved = 0
-    if platform == platforms.YOUTUBE:
-        resolved = resolve_missing(
-            client, entries, settings.resolve_budget(platform), known=lambda i: _has_details(db, i)
-        )
     ids = store_results(db, entries, settings, genre_hint=genre)
     live = [e["id"] for e in entries if filters.is_live(e)]
     db.set_state(
@@ -332,79 +326,116 @@ def run_search(
         "year": year,
         "platform": platform,
         "hidden_count": hidden,
-        "resolved": resolved,
+        "pending": pending_ids(db, ids, set(live), settings, platform),
         "pace": settings.youtube_pace if platform == platforms.YOUTUBE else "gentle",
     }
 
 
-def _has_details(db: Database, video_id: str) -> bool:
-    """The DB already knows duration and date of this video (an earlier resolve/download)."""
-    row = db.get_video(video_id) or {}
-    return filters.duration_known(row.get("duration")) and bool(row.get("upload_date"))
-
-
-# v0.12.0 «YouTube pace»: resolving details must never eat up the bridge timeout of a search
-RESOLVE_DEADLINE_S = 90.0
+# v0.12.0 progressive details: stop reasons of `resolve_pending`
+STOP_CANCELLED = "cancelled"
+STOP_CODES = ("backoff", "limit", "rate_limited", "busy", STOP_CANCELLED)
 
 
 def needs_details(entry: Mapping[str, Any]) -> bool:
-    """A flat hit without duration or without any upload date (never live/upcoming ones)."""
+    """A hit without a known duration (never live/upcoming ones)."""
     if filters.is_live(entry):
         return False
-    return not filters.duration_known(entry.get("duration")) or not entry.get("upload_date")
+    return not filters.duration_known(entry.get("duration"))
 
 
-def resolve_missing(
-    client: Any,
-    entries: list[dict[str, Any]],
-    budget: int,
-    *,
-    deadline_s: float = RESOLVE_DEADLINE_S,
-    monotonic: Any = time.monotonic,
-    known: Any = None,
-) -> int:
-    """v0.12.0: with YouTube pace "more"/"unlimited", resolve up to `budget` hits (in search
-    order) whose flat entry lacks duration or date, one after another through the client (=
-    throttle: request spacing, backoff). Merges exact duration/date into `entries`. Stops at the
-    first backoff/limit/busy or rate-limit error and after `deadline_s`. Returns the number of
-    entries completed."""
-    if budget <= 0 or not hasattr(client, "resolve"):
-        return 0
-    todo = [
-        e
-        for e in entries
-        if e.get("id") and needs_details(e) and not (known and known(str(e["id"])))
-    ][:budget]
-    if not todo:
-        return 0
-    end = monotonic() + deadline_s
-    done = 0
-    for entry in todo:
-        if monotonic() >= end:
-            break
-        try:
-            info = client.resolve(str(entry["id"]))
-        except (BackoffActive, LimitReached, MetadataBusy):
-            break
-        except Exception as exc:
-            if getattr(exc, "rate_limited", False):
-                break
-            log.debug("resolve %s failed: %s", entry.get("id"), redact(exc))
+def pending_ids(
+    db: Database, ids: list[str], live: set[str], settings: Settings, platform: str
+) -> list[str]:
+    """YouTube hits of a search whose duration is still unknown (DB row, so an earlier resolve or
+    download counts), in search order, at most `settings.resolve_budget()`. The UI asks for them
+    with `resolve_details` after showing the results (v0.12.0, docs/decisions.md)."""
+    budget = settings.resolve_budget(platform)
+    if budget <= 0 or platform != platforms.YOUTUBE:
+        return []
+    out: list[str] = []
+    for vid in ids:
+        row = db.get_video(vid)
+        if row is None or vid in live or platforms.platform_of(vid) != platforms.YOUTUBE:
             continue
-        changed = False
-        if filters.duration_known(info.get("duration")):
-            entry["duration"] = int(info["duration"])
-            changed = True
-        if info.get("upload_date"):
-            entry["upload_date"] = info["upload_date"]
-            entry["date_approx"] = bool(info.get("date_approx"))
-            changed = True
-        if info.get("live_status"):
-            entry["live_status"] = info["live_status"]
-        done += int(changed)
-    if done:
-        log.info(tr("search.resolved", n=done))
-    return done
+        if needs_details(row):
+            out.append(vid)
+            if len(out) >= budget:
+                break
+    return out
+
+
+def resolve_pending(
+    client: Any,
+    db: Database,
+    settings: Settings,
+    ids: list[str],
+    *,
+    year: int | None = None,
+    video_dict: Any,
+    cancel: Any = None,
+    on_item: Any = None,
+) -> dict[str, Any]:
+    """v0.12.0: complete search hits without a duration, one after another, through the client
+    (= throttle: request spacing, backoff; each request counts as a search). After every hit
+    `on_item(result, done, total)` gets the annotated search result (new duration/date, filter
+    reason). Stops at the first backoff / hourly limit / 429-bot check / busy metadata lock or
+    when `cancel` is set; a plain error of one video only skips it. Returns {done, total,
+    resolved, stopped: "" | STOP_CODES, message}."""
+    from .throttle import WaitCancelled
+
+    total = len(ids)
+    out: dict[str, Any] = {"done": 0, "total": total, "resolved": 0, "stopped": "", "message": ""}
+    blacklist = db.blacklist_ids()
+    for vid in ids:
+        if cancel is not None and cancel.is_set():
+            out["stopped"] = STOP_CANCELLED
+            break
+        row = db.get_video(vid)
+        info: Mapping[str, Any] | None = None
+        if row is not None and needs_details(row):
+            try:
+                info = client.resolve(vid, count_as_search=True, cancel_event=cancel)
+            except WaitCancelled:
+                out["stopped"] = STOP_CANCELLED
+                break
+            except BackoffActive as exc:
+                out.update(stopped="backoff", message=str(exc))
+                break
+            except LimitReached as exc:
+                out.update(stopped="limit", message=str(exc))
+                break
+            except MetadataBusy as exc:
+                out.update(stopped="busy", message=str(exc))
+                break
+            except Exception as exc:
+                if getattr(exc, "rate_limited", False):
+                    out.update(stopped="rate_limited", message=redact(exc))
+                    break
+                log.debug("resolve %s failed: %s", vid, redact(exc))
+        live = False
+        if info:
+            data: dict[str, Any] = {"id": vid}
+            if filters.duration_known(info.get("duration")):
+                data["duration"] = int(info["duration"])
+                out["resolved"] += 1
+            if info.get("upload_date"):
+                data["upload_date"] = info["upload_date"]
+                data["date_approx"] = bool(info.get("date_approx"))
+            live = filters.is_live(info)
+            if len(data) > 1:
+                db.upsert_video(data)
+        out["done"] += 1
+        row = db.get_video(vid)
+        if row is not None and on_item is not None:
+            item = _result(
+                row, settings, blacklist, live=live, year=year, video_dict=video_dict, db=db
+            )
+            on_item(item, out["done"], total)
+    if out["resolved"]:
+        log.info(tr("search.details_done", n=out["resolved"], total=total))
+    if out["stopped"] and out["stopped"] != STOP_CANCELLED:
+        log.warning(tr("search.details_stopped", reason=out["message"]))
+    return out
 
 
 def _annotated(

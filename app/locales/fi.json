@@ -386,11 +386,12 @@
     "backoff": "{platform} aktiivinen asti {until} – haku estetty",
     "backoff_until": " – backoff asti {until}",
     "blocked": "{platform} estää juuri nyt (429/bottitarkistus){extra}",
+    "details_done": "Haun tiedot: tarkka kesto ladattu {n}/{total} tulokselle",
+    "details_stopped": "Haun tietojen lataus pysäytetty: {reason}",
     "failed": "Haku epäonnistui: {error}",
     "limit_hour": "Raja ”hakuja tunnissa” saavutettu ({n}/{max}){extra}",
     "log": "Haku ”{query}” ({platform}): {n} tulosta, joista {hidden} suodatettu pois",
-    "possible_from": " – mahdollinen taas alkaen {time}",
-    "resolved": "YouTube-tahti: tarkka kesto/päivä haettu {n} tulokselle"
+    "possible_from": " – mahdollinen taas alkaen {time}"
   },
   "smoke": {
     "blocked": "ESTETTY: {error}",

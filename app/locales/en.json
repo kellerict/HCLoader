@@ -386,11 +386,12 @@
     "backoff": "{platform} active until {until} – search blocked",
     "backoff_until": " – backoff until {until}",
     "blocked": "{platform} is blocking right now (429/bot check){extra}",
+    "details_done": "Search details: exact duration loaded for {n} of {total} results",
+    "details_stopped": "Search details stopped: {reason}",
     "failed": "Search failed: {error}",
     "limit_hour": "Limit “searches per hour” reached ({n}/{max}){extra}",
     "log": "Search “{query}” ({platform}): {n} results, {hidden} of them filtered out",
-    "possible_from": " – possible again from {time}",
-    "resolved": "YouTube pace: exact duration/date loaded for {n} results"
+    "possible_from": " – possible again from {time}"
   },
   "smoke": {
     "blocked": "BLOCKED: {error}",

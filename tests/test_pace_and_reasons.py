@@ -12,7 +12,7 @@ import pytest
 
 from app.core import config, discover, filters, watchlist
 from app.core.config import FilterSettings, ThrottleSettings, YouTubeThrottleSettings
-from app.core.throttle import BackoffActive, LimitReached, Throttle
+from app.core.throttle import BackoffActive, LimitReached, MetadataBusy, Throttle, WaitCancelled
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -140,17 +140,22 @@ def test_watchlist_without_auto_download_puts_unknown_duration_in_inbox(db):
 
 
 class SearchClient:
-    def __init__(self, entries, details=None, errors=None):
+    def __init__(self, entries, details=None, errors=None, on_resolve=None):
         self.entries = entries
         self.details = details or {}
         self.errors = errors or {}
+        self.on_resolve = on_resolve
         self.resolved: list[str] = []
+        self.kwargs: list[dict] = []
 
     def search(self, query, **kw):
         return [dict(e) for e in self.entries]
 
-    def resolve(self, vid):
+    def resolve(self, vid, **kw):
         self.resolved.append(vid)
+        self.kwargs.append(kw)
+        if self.on_resolve:
+            self.on_resolve(vid)
         if vid in self.errors:
             raise self.errors[vid]
         return self.details.get(vid, {"id": vid})
@@ -192,68 +197,150 @@ def test_search_results_carry_reason_codes(db):
     assert by["short1"]["filter_code"] == "too_short"
     assert by["exc1"]["filter_code"] == "exclude_keyword"
     assert by["exc1"]["filter_params"] == {"keyword": "tutorial"}
-    assert res["hidden_count"] == 2 and res["pace"] == "gentle" and res["resolved"] == 0
+    assert res["hidden_count"] == 2 and res["pace"] == "gentle" and res["pending"] == ["nodur1"]
 
 
-def test_gentle_pace_never_resolves(db):
+@pytest.mark.parametrize("pace", config.YOUTUBE_PACES)
+def test_search_itself_never_resolves(db, pace):
+    """v0.12.0: the search answers with the flat hits at once; details come later."""
     client = SearchClient([_entry("nodur1", duration=None)])
-    _search(db, _settings("gentle"), client)
-    assert client.resolved == []
+    res = _search(db, _settings(pace), client)
+    assert client.resolved == [] and res["pending"] == ["nodur1"]
+    assert "resolved" not in res
 
 
-def test_more_pace_resolves_missing_details_in_order_with_cap(db, monkeypatch):
-    monkeypatch.setitem(config.PACE_RESOLVE_MAX, "more", 2)
+def test_pending_in_order_without_live_or_known_rows_and_capped(db):
+    db.upsert_video({"id": "known1", "title": "x", "duration": 1860, "upload_date": "20120304"})
     entries = [
         _entry("full1"),
         _entry("nodur1", duration=None),
         _entry("live1", duration=None, live_status="is_live"),
-        _entry("nodate1", upload_date=""),
+        _entry("known1", duration=None),  # the DB already has its duration
+        _entry("nodate1", upload_date=""),  # a missing date alone is no reason
         _entry("nodur2", duration=None),
+        _entry("nodur3", duration=None),
     ]
-    details = {
-        "nodur1": {"id": "nodur1", "duration": 1860, "upload_date": "20120304"},
-        "nodate1": {"id": "nodate1", "duration": 3600, "upload_date": "20120505"},
-    }
-    client = SearchClient(entries, details)
-    res = _search(db, _settings("more"), client)
-    assert client.resolved == ["nodur1", "nodate1"]  # live skipped, cap 2
-    row = db.get_video("nodur1")
-    assert row["duration"] == 1860 and row["upload_date"] == "20120304"
-    assert not row["date_approx"]
-    assert res["resolved"] == 2 and res["pace"] == "more"
+    s = _settings("gentle")
+    s.throttle.resolve_missing_per_search = 2
+    res = _search(db, s, SearchClient(entries))
+    assert res["pending"] == ["nodur1", "nodur2"]
+    assert db.get_video("known1")["duration"] == 1860
+    s.throttle.pace = "more"
+    assert _search(db, s, SearchClient(entries))["pending"] == ["nodur1", "nodur2", "nodur3"]
+    s.throttle.resolve_missing_per_search = 0
+    assert _search(db, s, SearchClient(entries))["pending"] == []
 
 
-def test_resolve_skips_rows_the_db_already_knows(db):
-    db.upsert_video({"id": "nodur1", "title": "x", "duration": 1860, "upload_date": "20120304"})
-    client = SearchClient([_entry("nodur1", duration=None)])
-    _search(db, _settings("more"), client)
-    assert client.resolved == []
-    assert db.get_video("nodur1")["duration"] == 1860
+def _pending_db(db, ids):
+    for vid in ids:
+        db.upsert_video({"id": vid, "title": "Hardcore Mix", "channel_id": "UC1", "duration": None})
 
 
-def test_resolve_stops_at_backoff_and_rate_limit(db):
-    class Limited(Exception):
-        rate_limited = True
-
-    until = datetime.now(UTC) + timedelta(hours=6)
-    for err in (BackoffActive(until), Limited("429"), LimitReached("searches_per_hour", 1)):
-        client = SearchClient(
-            [_entry("a", duration=None), _entry("b", duration=None)], errors={"a": err}
-        )
-        assert discover.resolve_missing(client, client.search("q"), 10) == 0
-        assert client.resolved == ["a"]
-
-
-def test_resolve_skips_a_failing_entry_and_honours_the_deadline():
-    client = SearchClient(
-        [_entry("a", duration=None), _entry("b", duration=None), _entry("c", duration=None)],
-        details={"b": {"duration": 100}, "c": {"duration": 100}},
-        errors={"a": RuntimeError("Video unavailable")},
+def _resolve(db, settings, client, ids, **kw):
+    items: list[tuple[dict, int, int]] = []
+    res = discover.resolve_pending(
+        client,
+        db,
+        settings,
+        ids,
+        video_dict=lambda r: dict(r),
+        on_item=lambda v, done, total: items.append((v, done, total)),
+        **kw,
     )
-    entries = client.search("q")
-    ticks = iter([0.0, 1.0, 2.0, 999.0])
-    n = discover.resolve_missing(client, entries, 10, deadline_s=50, monotonic=lambda: next(ticks))
-    assert client.resolved == ["a", "b"] and n == 1 and entries[1]["duration"] == 100
+    return res, items
+
+
+def test_resolve_pending_completes_hits_one_by_one_with_reason(db):
+    ids = ["nodur1", "short1", "fail1"]
+    _pending_db(db, ids)
+    client = SearchClient(
+        [],
+        details={
+            "nodur1": {"id": "nodur1", "duration": 1860, "upload_date": "20120304"},
+            "short1": {"id": "short1", "duration": 200},
+        },
+        errors={"fail1": RuntimeError("Video unavailable")},
+    )
+    res, items = _resolve(db, _settings(), client, ids)
+    assert client.resolved == ids
+    assert all(k == {"count_as_search": True, "cancel_event": None} for k in client.kwargs)
+    assert [(v["id"], done, total) for v, done, total in items] == [
+        ("nodur1", 1, 3),
+        ("short1", 2, 3),
+        ("fail1", 3, 3),  # a failing video is skipped, still reported (stays unknown)
+    ]
+    assert items[0][0]["duration"] == 1860 and items[0][0]["filter_code"] == ""
+    assert items[1][0]["filter_code"] == "too_short"
+    assert items[2][0]["duration"] is None and items[2][0]["filter_code"] == ""
+    row = db.get_video("nodur1")
+    assert row["duration"] == 1860 and row["upload_date"] == "20120304" and not row["date_approx"]
+    assert res == {"done": 3, "total": 3, "resolved": 2, "stopped": "", "message": ""}
+
+
+def test_resolve_pending_skips_rows_that_got_a_duration_meanwhile(db):
+    _pending_db(db, ["a"])
+    db.upsert_video({"id": "a", "duration": 900})
+    client = SearchClient([])
+    res, items = _resolve(db, _settings(), client, ["a"])
+    assert client.resolved == [] and items[0][0]["duration"] == 900 and res["done"] == 1
+
+
+class _Limited(Exception):
+    rate_limited = True
+
+
+@pytest.mark.parametrize(
+    ("err", "code"),
+    [
+        (BackoffActive(datetime.now(UTC) + timedelta(hours=6)), "backoff"),
+        (LimitReached("searches_per_hour", 1), "limit"),
+        (MetadataBusy(), "busy"),
+        (_Limited("HTTP Error 429"), "rate_limited"),
+        (WaitCancelled(), "cancelled"),
+    ],
+)
+def test_resolve_pending_stops_immediately(db, err, code):
+    _pending_db(db, ["a", "b"])
+    client = SearchClient([], errors={"a": err})
+    res, items = _resolve(db, _settings(), client, ["a", "b"])
+    assert client.resolved == ["a"] and items == []
+    assert res["stopped"] == code and res["done"] == 0 and res["total"] == 2
+
+
+def test_resolve_pending_honours_cancel_between_hits(db):
+    import threading
+
+    _pending_db(db, ["a", "b", "c"])
+    cancel = threading.Event()
+    client = SearchClient([], details={"a": {"duration": 1000}}, on_resolve=lambda v: cancel.set())
+    res, items = _resolve(db, _settings(), client, ["a", "b", "c"], cancel=cancel)
+    assert client.resolved == ["a"] and len(items) == 1
+    assert client.kwargs[0]["cancel_event"] is cancel
+    assert res["stopped"] == "cancelled" and res["done"] == 1
+
+
+def test_resolve_counts_as_search_through_the_throttle(db, tmp_path):
+    """Each details request takes a throttle slot of kind "search" (hourly limit)."""
+    from app.core.ytclient import YtClient
+
+    s = _settings("gentle")
+    s.throttle.max_searches_per_hour = 1
+    s.throttle.sleep_requests = 0
+    s.network.po_token_mode = "off"
+    kinds: list[str] = []
+    th = Throttle(db, lambda: s.throttle_for("youtube"), sleep=lambda x: None)
+    orig = th.before_request
+
+    def spy(kind, **kw):
+        kinds.append(kind)
+        return orig(kind, **kw)
+
+    th.before_request = spy
+    client = YtClient(lambda: s, db, th)
+    th.before_request("search")  # the search itself used the only slot
+    with pytest.raises(LimitReached):
+        client.resolve("dQw4w9WgXcQ", count_as_search=True)
+    assert kinds == ["search", "search"]
 
 
 # --------------------------------------------------------------------------- pace levels
@@ -265,7 +352,9 @@ def test_pace_default_is_gentle_and_values_unchanged():
     eff = s.throttle_for("youtube")
     base = ThrottleSettings().model_dump()
     assert {k: getattr(eff, k) for k in base} == base
-    assert s.search_results_for("youtube") == 30 and s.resolve_budget("youtube") == 0
+    assert s.search_results_for("youtube") == 30 and s.resolve_budget("youtube") == 10
+    s.throttle.resolve_missing_per_search = 0
+    assert s.resolve_budget("youtube") == 0
 
 
 def test_pace_more_values():
@@ -274,7 +363,8 @@ def test_pace_more_values():
     assert eff.sleep_requests == 1.0 and eff.sleep_interval == 10
     assert eff.max_sleep_interval == 30 and eff.max_searches_per_hour == 60
     assert eff.limit_rate_mb == 3.0 and eff.max_downloads_per_day == 25
-    assert s.search_results_for("youtube") == 100 and s.resolve_budget("youtube") == 10
+    assert s.search_results_for("youtube") == 100
+    assert s.resolve_budget("youtube") == config.RESOLVE_ALL  # «more» completes every hit
     # the stored values stay untouched (Settings shows/saves the user's numbers)
     assert s.throttle.sleep_requests == 3.0 and s.throttle.max_searches_per_hour == 20
     # a user value already above/below the pace value wins where it is looser
@@ -292,8 +382,9 @@ def test_pace_unlimited_values():
     # daily/run download limits and the backoff stay the user's values
     assert eff.max_downloads_per_run == 10 and eff.max_downloads_per_day == 25
     assert eff.backoff_initial_hours == 6.0
-    assert s.search_results_for("youtube") == 200 and s.resolve_budget("youtube") == 25
-    s.throttle.resolve_missing_details = False
+    assert s.search_results_for("youtube") == 200
+    assert s.resolve_budget("youtube") == config.RESOLVE_ALL
+    s.throttle.resolve_missing_per_search = 0  # 0 = off on every level
     assert s.resolve_budget("youtube") == 0
 
 

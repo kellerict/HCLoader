@@ -386,11 +386,12 @@
     "backoff": "{platform} aktiv bis {until} – Suche gesperrt",
     "backoff_until": " – Backoff bis {until}",
     "blocked": "{platform} blockiert gerade (429/Bot-Prüfung){extra}",
+    "details_done": "Suchdetails: genaue Dauer für {n} von {total} Treffern geladen",
+    "details_stopped": "Suchdetails gestoppt: {reason}",
     "failed": "Suche fehlgeschlagen: {error}",
     "limit_hour": "Limit «Suchen pro Stunde» erreicht ({n}/{max}){extra}",
     "log": "Suche «{query}» ({platform}): {n} Treffer, {hidden} davon ausgefiltert",
-    "possible_from": " – wieder möglich ab {time}",
-    "resolved": "YouTube-Tempo: genaue Dauer/Datum für {n} Treffer nachgeladen"
+    "possible_from": " – wieder möglich ab {time}"
   },
   "smoke": {
     "blocked": "GESPERRT: {error}",

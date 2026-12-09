@@ -575,6 +575,14 @@ class Ingest:
         db, sid, res, settings = self.db, self.sid, self.res, self.settings
         vid = str(entry["id"])
         existing = db.get_video(vid)
+        if (
+            existing is not None
+            and not filters.duration_known(entry.get("duration"))
+            and filters.duration_known(existing["duration"])
+        ):
+            # v0.12.0 (Review m3): a duration already stored (search details, earlier resolve or
+            # download) beats the flat listing without one - filter and queue with it
+            entry = {**entry, "duration": existing["duration"]}
         ok, _reason = filters.passes(entry, settings.filters, status=None, blacklist=self.blacklist)
         # 7a: probably the same mix from the other platform -> never automatically loaded
         same = bool(self.settings.reupload.enabled and self.settings.reupload.precheck)

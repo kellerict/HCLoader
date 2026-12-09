@@ -1065,7 +1065,16 @@ class YtClient:
             if hit:
                 th.trigger_backoff(hit)
 
-    def resolve(self, video_id: str) -> dict[str, Any]:
+    def resolve(
+        self,
+        video_id: str,
+        *,
+        count_as_search: bool = False,
+        cancel_event: threading.Event | None = None,
+    ) -> dict[str, Any]:
+        """Full metadata of one video/track. `count_as_search` (v0.12.0 progressive search
+        details): the request counts against `max_searches_per_hour` like a search (LimitReached
+        when used up); `cancel_event` aborts the wait for the throttle slot (WaitCancelled)."""
         settings = self.settings
         permalink = soundcloud_track_url(video_id)
         ht_page = platforms.hearthis_track_url(video_id)
@@ -1084,7 +1093,14 @@ class YtClient:
         if not settings.platform_enabled(platform):
             raise YtClientError(off_message(platform))
         opts = build_ydl_opts(settings, "resolve", platform)
-        info = self._metadata_call("resolve", url, opts, settings, platform=platform)
+        info = self._metadata_call(
+            "search" if count_as_search else "resolve",
+            url,
+            opts,
+            settings,
+            platform=platform,
+            cancel_event=cancel_event,
+        )
         out = normalize_entry(info, platform)
         out.update(
             {

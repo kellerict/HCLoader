@@ -390,11 +390,12 @@
     "backoff": "{platform}: pauze ir aktīva līdz {until} – meklēšana bloķēta",
     "backoff_until": " – pauze līdz {until}",
     "blocked": "{platform} šobrīd bloķē (429/robotu pārbaude){extra}",
+    "details_done": "Meklēšanas informācija: precīzs ilgums ielādēts {n} no {total} rezultātiem",
+    "details_stopped": "Meklēšanas informācijas ielāde apturēta: {reason}",
     "failed": "Meklēšana neizdevās: {error}",
     "limit_hour": "Sasniegts limits “meklējumi stundā” ({n}/{max}){extra}",
     "log": "Meklējums “{query}” ({platform}): {n} rezultāti, no tiem {hidden} izfiltrēti",
-    "possible_from": " – atkal iespējams no {time}",
-    "resolved": "YouTube temps: precīzs ilgums/datums ielādēts rezultātiem: {n}"
+    "possible_from": " – atkal iespējams no {time}"
   },
   "smoke": {
     "blocked": "BLOĶĒTS: {error}",

@@ -394,11 +394,12 @@
     "backoff": "{platform}: pauzė aktyvi iki {until} – paieška užblokuota",
     "backoff_until": " – pauzė iki {until}",
     "blocked": "{platform} šiuo metu blokuoja (429 / botų patikra){extra}",
+    "details_done": "Paieškos informacija: tiksli trukmė įkelta {n} iš {total} rezultatų",
+    "details_stopped": "Paieškos informacijos įkėlimas sustabdytas: {reason}",
     "failed": "Paieška nepavyko: {error}",
     "limit_hour": "Pasiektas limitas „paieškų per valandą“ ({n}/{max}){extra}",
     "log": "Paieška „{query}“ ({platform}): {n} rezultatų, iš jų {hidden} išfiltruota",
-    "possible_from": " – vėl įmanoma nuo {time}",
-    "resolved": "YouTube tempas: tiksli trukmė/data įkelta rezultatams: {n}"
+    "possible_from": " – vėl įmanoma nuo {time}"
   },
   "smoke": {
     "blocked": "UŽBLOKUOTA: {error}",

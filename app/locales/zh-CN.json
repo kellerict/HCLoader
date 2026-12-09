@@ -382,11 +382,12 @@
     "backoff": "{platform} 退避中，至 {until} – 搜索被阻止",
     "backoff_until": " – 退避至 {until}",
     "blocked": "{platform} 目前正在阻止访问（429/机器人检查）{extra}",
+    "details_done": "搜索详情：已为 {total} 个结果中的 {n} 个加载准确时长",
+    "details_stopped": "搜索详情已停止：{reason}",
     "failed": "搜索失败：{error}",
     "limit_hour": "已达“每小时搜索次数”上限（{n}/{max}）{extra}",
     "log": "搜索“{query}”（{platform}）：{n} 条结果，其中 {hidden} 条被过滤",
-    "possible_from": " – {time} 起可再次使用",
-    "resolved": "YouTube 速度：已为 {n} 个结果加载精确时长/日期"
+    "possible_from": " – {time} 起可再次使用"
   },
   "smoke": {
     "blocked": "已阻止：{error}",

@@ -964,6 +964,8 @@ def test_every_method_json_serializable(env):
         "get_media": ("abcdefghijk",),
         "play_external": ("abcdefghijk",),
         "suggest_source": ("https://soundcloud.com/dj-x",),
+        # v0.12.0 progressive search details: an unknown id is skipped -> {ok, job:null}
+        "resolve_details": (["abcdefghijk"],),
         # v0.3.0 festivals & series
         "save_series": ({"name": "My Rave", "kind": "festival", "aliases": ["MyRave"]},),
         "delete_series": (999,),

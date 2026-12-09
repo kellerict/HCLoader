@@ -386,11 +386,12 @@
     "backoff": "{platform} {until} পর্যন্ত সক্রিয় – অনুসন্ধান আটকানো",
     "backoff_until": " – ব্যাকঅফ {until} পর্যন্ত",
     "blocked": "{platform} এখন ব্লক করছে (429/বট যাচাই){extra}",
+    "details_done": "অনুসন্ধানের বিবরণ: {total}টির মধ্যে {n}টি ফলাফলের সঠিক দৈর্ঘ্য লোড হয়েছে",
+    "details_stopped": "অনুসন্ধানের বিবরণ বন্ধ: {reason}",
     "failed": "অনুসন্ধান ব্যর্থ: {error}",
     "limit_hour": "সীমা “প্রতি ঘণ্টায় অনুসন্ধান” পূর্ণ ({n}/{max}){extra}",
     "log": "অনুসন্ধান “{query}” ({platform}): {n}টি ফলাফল, তার মধ্যে {hidden}টি বাদ",
-    "possible_from": " – {time} থেকে আবার সম্ভব",
-    "resolved": "YouTube গতি: {n}টি ফলাফলের সঠিক দৈর্ঘ্য/তারিখ লোড হয়েছে"
+    "possible_from": " – {time} থেকে আবার সম্ভব"
   },
   "smoke": {
     "blocked": "আটকানো: {error}",

@@ -386,11 +386,12 @@
     "backoff": "{platform} aktiv til {until} – søk blokkert",
     "backoff_until": " – backoff til {until}",
     "blocked": "{platform} blokkerer akkurat nå (429/bot-sjekk){extra}",
+    "details_done": "Søkedetaljer: nøyaktig lengde hentet for {n} av {total} treff",
+    "details_stopped": "Søkedetaljer stoppet: {reason}",
     "failed": "Søket mislyktes: {error}",
     "limit_hour": "Grensen «søk per time» er nådd ({n}/{max}){extra}",
     "log": "Søk «{query}» ({platform}): {n} resultater, {hidden} av dem filtrert bort",
-    "possible_from": " – mulig igjen fra {time}",
-    "resolved": "YouTube-tempo: nøyaktig varighet/dato hentet for {n} treff"
+    "possible_from": " – mulig igjen fra {time}"
   },
   "smoke": {
     "blocked": "BLOKKERT: {error}",

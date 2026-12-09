@@ -386,11 +386,12 @@
     "backoff": "{platform} {until} तक सक्रिय – खोज रुकी है",
     "backoff_until": " – बैकऑफ़ {until} तक",
     "blocked": "{platform} अभी ब्लॉक कर रहा है (429/बॉट जाँच){extra}",
+    "details_done": "खोज विवरण: {total} में से {n} परिणामों की सटीक अवधि लोड हुई",
+    "details_stopped": "खोज विवरण रुके: {reason}",
     "failed": "खोज विफल: {error}",
     "limit_hour": "सीमा “प्रति घंटा खोजें” पूरी ({n}/{max}){extra}",
     "log": "खोज “{query}” ({platform}): {n} नतीजे, उनमें से {hidden} छाँटे गए",
-    "possible_from": " – {time} से फिर संभव",
-    "resolved": "YouTube गति: {n} परिणामों के लिए सटीक अवधि/तारीख लोड की गई"
+    "possible_from": " – {time} से फिर संभव"
   },
   "smoke": {
     "blocked": "ब्लॉक: {error}",

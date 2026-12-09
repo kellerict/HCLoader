@@ -385,11 +385,12 @@
     "backoff": "{platform} activo hasta las {until}: búsqueda bloqueada",
     "backoff_until": " – bloqueo temporal hasta las {until}",
     "blocked": "{platform} está bloqueando ahora mismo (429/comprobación de bot){extra}",
+    "details_done": "Detalles de búsqueda: duración exacta cargada para {n} de {total} resultados",
+    "details_stopped": "Detalles de búsqueda detenidos: {reason}",
     "failed": "Falló la búsqueda: {error}",
     "limit_hour": "Límite «búsquedas por hora» alcanzado ({n}/{max}){extra}",
     "log": "Búsqueda «{query}» ({platform}): {n} resultados, {hidden} de ellos filtrados",
-    "possible_from": " – posible de nuevo desde las {time}",
-    "resolved": "Ritmo de YouTube: duración/fecha exacta cargada para {n} resultados"
+    "possible_from": " – posible de nuevo desde las {time}"
   },
   "smoke": {
     "blocked": "BLOQUEADO: {error}",

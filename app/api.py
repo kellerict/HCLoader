@@ -183,6 +183,9 @@ class Api:
         self._bus = bus or EventBus()
         self._worker = worker or Worker()
         self._search_worker = Worker("hcloader-search")
+        # v0.12.0 progressive search details (resolve_details): job number + cancel flag
+        self._details_job = 0
+        self._details_cancel = threading.Event()
         self._scheduler = task_scheduler or scheduler.TaskScheduler()
         self._watchdog = watchdog or PotWatchdog(
             lambda: self._settings, on_change=self._on_pot_change
@@ -382,6 +385,7 @@ class Api:
         self._updater.stop()  # a running app-update download is aborted and discarded
         self._update_worker.stop()
         ended = self._queue.stop(queue_timeout)
+        self._details_cancel.set()
         self._search_worker.stop()
         self._watchdog.stop()
         self._worker.stop()
@@ -506,8 +510,9 @@ class Api:
             self._settings = parsed
         self._apply(old, parsed)
         log.info(tr("api.settings_saved"))
-        if parsed.youtube_pace != old.youtube_pace and config.pace_notice(parsed.youtube_pace):
-            log.warning(config.pace_notice(parsed.youtube_pace))
+        notice = config.pace_notice(parsed.youtube_pace)
+        if notice and parsed.youtube_pace != old.youtube_pace:
+            log.warning(notice)
         return {"ok": True, "values": parsed.to_dict(), "language": i18n.current()}
 
     def reset_settings(self, section: str | None = None) -> dict[str, Any]:
@@ -1028,6 +1033,7 @@ class Api:
             return {"ok": False, "error": tr("api.restart_required")}
         if self._ytdlp_gate.updating:
             return {"ok": False, "error": tr(_UPDATE_BUSY)}
+        self._details_cancel.set()  # v0.12.0: a new search ends the details of the last one
         clean = opts if isinstance(opts, dict) else None
         genre, year = discover.clean_options(clean, self._cfg)
         platform = discover.clean_platform(clean)
@@ -1087,6 +1093,79 @@ class Api:
         finally:
             client.close()
         self._push()  # search counter / backoff in the status bar
+        return res
+
+    def resolve_details(self, ids: Any, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """v0.12.0: complete YouTube search hits without a duration in the background, one after
+        another (search worker, throttle). Events `details` per hit and `details_done` at the end;
+        a new search or `cancel_details()` ends the job. Returns {ok, job, total}."""
+        if not isinstance(ids, (list, tuple)):
+            return {"ok": False, "error": tr("api.invalid_selection")}
+        if self._queue.restart_required:
+            return {"ok": False, "error": tr("api.restart_required")}
+        if self._ytdlp_gate.updating:
+            return {"ok": False, "error": tr(_UPDATE_BUSY)}
+        _genre, year = discover.clean_options(opts if isinstance(opts, dict) else None, self._cfg)
+        budget = self._cfg.resolve_budget("youtube")
+        clean: list[str] = []
+        for raw in ids:
+            vid = str(raw or "")
+            if (
+                vid not in clean
+                and platforms.is_valid_db_id(vid)
+                and platforms.platform_of(vid) == "youtube"
+            ):
+                clean.append(vid)
+        clean = clean[:budget]
+        self._details_cancel.set()
+        if not clean:
+            return {"ok": True, "job": None, "total": 0}
+        self._details_job += 1
+        job = self._details_job
+        cancel = threading.Event()
+        self._details_cancel = cancel
+        self._search_worker.submit(f"details:{job}", self._do_details, job, clean, year, cancel)
+        return {"ok": True, "job": job, "total": len(clean)}
+
+    def cancel_details(self) -> dict[str, Any]:
+        """v0.12.0: stop loading search details (new search, Discover left)."""
+        self._details_cancel.set()
+        return {"ok": True}
+
+    def _do_details(
+        self, job: int, ids: list[str], year: int | None, cancel: threading.Event
+    ) -> dict[str, Any]:
+        def item(video: dict[str, Any], done: int, total: int) -> None:
+            self._bus.emit("details", {"job": job, "video": video, "done": done, "total": total})
+            self._push()
+
+        res: dict[str, Any] = {"done": 0, "total": len(ids), "resolved": 0}
+        try:
+            if cancel.is_set():
+                res.update(stopped=discover.STOP_CANCELLED, message="")
+            else:
+                with self._ytdlp_gate.search():
+                    client = self._client_factory()
+                    try:
+                        res = discover.resolve_pending(
+                            client,
+                            self._db,
+                            self._cfg,
+                            ids,
+                            year=year,
+                            video_dict=video_dict,
+                            cancel=cancel,
+                            on_item=item,
+                        )
+                    finally:
+                        client.close()
+        except GateBusy:
+            res.update(stopped="busy", message=tr(_UPDATE_BUSY))
+        except Exception as exc:
+            log.exception("search details failed")
+            res.update(stopped="error", message=redact(exc))
+        self._bus.emit("details_done", {"job": job, **res})
+        self._push()
         return res
 
     def get_inbox(self) -> list[dict[str, Any]]:

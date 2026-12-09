@@ -394,11 +394,12 @@
     "backoff": "{platform} действует до {until} – поиск заблокирован",
     "backoff_until": " – backoff до {until}",
     "blocked": "{platform} сейчас блокирует запросы (429/проверка на бота){extra}",
+    "details_done": "Сведения поиска: точная длительность загружена для {n} из {total} результатов",
+    "details_stopped": "Загрузка сведений поиска остановлена: {reason}",
     "failed": "Поиск не удался: {error}",
     "limit_hour": "Лимит «поисков в час» достигнут ({n}/{max}){extra}",
     "log": "Поиск «{query}» ({platform}): результатов {n}, из них отфильтровано {hidden}",
-    "possible_from": " – снова возможно с {time}",
-    "resolved": "Темп YouTube: точная длительность/дата загружена для результатов: {n}"
+    "possible_from": " – снова возможно с {time}"
   },
   "smoke": {
     "blocked": "ЗАБЛОКИРОВАНО: {error}",

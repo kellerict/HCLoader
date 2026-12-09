@@ -424,7 +424,7 @@ class ThrottleSettings(_Section):
 # (one request at a time, through `Throttle`) and keeps the immediate 429/bot-check backoff.
 YOUTUBE_PACES = ("gentle", "more", "unlimited")
 # "more": at most this request spacing / pause between downloads, at least this many searches per
-# hour and results per search; up to PACE_RESOLVE_MAX results without duration/date get resolved
+# hour and results per search
 PACE_MORE = {
     "sleep_requests": 1.0,
     "sleep_interval": 10,
@@ -435,15 +435,21 @@ PACE_MORE = {
 # "unlimited": no pauses, no hourly search cap, no speed cap (the daily/run download limits stay)
 PACE_UNLIMITED_SEARCHES = 1_000_000
 PACE_UNLIMITED_RESULTS = 200
-PACE_RESOLVE_MAX = {"gentle": 0, "more": 10, "unlimited": 25}
+# results without a duration a search may complete one by one in the background ("gentle": the
+# setting `resolve_missing_per_search`; "more"/"unlimited": all of them, 0 still = off)
+RESOLVE_MAX_PER_SEARCH = 30
+RESOLVE_ALL = 1000
+# only the GUI may loosen the YouTube throttle: never taken over from installer-defaults.json
+INSTALLER_BLOCKED = {"throttle": ("pace", "resolve_missing_per_search")}
 
 
 class YouTubeThrottleSettings(ThrottleSettings):
     """The YouTube section (`throttle`): the shared limits plus the v0.12.0 pace level."""
 
     pace: Literal["gentle", "more", "unlimited"] = "gentle"
-    # with pace "more"/"unlimited": resolve search hits whose flat entry lacks duration or date
-    resolve_missing_details: bool = True
+    # search hits without a duration are completed one by one after the search (through the
+    # throttle, counted as searches); "gentle": at most this many, "more"/"unlimited": all; 0 = off
+    resolve_missing_per_search: int = Field(10, ge=0, le=RESOLVE_MAX_PER_SEARCH)
 
 
 def apply_pace(t: ThrottleSettings, pace: str) -> ThrottleSettings:
@@ -816,10 +822,12 @@ class Settings(BaseModel):
         return n
 
     def resolve_budget(self, platform: str | None) -> int:
-        """How many YouTube search hits without duration/date a search may resolve (0 = none)."""
-        if (platform or "youtube") != "youtube" or not self.throttle.resolve_missing_details:
+        """How many YouTube search hits without a duration may be completed after a search
+        (0 = none): "gentle" = `throttle.resolve_missing_per_search`, otherwise all."""
+        cap = int(self.throttle.resolve_missing_per_search)
+        if (platform or "youtube") != "youtube" or cap <= 0:
             return 0
-        return PACE_RESOLVE_MAX.get(self.throttle.pace, 0)
+        return cap if self.throttle.pace == "gentle" else RESOLVE_ALL
 
     def platform_enabled(self, platform: str | None) -> bool:
         """YouTube is always on; the other platforms have `<section>.enabled`."""
@@ -1051,7 +1059,7 @@ COMMENTS = {
     "throttle.backoff_initial_hours": "Sperrzeit nach HTTP 429 / Bot-Check in Stunden (0.5-168)",
     "throttle.backoff_max_hours": "Obergrenze der Sperrzeit (Verdopplung bis hierhin)",
     "throttle.pace": "YouTube-Tempo (nur YouTube): gentle = schonend (Standard, Werte oben unverändert), more = mehr Treffer & Details (bis 100 Treffer, max. 1 s / 10-30 s Pause, mind. 60 Suchen/h), unlimited = ohne Rücksicht (keine Pausen, keine Stundengrenze) - YouTube kann die IP-Adresse sperren, auf eigenes Risiko. Immer nacheinander, Backoff bei 429/Bot-Check bleibt",
-    "throttle.resolve_missing_details": "Bei Tempo more/unlimited: Suchtreffer ohne Dauer/Datum einzeln nachladen (more: max. 10, unlimited: max. 25 pro Suche)",
+    "throttle.resolve_missing_per_search": "Suchtreffer ohne Dauer nach der Suche einzeln nachladen (über den Throttle, zählt als Suche): bei gentle höchstens so viele pro Suche (0-30, 0 = aus), bei more/unlimited alle",
     "network.po_token_mode": "PO-Token: off, script (Deno) oder http (Provider-Server)",
     "network.po_token_port": "Port des PO-Token-Servers (HTTP-Modus)",
     "network.po_token_ttl_hours": "Gültigkeit des PO-Tokens in Stunden",
@@ -1292,7 +1300,11 @@ def installer_defaults(file: Path | None = None) -> dict[str, Any]:
         return {}
     if not isinstance(data, dict):
         return {}
-    return {k: v for k, v in data.items() if k in SECTION_MODELS and isinstance(v, dict)}
+    out = {k: dict(v) for k, v in data.items() if k in SECTION_MODELS and isinstance(v, dict)}
+    for section, keys in INSTALLER_BLOCKED.items():  # review v0.12.0 m2
+        for key in keys:
+            out.get(section, {}).pop(key, None)
+    return out
 
 
 def _from_raw(raw: dict[str, Any], warnings: list[str]) -> Settings:

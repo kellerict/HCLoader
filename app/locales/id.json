@@ -382,11 +382,12 @@
     "backoff": "{platform} aktif hingga {until} – pencarian diblokir",
     "backoff_until": " – backoff hingga {until}",
     "blocked": "{platform} sedang memblokir (429/pemeriksaan bot){extra}",
+    "details_done": "Detail pencarian: durasi tepat dimuat untuk {n} dari {total} hasil",
+    "details_stopped": "Detail pencarian dihentikan: {reason}",
     "failed": "Pencarian gagal: {error}",
     "limit_hour": "Batas “pencarian per jam” tercapai ({n}/{max}){extra}",
     "log": "Pencarian “{query}” ({platform}): {n} hasil, {hidden} di antaranya disaring",
-    "possible_from": " – dapat lagi mulai {time}",
-    "resolved": "Tempo YouTube: durasi/tanggal pasti dimuat untuk {n} hasil"
+    "possible_from": " – dapat lagi mulai {time}"
   },
   "smoke": {
     "blocked": "DIBLOKIR: {error}",

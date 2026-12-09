@@ -386,11 +386,12 @@
     "backoff": "{platform} actief tot {until} – zoeken geblokkeerd",
     "backoff_until": " – backoff tot {until}",
     "blocked": "{platform} blokkeert op dit moment (429/botcontrole){extra}",
+    "details_done": "Zoekdetails: exacte duur geladen voor {n} van {total} resultaten",
+    "details_stopped": "Zoekdetails gestopt: {reason}",
     "failed": "Zoeken mislukt: {error}",
     "limit_hour": "Limiet “zoekopdrachten per uur” bereikt ({n}/{max}){extra}",
     "log": "Zoekopdracht “{query}” ({platform}): {n} resultaten, waarvan {hidden} uitgefilterd",
-    "possible_from": " – weer mogelijk vanaf {time}",
-    "resolved": "YouTube-tempo: exacte duur/datum geladen voor {n} resultaten"
+    "possible_from": " – weer mogelijk vanaf {time}"
   },
   "smoke": {
     "blocked": "GEBLOKKEERD: {error}",

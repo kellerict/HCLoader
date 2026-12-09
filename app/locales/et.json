@@ -386,11 +386,12 @@
     "backoff": "{platform}: paus on aktiivne kuni {until} – otsing blokeeritud",
     "backoff_until": " – paus kuni {until}",
     "blocked": "{platform} blokeerib praegu (429 / robotikontroll){extra}",
+    "details_done": "Otsingu üksikasjad: täpne kestus laaditud {n} tulemusele {total}-st",
+    "details_stopped": "Otsingu üksikasjad peatatud: {reason}",
     "failed": "Otsing ebaõnnestus: {error}",
     "limit_hour": "Limiit „otsinguid tunnis” täis ({n}/{max}){extra}",
     "log": "Otsing „{query}” ({platform}): {n} tulemust, neist {hidden} filtreeritud välja",
-    "possible_from": " – taas võimalik alates {time}",
-    "resolved": "YouTube'i tempo: täpne kestus/kuupäev laaditud {n} tulemusele"
+    "possible_from": " – taas võimalik alates {time}"
   },
   "smoke": {
     "blocked": "BLOKEERITUD: {error}",
