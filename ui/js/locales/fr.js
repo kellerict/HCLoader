@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "title": "Trouvé par titre, artiste et durée",
       "fingerprint": "Trouvé par l’empreinte audio",
       "none": "Aucune correspondance",
-      "local": "Fichier local (sans plateforme)"
+      "local": "Fichier local (sans plateforme)",
+      "filename_weak": "Seulement un id possible dans le nom du fichier (non confirmé)"
     },
     "reason": {
       "new": "Pas encore dans la bibliothèque – sera ajouté",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "no_id": "Pas d’id, pas de correspondance – ne peut pas être ajouté",
       "unreadable": "Pas un fichier audio lisible",
       "local": "Pas d’id de plateforme – ajouté comme fichier local",
-      "local_match": "Même audio que le fichier local {title} – ajouté et lié à celui-ci"
+      "local_match": "Même audio que le fichier local {title} – ajouté et lié à celui-ci",
+      "weak_id": "Le nom ressemble à un id YouTube, mais rien ne le confirme – cochez-le pour l’ajouter quand même (sans ligne d’archive)"
     },
     "empty_h": "Rien ici",
     "empty_filter": "Aucun fichier ne correspond à ce filtre.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "forget_title": "Retirer l’entrée ?",
       "forget": "L’entrée quitte la bibliothèque (aucun fichier n’est supprimé). Elle reste dans l’archive et ne sera donc pas retéléchargée.",
       "archive_remove_title": "Retirer la ligne d’archive ?",
-      "archive_remove": "Sans cette ligne, le set peut être retéléchargé."
-    }
+      "archive_remove": "Sans cette ligne, le set peut être retéléchargé.",
+      "retag_title": "Re-taguer un fichier venu d’ailleurs ?",
+      "retag_intro": "« {title} » n’a pas de tag d’id HCLoader, il ne vient donc probablement pas de HCLoader. Re-taguer modifie ce fichier :",
+      "retag_tags": "Titre, artiste, artiste de l’album, album, genre, date, lien et id sont remplacés par les valeurs de la bibliothèque",
+      "retag_cover": "La pochette intégrée, les marques de chapitre et le fichier .cue sont remplacés",
+      "retag_move": "Le fichier est renommé et déplacé à l’endroit donné par votre modèle de dossiers",
+      "retag_keep": "Les autres tags (BPM, tonalité, note, ReplayGain, paroles) restent. Rien n’est supprimé.",
+      "retag_ok": "Re-taguer ce fichier"
+    },
+    "foreign": "ne vient pas de HCLoader – re-taguer un par un",
+    "fix_safe_rename": "Seuls les fichiers avec un tag d’id HCLoader sont re-tagués ; ils peuvent être renommés ou déplacés selon votre modèle de dossiers."
   }
 });

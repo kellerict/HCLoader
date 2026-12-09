@@ -740,7 +740,8 @@
     "repair_failed_log": "Bibliotheekherstel: {id} mislukt: {error}",
     "repaired": "Bibliotheekherstel: {done} opgelost, {failed} mislukt",
     "retag_failed": "Opnieuw taggen mislukt",
-    "unknown_action": "Onbekende actie: {action}"
+    "unknown_action": "Onbekende actie: {action}",
+    "retag_needs_confirm": "Dit bestand heeft geen HCLoader-id-tag – tag het apart opnieuw en bevestig de wijzigingen"
   },
   "backup": {
     "busy_queue": "Er loopt een download – pauzeer eerst de downloads",
@@ -757,7 +758,10 @@
     "restored": "Back-up {name} hersteld; de vorige stand is opgeslagen als {safety}",
     "safety_failed": "Back-up van de huidige stand mislukt – er is niets hersteld: {error}",
     "sidecar_failed": "Metadatabestand {path} niet hersteld: {error}",
-    "unreadable": "Back-upbestand niet leesbaar: {path}"
+    "unreadable": "Back-upbestand niet leesbaar: {path}",
+    "too_big": "Het back-upbestand is te groot of verdacht ingepakt – er is niets hersteld",
+    "config_failed": "De instellingen uit de back-up konden niet worden voorbereid – er is niets hersteld: {error}",
+    "restore_busy": "Er loopt een herstel – even geduld"
   },
   "diag": {
     "created": "Diagnosepakket opgeslagen: {path}",

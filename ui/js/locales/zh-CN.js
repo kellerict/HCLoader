@@ -2603,7 +2603,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "title": "通过标题、艺术家和时长找到",
       "fingerprint": "通过音频指纹找到",
       "none": "无匹配",
-      "local": "本地文件（无平台）"
+      "local": "本地文件（无平台）",
+      "filename_weak": "文件名中只是一个可能的 id（未确认）"
     },
     "reason": {
       "new": "尚不在资料库中——将被添加",
@@ -2618,7 +2619,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "no_id": "没有 id，也无匹配——无法添加",
       "unreadable": "不是可读取的音频文件",
       "local": "没有平台 id——将作为本地文件添加",
-      "local_match": "与本地文件 {title} 音频相同——将添加并与其关联"
+      "local_match": "与本地文件 {title} 音频相同——将添加并与其关联",
+      "weak_id": "名称看起来像 YouTube id，但没有任何东西能确认——勾选即可仍然添加（不写入存档行）"
     },
     "empty_h": "这里什么都没有",
     "empty_filter": "没有文件符合此筛选。",
@@ -2706,7 +2708,16 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "forget_title": "移除此条目？",
       "forget": "条目将从资料库中移除（不删除文件）。它仍保留在存档中，因此不会被再次下载。",
       "archive_remove_title": "移除此存档行？",
-      "archive_remove": "没有此行，该 Set 可能会被再次下载。"
-    }
+      "archive_remove": "没有此行，该 Set 可能会被再次下载。",
+      "retag_title": "要为来自别处的文件重新写标签吗？",
+      "retag_intro": "“{title}”没有 HCLoader id 标签，可能不是来自 HCLoader。重新写标签会修改此文件：",
+      "retag_tags": "标题、艺术家、专辑艺术家、专辑、流派、日期、链接和 id 标签会被媒体库的值覆盖",
+      "retag_cover": "内嵌封面、章节标记和 .cue 文件会被替换",
+      "retag_move": "文件会被重命名并移动到文件夹模板指定的位置",
+      "retag_keep": "其他标签（BPM、调性、评分、ReplayGain、歌词）保留。不会删除任何内容。",
+      "retag_ok": "为此文件重新写标签"
+    },
+    "foreign": "不是来自 HCLoader——只能逐个重新写标签",
+    "fix_safe_rename": "只为带有 HCLoader id 标签的文件重新写标签；它们可能会按文件夹模板被重命名或移动。"
   }
 });

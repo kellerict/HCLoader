@@ -739,7 +739,8 @@
     "repair_failed_log": "Reparo da biblioteca: {id} falhou: {error}",
     "repaired": "Reparo da biblioteca: {done} resolvidos, {failed} falharam",
     "retag_failed": "Falha ao reescrever as tags",
-    "unknown_action": "Ação desconhecida: {action}"
+    "unknown_action": "Ação desconhecida: {action}",
+    "retag_needs_confirm": "Este arquivo não tem tag de id do HCLoader – reetiquete-o sozinho e confirme as mudanças"
   },
   "backup": {
     "busy_queue": "Um download está em andamento – pause os downloads primeiro",
@@ -756,7 +757,10 @@
     "restored": "Cópia {name} restaurada; o estado anterior foi salvo como {safety}",
     "safety_failed": "Falhou a cópia do estado atual – nada foi restaurado: {error}",
     "sidecar_failed": "Arquivo de metadados {path} não restaurado: {error}",
-    "unreadable": "Arquivo de cópia ilegível: {path}"
+    "unreadable": "Arquivo de cópia ilegível: {path}",
+    "too_big": "O arquivo de backup é grande demais ou está compactado de forma suspeita – nada foi restaurado",
+    "config_failed": "Não foi possível preparar as configurações do backup – nada foi restaurado: {error}",
+    "restore_busy": "Uma restauração está em andamento – aguarde"
   },
   "diag": {
     "created": "Pacote de diagnóstico salvo: {path}",

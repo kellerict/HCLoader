@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "title": "Leitud pealkirja, artisti ja kestuse järgi",
       "fingerprint": "Leitud helisõrmejälje järgi",
       "none": "Vastet pole",
-      "local": "Kohalik fail (platvormita)"
+      "local": "Kohalik fail (platvormita)",
+      "filename_weak": "Ainult võimalik id failinimes (kinnitamata)"
     },
     "reason": {
       "new": "Pole veel kogus – lisatakse",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "no_id": "Id-d ega vastet pole – ei saa lisada",
       "unreadable": "Pole loetav helifail",
       "local": "Platvormi id puudub – lisatakse kohaliku failina",
-      "local_match": "Sama heli mis kohalikul failil {title} – lisatakse ja seotakse sellega"
+      "local_match": "Sama heli mis kohalikul failil {title} – lisatakse ja seotakse sellega",
+      "weak_id": "Nimi näeb välja nagu YouTube’i id, kuid miski ei kinnita seda – märgi, et see siiski lisada (arhiivirida ei teki)"
     },
     "empty_h": "Siin pole midagi",
     "empty_filter": "Ükski fail ei vasta filtrile.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "forget_title": "Eemaldada kirje?",
       "forget": "Kirje lahkub kogust (ühtegi faili ei kustutata). See jääb arhiivi, seega seda uuesti alla ei laadita.",
       "archive_remove_title": "Eemaldada arhiivirida?",
-      "archive_remove": "Ilma reata võidakse sett uuesti alla laadida."
-    }
+      "archive_remove": "Ilma reata võidakse sett uuesti alla laadida.",
+      "retag_title": "Kas sildistada mujalt pärit fail uuesti?",
+      "retag_intro": "Failil „{title}” pole HCLoaderi id-silti, seega pole see ilmselt HCLoaderist. Uuesti sildistamine muudab faili:",
+      "retag_tags": "Pealkiri, esitaja, albumi esitaja, album, žanr, kuupäev, link ja id kirjutatakse üle kogu väärtustega",
+      "retag_cover": "Manustatud kaanepilt, peatükimärgid ja .cue-fail asendatakse",
+      "retag_move": "Fail nimetatakse ümber ja teisaldatakse kohta, mille annab sinu kaustamall",
+      "retag_keep": "Muud sildid (BPM, helistik, hinnang, ReplayGain, laulusõnad) jäävad. Midagi ei kustutata.",
+      "retag_ok": "Sildista see fail uuesti"
+    },
+    "foreign": "pole HCLoaderist – sildista ükshaaval uuesti",
+    "fix_safe_rename": "Uuesti sildistatakse ainult HCLoaderi id-sildiga faile; neid võidakse kaustamalli järgi ümber nimetada või teisaldada."
   }
 });

@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "title": "Funnet via tittel, artist og lengde",
       "fingerprint": "Funnet via lydfingeravtrykket",
       "none": "Ingen treff",
-      "local": "Lokal fil (ingen plattform)"
+      "local": "Lokal fil (ingen plattform)",
+      "filename_weak": "Bare en mulig id i filnavnet (ikke bekreftet)"
     },
     "reason": {
       "new": "Ikke i biblioteket ennå – legges til",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "no_id": "Ingen id, ingen treff – kan ikke legges til",
       "unreadable": "Ikke en lesbar lydfil",
       "local": "Ingen plattform-id – legges til som lokal fil",
-      "local_match": "Samme lyd som den lokale filen {title} – legges til og kobles til den"
+      "local_match": "Samme lyd som den lokale filen {title} – legges til og kobles til den",
+      "weak_id": "Navnet ser ut som en YouTube-id, men ingenting bekrefter det – huk av for å legge til likevel (ingen arkivlinje)"
     },
     "empty_h": "Ingenting her",
     "empty_filter": "Ingen fil passer til filteret.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "forget_title": "Fjerne oppføringen?",
       "forget": "Oppføringen forlater biblioteket (ingen fil slettes). Den blir i arkivet og lastes derfor ikke ned igjen.",
       "archive_remove_title": "Fjerne arkivlinjen?",
-      "archive_remove": "Uten linjen kan settet lastes ned igjen."
-    }
+      "archive_remove": "Uten linjen kan settet lastes ned igjen.",
+      "retag_title": "Tagge en fil fra et annet sted på nytt?",
+      "retag_intro": "«{title}» har ingen HCLoader-id-tagg og kommer trolig ikke fra HCLoader. Ny tagging endrer filen:",
+      "retag_tags": "Tittel, artist, albumartist, album, sjanger, dato, lenke og id overskrives med verdiene fra biblioteket",
+      "retag_cover": "Innebygd omslag, kapittelmerker og .cue-filen erstattes",
+      "retag_move": "Filen får nytt navn og flyttes dit mappemalen din angir",
+      "retag_keep": "Andre tagger (BPM, toneart, vurdering, ReplayGain, sangtekst) blir værende. Ingenting slettes.",
+      "retag_ok": "Tagg denne filen på nytt"
+    },
+    "foreign": "ikke fra HCLoader – tagg på nytt én og én",
+    "fix_safe_rename": "Bare filer med HCLoader-id-tagg tagges på nytt; de kan få nytt navn eller flyttes etter mappemalen din."
   }
 });

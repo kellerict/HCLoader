@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "title": "Hittad via titel, artist och längd",
       "fingerprint": "Hittad via ljudfingeravtrycket",
       "none": "Ingen träff",
-      "local": "Lokal fil (ingen plattform)"
+      "local": "Lokal fil (ingen plattform)",
+      "filename_weak": "Bara ett möjligt id i filnamnet (inte bekräftat)"
     },
     "reason": {
       "new": "Inte i biblioteket än – läggs till",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "no_id": "Inget id, ingen träff – kan inte läggas till",
       "unreadable": "Ingen läsbar ljudfil",
       "local": "Inget plattforms-id – läggs till som lokal fil",
-      "local_match": "Samma ljud som den lokala filen {title} – läggs till och länkas till den"
+      "local_match": "Samma ljud som den lokala filen {title} – läggs till och länkas till den",
+      "weak_id": "Namnet ser ut som ett YouTube-id, men inget bekräftar det – kryssa i för att lägga till ändå (ingen arkivrad)"
     },
     "empty_h": "Inget här",
     "empty_filter": "Ingen fil matchar filtret.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "forget_title": "Ta bort posten?",
       "forget": "Posten lämnar biblioteket (ingen fil raderas). Den finns kvar i arkivet och laddas därför inte ner igen.",
       "archive_remove_title": "Ta bort arkivraden?",
-      "archive_remove": "Utan raden kan setet laddas ner igen."
-    }
+      "archive_remove": "Utan raden kan setet laddas ner igen.",
+      "retag_title": "Tagga om en fil från annat håll?",
+      "retag_intro": "”{title}” har ingen HCLoader-id-tagg och kommer troligen inte från HCLoader. Omtaggning ändrar filen:",
+      "retag_tags": "Titel, artist, albumartist, album, genre, datum, länk och id skrivs över med bibliotekets värden",
+      "retag_cover": "Inbäddat omslag, kapitelmarkeringar och .cue-filen ersätts",
+      "retag_move": "Filen byter namn och flyttas dit din mappmall anger",
+      "retag_keep": "Andra taggar (BPM, tonart, betyg, ReplayGain, låttext) finns kvar. Inget raderas.",
+      "retag_ok": "Tagga om filen"
+    },
+    "foreign": "inte från HCLoader – tagga om en i taget",
+    "fix_safe_rename": "Bara filer med HCLoader-id-tagg taggas om; de kan byta namn eller flyttas enligt din mappmall."
   }
 });

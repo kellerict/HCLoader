@@ -729,7 +729,8 @@
     "repair_failed_log": "资料库修复：{id} 失败：{error}",
     "repaired": "资料库修复：已修复 {done}，失败 {failed}",
     "retag_failed": "重写标签失败",
-    "unknown_action": "未知操作：{action}"
+    "unknown_action": "未知操作：{action}",
+    "retag_needs_confirm": "此文件没有 HCLoader id 标签——请单独为它重新写标签并确认更改"
   },
   "backup": {
     "busy_queue": "正在下载——请先暂停下载",
@@ -746,7 +747,10 @@
     "restored": "备份 {name} 已恢复；之前的状态已保存为 {safety}",
     "safety_failed": "备份当前状态失败——未恢复任何内容：{error}",
     "sidecar_failed": "元数据文件 {path} 未恢复：{error}",
-    "unreadable": "备份文件无法读取：{path}"
+    "unreadable": "备份文件无法读取：{path}",
+    "too_big": "备份文件过大或压缩方式可疑——未恢复任何内容",
+    "config_failed": "无法准备备份中的设置——未恢复任何内容：{error}",
+    "restore_busy": "正在恢复——请稍候"
   },
   "diag": {
     "created": "诊断包已保存：{path}",

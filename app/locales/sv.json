@@ -740,7 +740,8 @@
     "repair_failed_log": "Biblioteksreparation: {id} misslyckades: {error}",
     "repaired": "Biblioteksreparation: {done} åtgärdade, {failed} misslyckades",
     "retag_failed": "Omtaggningen misslyckades",
-    "unknown_action": "Okänd åtgärd: {action}"
+    "unknown_action": "Okänd åtgärd: {action}",
+    "retag_needs_confirm": "Filen har ingen HCLoader-id-tagg – tagga om den separat och bekräfta ändringarna"
   },
   "backup": {
     "busy_queue": "En nedladdning pågår – pausa nedladdningarna först",
@@ -757,7 +758,10 @@
     "restored": "Säkerhetskopian {name} återställd; föregående läge sparat som {safety}",
     "safety_failed": "Säkerhetskopian av nuvarande läge misslyckades – inget återställdes: {error}",
     "sidecar_failed": "Metadatafilen {path} återställdes inte: {error}",
-    "unreadable": "Säkerhetskopian går inte att läsa: {path}"
+    "unreadable": "Säkerhetskopian går inte att läsa: {path}",
+    "too_big": "Säkerhetskopian är för stor eller misstänkt packad – inget återställdes",
+    "config_failed": "Inställningarna i säkerhetskopian kunde inte förberedas – inget återställdes: {error}",
+    "restore_busy": "En återställning pågår – vänta"
   },
   "diag": {
     "created": "Diagnostikpaket sparat: {path}",

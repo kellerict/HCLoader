@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "title": "Encontrado por título, artista y duración",
       "fingerprint": "Encontrado por la huella de audio",
       "none": "Sin coincidencia",
-      "local": "Archivo local (sin plataforma)"
+      "local": "Archivo local (sin plataforma)",
+      "filename_weak": "Solo un posible id en el nombre del archivo (sin confirmar)"
     },
     "reason": {
       "new": "Aún no está en la biblioteca – se añadirá",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "no_id": "Sin id ni coincidencia – no se puede añadir",
       "unreadable": "No es un archivo de audio legible",
       "local": "Sin id de plataforma – se añade como archivo local",
-      "local_match": "Mismo audio que el archivo local {title} – se añade y se vincula con él"
+      "local_match": "Mismo audio que el archivo local {title} – se añade y se vincula con él",
+      "weak_id": "El nombre parece un id de YouTube, pero nada lo confirma – márcalo para añadirlo de todos modos (sin línea de archivo)"
     },
     "empty_h": "Nada por aquí",
     "empty_filter": "Ningún archivo coincide con este filtro.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "forget_title": "¿Quitar la entrada?",
       "forget": "La entrada sale de la biblioteca (no se elimina ningún archivo). Sigue en el archivo, así que no se vuelve a descargar.",
       "archive_remove_title": "¿Quitar la línea de archivo?",
-      "archive_remove": "Sin la línea, el set puede descargarse otra vez."
-    }
+      "archive_remove": "Sin la línea, el set puede descargarse otra vez.",
+      "retag_title": "¿Reetiquetar un archivo de otro origen?",
+      "retag_intro": "«{title}» no tiene etiqueta de id de HCLoader, así que probablemente no viene de HCLoader. Reetiquetar cambia este archivo:",
+      "retag_tags": "Título, artista, artista del álbum, álbum, género, fecha, enlace e id se sobrescriben con los valores de la biblioteca",
+      "retag_cover": "Se reemplazan la portada incrustada, las marcas de capítulo y el archivo .cue",
+      "retag_move": "El archivo se renombra y se mueve al lugar que indica tu plantilla de carpetas",
+      "retag_keep": "Las demás etiquetas (BPM, tonalidad, valoración, ReplayGain, letras) se mantienen. No se borra nada.",
+      "retag_ok": "Reetiquetar este archivo"
+    },
+    "foreign": "no viene de HCLoader – reetiquetar uno por uno",
+    "fix_safe_rename": "Solo se reetiquetan archivos con etiqueta de id de HCLoader; pueden renombrarse o moverse según tu plantilla de carpetas."
   }
 });

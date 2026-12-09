@@ -2695,7 +2695,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "title": "Atrasts pēc nosaukuma, izpildītāja un ilguma",
       "fingerprint": "Atrasts pēc audio pirkstu nospieduma",
       "none": "Nav atbilstības",
-      "local": "Lokāls fails (bez platformas)"
+      "local": "Lokāls fails (bez platformas)",
+      "filename_weak": "Tikai iespējams id faila nosaukumā (nav apstiprināts)"
     },
     "reason": {
       "new": "Vēl nav bibliotēkā – tiks pievienots",
@@ -2710,7 +2711,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "no_id": "Nav id un atbilstības – nevar pievienot",
       "unreadable": "Nav nolasāms audio fails",
       "local": "Nav platformas id – tiks pievienots kā lokāls fails",
-      "local_match": "Tā pati skaņa kā lokālajam failam {title} – tiks pievienots un sasaistīts ar to"
+      "local_match": "Tā pati skaņa kā lokālajam failam {title} – tiks pievienots un sasaistīts ar to",
+      "weak_id": "Nosaukums izskatās pēc YouTube id, bet nekas to neapstiprina – atzīmējiet, lai tomēr pievienotu (bez arhīva rindas)"
     },
     "empty_h": "Te nekā nav",
     "empty_filter": "Neviens fails neatbilst šim filtram.",
@@ -2818,7 +2820,16 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "forget_title": "Noņemt ierakstu?",
       "forget": "Ieraksts tiek izņemts no bibliotēkas (neviens fails netiek dzēsts). Tas paliek arhīvā, tāpēc netiks lejupielādēts vēlreiz.",
       "archive_remove_title": "Noņemt arhīva rindu?",
-      "archive_remove": "Bez šīs rindas setu var lejupielādēt vēlreiz."
-    }
+      "archive_remove": "Bez šīs rindas setu var lejupielādēt vēlreiz.",
+      "retag_title": "Pārmarķēt failu no citurienes?",
+      "retag_intro": "“{title}” nav HCLoader id taga, tāpēc tas, visticamāk, nav no HCLoader. Pārmarķēšana mainīs šo failu:",
+      "retag_tags": "Nosaukums, izpildītājs, albuma izpildītājs, albums, žanrs, datums, saite un id tiek pārrakstīti ar bibliotēkas vērtībām",
+      "retag_cover": "Iegultais vāks, nodaļu atzīmes un .cue fails tiek aizstāti",
+      "retag_move": "Fails tiek pārdēvēts un pārvietots uz vietu, ko nosaka jūsu mapju veidne",
+      "retag_keep": "Citi tagi (BPM, tonalitāte, vērtējums, ReplayGain, dziesmas vārdi) paliek. Nekas netiek dzēsts.",
+      "retag_ok": "Pārmarķēt šo failu"
+    },
+    "foreign": "nav no HCLoader – pārmarķēt pa vienam",
+    "fix_safe_rename": "Pārmarķē tikai failus ar HCLoader id tagu; tos var pārdēvēt vai pārvietot atbilstoši mapju veidnei."
   }
 });

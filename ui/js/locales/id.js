@@ -2603,7 +2603,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "title": "Ditemukan lewat judul, artis, dan durasi",
       "fingerprint": "Ditemukan lewat sidik jari audio",
       "none": "Tidak ada kecocokan",
-      "local": "File lokal (tanpa platform)"
+      "local": "File lokal (tanpa platform)",
+      "filename_weak": "Hanya kemungkinan id di nama file (belum dikonfirmasi)"
     },
     "reason": {
       "new": "Belum ada di pustaka – akan ditambahkan",
@@ -2618,7 +2619,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "no_id": "Tanpa id, tanpa kecocokan – tidak bisa ditambahkan",
       "unreadable": "Bukan file audio yang bisa dibaca",
       "local": "Tanpa id platform – ditambahkan sebagai file lokal",
-      "local_match": "Audio sama dengan file lokal {title} – ditambahkan dan ditautkan dengannya"
+      "local_match": "Audio sama dengan file lokal {title} – ditambahkan dan ditautkan dengannya",
+      "weak_id": "Nama tampak seperti id YouTube, tetapi tidak ada yang mengonfirmasinya – centang untuk tetap menambahkannya (tanpa baris arsip)"
     },
     "empty_h": "Tidak ada apa-apa",
     "empty_filter": "Tidak ada file yang cocok dengan saringan ini.",
@@ -2706,7 +2708,16 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "forget_title": "Hapus entri?",
       "forget": "Entri keluar dari pustaka (tidak ada file yang dihapus). Entri tetap di arsip, jadi tidak diunduh lagi.",
       "archive_remove_title": "Hapus baris arsip?",
-      "archive_remove": "Tanpa baris ini, set bisa diunduh lagi."
-    }
+      "archive_remove": "Tanpa baris ini, set bisa diunduh lagi.",
+      "retag_title": "Tag ulang file dari tempat lain?",
+      "retag_intro": "“{title}” tidak punya tag id HCLoader, jadi kemungkinan bukan dari HCLoader. Tag ulang mengubah file ini:",
+      "retag_tags": "Judul, artis, artis album, album, genre, tanggal, tautan, dan id ditimpa dengan nilai dari pustaka",
+      "retag_cover": "Sampul tersemat, penanda bab, dan file .cue diganti",
+      "retag_move": "File diganti namanya dan dipindahkan ke tempat sesuai templat folder Anda",
+      "retag_keep": "Tag lain (BPM, kunci nada, rating, ReplayGain, lirik) tetap. Tidak ada yang dihapus.",
+      "retag_ok": "Tag ulang file ini"
+    },
+    "foreign": "bukan dari HCLoader – tag ulang satu per satu",
+    "fix_safe_rename": "Hanya file dengan tag id HCLoader yang ditag ulang; file itu bisa diganti nama atau dipindahkan sesuai templat folder."
   }
 });

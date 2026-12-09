@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "title": "Encontrado por título, artista e duração",
       "fingerprint": "Encontrado pela impressão digital de áudio",
       "none": "Sem correspondência",
-      "local": "Arquivo local (sem plataforma)"
+      "local": "Arquivo local (sem plataforma)",
+      "filename_weak": "Apenas um possível id no nome do arquivo (não confirmado)"
     },
     "reason": {
       "new": "Ainda não está na biblioteca – será adicionado",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "no_id": "Sem id, sem correspondência – não pode ser adicionado",
       "unreadable": "Não é um arquivo de áudio legível",
       "local": "Sem id de plataforma – adicionado como arquivo local",
-      "local_match": "Mesmo áudio que o arquivo local {title} – adicionado e vinculado a ele"
+      "local_match": "Mesmo áudio que o arquivo local {title} – adicionado e vinculado a ele",
+      "weak_id": "O nome parece um id do YouTube, mas nada o confirma – marque para adicionar mesmo assim (sem linha no arquivo)"
     },
     "empty_h": "Nada aqui",
     "empty_filter": "Nenhum arquivo corresponde a este filtro.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "forget_title": "Remover a entrada?",
       "forget": "A entrada sai da biblioteca (nenhum arquivo é apagado). Continua no arquivo, por isso não é baixada de novo.",
       "archive_remove_title": "Remover a linha do arquivo?",
-      "archive_remove": "Sem a linha, o set pode ser baixado de novo."
-    }
+      "archive_remove": "Sem a linha, o set pode ser baixado de novo.",
+      "retag_title": "Reetiquetar um arquivo de outra origem?",
+      "retag_intro": "“{title}” não tem tag de id do HCLoader, então provavelmente não veio do HCLoader. Reetiquetar altera este arquivo:",
+      "retag_tags": "Título, artista, artista do álbum, álbum, gênero, data, link e id são sobrescritos com os valores da biblioteca",
+      "retag_cover": "A capa incorporada, as marcas de capítulo e o arquivo .cue são substituídos",
+      "retag_move": "O arquivo é renomeado e movido para o local que seu modelo de pastas indica",
+      "retag_keep": "As outras tags (BPM, tom, avaliação, ReplayGain, letra) ficam. Nada é apagado.",
+      "retag_ok": "Reetiquetar este arquivo"
+    },
+    "foreign": "não veio do HCLoader – reetiquetar um por um",
+    "fix_safe_rename": "Só arquivos com tag de id do HCLoader são reetiquetados; eles podem ser renomeados ou movidos conforme seu modelo de pastas."
   }
 });

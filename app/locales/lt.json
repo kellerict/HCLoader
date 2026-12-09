@@ -762,7 +762,8 @@
     "repair_failed_log": "Bibliotekos taisymas: {id} nepavyko: {error}",
     "repaired": "Bibliotekos taisymas: pataisyta {done}, nepavyko {failed}",
     "retag_failed": "Nepavyko perrašyti žymų",
-    "unknown_action": "Nežinomas veiksmas: {action}"
+    "unknown_action": "Nežinomas veiksmas: {action}",
+    "retag_needs_confirm": "Šis failas neturi HCLoader id žymės – žymėkite jį atskirai ir patvirtinkite pakeitimus"
   },
   "backup": {
     "busy_queue": "Vyksta atsisiuntimas – pirmiausia pristabdykite atsisiuntimus",
@@ -779,7 +780,10 @@
     "restored": "Kopija {name} atkurta; ankstesnė būsena įrašyta kaip {safety}",
     "safety_failed": "Nepavyko išsaugoti dabartinės būsenos – niekas neatkurta: {error}",
     "sidecar_failed": "Metaduomenų failas {path} neatkurtas: {error}",
-    "unreadable": "Atsarginės kopijos failas neperskaitomas: {path}"
+    "unreadable": "Atsarginės kopijos failas neperskaitomas: {path}",
+    "too_big": "Atsarginės kopijos failas per didelis arba įtartinai suspaustas – nieko neatkurta",
+    "config_failed": "Nepavyko paruošti nustatymų iš atsarginės kopijos – nieko neatkurta: {error}",
+    "restore_busy": "Vyksta atkūrimas – palaukite"
   },
   "diag": {
     "created": "Diagnostikos paketas įrašytas: {path}",

@@ -2741,7 +2741,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "title": "Rasta pagal pavadinimą, atlikėją ir trukmę",
       "fingerprint": "Rasta pagal garso piršto atspaudą",
       "none": "Atitikmens nėra",
-      "local": "Vietinis failas (be platformos)"
+      "local": "Vietinis failas (be platformos)",
+      "filename_weak": "Tik galimas id failo pavadinime (nepatvirtintas)"
     },
     "reason": {
       "new": "Dar nėra bibliotekoje – bus pridėtas",
@@ -2756,7 +2757,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "no_id": "Nėra id ir atitikmens – pridėti negalima",
       "unreadable": "Neperskaitomas garso failas",
       "local": "Nėra platformos id – bus pridėtas kaip vietinis failas",
-      "local_match": "Tas pats garsas kaip vietinio failo {title} – bus pridėtas ir susietas su juo"
+      "local_match": "Tas pats garsas kaip vietinio failo {title} – bus pridėtas ir susietas su juo",
+      "weak_id": "Pavadinimas panašus į YouTube id, bet niekas to nepatvirtina – pažymėkite, jei vis tiek norite pridėti (be archyvo eilutės)"
     },
     "empty_h": "Čia nieko nėra",
     "empty_filter": "Joks failas neatitinka šio filtro.",
@@ -2874,7 +2876,16 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "forget_title": "Pašalinti įrašą?",
       "forget": "Įrašas pašalinamas iš bibliotekos (failas netrinamas). Jis lieka archyve, todėl nebus atsisiųstas iš naujo.",
       "archive_remove_title": "Pašalinti archyvo eilutę?",
-      "archive_remove": "Be šios eilutės setas gali būti atsisiųstas iš naujo."
-    }
+      "archive_remove": "Be šios eilutės setas gali būti atsisiųstas iš naujo.",
+      "retag_title": "Iš naujo žymėti kitur gautą failą?",
+      "retag_intro": "„{title}“ neturi HCLoader id žymės, todėl tikriausiai ne iš HCLoader. Žymėjimas iš naujo pakeis šį failą:",
+      "retag_tags": "Pavadinimas, atlikėjas, albumo atlikėjas, albumas, žanras, data, nuoroda ir id perrašomi bibliotekos reikšmėmis",
+      "retag_cover": "Įterptas viršelis, skyrių žymės ir .cue failas pakeičiami",
+      "retag_move": "Failas pervadinamas ir perkeliamas ten, kur nurodo jūsų aplankų šablonas",
+      "retag_keep": "Kitos žymės (BPM, tonacija, įvertinimas, ReplayGain, žodžiai) lieka. Niekas netrinama.",
+      "retag_ok": "Žymėti šį failą iš naujo"
+    },
+    "foreign": "ne iš HCLoader – žymėkite iš naujo po vieną",
+    "fix_safe_rename": "Iš naujo žymimi tik failai su HCLoader id žyme; jie gali būti pervadinti ar perkelti pagal aplankų šabloną."
   }
 });

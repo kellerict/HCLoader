@@ -740,7 +740,8 @@
     "repair_failed_log": "Bibliothek reparieren: {id} fehlgeschlagen: {error}",
     "repaired": "Bibliothek repariert: {done} behoben, {failed} fehlgeschlagen",
     "retag_failed": "Neu taggen fehlgeschlagen",
-    "unknown_action": "Unbekannte Aktion: {action}"
+    "unknown_action": "Unbekannte Aktion: {action}",
+    "retag_needs_confirm": "Diese Datei hat keinen HCLoader-ID-Tag – einzeln neu taggen und die Änderungen bestätigen"
   },
   "backup": {
     "busy_queue": "Ein Download läuft – zuerst die Downloads pausieren",
@@ -757,7 +758,10 @@
     "restored": "Backup {name} wiederhergestellt; der vorherige Stand liegt in {safety}",
     "safety_failed": "Backup des aktuellen Stands fehlgeschlagen – nichts wurde wiederhergestellt: {error}",
     "sidecar_failed": "Metadaten-Datei {path} nicht wiederhergestellt: {error}",
-    "unreadable": "Backup-Datei nicht lesbar: {path}"
+    "unreadable": "Backup-Datei nicht lesbar: {path}",
+    "too_big": "Die Sicherungsdatei ist zu gross oder verdächtig gepackt – nichts wurde wiederhergestellt",
+    "config_failed": "Die Einstellungen aus der Sicherung konnten nicht vorbereitet werden – nichts wurde wiederhergestellt: {error}",
+    "restore_busy": "Eine Wiederherstellung läuft – bitte warten"
   },
   "diag": {
     "created": "Diagnose-Paket gespeichert: {path}",

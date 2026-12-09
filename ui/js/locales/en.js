@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "title": "Found by title, artist and length",
       "fingerprint": "Found by the audio fingerprint",
       "none": "No match",
-      "local": "Local file (no platform)"
+      "local": "Local file (no platform)",
+      "filename_weak": "Only a possible id in the file name (not confirmed)"
     },
     "reason": {
       "new": "Not in the library yet – will be added",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "no_id": "No id, no match – cannot be added",
       "unreadable": "Not a readable audio file",
       "local": "No platform id – added as a local file",
-      "local_match": "Same audio as the local file {title} – added and linked to it"
+      "local_match": "Same audio as the local file {title} – added and linked to it",
+      "weak_id": "The name looks like a YouTube id, but nothing confirms it – tick it to add it anyway (no archive line)"
     },
     "empty_h": "Nothing here",
     "empty_filter": "No file matches this filter.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "forget_title": "Remove the entry?",
       "forget": "The entry leaves the library (no file is deleted). It stays in the archive, so it is not downloaded again.",
       "archive_remove_title": "Remove the archive line?",
-      "archive_remove": "Without the line the set can be downloaded again."
-    }
+      "archive_remove": "Without the line the set can be downloaded again.",
+      "retag_title": "Re-tag a file from elsewhere?",
+      "retag_intro": "“{title}” has no HCLoader id tag, so it probably did not come from HCLoader. Re-tagging changes this file:",
+      "retag_tags": "Title, artist, album artist, album, genre, date, link and id tags are overwritten with the library’s values",
+      "retag_cover": "The embedded cover, the chapter marks and the .cue file are replaced",
+      "retag_move": "The file is renamed and moved to the place your folder template gives",
+      "retag_keep": "Other tags (BPM, key, rating, ReplayGain, lyrics) stay. Nothing is deleted.",
+      "retag_ok": "Re-tag this file"
+    },
+    "foreign": "not from HCLoader – re-tag one by one",
+    "fix_safe_rename": "Only files with an HCLoader id tag are re-tagged; they can be renamed or moved to match your folder template."
   }
 });

@@ -739,7 +739,8 @@
     "repair_failed_log": "Reparación de biblioteca: {id} falló: {error}",
     "repaired": "Reparación de biblioteca: {done} reparados, {failed} fallidos",
     "retag_failed": "Reetiquetado fallido",
-    "unknown_action": "Acción desconocida: {action}"
+    "unknown_action": "Acción desconocida: {action}",
+    "retag_needs_confirm": "Este archivo no tiene etiqueta de id de HCLoader – reetiquétalo por separado y confirma los cambios"
   },
   "backup": {
     "busy_queue": "Hay una descarga en curso – pausa primero las descargas",
@@ -756,7 +757,10 @@
     "restored": "Copia {name} restaurada; el estado anterior se guardó como {safety}",
     "safety_failed": "Falló la copia del estado actual – no se restauró nada: {error}",
     "sidecar_failed": "Archivo de metadatos {path} no restaurado: {error}",
-    "unreadable": "Archivo de copia no legible: {path}"
+    "unreadable": "Archivo de copia no legible: {path}",
+    "too_big": "El archivo de copia es demasiado grande o está empaquetado de forma sospechosa – no se restauró nada",
+    "config_failed": "No se pudieron preparar los ajustes de la copia – no se restauró nada: {error}",
+    "restore_busy": "Hay una restauración en curso – espera, por favor"
   },
   "diag": {
     "created": "Paquete de diagnóstico guardado: {path}",

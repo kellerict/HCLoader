@@ -729,7 +729,8 @@
     "repair_failed_log": "Perbaikan pustaka: {id} gagal: {error}",
     "repaired": "Perbaikan pustaka: {done} diperbaiki, {failed} gagal",
     "retag_failed": "Penulisan ulang tag gagal",
-    "unknown_action": "Aksi tidak dikenal: {action}"
+    "unknown_action": "Aksi tidak dikenal: {action}",
+    "retag_needs_confirm": "File ini tidak punya tag id HCLoader – tag ulang secara terpisah dan konfirmasi perubahannya"
   },
   "backup": {
     "busy_queue": "Unduhan sedang berjalan – jeda unduhan dulu",
@@ -746,7 +747,10 @@
     "restored": "Cadangan {name} dipulihkan; keadaan sebelumnya disimpan sebagai {safety}",
     "safety_failed": "Pencadangan keadaan saat ini gagal – tidak ada yang dipulihkan: {error}",
     "sidecar_failed": "File metadata {path} tidak dipulihkan: {error}",
-    "unreadable": "File cadangan tidak dapat dibaca: {path}"
+    "unreadable": "File cadangan tidak dapat dibaca: {path}",
+    "too_big": "File cadangan terlalu besar atau dikemas secara mencurigakan – tidak ada yang dipulihkan",
+    "config_failed": "Pengaturan dari cadangan tidak dapat disiapkan – tidak ada yang dipulihkan: {error}",
+    "restore_busy": "Pemulihan sedang berjalan – harap tunggu"
   },
   "diag": {
     "created": "Paket diagnostik disimpan: {path}",

@@ -740,7 +740,8 @@
     "repair_failed_log": "Library repair: {id} failed: {error}",
     "repaired": "Library repair: {done} fixed, {failed} failed",
     "retag_failed": "Re-tagging failed",
-    "unknown_action": "Unknown action: {action}"
+    "unknown_action": "Unknown action: {action}",
+    "retag_needs_confirm": "This file has no HCLoader id tag – re-tag it on its own and confirm the changes"
   },
   "backup": {
     "busy_queue": "A download is running – pause the downloads first",
@@ -757,7 +758,10 @@
     "restored": "Backup {name} restored; the previous state is saved as {safety}",
     "safety_failed": "Backup of the current state failed – nothing was restored: {error}",
     "sidecar_failed": "Metadata file {path} not restored: {error}",
-    "unreadable": "Backup file not readable: {path}"
+    "unreadable": "Backup file not readable: {path}",
+    "too_big": "The backup file is too large or suspiciously packed – nothing was restored",
+    "config_failed": "The settings from the backup could not be prepared – nothing was restored: {error}",
+    "restore_busy": "A restore is running – please wait"
   },
   "diag": {
     "created": "Diagnostics bundle saved: {path}",

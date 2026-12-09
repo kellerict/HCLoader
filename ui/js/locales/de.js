@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "title": "Gefunden über Titel, Artist und Länge",
       "fingerprint": "Gefunden über den Audio-Fingerabdruck",
       "none": "Keine Zuordnung",
-      "local": "Lokale Datei (keine Plattform)"
+      "local": "Lokale Datei (keine Plattform)",
+      "filename_weak": "Nur eine mögliche ID im Dateinamen (nicht bestätigt)"
     },
     "reason": {
       "new": "Noch nicht in der Bibliothek – wird hinzugefügt",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "no_id": "Keine ID, keine Zuordnung – kann nicht hinzugefügt werden",
       "unreadable": "Keine lesbare Audiodatei",
       "local": "Keine Plattform-ID – wird als lokale Datei hinzugefügt",
-      "local_match": "Gleiches Audio wie die lokale Datei {title} – wird hinzugefügt und damit verknüpft"
+      "local_match": "Gleiches Audio wie die lokale Datei {title} – wird hinzugefügt und damit verknüpft",
+      "weak_id": "Der Name sieht wie eine YouTube-ID aus, aber nichts bestätigt sie – zum Hinzufügen trotzdem anhaken (keine Archivzeile)"
     },
     "empty_h": "Nichts da",
     "empty_filter": "Keine Datei passt zu diesem Filter.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "forget_title": "Eintrag entfernen?",
       "forget": "Der Eintrag verlässt die Bibliothek (keine Datei wird gelöscht). Er bleibt im Archiv und wird nicht erneut geladen.",
       "archive_remove_title": "Archivzeile entfernen?",
-      "archive_remove": "Ohne die Zeile kann das Set wieder heruntergeladen werden."
-    }
+      "archive_remove": "Ohne die Zeile kann das Set wieder heruntergeladen werden.",
+      "retag_title": "Fremde Datei neu taggen?",
+      "retag_intro": "«{title}» hat keinen HCLoader-ID-Tag und stammt wohl nicht von HCLoader. Neu taggen ändert diese Datei:",
+      "retag_tags": "Titel, Artist, Album-Artist, Album, Genre, Datum, Link und ID-Tags werden mit den Werten der Bibliothek überschrieben",
+      "retag_cover": "Eingebettetes Cover, Kapitelmarken und die .cue-Datei werden ersetzt",
+      "retag_move": "Die Datei wird umbenannt und an den Ort verschoben, den deine Ordnervorlage ergibt",
+      "retag_keep": "Andere Tags (BPM, Tonart, Bewertung, ReplayGain, Songtext) bleiben. Nichts wird gelöscht.",
+      "retag_ok": "Diese Datei neu taggen"
+    },
+    "foreign": "nicht von HCLoader – nur einzeln neu taggen",
+    "fix_safe_rename": "Neu getaggt werden nur Dateien mit HCLoader-ID-Tag; sie können passend zur Ordnervorlage umbenannt oder verschoben werden."
   }
 });

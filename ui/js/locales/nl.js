@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "title": "Gevonden via titel, artiest en duur",
       "fingerprint": "Gevonden via de audio-vingerafdruk",
       "none": "Geen overeenkomst",
-      "local": "Lokaal bestand (geen platform)"
+      "local": "Lokaal bestand (geen platform)",
+      "filename_weak": "Alleen een mogelijk id in de bestandsnaam (niet bevestigd)"
     },
     "reason": {
       "new": "Nog niet in de bibliotheek – wordt toegevoegd",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "no_id": "Geen id, geen overeenkomst – kan niet worden toegevoegd",
       "unreadable": "Geen leesbaar audiobestand",
       "local": "Geen platform-id – wordt als lokaal bestand toegevoegd",
-      "local_match": "Zelfde audio als het lokale bestand {title} – wordt toegevoegd en eraan gekoppeld"
+      "local_match": "Zelfde audio als het lokale bestand {title} – wordt toegevoegd en eraan gekoppeld",
+      "weak_id": "De naam lijkt op een YouTube-id, maar niets bevestigt het – vink aan om het toch toe te voegen (geen archiefregel)"
     },
     "empty_h": "Niets hier",
     "empty_filter": "Geen bestand past bij dit filter.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "forget_title": "Vermelding verwijderen?",
       "forget": "De vermelding verlaat de bibliotheek (er wordt geen bestand verwijderd). Ze blijft in het archief en wordt dus niet opnieuw gedownload.",
       "archive_remove_title": "Archiefregel verwijderen?",
-      "archive_remove": "Zonder de regel kan de set opnieuw worden gedownload."
-    }
+      "archive_remove": "Zonder de regel kan de set opnieuw worden gedownload.",
+      "retag_title": "Bestand van elders opnieuw taggen?",
+      "retag_intro": "“{title}” heeft geen HCLoader-id-tag en komt dus waarschijnlijk niet van HCLoader. Opnieuw taggen wijzigt dit bestand:",
+      "retag_tags": "Titel, artiest, albumartiest, album, genre, datum, link en id worden overschreven met de waarden uit de bibliotheek",
+      "retag_cover": "De ingesloten cover, de hoofdstukmarkeringen en het .cue-bestand worden vervangen",
+      "retag_move": "Het bestand wordt hernoemd en verplaatst naar de plek die je mapsjabloon aangeeft",
+      "retag_keep": "Andere tags (BPM, toonsoort, waardering, ReplayGain, songtekst) blijven. Er wordt niets verwijderd.",
+      "retag_ok": "Dit bestand opnieuw taggen"
+    },
+    "foreign": "niet van HCLoader – één voor één opnieuw taggen",
+    "fix_safe_rename": "Alleen bestanden met een HCLoader-id-tag worden opnieuw getagd; ze kunnen volgens je mapsjabloon hernoemd of verplaatst worden."
   }
 });

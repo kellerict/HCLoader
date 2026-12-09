@@ -740,7 +740,8 @@
     "repair_failed_log": "Kirjaston korjaus: {id} epäonnistui: {error}",
     "repaired": "Kirjaston korjaus: {done} korjattu, {failed} epäonnistui",
     "retag_failed": "Uudelleentagitus epäonnistui",
-    "unknown_action": "Tuntematon toiminto: {action}"
+    "unknown_action": "Tuntematon toiminto: {action}",
+    "retag_needs_confirm": "Tiedostolla ei ole HCLoaderin id-tagia – tagaa se erikseen ja vahvista muutokset"
   },
   "backup": {
     "busy_queue": "Lataus on käynnissä – keskeytä lataukset ensin",
@@ -757,7 +758,10 @@
     "restored": "Varmuuskopio {name} palautettu; edellinen tila tallennettu nimellä {safety}",
     "safety_failed": "Nykyisen tilan varmuuskopiointi epäonnistui – mitään ei palautettu: {error}",
     "sidecar_failed": "Metatietotiedostoa {path} ei palautettu: {error}",
-    "unreadable": "Varmuuskopiotiedostoa ei voi lukea: {path}"
+    "unreadable": "Varmuuskopiotiedostoa ei voi lukea: {path}",
+    "too_big": "Varmuuskopio on liian suuri tai epäilyttävästi pakattu – mitään ei palautettu",
+    "config_failed": "Varmuuskopion asetuksia ei voitu valmistella – mitään ei palautettu: {error}",
+    "restore_busy": "Palautus on käynnissä – odota"
   },
   "diag": {
     "created": "Diagnostiikkapaketti tallennettu: {path}",

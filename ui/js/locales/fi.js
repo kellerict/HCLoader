@@ -2649,7 +2649,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "title": "Löytyi nimen, artistin ja keston perusteella",
       "fingerprint": "Löytyi äänisormenjäljen perusteella",
       "none": "Ei vastaavuutta",
-      "local": "Paikallinen tiedosto (ei alustaa)"
+      "local": "Paikallinen tiedosto (ei alustaa)",
+      "filename_weak": "Vain mahdollinen id tiedostonimessä (ei vahvistettu)"
     },
     "reason": {
       "new": "Ei vielä kirjastossa – lisätään",
@@ -2664,7 +2665,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "no_id": "Ei id:tä, ei vastaavuutta – ei voi lisätä",
       "unreadable": "Ei luettava äänitiedosto",
       "local": "Ei alustan id:tä – lisätään paikallisena tiedostona",
-      "local_match": "Sama ääni kuin paikallisessa tiedostossa {title} – lisätään ja linkitetään siihen"
+      "local_match": "Sama ääni kuin paikallisessa tiedostossa {title} – lisätään ja linkitetään siihen",
+      "weak_id": "Nimi näyttää YouTube-id:ltä, mutta mikään ei vahvista sitä – rastita lisätäksesi silti (ei arkistoriviä)"
     },
     "empty_h": "Ei mitään",
     "empty_filter": "Mikään tiedosto ei vastaa suodatinta.",
@@ -2762,7 +2764,16 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "forget_title": "Poistetaanko merkintä?",
       "forget": "Merkintä poistuu kirjastosta (tiedostoa ei poisteta). Se jää arkistoon, joten sitä ei ladata uudelleen.",
       "archive_remove_title": "Poistetaanko arkistorivi?",
-      "archive_remove": "Ilman riviä setti voidaan ladata uudelleen."
-    }
+      "archive_remove": "Ilman riviä setti voidaan ladata uudelleen.",
+      "retag_title": "Tagataanko muualta tullut tiedosto uudelleen?",
+      "retag_intro": "Tiedostolla ”{title}” ei ole HCLoaderin id-tagia, joten se ei luultavasti ole HCLoaderista. Uudelleentagaus muuttaa tiedostoa:",
+      "retag_tags": "Nimi, esittäjä, albumin esittäjä, albumi, tyylilaji, päivä, linkki ja id korvataan kirjaston arvoilla",
+      "retag_cover": "Upotettu kansikuva, kappalemerkit ja .cue-tiedosto korvataan",
+      "retag_move": "Tiedosto nimetään uudelleen ja siirretään kansiomallisi osoittamaan paikkaan",
+      "retag_keep": "Muut tagit (BPM, sävellaji, arvio, ReplayGain, sanat) säilyvät. Mitään ei poisteta.",
+      "retag_ok": "Tagaa tämä tiedosto uudelleen"
+    },
+    "foreign": "ei HCLoaderista – tagaa uudelleen yksi kerrallaan",
+    "fix_safe_rename": "Uudelleen tagataan vain tiedostot, joissa on HCLoaderin id-tagi; ne voidaan nimetä uudelleen tai siirtää kansiomallin mukaan."
   }
 });

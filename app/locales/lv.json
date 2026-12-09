@@ -751,7 +751,8 @@
     "repair_failed_log": "Bibliotēkas labošana: {id} neizdevās: {error}",
     "repaired": "Bibliotēkas labošana: salaboti {done}, neizdevās {failed}",
     "retag_failed": "Tagu pārrakstīšana neizdevās",
-    "unknown_action": "Nezināma darbība: {action}"
+    "unknown_action": "Nezināma darbība: {action}",
+    "retag_needs_confirm": "Šim failam nav HCLoader id taga – pārmarķējiet to atsevišķi un apstipriniet izmaiņas"
   },
   "backup": {
     "busy_queue": "Notiek lejupielāde – vispirms apturiet lejupielādes",
@@ -768,7 +769,10 @@
     "restored": "Kopija {name} atjaunota; iepriekšējais stāvoklis saglabāts kā {safety}",
     "safety_failed": "Pašreizējā stāvokļa rezerves kopija neizdevās – nekas netika atjaunots: {error}",
     "sidecar_failed": "Metadatu fails {path} netika atjaunots: {error}",
-    "unreadable": "Rezerves kopijas fails nav nolasāms: {path}"
+    "unreadable": "Rezerves kopijas fails nav nolasāms: {path}",
+    "too_big": "Rezerves kopijas fails ir pārāk liels vai aizdomīgi saspiests – nekas netika atjaunots",
+    "config_failed": "Neizdevās sagatavot iestatījumus no rezerves kopijas – nekas netika atjaunots: {error}",
+    "restore_busy": "Notiek atjaunošana – lūdzu, uzgaidiet"
   },
   "diag": {
     "created": "Diagnostikas pakete saglabāta: {path}",
