@@ -33,7 +33,7 @@ such as Plex or Jellyfin.
 - **Download queue**: strictly sequential, one active download, live progress, pause, cancel,
   reorder, retry.
 - **Library**: browse what you have downloaded (list or grid, grouped by genre), re-tag, open the
-  folder, delete. Built-in mini player with chapter markers (in development).
+  folder, delete. Built-in player with waveform, chapter marks, resume position and sleep timer.
 - **Tagging**: ID3v2.4 (title, artist, album artist, album, genre, date, comment, source id),
   square cover art, `.cue` file and ID3 chapters from the video's chapters or timestamps.
 - **Genre detection** from keywords with priorities; editable genres, colors and keywords.
