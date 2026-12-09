@@ -11,6 +11,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
 ### Highlights
 - **Import your existing collection**, including files from no platform, and never download them again
 - A preview sorts every file into new, matches library, duplicate or unknown – you choose what to add
@@ -33,15 +35,15 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 ### Changed
 - Settings › Maintenance groups backup, import & check and diagnostics in their own sections
 - A start error now writes a diagnostics bundle and names it in the message
-- *Fix all safe ones* re-tags only files that carry HCLoader's own id tag; other files are re-tagged one by one after a confirmation that lists what changes, including renaming
-- A bare `[xxxxxxxxxxx]` in a file name is only a hint: such files are not preselected and get no archive line unless a tag or the audio fingerprint confirms the id
+- *Fix all safe ones* only re-tags files with HCLoader's own id tag; others one by one after a confirmation
+- An id guessed from a file name is only a hint until a tag or the audio fingerprint confirms it
 - Import, library check, repair and restore can no longer run at the same time
 - Restore waits until a watchlist check and the library analysis and fingerprint passes have finished
-- A file added with a guessed id never gets an archive line or an id tag later, not even through *Fix all safe ones* or *Re-tag*
+- A guessed id never gets an archive line or an id tag
 
 ### Fixed
 - Restoring a backup no longer resets the YouTube throttle: an active backoff and the hourly and daily counters stay as they are
-- Restore checks backup files much more strictly (file names, sizes, packing ratio) and never replaces the settings file before the new one is ready
+- Restore checks backup files strictly and replaces the settings only once the new ones are ready
 - An import that cannot move a file no longer leaves a half-added entry behind
 - A new import of single files no longer shows files from the previous one
 - Diagnostics bundles also remove tokens, cookies, passwords and API keys from log lines

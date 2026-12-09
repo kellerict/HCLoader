@@ -1,4 +1,4 @@
-# Testplan HCLoader (Windows-Abnahme bis v0.12.0)
+# Testplan HCLoader (Windows-Abnahme bis v0.13.0)
 
 Gedacht für den Test auf einem echten Windows-PC und in Windows Sandbox. Alles, was auf Linux nur simuliert
 oder gar nicht prüfbar war, steht hier. Jede Zeile: Aktion → erwartetes Ergebnis. Haken setzen mit `- [x]`.
@@ -147,7 +147,7 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 - [ ] **Härtung (Review/QA v0.13.0):** (a) Eine Datei `Qlimax 2019 [Hardstyle12].mp3` einlesen → *Neu*, «wahrscheinlich», Grund «sieht wie eine YouTube-ID aus …», **nicht** vorgewählt; angehakt übernommen → keine Zeile in `archive.txt`. Eine yt-dlp-Datei `Titel [<echte ID>].mp3` mit YouTube-Link im Kommentar → «sicher», vorgewählt. (b) *Bibliothek prüfen* nach einem Import fremder Dateien in den Musikordner → *Alle sicheren beheben* ändert diese Dateien **nicht** (Änderungsdatum, Name gleich); Rückfrage erwähnt «umbenannt oder verschoben». *Neu taggen* bei einer fremden Datei → Dialog listet Tags, Cover/Kapitel/CUE und Umbenennen; *Abbrechen* ändert nichts. (c) Während eines aktiven Backoffs (Status zeigt «Pause bis …») ein älteres Backup wiederherstellen → Backoff und Tageszähler bleiben. (d) Ein manipuliertes ZIP (z.B. `meta/C:x.json` oder eine 1-GB-Nullen-Datei) → «zu gross oder verdächtig gepackt», nichts geändert. (e) Während *Bibliothek prüfen* läuft: Import, Reparatur, Restore → «läuft schon». (f) Diagnose-Paket nach einem Plex-Fehler mit `X-Plex-Token` im Log → Token im ZIP maskiert (`***`). (g) Wiederherstellen-Dialog: Tab/Umschalt+Tab bleiben im Dialog.
 
 ### Selbst-Update (Updater, Phase 7a/8) und Migration
-- [ ] **0.11.0 → 0.12.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
+- [ ] **0.12.0 → 0.13.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
 - [ ] Update-Dialog listet übersprungene Versionen mit je eigenen Highlights, Links öffnen im Standardbrowser.
 - [ ] Update, während eine Datei (z.B. `.pyd`) gesperrt ist → Rückfall auf die alte Version, App startet weiter (Rollback).
 - [ ] Portable: Update in `C:\Tools\HCLoader` funktioniert und behält `config.yaml`; Integritätsprüfung (SHA256) schlägt bei manipuliertem Download an.
