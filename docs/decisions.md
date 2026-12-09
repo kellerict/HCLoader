@@ -1968,3 +1968,37 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   doppelt» und die Schonung intakt: nichts davon kann je eine Anfrage auslösen.
 - **Nebenbei behoben:** Beim Import gespeicherte Fingerprints trugen Version 1 und wurden vom
   Fingerprint-Pass verworfen und neu berechnet; jetzt tragen sie die aktuelle Version.
+
+## 2026-12-09 – Restore, Reparatur und Import gehärtet (v0.13.0, Review/QA)
+
+- **Restore behält die Drossel (B1):** Vor dem Kopieren der Backup-DB werden die Drossel-Schlüssel
+  (`backoff_until/level/reason`, `search_times`, `detail_times`, `downloads_day/today/run`,
+  `last_request`, `last_download_end`, `backfill_last_request`, `ytdlp_update_started`, je mit
+  `<platform>.`-Präfix) von live und Backup gelesen und unter demselben DB-Lock danach zurückgeschrieben
+  – je Schlüssel der **strengere** Wert (späteres Backoff-Ende mit seinem Grund, höhere Stufe,
+  Vereinigung der Stunden-Zeitstempel, neuerer Tag bzw. höherer Zähler, spätere Zeitstempel;
+  `throttle.merge_restored_state`). Grund: Prinzip 1 – kein Feature darf die Drossel umgehen; ein
+  älteres Backup würde sonst einen 429-Backoff aufheben.
+- **Re-Tag fremder Dateien nur einzeln (M1):** «Alle sicheren beheben» taggt nur Dateien neu, die
+  unseren passenden ID-Tag tragen (`ours`). Eine importierte/fremde Datei braucht die Einzelaktion mit
+  `confirmed:true`; die UI listet vorher, was sich ändert (Tags, Cover/Kapitel/CUE, Umbenennen/
+  Verschieben im Musikordner). Grund: Re-Tag überschreibt Titel/Album und benennt um – bei einer
+  frisch importierten Sammlung hätte ein Klick jede Datei verändert.
+- **Nacktes `[xxxxxxxxxxx]` ist nur ein Hinweis (M2):** `via:"filename_weak"`, `medium`, nicht
+  vorausgewählt; bestätigt durch Kommentar-Link oder Fingerprint der Bibliothekszeile. Unbestätigt
+  übernommen: keine Archivzeile, keine Watch-URL. Grund: 11 Zeichen in Klammern sind oft keine ID
+  (`[Hardstyle12]`); eine falsche Archivzeile würde ein echtes Video für immer blockieren.
+- **Backup-ZIP misstrauen (M3/M4):** Sidecar-Namen per Allow-List (keine `:`/Trenner/`..`/
+  Gerätenamen, `resolve()` bleibt im `meta`-Ordner), Grenzen pro Datei, gesamt (1 GB ohne DB) und für
+  die Kompressionsrate (200 ab 1 MB), gestreamtes Entpacken mit hartem Byte-Limit. Grund: ein
+  Backup kann von irgendwoher kommen; Zip-Bomben und NTFS-Streams dürfen nichts anrichten.
+- **Atomar statt «erst löschen» (m1, m3):** Die neue `config.yaml` wird vor jeder Änderung als
+  `config.yaml.restore` vorbereitet und nach dem DB-Schritt per `os.replace` getauscht. Beim Import
+  wird erst die DB-Zeile geschrieben, dann verschoben; scheitert das Verschieben, wird die Zeile
+  zurückgesetzt.
+- **Ein Anspruch für Pflege-Jobs (m2):** Einlesen, Übernehmen, Verwerfen, Prüfen, Reparieren und
+  Restore nehmen atomar denselben Anspruch (`Api._care_claim`), freigegeben am Ende des Jobs. Der
+  Restore pausiert die Queue zuerst und prüft danach auf einen laufenden Download (kein TOCTOU).
+- **Diagnose:** Freitext-Geheimnisse (`token=`, `Cookie:`, `Authorization:`, `api_key=`,
+  `password=`, `X-Plex-Token` …, ohne Gross/Klein) werden im Diagnosepaket maskiert
+  (`redact.redact_secrets`); bewusst nur dort, damit normale Logs lesbar bleiben.

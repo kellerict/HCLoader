@@ -13,7 +13,9 @@ Library → **Import & check** → tab **Import** (or Settings › Maintenance �
 1. Pick the folder with your mixes (**Browse** opens the normal Windows folder dialog).
 2. **Read folder.** HCLoader reads every audio file (MP3, M4A, Opus, Ogg, FLAC, AAC, WAV, WebM): tags, the id
    tags HCLoader writes itself, links in the comment, the length and ids in the file name such as
-   `[dQw4w9WgXcQ]`, `[yt-…]` or `[sc-…]`.
+   `[yt-…]`, `[sc-…]` or `[dQw4w9WgXcQ]`. A bare 11-character name in brackets is only a *likely*
+   YouTube id (names like `[Hardstyle12]` look the same): such a file is not preselected and gets no
+   archive line, unless a link in its comment or its audio fingerprint confirms the id.
 3. Check the **preview** and untick what you do not want.
 4. **Add n files.** The sets are now in the library as downloaded, with their file, and their ids are
    in the download archive – HCLoader will never download them again. Genre and festival are
@@ -69,12 +71,16 @@ Library → **Import & check** → tab **Check library**. The check looks for:
 |---|---|
 | **Missing files** – the entry points to a file that is gone | *Link found file* (when a file with the same id is in the music folder) or *Remove entry* |
 | **Files not in the library** – audio in the music folder that no entry knows | *Import …* (one file or all of them) |
-| **Tag problems** – tags unreadable or without title or id | *Re-tag* |
+| **Tag problems** – tags unreadable or without title or id | *Re-tag* (files from elsewhere: one by one, after a confirmation that lists what changes) |
 | **Archive lines without entry** – these would never be downloaded | *Remove archive line* |
 | **Entries without archive line** – these could be downloaded again | *Add archive line* |
 
-**Fix all safe ones** runs every repair that cannot lose anything: linking found files, re-tagging
-and adding archive lines. Removing an entry or an archive line always asks first.
+**Fix all safe ones** runs every repair that cannot lose anything: linking found files, adding
+archive lines and re-tagging files that carry HCLoader's own id tag (these can be renamed or moved to
+match your folder template). Files without that tag – usually imported ones – are never re-tagged in
+bulk: *Re-tag* on such a file first lists what changes (tags, cover, chapter marks, `.cue`, and the
+new name and place inside the music folder). Removing an entry or an archive line always asks first.
+Import, check, repair and restore never run at the same time.
 **No file is ever deleted.** If the music folder is not reachable (e.g. a NAS that is off), the
 check says so and does not report its files as missing.
 
@@ -94,13 +100,19 @@ to the current database version; a backup from a newer one is refused. Passwords
 the backup keep their current values. The archive is merged, so nothing that was already downloaded
 can be downloaded twice. The app reloads afterwards.
 
+A restore never lifts a YouTube pause (backoff) and never resets the hourly and daily limits – the
+stricter of the current state and the backup counts. Backup files are checked strictly (only the
+expected files, sizes and packing) before anything changes; the settings file is only replaced once
+the new one is ready.
+
 Restoring is not possible while a download runs – pause the downloads first.
 
 ## Diagnostics bundle
 
 Settings › Maintenance › **Create diagnostics bundle**, or the button on the error screen. The ZIP
 contains the logs, the versions of HCLoader, yt-dlp, deno, ffmpeg and the plugin, your settings and a
-short summary of recent errors. Passwords, tokens and cookies are removed, and your Windows user name
+short summary of recent errors. Passwords, tokens, API keys and cookies are removed – also from log
+lines such as `token=…`, `Cookie: …` or `X-Plex-Token=…` – and your Windows user name
 in paths is replaced. There is no music and no database in it. Attach it to a
 [bug report](https://github.com/kellerict/HCLoader/issues).
 

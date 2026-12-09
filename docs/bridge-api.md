@@ -1334,8 +1334,10 @@ weder im Raster noch in «N ausgefiltert»; nach `details_done` erscheinen die n
 Alles hier ist **offline**: kein Netzwerkzugriff, kein `ytclient`, kein Throttle. Lange Arbeiten
 (Einlesen, Übernehmen, Prüfen, Reparieren) laufen im eigenen Worker `hcloader-import` (ein Thread,
 sequenziell, niedrige Priorität: wartet höchstens 1 s pro Datei, solange Analyse/Fingerprint
-beschäftigt sind), nie im pywebview-Callback-Thread. Import und Prüfung schliessen sich gegenseitig
-aus (`{ok:false, error}` «läuft schon»).
+beschäftigt sind), nie im pywebview-Callback-Thread. Einlesen, Übernehmen, Verwerfen, Prüfen,
+Reparieren und Restore schliessen sich gegenseitig aus: ein gemeinsamer Anspruch (Lock), atomar im
+Bridge-Aufruf genommen und am Ende des Jobs freigegeben (Review v0.13.0 m2) → sonst
+`{ok:false, error}` «läuft schon» (`import.busy` / `check.busy` / `backup.restore_busy`).
 
 ### Import einer bestehenden Sammlung
 
@@ -1352,9 +1354,15 @@ aus (`{ok:false, error}` «läuft schon»).
   Fingerprint). Derselbe Ordner liest beim nächsten `start_import` nur neue/geänderte Dateien
   (`skipped` = unverändert). `files` liest nur diese Dateien (z.B. «Dateien nicht in der Bibliothek»
   aus der Prüfung).
-- **Erkennung:** ID aus TXXX-Tags, Kommentar-/WOAS-URLs oder Dateiname (`[<11 Zeichen>]`,
-  `[yt-…]`, `[sc-…]`, `[mc-…]`, `[ht-…]`). Ohne ID: Titel + Künstler + Dauer (±10 s, Jaccard ≥ 0.6)
+- **Erkennung:** ID aus TXXX-Tags, Kommentar-/WOAS-URLs oder Dateiname (`[yt-…]`, `[sc-…]`,
+  `[mc-…]`, `[ht-…]`, `[lc-…]`). Ohne ID: Titel + Künstler + Dauer (±10 s, Jaccard ≥ 0.6)
   = `medium`; Audio-Fingerprint (v0.10, nur wenn `fingerprint` und ffmpeg da) = `strong`.
+- **Schwache IDs (Review v0.13.0 M2):** ein nacktes `[<11 Zeichen>]` (yt-dlp-Standard, aber auch
+  `[Hardstyle12]`) ist nur ein Hinweis: `via:"filename_weak"`, `confidence:"medium"`,
+  `weak_id:true`, nie vorausgewählt, `reason:"weak_id"` wenn neu. Bestätigt wird es durch den Link
+  im Kommentar-Tag (`via:"url"`) oder den Fingerprint der Bibliothekszeile mit dieser ID
+  (`via:"fingerprint"`, `strong`). Ein Fingerprint-/Titel-Treffer auf eine *andere* Zeile geht vor.
+  Übernommen ohne Bestätigung: keine Archivzeile, keine `url` (`committed.weak`).
 - **Lokale Dateien (v0.13.0):** lesbare Dateien ohne Plattform-ID und ohne Treffer bekommen die
   ID `lc:<20 hex>` (SHA-1 des Fingerprints, sonst von Grösse + Länge + normalisierten Titel-/
   Künstler-Tags – nie vom Dateinamen) und `platform:"local"`. Solche Zeilen sind nie ladbar
@@ -1365,16 +1373,21 @@ aus (`{ok:false, error}` «läuft schon»).
   neu (`relink`), füllt nur leere Felder, hängt die IDs ans Download-Archiv, speichert Fingerprints
   und erkennt Genre/Festival offline. Dateien werden nur bei `move:true` verschoben (wie ein Download
   benannt, CUE mit), sonst nie angefasst. Pro ID ein Event `video {id, status:"done"}`.
+  Reihenfolge pro Datei (Review v0.13.0 m3): erst die DB-Zeile (mit dem Zielpfad), dann das
+  Verschieben; scheitert es, wird die Zeile auf den alten Stand zurückgesetzt (bzw. gelöscht).
+- **Neues Einlesen** mit einer anderen Dateiliste (`files`) verwirft die Zeilen der vorigen;
+  ein Ordner-Scan entfernt Zeilen von Dateien, die nicht mehr da sind (m4).
 
 `ImportStatus`: `{root|null, files: bool, fingerprint: bool, scanned, total|null, finished: ISO|null,
 cancelled, resumable, has_result, last: {added, relinked, moved, archived, failed, at}|null,
 running, committing, ffmpeg}`
 
 `ImportRow`: `{path, name, folder, size_mb, duration|null, title, artist, id|null, platform|null,
-via: "tag"|"filename"|"url"|"title"|"fingerprint"|"local"|null, category: "new"|"match"|"duplicate"|"unknown",
+via: "tag"|"filename"|"filename_weak"|"url"|"title"|"fingerprint"|"local"|null, category: "new"|"match"|"duplicate"|"unknown",
 action: "add"|"relink"|"none", confidence: "strong"|"medium"|null, reason, match|null, include,
-can_include, readable}`. `reason` ∈ `new`, `in_queue`, `was_removed`, `downloading`, `same_file`,
+can_include, readable, weak_id}`. `reason` ∈ `new`, `in_queue`, `was_removed`, `downloading`, `same_file`,
 `in_library`, `file_missing`, `same_id_in_folder`, `same_audio_in_folder`, `no_id`, `unreadable`,
+`weak_id` (nur ein unbestätigtes nacktes `[…]` im Namen, nicht vorausgewählt),
 `local` (keine Plattform-ID, kein Treffer → lokale Datei `lc:<hex>`, `platform:"local"`),
 `local_match` (neue Plattform-Datei mit demselben Audio wie eine lokale Zeile: wird hinzugefügt und
 als «gleicher Mix» verknüpft; `match.score`)
@@ -1388,20 +1401,26 @@ als «gleicher Mix» verknüpft; `match.score`)
 | `start_library_check(opts?)` | `{tags?: bool}` (Default true: jede Datei lesen) | `{ok:true, started:true}` · `{ok:false, error}` |
 | `get_library_check()` | – | `{ok:true, running, report: CheckReport|null}` |
 | `cancel_library_check()` | – | `{ok:true}` |
-| `repair_library(opts)` | `{safe:true}` oder `{actions:[{kind, action, id?, path?}]}` | `{ok:true, done, failed, errors:[{id|path, error}], fixed}` · `{ok:false, error}` |
+| `repair_library(opts)` | `{safe:true}` oder `{actions:[{kind, action, id?, path?, confirmed?}]}` | `{ok:true, done, failed, errors:[{id|path, error}], fixed}` · `{ok:false, error}` |
 
 `CheckReport`: `{ok, checked_at, root, root_ok, counts:{missing, orphans, tags, archive_only,
 archive_missing}, items:{<kind>:[Item]}, safe, cancelled}` (höchstens 2000 Items pro Art).
 Item je nach Art: `{id, title, artist, file_path, candidate|null, actions}` (missing),
-`{path, name, size_mb, id|null, actions}` (orphans), `{id, title, file_path, problem: "unreadable"|"no_tags"|"no_title"|"no_id"|"wrong_id", actions}` (tags),
+`{path, name, size_mb, id|null, actions}` (orphans), `{id, title, file_path, problem: "unreadable"|"no_tags"|"no_title"|"no_id"|"wrong_id", ours, moves, actions}` (tags;
+`ours` = Datei trägt unseren passenden ID-Tag, `moves` = liegt im Musikordner, ein Re-Tag benennt
+sie also nach der Ordnervorlage um),
 `{id, line, status|null, actions}` (archive_only) und `{id, title, actions}` (archive_missing).
 Der Ordner «Playlists» im Musikordner wird übersprungen; ein nicht erreichbarer Musikordner
 (`root_ok:false`) meldet keine fehlenden Dateien.
 
 Aktionen: `relink` (Kandidat mit derselben ID), `forget` (nur wenn die Datei fehlt; Eintrag als
 entfernt markiert, Archivzeile bleibt), `retag`, `archive_add`, `archive_remove` (nie für `done`/
-`ignored`), `import` (UI: startet `start_import` mit `files`). «Sichere» = `relink`, `retag`,
-`archive_add`; **keine Aktion löscht eine Datei**. `forget` und `archive_remove` fragt die UI nach.
+`ignored`), `import` (UI: startet `start_import` mit `files`). «Sichere» = `relink`, `archive_add`
+und `retag` **nur für Dateien mit unserem ID-Tag** (`ours`); **keine Aktion löscht eine Datei**.
+`forget` und `archive_remove` fragt die UI nach. Review v0.13.0 M1: `retag` einer Datei ohne
+unseren ID-Tag (fremde/importierte Datei) braucht `confirmed:true`, sonst Fehler
+`check.retag_needs_confirm`; die UI bestätigt vorher mit einer Liste der Änderungen (Tags,
+Cover/Kapitel/CUE, bei `moves` Umbenennen/Verschieben).
 
 ### Backup, Wiederherstellen, Diagnose
 
@@ -1417,14 +1436,22 @@ entfernt markiert, Archivzeile bleibt), `retag`, `archive_add`, `archive_remove`
 sources, playlists, checklists, series, sidecars}, stripped:[Schlüssel], has_config, has_archive}`.
 Das ZIP enthält nur `manifest.json`, `hcloader.db` (sqlite-Backup-API), `config.yaml` (ohne
 Geheimnisse; Plex/Jellyfin-Tokens bleiben im Credential Manager), `archive.txt`, `meta/*.json`.
-Restore: verweigert während eines Downloads, prüft `integrity_check`, migriert eine Kopie, legt
+Restore: pausiert die Queue und verweigert, wenn danach noch ein Download läuft (atomar, die Pause
+wird zurückgenommen), prüft ZIP-Grenzen (nur bekannte Namen, Sidecar-Namen per Allow-List ohne
+`:`/Trenner/Gerätenamen, je Datei eine Grösse, zusammen ≤ 1 GB ohne DB, Kompressionsrate ≤ 200,
+Fehler `backup.too_big`) und entpackt gestreamt, prüft `integrity_check`, migriert eine Kopie,
+bereitet `config.yaml.restore` vor (Fehler → nichts geändert, `backup.config_failed`), legt
 zuerst `HCLoader-before-restore-<ts>.zip` an (5 werden behalten), kopiert die DB in die laufende
-Verbindung, übernimmt Einstellungen (entfernte Geheimnisse behalten den lokalen Wert), vereinigt
-das Archiv (Zeilen kommen nur dazu) und stellt Metadaten-Dateien her.
+Verbindung, **behält dabei den Drossel-Zustand** (Backoff, Stunden-/Tageszähler, Zeitstempel: je
+Schlüssel der strengere Wert von live und Backup – ein Restore hebt nie einen Backoff auf), tauscht
+die Einstellungen atomar aus (entfernte Geheimnisse behalten den lokalen Wert), vereinigt das Archiv
+(Zeilen kommen nur dazu) und stellt Metadaten-Dateien her (nur direkt im `meta`-Ordner).
 
 Diagnose-ZIP: `README.txt`, `versions.json`, `settings.json` (Geheimnisse entfernt, Home-Pfade →
 `~`, Benutzername → `<user>`), `summary.json`, `errors.txt` (gruppierte letzte Fehler), `logs/`
-(ebenfalls bereinigt). Auch per CLI: `python -m app.main --diagnostics`; Startfehler schreiben es
+(ebenfalls bereinigt: URL-Zugangsdaten und Freitext-Geheimnisse wie `token=`, `Cookie:`,
+`Authorization:`, `api_key=`, `password=`, `X-Plex-Token` – ohne Gross/Klein – werden zu `***`).
+Auch per CLI: `python -m app.main --diagnostics`; Startfehler schreiben es
 automatisch.
 
 | Event | Daten | Wann |
@@ -1432,7 +1459,7 @@ automatisch.
 | `import` | `{phase:"listing"|"scanning", scanned, total, skipped, current?}` | Einlesen läuft |
 | `import` | `{phase:"done"|"cancelled", ok, root, total, scanned, skipped, cancelled, fingerprint, errors}` | Einlesen fertig/angehalten |
 | `import` | `{phase:"committing", done, total}` | Übernehmen läuft |
-| `import` | `{phase:"committed", ok, added, relinked, moved, archived, failed, errors, cancelled}` | Übernehmen fertig |
+| `import` | `{phase:"committed", ok, added, relinked, moved, archived, failed, errors, weak, cancelled}` | Übernehmen fertig (`weak` = unbestätigte Namens-IDs ohne Archivzeile) |
 | `import` | `{phase:"error", error}` | Fehler |
 | `library_check` | `{phase:"files"|"library"|"repair", done, total}` | Prüfung/Reparatur läuft |
 | `library_check` | `{phase:"done"|"cancelled", counts, safe}` · `{phase:"repaired", done, failed}` · `{phase:"error", error}` | Ende |
