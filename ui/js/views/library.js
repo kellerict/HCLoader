@@ -18,6 +18,7 @@
    Klick spielt ab der gemerkten Stelle, ✕ vergisst sie (forget_position). Sichtbar ohne aktive Filter/Suche,
    nicht in der Festival-Kachelansicht und nicht bei player.resume «off» bzw. Standardplayer.
 
+   Import & Prüfung (v0.13.0): Unteransicht (views/care.js, #library/import bzw. #library/check) – Knopf im Kopf.
    DJ-Seiten (v0.8.0): Unteransicht (views/djs.js, #library/djs bzw. #library/dj-<key>) – Knopf «DJs» im Kopf.
    Playlist-Export (v0.8.0, js/playlist.js): Knopf «M3U» in der Leiste exportiert, was gerade zu sehen ist – gewählte
    Ausgabe/Serie der Festival-Ansicht, nur ein Genre, sonst Suche + Filter + Sortierung; «Weiterhören» hat einen eigenen.
@@ -735,6 +736,7 @@
           <button type="button" class="btn ghost lib-tracks" id="lib-tracks-btn" title="${esc(t('tracks.open_title'))}">${I.list}${esc(t('tracks.nav'))}</button>
           <button type="button" class="btn ghost lib-djs" id="lib-djs-btn" title="${esc(t('djs.open_title'))}">${I.dj}${esc(t('djs.nav'))}</button>
           <button type="button" class="btn ghost lib-collector" id="lib-collector-btn" title="${esc(t('collector.open_title'))}">${I.flag}${esc(t('collector.nav'))}</button>
+          <button type="button" class="btn ghost lib-care" id="lib-care-btn" title="${esc(t('care.open_title'))}">${I.layers}${esc(t('care.nav'))}</button>
         </div>
         <div class="actions">
           <div class="lib-tools" id="lib-tools">
@@ -768,7 +770,8 @@
       <div class="scroll" id="lib-scroll"><section class="lib-continue" id="lib-continue" aria-label="${esc(t('library.continue'))}" hidden></section><div id="lib-body"></div></div>
       <div class="collector" id="lib-collector" hidden></div>
       <div class="tracks" id="lib-tracks" hidden></div>
-      <div class="djs" id="lib-djs" hidden></div>`;
+      <div class="djs" id="lib-djs" hidden></div>
+      <div class="care" id="lib-care" hidden></div>`;
     paintControls();
     HC.collector.init($('#lib-collector', el), {
       opened: () => el.classList.add('collecting'),
@@ -809,6 +812,17 @@
       },
     });
     $('#lib-djs-btn', el).addEventListener('click', () => HC.app.go('library', 'djs'));
+    /* Import & Prüfung (v0.13.0): Unteransicht #library/import bzw. #library/check (views/care.js) */
+    HC.care.init($('#lib-care', el), {
+      opened: () => el.classList.add('caring'),
+      closed(silent) {
+        el.classList.remove('caring');
+        try { history.replaceState(null, '', '#library'); } catch (e) { /* file:// – egal */ }
+        if (!silent) refresh(true);
+      },
+    });
+    $('#lib-care-btn', el).addEventListener('click', () => HC.app.go('library', 'import'));
+    HC.bridge.on('import', (d) => { if (d.phase === 'committed') loaded = false; });
     $('#lib-export', el).addEventListener('click', () => HC.playlist.export(exportSpec()));
 
     if (window.IntersectionObserver) {
@@ -912,7 +926,10 @@
     /* arg «collector» / «collector-<edition_id>» öffnet den Festival-Sammler. Ohne arg bleibt eine offene Unteransicht
        stehen, wenn man aus einer anderen Ansicht zurückkommt; ein Klick auf «Bibliothek» in der Bibliothek schliesst sie. */
     show(arg, changed) {
-      const C = HC.collector, T = HC.tracks, D = HC.djs;
+      const C = HC.collector, T = HC.tracks, D = HC.djs, K = HC.care;
+      if (arg === 'import' || arg === 'check') { if (C.active()) C.close(true); if (T.active()) T.close(true); if (D.active()) D.close(true); return K.open(arg); }
+      if (K.active() && changed && !arg) return K.open();
+      if (K.active()) K.close(true);
       if (/^djs$|^dj-/.test(arg || '')) { if (C.active()) C.close(true); if (T.active()) T.close(true); return D.open(arg); }
       if (D.active() && changed && !arg) return D.open();
       if (D.active()) D.close(true);
@@ -925,6 +942,6 @@
       if (arg === 'reuploads') { onlyReup = true; return refresh(changed); }
       return refresh(changed);
     },
-    reset() { items = []; cont = []; loaded = false; targetDown = null; limit = PAGE; onlyMissing = false; onlyReup = false; busy.clear(); nav.series = nav.edition = null; HC.collector.reset(); HC.tracks.reset(); HC.djs.reset(); },
+    reset() { items = []; cont = []; loaded = false; targetDown = null; limit = PAGE; onlyMissing = false; onlyReup = false; busy.clear(); nav.series = nav.edition = null; HC.collector.reset(); HC.tracks.reset(); HC.djs.reset(); HC.care.reset(); },
   };
 })();

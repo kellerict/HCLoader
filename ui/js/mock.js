@@ -88,7 +88,7 @@
     schedule: { watchlist_interval_hours: 24, in_app_check: true, task_scheduler_enabled: false, task_time: '03:00', entries_per_source: 30 },
     watchlist: { backfill_max_entries: 2000, backfill_requests_per_hour: 120 },
     appearance: { reduce_effects: false, scanlines: true, pulse_bpm: 200 },
-    maintenance: { check_updates_on_start: true, check_app_updates_on_start: true, apply_update_on_exit: true, update_repo: 'kellerict/HCLoader' },
+    maintenance: { check_updates_on_start: true, check_app_updates_on_start: true, apply_update_on_exit: true, update_repo: 'kellerict/HCLoader', import_fingerprint: true, import_move: false, backup_folder: '' },
   };
   let settings = clone(DEFAULTS);
   /* Language survives the UI reload after a language change (sessionStorage); ?lang=xx wins (screenshots). */
@@ -1975,6 +1975,70 @@
     };
   }
 
+
+  /* ---------- v0.13.0 Import & Bibliothekspflege (Vorschau, Prüfbericht, Backup) ---------- */
+  const care = { status: null, rows: null, report: null, timer: null, cancel: false, last: null };
+  const IMPORT_ROOT = 'D:\\Musik\\Alte Sammlung';
+  const impRow = (o) => Object.assign({
+    path: `${IMPORT_ROOT}\\${o.folder ? o.folder + '\\' : ''}${o.name}`, folder: IMPORT_ROOT, size_mb: 140, duration: 3600, title: '', artist: '', id: null, platform: null,
+    via: null, category: 'unknown', action: 'none', confidence: null, reason: 'no_id', match: null, include: false, can_include: false, readable: true,
+  }, o);
+  function importRows() {
+    return [
+      impRow({ name: 'Partyraiser @ Masters of Hardcore 2019 [aB3dE5fG7hJ].mp3', folder: '2019', title: 'Partyraiser @ Masters of Hardcore 2019', artist: 'Partyraiser', id: 'aB3dE5fG7hJ', platform: 'youtube', via: 'filename', category: 'new', action: 'add', confidence: 'strong', reason: 'new', include: true, can_include: true, duration: 3540, size_mb: 136 }),
+      impRow({ name: 'Dr. Peacock - Frenchcore Mix 2020.mp3', folder: '2020', title: 'Dr. Peacock – Frenchcore Mix 2020', artist: 'Dr. Peacock', id: 'Kq9Lm2Np4Rs', platform: 'youtube', via: 'tag', category: 'new', action: 'add', confidence: 'strong', reason: 'new', include: true, can_include: true, duration: 4210, size_mb: 161 }),
+      impRow({ name: 'Sefa - Defqon.1 2019 Liveset [sc-884512].mp3', folder: '2019', title: 'Sefa @ Defqon.1 2019', artist: 'Sefa', id: 'sc:884512', platform: 'soundcloud', via: 'filename', category: 'new', action: 'add', confidence: 'strong', reason: 'new', include: true, can_include: true, duration: 3000, size_mb: 115 }),
+      impRow({ name: 'Uptempo Terror Session Vol. 4.mp3', title: 'Uptempo Terror Session Vol. 4', artist: 'Major Conspiracy', id: 'Zt5Wq8Yp1Xc', platform: 'youtube', via: 'url', category: 'new', action: 'add', confidence: 'strong', reason: 'was_removed', include: false, can_include: true, duration: 3720, size_mb: 142 }),
+      impRow({ name: 'Angerfist - Masters of Hardcore 2018.mp3', folder: '2018', title: 'Angerfist @ Masters of Hardcore 2018', artist: 'Angerfist', id: 'mT4kX9zQ2Lp', platform: 'youtube', via: 'fingerprint', category: 'match', action: 'relink', confidence: 'strong', reason: 'file_missing', include: true, can_include: true, duration: 3600, match: { id: 'mT4kX9zQ2Lp', title: 'Angerfist @ Masters of Hardcore 2018 (Full Set)', file_path: 'D:\\Musik\\HCLoader\\Hardcore\\Angerfist\\2018\\x.mp3', present: false } }),
+      impRow({ name: 'Rejecta Qlimax 2019 live.mp3', folder: '2019', title: 'Rejecta @ Qlimax 2019 (live)', artist: 'Rejecta', id: 'Qx1Rj7Vb3Nm', platform: 'youtube', via: 'title', category: 'match', action: 'relink', confidence: 'medium', reason: 'file_missing', include: false, can_include: true, duration: 2700, match: { id: 'Qx1Rj7Vb3Nm', title: 'Rejecta @ Qlimax 2019', present: false } }),
+      impRow({ name: 'Warface - Thunderdome 2019 [Hw6Pd2Lk8Sa].mp3', folder: '2019', title: 'Warface @ Thunderdome 2019', artist: 'Warface', id: 'Hw6Pd2Lk8Sa', platform: 'youtube', via: 'filename', category: 'match', reason: 'same_file', confidence: 'strong', match: { id: 'Hw6Pd2Lk8Sa', title: 'Warface @ Thunderdome 2019', present: true } }),
+      impRow({ name: 'Partyraiser @ Masters of Hardcore 2019 (copy).mp3', folder: 'Backup', title: 'Partyraiser @ Masters of Hardcore 2019', artist: 'Partyraiser', id: 'aB3dE5fG7hJ', platform: 'youtube', via: 'tag', category: 'duplicate', confidence: 'strong', reason: 'same_id_in_folder', duration: 3540, size_mb: 98, match: { path: `${IMPORT_ROOT}\\2019\\Partyraiser @ Masters of Hardcore 2019 [aB3dE5fG7hJ].mp3` } }),
+      impRow({ name: 'D-Block & S-te-Fan - Reverze 2019.mp3', folder: '2019', title: 'D-Block & S-te-Fan @ Reverze 2019', artist: 'D-Block & S-te-Fan', id: 'Dk2Sf5Rv9Zq', platform: 'youtube', via: 'fingerprint', category: 'duplicate', confidence: 'strong', reason: 'in_library', match: { id: 'Dk2Sf5Rv9Zq', title: 'D-Block & S-te-Fan @ Reverze 2019 (Full Liveset)', present: true } }),
+      impRow({ name: 'mix_final_v2.mp3', title: 'mix_final_v2', category: 'unknown', reason: 'no_id', duration: 1980, size_mb: 45 }),
+      impRow({ name: 'track03.mp3', folder: 'Misc', title: 'track03', category: 'unknown', reason: 'unreadable', readable: false, duration: null, size_mb: 0.2 }),
+    ];
+  }
+  function importStatus() {
+    const st = care.status || { root: null, files: false, fingerprint: true, scanned: 0, total: null, finished: null, cancelled: false, resumable: false, has_result: false };
+    return Object.assign({}, st, { last: care.last, running: !!care.timer && care.phase === 'scan', committing: !!care.timer && care.phase === 'commit', ffmpeg: true });
+  }
+  function checkReport() {
+    return {
+      ok: true, checked_at: new Date(Date.now() - 4 * 60000).toISOString(), root: 'D:\\Musik\\HCLoader', root_ok: true, cancelled: false,
+      counts: { missing: 2, orphans: 3, tags: 1, archive_only: 1, archive_missing: 2 },
+      safe: 4,
+      items: {
+        missing: [
+          { id: 'mT4kX9zQ2Lp', title: 'Angerfist @ Masters of Hardcore 2018 (Full Set)', artist: 'Angerfist', file_path: 'D:\\Musik\\HCLoader\\Hardcore\\Angerfist\\2018\\2018-10-06 - Masters of Hardcore 2018 [mT4kX9zQ2Lp].mp3', candidate: 'D:\\Musik\\HCLoader\\Hardcore\\Angerfist\\2018\\Masters of Hardcore 2018 [mT4kX9zQ2Lp].mp3', actions: ['relink', 'forget'] },
+          { id: 'Qx1Rj7Vb3Nm', title: 'Rejecta @ Qlimax 2019', artist: 'Rejecta', file_path: 'D:\\Musik\\HCLoader\\Hardstyle\\Rejecta\\2019\\2019-11-23 - Qlimax 2019 [Qx1Rj7Vb3Nm].mp3', candidate: null, actions: ['forget'] },
+        ],
+        orphans: [
+          { path: 'D:\\Musik\\HCLoader\\Unsortiert\\old rip.mp3', name: 'old rip.mp3', size_mb: 88.2, id: null, actions: ['import'] },
+          { path: 'D:\\Musik\\HCLoader\\Hardcore\\Sefa\\Sefa - Freedom [sc-772211].mp3', name: 'Sefa - Freedom [sc-772211].mp3', size_mb: 120.4, id: 'sc:772211', actions: ['import'] },
+          { path: 'D:\\Musik\\HCLoader\\Uptempo\\Barber\\Barber live.mp3', name: 'Barber live.mp3', size_mb: 133.0, id: null, actions: ['import'] },
+        ],
+        tags: [{ id: 'Hw6Pd2Lk8Sa', title: 'Warface @ Thunderdome 2019', file_path: 'D:\\Musik\\HCLoader\\Hardcore\\Warface\\2019\\Thunderdome 2019 [Hw6Pd2Lk8Sa].mp3', problem: 'no_id', actions: ['retag'] }],
+        archive_only: [{ id: 'Pp3Oo2Ii1Uu', line: 'youtube Pp3Oo2Ii1Uu', status: 'inbox', actions: ['archive_remove'] }],
+        archive_missing: [
+          { id: 'Dk2Sf5Rv9Zq', title: 'D-Block & S-te-Fan @ Reverze 2019 (Full Liveset)', actions: ['archive_add'] },
+          { id: 'Hw6Pd2Lk8Sa', title: 'Warface @ Thunderdome 2019', actions: ['archive_add'] },
+        ],
+      },
+    };
+  }
+  function careTick(steps, onStep, done) {
+    let i = 0;
+    const tick = () => {
+      if (care.cancel) { care.timer = null; done(true); return; }
+      i += 1;
+      onStep(i);
+      if (i >= steps) { care.timer = null; done(false); return; }
+      care.timer = setTimeout(tick, 120 * speed.factor);
+    };
+    care.cancel = false;
+    care.timer = setTimeout(tick, 120 * speed.factor);
+  }
+
   const api = {
     /* Einstellungen */
     get_settings: () => later(30, () => ({ values: clone(settings), defaults: clone(DEFAULTS), language: resolvedLanguage() })),
@@ -2092,6 +2156,105 @@
         return { ok: true, path };
       });
     },
+    /* v0.13.0 Import & Bibliothekspflege */
+    get_import_status: () => later(40, importStatus),
+    start_import(opts) {
+      const o = opts || {};
+      if (care.timer) return later(20, { ok: false, error: 'An import or library check is running' });
+      const root = o.folder || IMPORT_ROOT;
+      const total = o.files ? o.files.length : 11;
+      const resume = care.status && care.status.root === root && care.status.resumable ? care.status.scanned : 0;
+      care.status = { root, files: !!o.files, fingerprint: o.fingerprint !== false, scanned: resume, total, finished: null, cancelled: false, resumable: true, has_result: false };
+      care.phase = 'scan';
+      care.rows = null;
+      later(30).then(() => {
+        emit('import', { phase: 'listing', scanned: 0, total: 0 });
+        careTick(total - resume, (i) => {
+          care.status.scanned = resume + i;
+          emit('import', { phase: 'scanning', scanned: resume + i, total, skipped: resume, current: importRows()[(resume + i - 1) % 11].name });
+        }, (cancelled) => {
+          care.status.cancelled = cancelled;
+          if (!cancelled) Object.assign(care.status, { finished: new Date().toISOString(), resumable: false, has_result: true });
+          emit('import', { phase: cancelled ? 'cancelled' : 'done', ok: true, root, total, scanned: care.status.scanned, skipped: resume, cancelled, fingerprint: true, errors: 0 });
+        });
+      });
+      return later(60, { ok: true, started: true, root });
+    },
+    cancel_import() { care.cancel = true; return later(20, { ok: true }); },
+    get_import_preview() {
+      if (care.timer) return later(20, { ok: false, error: 'An import or library check is running' });
+      return later(120, () => {
+        const rows = care.rows || (care.rows = importRows());
+        const counts = { new: 0, match: 0, duplicate: 0, unknown: 0 };
+        rows.forEach((r) => { counts[r.category] += 1; });
+        return { ok: true, root: (care.status && care.status.root) || IMPORT_ROOT, rows: clone(rows), counts, included: rows.filter((r) => r.include).length, total: rows.length, truncated: false };
+      });
+    },
+    commit_import(opts) {
+      const inc = ((opts && opts.include) || []).filter((p) => (care.rows || []).some((r) => r.path === p && r.can_include));
+      if (!inc.length) return later(20, { ok: false, error: 'No file chosen' });
+      care.phase = 'commit';
+      careTick(inc.length, (i) => emit('import', { phase: 'committing', done: i, total: inc.length }), () => {
+        const rows = care.rows.filter((r) => inc.includes(r.path));
+        const added = rows.filter((r) => r.action === 'add').length, relinked = rows.length - added;
+        care.last = { added, relinked, moved: opts.move ? rows.length : 0, archived: rows.length, failed: 0, at: new Date().toISOString() };
+        care.status = null;
+        care.rows = null;
+        pushLog('ok', `Import: ${added} added, ${relinked} relinked`);
+        emit('import', Object.assign({ phase: 'committed', ok: true, errors: [], cancelled: false }, care.last));
+      });
+      return later(40, { ok: true, started: true });
+    },
+    discard_import() { care.status = null; care.rows = null; return later(30, { ok: true }); },
+    start_library_check() {
+      if (care.timer) return later(20, { ok: false, error: 'An import or library check is running' });
+      care.phase = 'check';
+      emit('library_check', { phase: 'files', done: 0, total: 0 });
+      careTick(8, (i) => emit('library_check', { phase: 'library', done: i * 40, total: 320 }), (cancelled) => {
+        care.report = Object.assign(checkReport(), { checked_at: new Date().toISOString(), cancelled });
+        emit('library_check', { phase: cancelled ? 'cancelled' : 'done', counts: care.report.counts, safe: care.report.safe });
+      });
+      return later(40, { ok: true, started: true });
+    },
+    get_library_check: () => later(60, () => ({ ok: true, running: !!care.timer && care.phase === 'check', report: care.report ? clone(care.report) : null })),
+    cancel_library_check() { care.cancel = true; return later(20, { ok: true }); },
+    repair_library(opts) {
+      return later(500, () => {
+        const rep = care.report;
+        if (!rep) return { ok: false, error: 'Run the check first' };
+        const acts = opts && opts.safe ? [].concat(
+          rep.items.missing.filter((e) => e.candidate).map((e) => ({ kind: 'missing', action: 'relink', id: e.id })),
+          rep.items.tags.map((e) => ({ kind: 'tags', action: 'retag', id: e.id })),
+          rep.items.archive_missing.map((e) => ({ kind: 'archive_missing', action: 'archive_add', id: e.id }))) : ((opts && opts.actions) || []);
+        acts.forEach((a) => {
+          const list = rep.items[a.kind] || [];
+          const i = list.findIndex((e) => (e.id || e.path) === (a.id || a.path));
+          if (i >= 0) { list.splice(i, 1); rep.counts[a.kind] -= 1; }
+        });
+        rep.safe = rep.items.missing.filter((e) => e.candidate).length + rep.items.tags.length + rep.items.archive_missing.length;
+        pushLog('ok', `Library repair: ${acts.length} fixed, 0 failed`);
+        return { ok: true, done: acts.length, failed: 0, errors: [], fixed: acts };
+      });
+    },
+    pick_backup_file: () => later(300, { path: 'D:\\Backup\\HCLoader-backup-20261201-210000.zip' }),
+    create_backup() {
+      return later(900, () => {
+        const d = new Date();
+        const name = `HCLoader-backup-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.zip`;
+        const path = `%APPDATA%\\HCLoader\\backups\\${name}`;
+        pushLog('ok', `Backup saved: ${path}`);
+        return { ok: true, path, manifest: { app: 'HCLoader', format: 1, app_version: '0.12.0', schema_version: 18, created: d.toISOString(), counts: { library: 312, videos: 980, sources: 14, playlists: 3, checklists: 2, series: 1, sidecars: 312 }, stripped: [] } };
+      });
+    },
+    inspect_backup: (path) => later(200, () => ({
+      ok: true, path, name: String(path).split(/[\\/]/).pop(), supported_schema: 18, migrate: true, too_new: false,
+      manifest: { app: 'HCLoader', format: 1, app_version: '0.11.0', schema_version: 17, created: '2026-12-01T21:00:00+01:00', counts: { library: 287, videos: 901, sources: 12, playlists: 2, checklists: 1, series: 1, sidecars: 287 }, stripped: ['network.proxy'] },
+    })),
+    restore_backup: (path) => later(1200, () => {
+      pushLog('ok', `Backup ${String(path).split(/[\\/]/).pop()} restored`);
+      return { ok: true, safety_backup: '%APPDATA%\\HCLoader\\backups\\HCLoader-before-restore-20261209-120000.zip', migrated_from: 17, schema_version: 18, counts: { library: 287 }, archive_added: 0, sidecars: 287, config: true };
+    }),
+    create_diagnostics: () => later(700, () => ({ ok: true, path: '%APPDATA%\\HCLoader\\diagnostics\\HCLoader-diagnostics-20261209-120000.zip' })),
     open_path: () => later(30, { ok: true }),
     pick_folder: () => later(300, { path: 'D:\\Musik\\HCLoader' }),
     test_po_token() {

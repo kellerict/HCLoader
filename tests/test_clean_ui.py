@@ -213,7 +213,7 @@ def test_library_sections_sit_next_to_the_title(page):
     _go(page, "library")
     page.wait_for_selector("#lib-body tr[data-id]")
     ids = page.eval_on_selector_all(".view-head .lib-tabs > button", "els => els.map(e => e.id)")
-    assert ids == ["lib-tracks-btn", "lib-djs-btn", "lib-collector-btn"]
+    assert ids == ["lib-tracks-btn", "lib-djs-btn", "lib-collector-btn", "lib-care-btn"]
     assert page.get_attribute(".lib-tabs", "aria-label") == "Library sections"
     # left of search and view switch, in one line with the title
     pos = page.evaluate(
@@ -226,6 +226,7 @@ def test_library_sections_sit_next_to_the_title(page):
         ("#lib-tracks-btn", "#tr-q", "[data-tr=back]"),
         ("#lib-djs-btn", ".dj-card", "[data-dj=back]"),
         ("#lib-collector-btn", ".co-card", "[data-co=back]"),
+        ("#lib-care-btn", "#care-folder", "[data-c=back]"),  # v0.13.0
     ):
         page.focus(btn)
         page.keyboard.press("Enter")

@@ -272,6 +272,15 @@
       { k: 'maintenance.check_updates_on_start', type: 'bool' },
       { h: 'set.h.database' },
       { custom: 'database' },
+      { h: 'set.h.backup' },
+      { custom: 'backupRestore' },
+      { k: 'maintenance.backup_folder', type: 'text', mono: true, wide: true, browse: true, placeholder: 'set.maintenance.backup_folder.ph' },
+      { h: 'set.h.care' },
+      { custom: 'care' },
+      { k: 'maintenance.import_fingerprint', type: 'bool' },
+      { k: 'maintenance.import_move', type: 'bool' },
+      { h: 'set.h.diagnostics' },
+      { custom: 'diagnostics' },
       { h: 'set.h.reset' },
       { custom: 'resetAll' },
     ] },
@@ -994,6 +1003,78 @@
         paint();
       });
       paint();
+    },
+    /* v0.13.0 Backup & Wiederherstellen: eine ZIP-Datei (DB, Einstellungen ohne Geheimnisse, Archiv, Metadaten) */
+    backupRestore(host) {
+      host.innerHTML = `<div class="field plain"><div class="fl"><b>${t('set.backup.label')}</b><span class="help">${t('set.backup.help')}</span></div>
+        <div class="fc"><div class="fc-main"><div class="maint-acts">
+          <button class="btn" data-bk="create">${I.db}${t('set.backup.create')}</button>
+          <button class="btn ghost" data-bk="restore">${I.retry}${t('set.backup.restore')}</button>
+          <button class="btn ghost" data-bk="open" title="${esc(t('set.backup.open_title'))}">${I.folder}${t('set.backup.open')}</button></div>
+          <div class="fhint">${t('set.backup.note')}</div></div></div></div>`;
+      host.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-bk]');
+        if (!b || b.disabled) return;
+        const k = b.dataset.bk;
+        if (k === 'open') {
+          const r = await HC.bridge.safe('open_path', 'backups');
+          if (r && !r.ok) ui.toast(r.error || t('err.generic'), 'err');
+          return;
+        }
+        if (k === 'create') {
+          ui.busy(b, true, t('set.backup.creating'));
+          const r = await HC.bridge.safe('create_backup');
+          ui.busy(b, false);
+          if (r && r.ok) ui.toast(t('toast.backup_file_done', { path: r.path }), 'ok', 6000);
+          else if (r) ui.toast(r.error || t('err.generic'), 'err');
+          return;
+        }
+        const f = await HC.bridge.safe('pick_backup_file');
+        if (!f || !f.path) return;
+        const info = await HC.bridge.safe('inspect_backup', f.path);
+        if (!info) return;
+        if (!info.ok) { ui.toast(info.error || t('err.generic'), 'err'); return; }
+        if (info.too_new) { ui.toast(t('set.backup.too_new'), 'err'); return; }
+        const m = info.manifest || {}, c = m.counts || {};
+        const row = (k2, v) => `<dt>${esc(t(k2))}</dt><dd>${v}</dd>`;
+        const body = `<p>${esc(t('dlg.restore.text'))}</p>
+          <dl class="bk-preview">${row('dlg.restore.file', esc(info.name || ''))}${row('dlg.restore.created', esc(util.fmtFull(m.created)))}
+          ${row('dlg.restore.version', esc(m.app_version || '–'))}${row('dlg.restore.library', esc(t('dlg.restore.counts', { n: util.fmtNum(c.library || 0), count: c.library || 0, sources: util.fmtNum(c.sources || 0), playlists: util.fmtNum(c.playlists || 0) })))}</dl>
+          ${info.migrate ? ui.notice('info', esc(t('dlg.restore.migrate', { from: m.schema_version, to: info.supported_schema }))) : ''}
+          ${(m.stripped || []).length ? ui.notice('info', esc(t('dlg.restore.stripped'))) : ''}
+          ${ui.notice('warn', esc(t('dlg.restore.warn')))}`;
+        const yes = await ui.modal({ title: t('dlg.restore.title'), body, okLabel: t('dlg.restore.ok'), danger: true, kind: 'warn' });
+        if (!yes) return;
+        ui.busy(b, true, t('set.backup.restoring'));
+        const r = await HC.bridge.safe('restore_backup', f.path);
+        ui.busy(b, false);
+        if (r && r.ok) ui.toast(t('toast.restored'), 'ok', 4000);
+        else if (r) ui.toast(r.error || t('err.generic'), 'err');
+      });
+    },
+    /* v0.13.0 Import & Prüfung: Einstieg in die Unteransicht der Bibliothek */
+    care(host) {
+      host.innerHTML = row('set.care', `<div class="maint-acts"><button class="btn" data-care="import">${I.plus}${t('set.care.import')}</button>
+        <button class="btn ghost" data-care="check">${I.check}${t('set.care.check')}</button></div>`);
+      host.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-care]');
+        if (b) HC.app.go('library', b.dataset.care);
+      });
+    },
+    /* v0.13.0 Diagnose-Paket für Fehlermeldungen */
+    diagnostics(host) {
+      host.innerHTML = `<div class="field plain"><div class="fl"><b>${t('set.diag.label')}</b><span class="help">${t('set.diag.help')}</span></div>
+        <div class="fc"><div class="fc-main"><div class="maint-acts"><button class="btn" data-diag>${I.file_x}${t('set.diag.create')}</button></div>
+          <div class="fhint">${t('set.diag.note')}</div></div></div></div>`;
+      host.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-diag]');
+        if (!b || b.disabled) return;
+        ui.busy(b, true, t('set.diag.creating'));
+        const r = await HC.bridge.safe('create_diagnostics');
+        ui.busy(b, false);
+        if (r && r.ok) ui.toast(t('toast.diag_done', { path: r.path }), 'ok', 6000);
+        else if (r) ui.toast(r.error || t('err.generic'), 'err');
+      });
     },
     resetAll(host) {
       host.innerHTML = row('set.reset_all', `<button class="btn danger" data-reset-all>${I.retry}${t('set.reset_all.button')}</button>`);

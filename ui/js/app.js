@@ -285,6 +285,8 @@
     B.on('done', (d) => HC.ui.toast(t('toast.done', { title: d.title })));
     B.on('failed', (d) => HC.ui.toast(t('toast.failed', { title: d.title, error: d.error }), 'err'));
     B.on('toast', (d) => HC.ui.toast(d.msg, d.kind));
+    /* v0.13.0: Backup zurückgespielt -> Ansicht mit dem wiederhergestellten Stand neu laden */
+    B.on('restored', () => { HC.ui.toast(t('toast.restored_reload'), 'ok', 2200); setTimeout(() => location.reload(), 1600); });
     /* v0.10.0: Re-Upload nach einem Download erkannt (nicht während des Abgleichs der ganzen Bibliothek) */
     B.on('reupload', (d) => {
       const r = d && d.reupload;
@@ -347,9 +349,23 @@
       <h2>${t('fatal.title')}</h2>
       <p>${t('fatal.text')}</p>
       <p class="fatal-wait"><span class="led warn blink"></span>${t('fatal.waiting')}</p>
-      <button class="btn primary" id="fatal-reload">${HC.icons.refresh}${t('fatal.reload')}</button></div>`;
+      <button class="btn primary" id="fatal-reload">${HC.icons.refresh}${t('fatal.reload')}</button>
+      <button class="btn ghost fatal-diag" id="fatal-diag">${HC.icons.file_x}${t('fatal.diag')}</button>
+      <p class="fatal-hint" id="fatal-hint" hidden></p></div>`;
     document.body.appendChild(box);
     $('#fatal-reload').onclick = () => location.reload();
+    /* v0.13.0 Diagnose-Paket: geht, sobald die API doch noch antwortet; sonst Hinweis auf --diagnostics
+       (Startfehler schreiben das Paket ohnehin selbst, app/main.py). */
+    $('#fatal-diag').onclick = async () => {
+      const api = window.pywebview && window.pywebview.api;
+      const hint = $('#fatal-hint');
+      let r = null;
+      if (api && typeof api.create_diagnostics === 'function') {
+        try { r = await api.create_diagnostics(); } catch (e) { r = null; }
+      }
+      hint.hidden = false;
+      hint.textContent = r && r.ok ? t('toast.diag_done', { path: r.path }) : t('fatal.diag_hint');
+    };
     $('#fatal-reload').focus();
   }
 

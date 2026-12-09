@@ -818,7 +818,10 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "ms_paths": "Paths & timing",
       "more_sources": "Mixcloud & hearthis.at",
       "fingerprint": "Fingerprint",
-      "pace": "YouTube pace"
+      "pace": "YouTube pace",
+      "backup": "Backup & restore",
+      "care": "Import & check",
+      "diagnostics": "Diagnostics"
     },
     "general": {
       "language": {
@@ -1264,6 +1267,19 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "update_repo": {
         "label": "Update source (GitHub)",
         "help": "Repo in the format “owner/repo”. Only change for forks."
+      },
+      "import_fingerprint": {
+        "label": "Import: compare by audio",
+        "help": "Files without an id are matched by their audio fingerprint (needs ffmpeg)."
+      },
+      "import_move": {
+        "label": "Import: move into the music folder",
+        "help": "Default for new imports. Off: files stay where they are."
+      },
+      "backup_folder": {
+        "label": "Backup folder",
+        "help": "Where backup files are saved. Empty: “backups” in the data folder.",
+        "ph": "empty = data folder\\backups"
       }
     },
     "db": {
@@ -1626,6 +1642,31 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "desc_more": "Up to 100 results per search, exact length/date for results without them, at most 1 s between requests, 10–30 s between downloads, at least 60 searches per hour. Overrides stricter values below.",
       "desc_unlimited": "No pauses between requests or downloads, no hourly search limit, no speed cap, up to 200 results per search. The run and daily download limits stay.",
       "warn": "<b>YouTube may rightfully block your IP address – temporarily or longer.</b> Use at your own risk. The backoff after HTTP 429 / bot check stays active, so a block is not hammered any further."
+    },
+    "backup": {
+      "label": "Backup file",
+      "help": "One file with database, settings (without passwords and tokens), download archive and metadata – e.g. to move to a new PC.",
+      "create": "Create backup",
+      "creating": "Saving …",
+      "restore": "Restore …",
+      "restoring": "Restoring …",
+      "open": "Backup folder",
+      "open_title": "Open the folder with the backup files",
+      "note": "Restoring first saves the current state as a backup. Music files are not part of a backup.",
+      "too_new": "This backup comes from a newer HCLoader – please update first."
+    },
+    "care": {
+      "label": "Collection",
+      "help": "Import mixes you already have, or check the library for missing files and broken tags.",
+      "import": "Import collection …",
+      "check": "Check library …"
+    },
+    "diag": {
+      "label": "Diagnostics bundle",
+      "help": "A ZIP with logs, versions and settings for a bug report.",
+      "create": "Create diagnostics bundle",
+      "creating": "Collecting …",
+      "note": "Passwords, tokens and cookies are removed; your user name in paths is replaced. No music and no database."
     }
   },
   "opt": {
@@ -1760,6 +1801,22 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "title": "Switch to “No consideration”?",
       "text": "HCLoader then sends its requests to YouTube without any pause and without an hourly limit.",
       "ok": "Use at my own risk"
+    },
+    "restore": {
+      "title": "Restore backup",
+      "text": "This replaces the current library, settings and archive with the backup.",
+      "file": "File",
+      "created": "Created",
+      "version": "HCLoader",
+      "library": "Contents",
+      "counts": {
+        "one": "{n} set · {sources} sources · {playlists} playlists",
+        "other": "{n} sets · {sources} sources · {playlists} playlists"
+      },
+      "migrate": "The backup is older (database version {from}) and is updated to version {to}.",
+      "stripped": "Passwords were not saved in the backup – your current ones are kept.",
+      "warn": "The current state is saved as a backup first. The app reloads afterwards.",
+      "ok": "Restore"
     }
   },
   "toast": {
@@ -1847,7 +1904,11 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "analysis_done": "Loudness analysed: {n} files ({failed} failed)",
     "analysis_cancelled": "Analysis cancelled after {n} files",
     "fp_done": "Library compared: {n} files, {found} probable re-uploads",
-    "fp_cancelled": "Comparison cancelled after {n} files"
+    "fp_cancelled": "Comparison cancelled after {n} files",
+    "backup_file_done": "Backup saved: {path}",
+    "restored": "Backup restored",
+    "restored_reload": "Backup restored – reloading …",
+    "diag_done": "Diagnostics bundle saved: {path}"
   },
   "upd": {
     "available": "Version {v} available",
@@ -1921,7 +1982,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "title": "Connection to the backend failed",
     "text": "The interface received no response from the Python part of HCLoader. Nothing that is not real is shown or saved.",
     "waiting": "Still waiting for the backend …",
-    "reload": "Reload"
+    "reload": "Reload",
+    "diag": "Diagnostics bundle",
+    "diag_hint": "Not possible without the backend. Start HCLoader with --diagnostics, or attach the files from the “logs” folder in %APPDATA%\\HCLoader."
   },
   "fest": {
     "all": "All series",
@@ -2523,6 +2586,178 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "tracklists": "Reading tracklists",
       "analysis": "Analysing loudness",
       "fingerprints": "Fingerprinting"
+    }
+  },
+  "care": {
+    "nav": "Import & check",
+    "open_title": "Import an existing collection, check and repair the library",
+    "title": "Import & check",
+    "sub": "Offline – your files stay where they are",
+    "back": "Back to the library",
+    "tab_import": "Import",
+    "tab_check": "Check library",
+    "import_h": "Import an existing collection",
+    "import_lead": "HCLoader reads a folder of mixes you already have, matches them to your library and remembers them so they are never downloaded again.",
+    "folder": "Folder",
+    "folder_ph": "e.g. D:\\Music\\Old mixes",
+    "opt_fp": "Compare files without an id by their audio",
+    "opt_fp_help": "Finds the same set under another name. Slower: a few seconds per file.",
+    "opt_fp_off": "Needs ffmpeg – not available, files are matched by tags and names only.",
+    "opt_move": "Move files into the music folder",
+    "opt_move_help": "Off: files stay where they are and are only linked. On: moved and renamed like downloads.",
+    "scan": "Read folder",
+    "safe_note": "Nothing goes over the network. Files are not changed.",
+    "resume_text": "Reading {path} was paused after {n} of {total} files.",
+    "resume": "Continue",
+    "discard": "Discard",
+    "pause": "Pause",
+    "listing": "Looking for audio files …",
+    "scanning": "Reading {done} of {total} files …",
+    "scan_hint": "You can pause at any time – reading continues where it stopped.",
+    "paused": "Reading paused – it continues next time",
+    "last": "Last import {when}: {added} added, {relinked} relinked",
+    "preview_h": "Preview",
+    "filter": "Show",
+    "search": "Filter files …",
+    "select_all": "Select all shown",
+    "select_none": "Select none",
+    "truncated": "Showing the first {n} of {total} files.",
+    "col_include": "Add",
+    "col_file": "File",
+    "col_cat": "Result",
+    "col_why": "Why",
+    "col_dur": "Length",
+    "col_size": "Size",
+    "include": "Add {name}",
+    "cat": {
+      "all": "All",
+      "new": "New",
+      "match": "Matches library",
+      "duplicate": "Duplicate",
+      "unknown": "Unknown"
+    },
+    "conf": {
+      "strong": "sure",
+      "medium": "likely"
+    },
+    "via": {
+      "tag": "Found by the id in the tags",
+      "filename": "Found by the id in the file name",
+      "url": "Found by the link in the comment",
+      "title": "Found by title, artist and length",
+      "fingerprint": "Found by the audio fingerprint",
+      "none": "No match"
+    },
+    "reason": {
+      "new": "Not in the library yet – will be added",
+      "in_queue": "Waiting in the download queue – will be added instead",
+      "was_removed": "You removed this set earlier – add it again?",
+      "downloading": "Being downloaded right now",
+      "same_file": "Already in the library: {title}",
+      "in_library": "Already in the library with its file: {title}",
+      "file_missing": "Library file is missing – link this one: {title}",
+      "same_id_in_folder": "Same set as {path}",
+      "same_audio_in_folder": "Same audio as {path}",
+      "no_id": "No id, no match – cannot be added",
+      "unreadable": "Not a readable audio file"
+    },
+    "empty_h": "Nothing here",
+    "empty_filter": "No file matches this filter.",
+    "empty_text": "No audio files were found in this folder.",
+    "chosen": {
+      "one": "{n} file chosen",
+      "other": "{n} files chosen"
+    },
+    "commit": {
+      "one": "Add {n} file",
+      "other": "Add {n} files"
+    },
+    "commit_title": "Add to the library",
+    "commit_text": {
+      "one": "{n} file is added to the library and to the download archive. The file is not changed.",
+      "other": "{n} files are added to the library and to the download archive. The files are not changed."
+    },
+    "commit_text_move": {
+      "one": "{n} file is added to the library and moved into the music folder.",
+      "other": "{n} files are added to the library and moved into the music folder."
+    },
+    "committing": "Adding {done} of {total} …",
+    "committed": {
+      "one": "{n} set is now in the library ({failed} failed)",
+      "other": "{n} sets are now in the library ({failed} failed)"
+    },
+    "more": "Show {n} more",
+    "check_h": "Check the library",
+    "check_lead": "Looks for missing files, files in the music folder that are not in the library, broken tags and gaps in the download archive.",
+    "opt_tags": "Also check the tags (reads every file)",
+    "check": "Check library",
+    "check_again": "Check again",
+    "check_safe": "Offline. No file is ever deleted.",
+    "checked": "Checked {when}",
+    "check_files": "Looking through the music folder …",
+    "check_progress": "Checking {done} of {total} entries …",
+    "repairing": "Repairing {done} of {total} …",
+    "found": {
+      "one": "{n} thing to look at",
+      "other": "{n} things to look at"
+    },
+    "all_good": "Everything is in order.",
+    "root_down": "The music folder {path} is not reachable – files there were not checked.",
+    "fix_safe": {
+      "one": "Fix {n} safe one",
+      "other": "Fix all {n} safe ones"
+    },
+    "fix_safe_title": "Fix the safe ones",
+    "fix_safe_text": {
+      "one": "{n} repair runs: relink a found file, re-tag or add an archive line. Nothing is deleted.",
+      "other": "{n} repairs run: relink found files, re-tag and add archive lines. Nothing is deleted."
+    },
+    "repaired": {
+      "one": "{n} problem fixed ({failed} failed)",
+      "other": "{n} problems fixed ({failed} failed)"
+    },
+    "import_all": {
+      "one": "Import {n} file …",
+      "other": "Import {n} files …"
+    },
+    "capped": "Showing {n} of {total}.",
+    "found_at": "Found at {path}",
+    "archive_status": "In the archive, but the entry is “{status}” – it would be skipped as already downloaded",
+    "archive_no_row": "In the archive, but not in the database",
+    "kind": {
+      "missing": "Missing files",
+      "orphans": "Files not in the library",
+      "tags": "Tag problems",
+      "archive_only": "Archive lines without entry",
+      "archive_missing": "Entries without archive line"
+    },
+    "kind_help": {
+      "missing": "The entry points to a file that is gone",
+      "orphans": "Audio in the music folder that no entry knows",
+      "tags": "Tags unreadable or without title/id",
+      "archive_only": "These would never be downloaded",
+      "archive_missing": "These could be downloaded again"
+    },
+    "problem": {
+      "unreadable": "unreadable",
+      "no_tags": "no tags",
+      "no_title": "no title",
+      "no_id": "id tag missing",
+      "wrong_id": "other id in the tags"
+    },
+    "act": {
+      "relink": "Link found file",
+      "forget": "Remove entry",
+      "retag": "Re-tag",
+      "archive_add": "Add archive line",
+      "archive_remove": "Remove archive line",
+      "import": "Import …"
+    },
+    "confirm": {
+      "forget_title": "Remove the entry?",
+      "forget": "The entry leaves the library (no file is deleted). It stays in the archive, so it is not downloaded again.",
+      "archive_remove_title": "Remove the archive line?",
+      "archive_remove": "Without the line the set can be downloaded again."
     }
   }
 });

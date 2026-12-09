@@ -2104,3 +2104,77 @@ footer .sb-sys:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0
 .details-bar.stopped{border-left-color:var(--warn);background:linear-gradient(90deg,var(--warn-soft),transparent 70%);color:var(--muted)}
 .details-bar.stopped .linkbtn{margin-left:auto;font-size:12px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .details-bar.stopped .linkbtn:hover{color:var(--accent)}
+
+/* ---------- Import & Prüfung (v0.13.0): Unteransicht der Bibliothek (views/care.js) ---------- */
+#v-library.caring>:not(.care){display:none}
+.care{flex:1;min-height:0;display:flex;flex-direction:column}
+.care-head .care-tabs{margin-left:auto;align-self:center;flex:none}
+.care-scroll{padding:18px 28px 28px}
+.care-card{max-width:760px;padding:18px 20px;background:var(--surface);border-radius:var(--radius);margin-bottom:16px}
+.care-card h3,.care-pv-head h3{font:var(--w-head) condensed 22px/1.1 var(--f-head);text-transform:var(--tt-head);letter-spacing:calc(1px * var(--ls));margin-bottom:6px}
+.care-lead{color:var(--muted);font-size:13px;line-height:1.5;margin-bottom:14px;max-width:640px}
+.care-card .notice{margin-bottom:14px}
+.care-inline{display:inline-flex;gap:8px;margin-left:10px;vertical-align:middle}
+.care-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.care-lbl{font:600 11px var(--f-mono);text-transform:uppercase;letter-spacing:calc(1px * var(--ls));color:var(--muted);flex:none}
+.care-row .input{flex:1 1 320px;min-width:0}
+.care-sub{margin:0 0 10px 24px}
+.care-acts{display:flex;align-items:center;gap:12px;margin-top:14px}
+.care-when{font:11.5px var(--f-mono);color:var(--muted)}
+.care-safe{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:var(--muted)}
+.care-safe svg{width:13px;height:13px;stroke:var(--acid);fill:none;stroke-width:2.4;flex:none}
+.care-last{margin-top:8px;font:11.5px var(--f-mono);color:var(--muted)}
+.care-prog{max-width:760px;margin:6px 0 14px}
+.care-prog .progress{margin-bottom:8px}
+.care-prog-line{display:flex;align-items:center;gap:12px;font-size:13px;min-width:0}
+.care-prog-line small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.care-prog-line .btn{margin-left:auto;flex:none}
+.care-pv-top{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.care-pv-head{display:flex;align-items:baseline;gap:12px;min-width:0}
+.care-pv-head small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.care-chips{display:flex;flex-wrap:wrap;gap:8px}
+.care-chip b{font-family:var(--f-mono);font-weight:600;margin-left:4px}
+.care-chip.cat-new{--c:var(--acid)} .care-chip.cat-match{--c:var(--info)} .care-chip.cat-duplicate{--c:var(--warn)} .care-chip.cat-unknown{--c:var(--muted)}
+.care-pv-tools{display:flex;align-items:center;gap:16px}
+.care-pv-tools .search-wrap{width:300px}
+.care-table{table-layout:fixed}
+.care-table thead th{position:sticky;top:0;z-index:2;background:var(--bg)}
+.care-table .c-chk{width:40px;padding-right:0}.care-table .c-cat{width:190px}.care-table .c-dur{width:84px}.care-table .c-size{width:84px}
+.care-table .check{padding:0}
+.care-table tr.on td{background:color-mix(in srgb,var(--acid) 4%,transparent)}
+.care-file{min-width:0}
+.care-file b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.care-file small{display:block;color:var(--muted);font:11.5px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.care-cat{--c:var(--muted);display:inline-block;padding:1px 8px;border-radius:var(--radius-sm);font:600 10px/16px var(--f-mono);text-transform:uppercase;letter-spacing:calc(.5px * var(--ls));color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.care-cat.cat-new{--c:var(--acid)} .care-cat.cat-match{--c:var(--info)} .care-cat.cat-duplicate{--c:var(--warn)}
+.care-conf{margin-left:6px;font:10.5px var(--f-mono);color:var(--muted)}
+.care-conf.medium{color:var(--warn)}
+.care-why{display:block;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.care-more{padding:14px 0;text-align:center}
+.care-foot{display:flex;align-items:center;gap:16px;padding:12px 28px;border-top:1px solid var(--hair);background:var(--surface);flex:none}
+.care-count{font:12px var(--f-mono);color:var(--muted)}
+.care-sum{display:flex;align-items:center;gap:16px;max-width:760px;margin:4px 0 14px;font-size:14px}
+.care-sum .btn{margin-left:auto}
+.care-sec{max-width:980px;background:var(--surface);border-radius:var(--radius);margin-bottom:10px}
+.care-sec>summary{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;list-style:none;min-width:0}
+.care-sec>summary::-webkit-details-marker{display:none}
+.care-sec>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.care-sec>summary svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+.care-sec>summary b{font-weight:600;flex:none}
+.care-n{font:600 11px var(--f-mono);color:var(--warn);padding:0 7px;border-radius:var(--radius-sm);background:var(--warn-soft);flex:none}
+.care-sec-help{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.care-sec[open]>summary{border-bottom:1px solid var(--hair)}
+.care-bulk{padding:10px 16px 0}
+.care-items{list-style:none;margin:0;padding:4px 0}
+.care-item{display:flex;align-items:center;gap:14px;padding:7px 16px;min-width:0}
+.care-item+.care-item{border-top:1px solid var(--hair)}
+.care-item .care-file{flex:1}
+.care-item-acts{display:flex;gap:6px;flex:none}
+.care-sec>.btn,.care-sec>.fhint{margin:4px 16px 12px}
+.fatal-box .fatal-diag{margin-left:8px}
+.maint-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bk-preview{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:13px;margin:8px 0 12px}
+.bk-preview dt{color:var(--muted);font:11.5px var(--f-mono);text-transform:uppercase;letter-spacing:calc(.5px * var(--ls))}
+.bk-preview dd{margin:0}
+@media (max-width:1180px){.care-table .c-cat{width:150px}.care-table .c-size{display:none}.care-table td:nth-child(6){display:none}}
+.fatal-box .fatal-hint{margin-top:14px;font:12px/1.5 var(--f-mono);overflow-wrap:anywhere}
