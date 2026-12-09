@@ -12,7 +12,7 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 ## [Unreleased]
 
 ### Highlights
-- **Import your existing collection**: HCLoader reads a folder of mixes and never downloads them again
+- **Import your existing collection**, including files from no platform, and never download them again
 - A preview sorts every file into new, matches library, duplicate or unknown – you choose what to add
 - **Check the library**: missing files, stray files, broken tags and archive gaps, with *Fix all safe ones*
 - **Backup and restore** in one file, with a preview and an automatic backup of the current state
@@ -21,6 +21,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 ### Added
 - Import reads tags, ids, comment links, file names and the length – fully offline
 - Files without an id can be matched by their audio fingerprint
+- Files from no platform are added as **local files** with a *Local* badge and are never downloaded
+- A later download or import of the same set is matched to the local file by its audio
 - Reading a large folder can be paused and continues where it stopped
 - Imported files stay where they are unless you choose *Move files into the music folder*
 - Library check offers relink, re-tag, archive fixes and import of stray files; it never deletes files

@@ -1915,12 +1915,11 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
 - **Entscheid (Import):** Bestehende Sammlungen werden ganz **offline** eingelesen (mutagen-Tags,
   TXXX-IDs, Kommentar-URLs, Dateinamen-Muster, Dauer; optional der v0.10-Fingerprint über ffmpeg).
   Der Zustand liegt in einer eigenen Tabelle `import_files` (Migration 18), damit ein abgebrochenes
-  Einlesen nach Grösse + mtime fortsetzt. Übernommen werden nur Dateien mit Plattform-ID (stark: ID
-  oder Fingerprint; mittel: Titel/Künstler/Dauer, nicht vorgewählt). Dateien ohne ID und ohne Treffer
-  bleiben «Unbekannt» und lassen sich nicht hinzufügen.
-- **Grund:** Eine DB-Zeile braucht eine Plattform-ID («Nie doppelt»: DB + Archiv sind die Wahrheit);
-  eine erfundene ID würde später Downloads blockieren oder doppeln. Eine Online-Suche nach dem Titel
-  würde YouTube belasten und widerspricht «Billig vor teuer» – das bleibt bewusst offen.
+  Einlesen nach Grösse + mtime fortsetzt. Zuordnung: stark = ID oder Fingerprint; mittel =
+  Titel/Künstler/Dauer (nicht vorgewählt). Dateien ohne ID und ohne Treffer werden **lokale
+  Dateien** (siehe Nachtrag unten); «Unbekannt» bleiben nur unlesbare Dateien.
+- **Grund:** Keine Online-Suche nach dem Titel – sie würde YouTube belasten und widerspricht
+  «Billig vor teuer».
 - **Entscheid (Dateien):** Import verschiebt nur mit «In den Musikordner verschieben» (Default aus);
   sonst wird nichts geschrieben, auch keine Tags. Die Prüfung löscht **nie** Dateien; «Eintrag
   entfernen» geht nur, wenn die Datei fehlt, und behält die Archivzeile. «Sicher» (Sammelknopf) sind
@@ -1940,3 +1939,32 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   Zusammenfassung; Geheimnisse (Schlüssel-Muster wie `token`, `password`, `cookie`, URL-Zugangsdaten)
   werden entfernt, Home-Pfade zu `~` und Benutzernamen zu `<user>`. Ist das Backend tot, zeigt der
   Fehlerbildschirm den Weg über `--diagnostics`; Startfehler schreiben das Paket selbst.
+
+## 2026-12-09 – Lokale Dateien als eigene «Plattform» `local` (v0.13.0, Nachtrag)
+
+- **Entscheid:** Importierte Dateien ohne Plattform-ID und ohne Treffer werden Bibliothekszeilen mit
+  `platform = 'local'` und der ID `lc:<20 hex>` (SHA-1 der gepackten Fingerprint-Hashes; ohne
+  Fingerprint von Grösse + Länge in ganzen Sekunden + normalisiertem Titel-/Künstler-Tag, **nie** vom
+  Dateinamen). Dateiname-ID `lc-<hex>`, TXXX `HCLOADER_LOCAL_ID` (beim Neu-Taggen), damit eine
+  umbenannte oder verschobene Datei wiedererkannt wird. Gleiche Datei = gleiche ID, ein zweiter
+  Import findet sie («Bereits in der Bibliothek» / «Neu verknüpfen»).
+- **Abgrenzung:** `local` steht **nicht** in `platforms.PLATFORMS` (kein Throttle, keine Suche, keine
+  Watchlist, kein Einstellungs-Abschnitt, kein Status-Eintrag), sondern in `platforms.KINDS`.
+  `Database.enqueue` überspringt lokale Zeilen, `ytclient.extract_video_id` lehnt `lc:` ab (also kein
+  `resolve`/`download`), `archive_line` ist leer (kein Archiv-Eintrag, Archiv-Abgleich und
+  Tag-Prüfung der Bibliotheksprüfung lassen sie aus – die Tags gehören dem User). Alles andere –
+  Bibliothekssuche, Genre-/Festival-Erkennung, Tracklisten, Playlists, Statistik, Lautheit,
+  Fingerprint-Pass, Re-Upload-Erkennung, Player, Medienserver – behandelt sie wie Downloads.
+- **Verknüpfen statt doppeln:** Re-Upload-Paare mit einer lokalen Zeile werden immer so geordnet,
+  dass die Plattform-Kopie die Markierung trägt (`fingerprint._order`); die UI bietet dort
+  «Gleicher Mix» (link) / behalten / neue Kopie löschen – die Datei des Users ist nie die
+  «neuere». Beim Import: Gibt es lokale Zeilen mit Fingerprint, werden auch Dateien **mit**
+  Plattform-ID (nur noch nicht übernommene) gefingerprintet; passt eine zu einer lokalen Zeile, ist
+  sie «Passt zur Bibliothek» (`local_match`) und wird beim Übernehmen als «linked» markiert.
+- **Keine Migration:** `videos.platform` ist freier Text ohne CHECK; es braucht kein neues Schema
+  (die Migrationsliste bleibt bei 18, die Sicherung vor Migrationen unverändert).
+- **Grund:** Die meisten bestehenden Sammlungen stammen nicht von YouTube/SoundCloud; ohne lokale
+  Zeilen wäre der Import für sie nutzlos. Eine eigene Art statt einer Fake-YouTube-ID hält «Nie
+  doppelt» und die Schonung intakt: nichts davon kann je eine Anfrage auslösen.
+- **Nebenbei behoben:** Beim Import gespeicherte Fingerprints trugen Version 1 und wurden vom
+  Fingerprint-Pass verworfen und neu berechnet; jetzt tragen sie die aktuelle Version.

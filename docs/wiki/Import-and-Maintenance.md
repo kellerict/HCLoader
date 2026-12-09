@@ -26,12 +26,28 @@ read the same folder, HCLoader continues where it stopped and skips files that h
 
 | Category | Meaning | Added by default |
 |---|---|---|
-| **New** | Has an id that is not in the library yet. | yes (except sets you removed earlier) |
+| **New** | Has a platform id that is not in the library yet – or has no platform id at all and matches nothing, then it is added as a **local file** (see below). | yes (except sets you removed earlier) |
 | **Matches library** | Belongs to a set in the library whose file is missing – the file is linked to it. Found by id or audio fingerprint (*sure*) or by title, artist and length (*likely*). | only *sure* matches |
 | **Duplicate** | The same set is already in the library with its file, or a second copy in the folder. | never |
-| **Unknown** | No id and no match, or not a readable audio file. These cannot be added: a library entry needs a platform id. | never |
+| **Unknown** | Not a readable audio file. | never |
 
 The **Why** column says exactly what was found. Use the chips and the filter box to narrow the list.
+
+### Local files (no platform)
+
+Most collections come from elsewhere – CDs, DJ pools, your own recordings – and carry no YouTube or
+SoundCloud id. Such a file is added as a **local file**: it gets a stable id of its own (computed
+from its audio fingerprint, or from size, length and title/artist tags – never from the file
+name, so renaming the file does not matter) and shows a **Local** badge in the library.
+
+A local file works like every other set: library search, genre and festival detection, DJ pages,
+tracklists, playlists, statistics, loudness analysis, the player and re-upload detection. It is
+**never downloaded**, never written to the download archive and has no web page.
+
+If you later download or import the same set from a platform, the audio fingerprint finds the
+local file: an import adds the platform copy and links both as the same mix; a download is marked
+in the library (*Re-upload*) so you can link it, keep both or delete the new copy. Your own file is
+never the one that gets marked.
 
 ### Your files stay where they are
 

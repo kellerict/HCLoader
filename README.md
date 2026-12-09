@@ -58,7 +58,8 @@ such as Plex or Jellyfin.
 - **Calmer interface** (v0.11.0): surfaces instead of frames, «⋯» row menus, a single «System OK»
   status and grouped settings tabs.
 - **Import and library care** (v0.13.0): take over an existing MP3 collection offline (matched by
-  id, tags or audio fingerprint, files stay where they are), check and repair the library, back up and
+  id, tags or audio fingerprint; files from no platform become «local files»; files stay where
+  they are), check and repair the library, back up and
   restore everything in one file, and create a diagnostics bundle for bug reports. See
   [Import and maintenance](https://github.com/kellerict/HCLoader/wiki/Import-and-Maintenance).
 

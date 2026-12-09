@@ -67,6 +67,13 @@ Uses yt-dlp as a library, Deno for JavaScript challenges and the bgutil PO-token
 - **After** a download the audio itself is compared with your library – see
   [Re-upload detection](Re-upload-Detection).
 
+## Local files
+
+Since v0.13.0, files you [import](Import-and-Maintenance) that come from no platform are kept as
+**local files** (badge *Local*). They are part of the library like every download but are never
+downloaded, checked or searched for on any platform; the audio fingerprint links them to a later
+download of the same set.
+
 ## archive.org
 
 Not included in v0.10.0. yt-dlp only supports single archive.org items, not collections or search,

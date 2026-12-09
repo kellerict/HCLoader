@@ -1355,6 +1355,12 @@ aus (`{ok:false, error}` «läuft schon»).
 - **Erkennung:** ID aus TXXX-Tags, Kommentar-/WOAS-URLs oder Dateiname (`[<11 Zeichen>]`,
   `[yt-…]`, `[sc-…]`, `[mc-…]`, `[ht-…]`). Ohne ID: Titel + Künstler + Dauer (±10 s, Jaccard ≥ 0.6)
   = `medium`; Audio-Fingerprint (v0.10, nur wenn `fingerprint` und ffmpeg da) = `strong`.
+- **Lokale Dateien (v0.13.0):** lesbare Dateien ohne Plattform-ID und ohne Treffer bekommen die
+  ID `lc:<20 hex>` (SHA-1 des Fingerprints, sonst von Grösse + Länge + normalisierten Titel-/
+  Künstler-Tags – nie vom Dateinamen) und `platform:"local"`. Solche Zeilen sind nie ladbar
+  (`enqueue` überspringt sie), haben keine Archivzeile und keine `url`. Sind lokale Zeilen mit
+  Fingerprint in der Bibliothek, werden beim Einlesen auch noch nicht übernommene Dateien **mit**
+  ID gefingerprintet (→ `local_match`).
 - **Übernehmen:** setzt Zeilen auf `done` mit Dateipfad (`add`) oder verknüpft eine fehlende Datei
   neu (`relink`), füllt nur leere Felder, hängt die IDs ans Download-Archiv, speichert Fingerprints
   und erkennt Genre/Festival offline. Dateien werden nur bei `move:true` verschoben (wie ein Download
@@ -1365,10 +1371,13 @@ cancelled, resumable, has_result, last: {added, relinked, moved, archived, faile
 running, committing, ffmpeg}`
 
 `ImportRow`: `{path, name, folder, size_mb, duration|null, title, artist, id|null, platform|null,
-via: "tag"|"filename"|"url"|"title"|"fingerprint"|null, category: "new"|"match"|"duplicate"|"unknown",
+via: "tag"|"filename"|"url"|"title"|"fingerprint"|"local"|null, category: "new"|"match"|"duplicate"|"unknown",
 action: "add"|"relink"|"none", confidence: "strong"|"medium"|null, reason, match|null, include,
 can_include, readable}`. `reason` ∈ `new`, `in_queue`, `was_removed`, `downloading`, `same_file`,
-`in_library`, `file_missing`, `same_id_in_folder`, `same_audio_in_folder`, `no_id`, `unreadable`
+`in_library`, `file_missing`, `same_id_in_folder`, `same_audio_in_folder`, `no_id`, `unreadable`,
+`local` (keine Plattform-ID, kein Treffer → lokale Datei `lc:<hex>`, `platform:"local"`),
+`local_match` (neue Plattform-Datei mit demselben Audio wie eine lokale Zeile: wird hinzugefügt und
+als «gleicher Mix» verknüpft; `match.score`)
 (UI-Text `care.reason.<reason>`); `match` = `{id, title, file_path, present}` (Bibliothek) oder
 `{path}` (Duplikat im Ordner). Vorauswahl `include`: nur `strong` und nicht `was_removed`.
 
