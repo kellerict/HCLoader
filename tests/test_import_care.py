@@ -632,6 +632,8 @@ def test_api_import_check_backup_restore_flow(tmp_path):
         assert bk["ok"] and Path(bk["path"]).is_file()
         assert a.inspect_backup(bk["path"])["manifest"]["counts"]["library"] == 1
         a._db.mark_removed(YT)
+        # r3: the analysis/fingerprint requests of the import end first
+        assert _wait(lambda: a._analysis.idle() and a._fp.idle())
         res = a.restore_backup(bk["path"])
         assert res["ok"], res
         assert a._db.get_video(YT)["status"] == "done"

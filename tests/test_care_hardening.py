@@ -692,3 +692,92 @@ def test_ten_thousand_files_scan_preview_and_check_stay_fast(setup, tmp_path):
     # generous budget (CI on windows-latest); typically a few seconds in total
     assert t_scan < 60 and t_preview < 60 and t_check < 30, (t_scan, t_preview, t_check)
     assert platforms.is_valid_db_id(pv["rows"][0]["id"] or YT)
+
+
+# --------------------------------------------------------------------------- re-review r1-r3
+
+
+def _weak_import(d, s, src, tmp_path):
+    music = tmp_path / "music"
+    f = make_mp3(music / "Qlimax 2019 [Hardstyle12].mp3")
+    importer.scan(d, s, music, use_fingerprint=False)
+    res = importer.commit(d, s, [str(f)], archive=tmp_path / "archive.txt")
+    assert res["added"] == 1 and res["weak"] == ["Hardstyle12"]
+    assert d.get_video("Hardstyle12")["id_weak"] == 1
+    return f
+
+
+def test_fix_all_safe_writes_no_archive_line_for_a_weak_id(setup, tmp_path):
+    d, s, src = setup
+    _weak_import(d, s, src, tmp_path)
+    archive = tmp_path / "archive.txt"
+    rep = librarycheck.check(d, s, archive=archive)
+    assert rep["counts"]["archive_missing"] == 0
+    assert all(not e["ours"] for e in rep["items"]["tags"])
+    assert not [a for a in librarycheck.safe_actions(rep) if a["id"] == "Hardstyle12"]
+    res = librarycheck.repair(
+        d,
+        s,
+        [{"kind": "archive_missing", "action": "archive_add", "id": "Hardstyle12"}],
+        archive=archive,
+    )
+    assert res["failed"] == 1 and res["errors"][0]["error"] == tr("check.weak_id")
+    assert not archive.exists() or "Hardstyle12" not in archive.read_text()
+
+
+def test_retag_of_a_weak_row_writes_no_id_tag_and_stays_weak(setup, tmp_path):
+    from app.core import library
+
+    d, s, src = setup
+    _weak_import(d, s, src, tmp_path)
+    res = library.retag(d, s, "Hardstyle12")
+    assert res["ok"], res
+    path = Path(d.get_video("Hardstyle12")["file_path"])
+    info = importer.read_file(path)
+    assert not info.get("tag_ids") and not info.get("urls")
+    assert info.get("title")  # the tags themselves were written
+    # a later import still sees only the guess from the name
+    assert importer.identify(path, info)[1] == importer.WEAK_VIA
+
+
+def test_confirmed_import_clears_the_weak_flag(setup, tmp_path):
+    d, s, src = setup
+    f = _weak_import(d, s, src, tmp_path)
+    f.unlink()
+    g = _tag(
+        make_mp3(src / "Qlimax 2019 [Hardstyle12].mp3"), comment="https://youtu.be/Hardstyle12"
+    )
+    _scan(d, s, src)
+    row = _rows(d, s)[g.name]
+    assert row["via"] == "url" and row["reason"] == "file_missing" and row["include"]
+    importer.commit(d, s, [str(g)], archive=tmp_path / "archive.txt")
+    assert d.get_video("Hardstyle12")["id_weak"] == 0
+
+
+def test_restore_waits_for_watchlist_and_passes(tmp_path, monkeypatch):
+    a = _api(tmp_path)
+    gate = threading.Event()
+    try:
+        bk = a.create_backup()
+        a._wl_worker.submit("watchlist:all", lambda: gate.wait(10))  # noqa: SLF001
+        res = a.restore_backup(bk["path"])
+        assert res["ok"] is False and res["error"] == tr("backup.busy_watchlist")
+        gate.set()
+        deadline = time.time() + 5
+        while a._wl_worker.other_job("") and time.time() < deadline:  # noqa: SLF001
+            time.sleep(0.02)
+        monkeypatch.setattr(a._fp, "idle", lambda: False)  # noqa: SLF001
+        res = a.restore_backup(bk["path"])
+        assert res["ok"] is False and res["error"] == tr("backup.busy_passes")
+        assert a._care_job is None and a._queue.paused is False  # noqa: SLF001
+        monkeypatch.undo()
+        # while a restore runs, no watchlist check or pass starts
+        a._care_job = "restore"  # noqa: SLF001
+        assert a._watchlist_refusal() == tr("backup.restore_busy")  # noqa: SLF001
+        monkeypatch.setattr("app.api.binaries.ffmpeg_path", lambda: tmp_path)
+        assert a.analyse_library()["error"] == tr("backup.restore_busy")
+        a._care_job = None  # noqa: SLF001
+        assert a.restore_backup(bk["path"])["ok"]
+    finally:
+        gate.set()
+        a.shutdown()
