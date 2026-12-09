@@ -26,6 +26,7 @@ METHODS = [
     "open_collector_edition",
     "delete_checklist",
     "parse_timetable",
+    "analyze_timetable",
     "import_timetable",
     "import_timetable_file",
     "import_checklist_playlist",
@@ -292,51 +293,76 @@ def test_inline_edit_add_row_and_escaping(page):
     assert page.evaluate("window.__xss") == 0
 
 
+SETS = ".co-tt-prev tbody tr.k-set"
+READY = ".co-tt-prev[data-state=ready]"
+
+
+def _paste(page, text):
+    """Open the paste dialog, fill the text and wait for the analysed preview."""
+    page.click('.co-tools [data-co="paste"]')
+    page.wait_for_selector(".modal.co-tt")
+    page.fill(".co-tt textarea", text)
+    page.wait_for_selector(READY)
+
+
+def _sets(page, n):
+    page.wait_for_function(
+        f"document.querySelector('{READY}') && "
+        f"document.querySelectorAll('{SETS}:not(.dup)').length === {n}"
+    )
+
+
 def test_paste_timetable_preview_and_import(page):
     eid = _open(page)
     page.click('.co-tools [data-co="paste"]')
     page.wait_for_selector(".modal.co-tt")
     assert page.is_disabled(".co-tt [data-act=ok]")
+    assert "(Beta)" not in page.inner_text(".modal.co-tt h3, .modal.co-tt .modal-title")
     page.fill(
         ".co-tt textarea",
         "Friday - RED\n17:00 - 18:00 Sound Rush\n18:00 - 19:00 Phuture Noize (Live)\n"
         "??:??\nSunday - BLACK\n<script>window.__xss=1</script> | 20:00-21:00",
     )
-    page.wait_for_function("document.querySelectorAll('.co-tt-prev tbody tr').length === 3")
-    assert "Sets: 3 · Days: 2 · Stages: 2" in page.inner_text(".co-tt [data-sum]")
-    assert "Lines not understood: 1" in page.inner_text(".co-tt-skip")
+    _sets(page, 3)
+    summary = page.inner_text(".co-tt [data-sum]")
+    assert "Sets: 3 · Days: 2 · Stages: 2" in summary and "Lines not understood: 1" in summary
+    # every pasted line is listed with its reading
+    assert page.locator(".co-tt-prev tbody tr.k-skip").count() == 1
+    assert page.locator(".co-tt-prev tbody tr.k-day").count() == 2
     assert page.text_content(".co-tt [data-act=ok]") == "Import (3)"
-    assert len(_calls(page, "parse_timetable")) >= 1
+    assert len(_calls(page, "analyze_timetable")) >= 1
     page.click(".co-tt [data-act=ok]")
     page.wait_for_selector(".modal.co-tt", state="detached")
     page.wait_for_function("document.querySelectorAll('#co-rows tr.co-row').length === 28")
     call = _calls(page, "import_timetable")[-1]
-    assert call[0] == eid and "Phuture Noize" in call[1]
+    assert call[0] == eid and "Phuture Noize" in [r["artist"] for r in call[1]]
+    assert call[2]["mode"] == "auto"  # the interpretation is sent along (remembered)
     assert "new: 2" in page.inner_text("#toasts") and "merged: 1" in page.inner_text("#toasts")
     assert _row(page, "Phuture Noize").count() == 1
     assert page.evaluate("window.__xss") == 0
     assert page.locator("#lib-collector script").count() == 0
 
 
-def test_paste_timetable_preview_rows_can_be_edited_and_removed(page):
+def test_paste_timetable_preview_rows_can_be_edited_and_ignored(page):
     eid = _open(page)
-    page.click('.co-tools [data-co="paste"]')
-    page.wait_for_selector(".modal.co-tt")
-    page.fill(
-        ".co-tt textarea",
+    _paste(
+        page,
         "Saturday – RED\n17:00 - 18:00 Solstic Zer\n????? ##\n18:00 - 19:00 Phuture Noize\n"
         "19:00 - 20:00 Typo Act",
     )
-    page.wait_for_function("document.querySelectorAll('.co-tt-prev tbody tr').length === 3")
+    _sets(page, 3)
     # garbage is reported, never turned into a stage
-    assert "????? ##" in page.inner_text(".co-tt-skip")
-    first = page.locator(".co-tt-prev tbody tr").nth(0)
+    assert "????? ##" in page.inner_text(".co-tt-prev tbody tr.k-skip")
+    first = page.locator(SETS).nth(0)
     assert first.locator("[data-k=stage]").input_value() == "RED"
     assert first.locator("[data-k=day]").input_value() == "Saturday"
     first.locator("[data-k=artist]").fill("Solstice Zero")
     first.locator("[data-k=time]").fill("17:05–18:00")
-    page.locator(".co-tt-prev tbody tr").nth(2).locator("[data-rm]").click()
-    page.wait_for_function("document.querySelectorAll('.co-tt-prev tbody tr').length === 2")
+    page.locator('.co-tt-prev [data-role="4"]').select_option("ignore")
+    _sets(page, 2)
+    assert page.locator(".co-tt-prev tbody tr.k-ignore").count() == 1
+    # the cell edits survive the new reading (sent as edits by line:part)
+    assert page.locator(SETS).nth(0).locator("[data-k=artist]").input_value() == "Solstice Zero"
     assert page.text_content(".co-tt [data-act=ok]") == "Import (2)"
     page.click(".co-tt [data-act=ok]")
     page.wait_for_selector(".modal.co-tt", state="detached")
@@ -353,6 +379,87 @@ def test_paste_timetable_preview_rows_can_be_edited_and_removed(page):
     )
     assert _row(page, "Solstice Zero").count() == 1
     assert _row(page, "Typo Act").count() == 0
+
+
+def test_guided_mapping_lines_options_and_memory(page):
+    """v0.12.0: single lines as stage/day/ignore with an editable heading, global options
+    (time-zone offset, only timed lines), keyboard use, «show all», remembered per series."""
+    eid = _open(page)
+    text = "Q-BASE hosted by Q-dance\n12:00 Sickmode\nHi hardcore family\n13:00 Digital Punk\n" + (
+        "\n".join(f"14:{i * 4:02d} Act {i}" for i in range(14))
+    )
+    _paste(page, text)
+    assert page.locator(".co-tt-prev tbody tr").count() == 15  # the first 15 lines
+    page.click(".co-tt-prev [data-all]")
+    page.wait_for_function("document.querySelectorAll('.co-tt-prev tbody tr').length === 18")
+    assert page.locator(".co-tt-prev [data-all]").is_visible()
+    # line 1 is the stage, with a shorter name; line 3 is ignored via keyboard
+    page.locator('.co-tt-prev [data-role="0"]').select_option("stage")
+    page.wait_for_selector(READY + ' input[data-label="0"]')
+    page.fill('.co-tt-prev input[data-label="0"]', "Q-BASE")
+    page.press('.co-tt-prev input[data-label="0"]', "Tab")
+    page.wait_for_function(
+        f"document.querySelector('{READY}') && "
+        f"document.querySelector('{SETS} [data-k=stage]').value === 'Q-BASE'"
+    )
+    role = page.locator('.co-tt-prev [data-role="2"]')
+    role.focus()
+    assert page.evaluate("document.activeElement.dataset.role") == "2"
+    role.select_option("ignore")
+    _sets(page, 16)
+    # the preview is drawn again, the keyboard focus stays on the same line's choice
+    assert page.evaluate("document.activeElement.dataset.role") == "2"
+    # global options: +1 h, only timed lines
+    page.fill('.co-tt-opts [data-m="tz"]', "1")
+    page.dispatch_event('.co-tt-opts [data-m="tz"]', "change")
+    page.wait_for_function(
+        f"document.querySelector('{READY}') && "
+        f"document.querySelector('{SETS} [data-k=time]').value === '13:00'"
+    )
+    page.check('.co-tt-opts [data-m="timed_only"]')
+    _sets(page, 16)
+    call = _calls(page, "analyze_timetable")[-1]
+    assert call[1]["tz"] == 60 and call[1]["timed_only"] is True
+    assert call[1]["lines"] == {"0": "stage", "2": "ignore"}
+    assert call[1]["edits"]["0:0"]["label"] == "Q-BASE"
+    assert call[2] == eid
+    page.click(".co-tt [data-act=ok]")
+    page.wait_for_selector(".modal.co-tt", state="detached")
+    imp = _calls(page, "import_timetable")[-1]
+    assert imp[1][0]["stage"] == "Q-BASE" and imp[1][0]["start"] == "13:00"
+    assert imp[2]["tz"] == 60
+    # next paste for the same series: the interpretation is pre-selected
+    _paste(page, "18:00 Rooler")
+    page.wait_for_selector(".co-tt-opts [data-remembered]")
+    assert page.input_value('.co-tt-opts [data-m="tz"]') == "1"
+    assert page.is_checked('.co-tt-opts [data-m="timed_only"]')
+    assert page.locator(SETS).nth(0).locator("[data-k=time]").input_value() == "19:00"
+    assert _calls(page, "analyze_timetable")[-1][1] is None  # backend picked the memory
+    page.click(".co-tt-opts [data-reset]")
+    page.wait_for_function(
+        f"document.querySelector('{READY}') && "
+        f"document.querySelector('{SETS} [data-k=time]').value === '18:00'"
+    )
+    page.click(".co-tt [data-act=cancel]")
+
+
+def test_guided_mapping_table_columns(page):
+    _open(page)
+    _paste(page, "Sefa\tRED\t18:00\nRooler\tBLUE\t19:00\nCyber\tRED\t20:00")
+    page.select_option('.co-tt-opts [data-m="mode"]', "table")
+    page.wait_for_selector(READY + " .co-tt-cols")
+    assert page.locator(".co-tt-cols [data-col]").count() == 3
+    assert page.input_value('.co-tt-opts [data-m="delimiter"]') == "\t"
+    assert page.locator(SETS).nth(0).locator("[data-k=artist]").input_value() == "Sefa"
+    page.select_option('.co-tt-cols [data-col="1"]', "artist")
+    page.select_option('.co-tt-cols [data-col="0"]', "ignore")
+    page.wait_for_function(
+        f"document.querySelector('{READY}') && "
+        f"document.querySelector('{SETS} [data-k=artist]').value === 'RED'"
+    )
+    call = _calls(page, "analyze_timetable")[-1]
+    assert call[1]["mode"] == "table" and call[1]["columns"][:2] == ["ignore", "artist"]
+    page.click(".co-tt [data-act=cancel]")
 
 
 def test_playlist_import_with_progress(page):

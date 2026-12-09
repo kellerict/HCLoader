@@ -2006,10 +2006,12 @@ def analyze(
     set_types: Sequence[fx.SetTypeDef] = (),
 ) -> dict[str, Any]:
     """Pasted timetable + the user's mapping -> how every line was read:
-    {mode, mapping, table, lines:[{n, text, kind, forced, label, rows}], rows, skipped, days,
-    stages, csv}. `kind`: set | stage | day | ignore (the user's choice) | skip (not read) |
-    info (a time line or a card stage that went into a row) | header | joined (wrapped into the
-    line above). `rows` are the sets to import (duplicates removed), each with `line`/`part`.
+    {mode, mapping, table, delimiters, lines:[{n, text, kind, forced, label, rows}], rows,
+    skipped, days, stages, csv}. `delimiters`: the separators the paste can be read as a table
+    with (the «Table» choice), also in text mode. `kind`: set | stage | day | ignore (the
+    user's choice) | skip (not read) | info (a time line or a card stage that went into a row) |
+    header | joined (wrapped into the line above). `rows` are the sets to import (duplicates
+    removed), each with `line`/`part`.
     Without a mapping the rows equal `parse` up to the harmless clean-ups of `_prepare`,
     wrapped lines and placeholders («TBA»). Never raises on odd input."""
     m = clean_mapping(mapping)
@@ -2159,6 +2161,7 @@ def analyze(
         "mode": mode,
         "mapping": {k: m[k] for k in REMEMBERED},
         "table": table_view,
+        "delimiters": guess["delimiters"] if guess else [],
         "lines": line_views,
         "rows": out,
         "skipped": [as_pasted.get(x, x) for x in skipped],

@@ -573,67 +573,180 @@
     ui.toast(t('collector.toast_pl_started'), 'info');
   }
 
+  /* Timetable einfügen mit geführter Zuordnung (v0.12.0, docs/bridge-api.md «analyze_timetable»): links der Text,
+     rechts die Deutung (Text/Tabelle, Spalten, Optionen), darunter jede Zeile mit ihrer Deutung – pro Zeile wählbar
+     (automatisch/Set/Bühne/Tag/ignorieren), Zellen direkt bearbeitbar. Importiert werden die Zeilen der Vorschau;
+     die Deutung (ohne Einzelzeilen) merkt sich das Backend pro Serie. */
+  const TT_ROLES = ['artist', 'stage', 'day', 'time', 'start', 'end', 'set_type', 'ignore'];
+  const TT_SEPS = { '\t': 'tab', ';': 'semicolon', ',': 'comma', '|': 'pipe' };
+  const TT_FIRST = 15;
   async function pasteDialog() {
-    // `edited`: the user changed or removed rows in the preview -> those rows are imported
-    // instead of the text (QA v0.5.0: correct the parse before it is stored)
-    let parsed = null, n = 0, result = null, edited = false;
-    const live = () => ((parsed && parsed.rows) || []).filter((r) => String(r.artist || '').trim());
+    let res = null, n = 0, result = null, all = false;
+    let mapping = null; // globale Deutung (null = vom Backend: gemerkt oder geraten)
+    let lines = {}, edits = {}; // Einzelzeilen + Zellen (gehören zu diesem Text)
+    const liveRows = () => ((res && res.lines) || []).flatMap((l) => l.rows).filter((r) => !r.dup && String(r.artist || '').trim());
+    const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(label)}</option>`;
+    const sel = (k, values, cur, label) => `<label class="co-tt-opt"><span>${esc(t(label))}</span><select class="select sm" data-m="${k}">${values.map(([v, l]) => opt(v, t(l), cur)).join('')}</select></label>`;
+    const chk = (k, on, label) => `<label class="check co-tt-chk"><input type="checkbox" data-m="${k}"${on ? ' checked' : ''}>${esc(t(label))}</label>`;
+    const kindName = (k) => t(`collector.tt_kind_${k === 'skip' ? 'skip' : k}`);
     const yes = await ui.modal({
       title: t('collector.tt_title', { name: ed.edition }), kind: 'co-tt', okLabel: t('collector.tt_ok', { n: 0 }),
       body: `<p>${esc(t('collector.tt_text'))}</p>
         <div class="co-tt-grid">
           <div class="co-tt-in"><div class="lbl">${esc(t('collector.tt_input'))}</div><textarea class="input mono" data-f="text" spellcheck="false" placeholder="${esc(t('collector.tt_placeholder'))}"></textarea></div>
-          <div class="co-tt-out"><div class="lbl">${esc(t('collector.tt_preview'))}<span class="mono" data-sum></span></div><div class="co-tt-prev" data-prev></div></div>
+          <div class="co-tt-map" data-map role="group" aria-label="${esc(t('collector.tt_map'))}"><div class="lbl">${esc(t('collector.tt_map'))}</div><div class="co-tt-opts" data-opts></div></div>
         </div>
+        <div class="co-tt-out"><div class="lbl">${esc(t('collector.tt_preview'))}<span class="mono" data-sum></span></div><div class="co-tt-prev" data-prev data-state="empty"></div></div>
         <div class="field-error" data-err hidden></div>`,
       onOpen: (back) => {
-        const ta = $('[data-f=text]', back), prev = $('[data-prev]', back), sum = $('[data-sum]', back), ok = $('[data-act=ok]', back);
+        const ta = $('[data-f=text]', back), prev = $('[data-prev]', back), sum = $('[data-sum]', back), ok = $('[data-act=ok]', back), opts = $('[data-opts]', back);
         const count = () => {
-          const k = live().length;
+          const k = liveRows().length;
           ok.disabled = !k;
           ok.textContent = t('collector.tt_ok', { n: k });
         };
-        const paint = () => {
-          const list = (parsed && parsed.rows) || [], skipped = (parsed && parsed.skipped) || [];
-          count();
-          sum.textContent = list.length ? [t('collector.tt_sum', { n: list.length }), parsed.days.length ? t('collector.tt_days', { n: parsed.days.length }) : '', parsed.stages.length ? t('collector.tt_stages', { n: parsed.stages.length }) : '', parsed.csv ? 'CSV' : ''].filter(Boolean).join(' · ') : '';
-          if (!list.length && !skipped.length) { prev.innerHTML = `<div class="co-tt-empty">${I.copy}<span>${esc(t(ta.value.trim() ? 'collector.tt_nothing' : 'collector.tt_empty'))}</span></div>`; return; }
-          const inp = (k, v, max, label, ph) => `<input class="input sm${k === 'time' ? ' mono' : ''}" data-k="${k}" value="${esc(v || '')}" maxlength="${max}" aria-label="${esc(t(label))}" title="${esc(t(label))}"${ph ? ` placeholder="${esc(ph)}"` : ''} spellcheck="false">`;
-          const tr = (r, i) => `<tr data-i="${i}"><td class="clip">${inp('artist', r.artist, 120, 'collector.f_artist')}${r.set_type ? `<small>${esc(HC.fest.setType(r.set_type))}</small>` : ''}</td>
-              <td>${inp('stage', r.stage, 40, 'fest.p_stage')}</td><td>${inp('day', r.day, 40, 'collector.f_day')}</td><td>${inp('time', timeOf(r), 13, 'collector.col_when', '18:00–19:00')}</td>
-              <td class="co-tt-rm"><button type="button" class="iconbtn danger" data-rm title="${esc(t('collector.delete_row'))}" aria-label="${esc(t('collector.delete_row'))}">${I.x}</button></td></tr>`;
-          prev.innerHTML = `${list.length ? `<div class="co-tt-hint">${esc(t('collector.tt_edit_hint'))}</div><table><tbody>${list.slice(0, 300).map(tr).join('')}</tbody></table>` : ''}
-            ${list.length > 300 ? `<div class="co-tt-more">${esc(t('collector.tt_more', { n: list.length - 300 }))}</div>` : ''}
-            ${skipped.length ? `<div class="co-tt-skip"><b>${I.warn}${esc(t('collector.tt_skipped', { n: skipped.length }))}</b>${skipped.slice(0, 20).map((x) => `<code title="${esc(x)}">${esc(x)}</code>`).join('')}${skipped.length > 20 ? `<code>${esc(t('collector.tt_more', { n: skipped.length - 20 }))}</code>` : ''}</div>` : ''}`;
+        const paintOpts = () => {
+          if (!res) { opts.innerHTML = `<div class="co-tt-optnone">${esc(t('collector.tt_map_empty'))}</div>`; return; }
+          const m = res.mapping, tb = res.table;
+          const modes = [['text', 'collector.tt_mode_text']].concat(tb || (res.delimiters || []).length ? [['table', 'collector.tt_mode_table']] : []);
+          let h = sel('mode', modes, res.mode, 'collector.tt_read_as');
+          if (res.mode === 'table' && tb) {
+            h += sel('delimiter', tb.delimiters.map((d) => [d, `collector.tt_sep_${TT_SEPS[d]}`]), tb.delimiter, 'collector.tt_sep');
+          } else {
+            h += sel('stage', ['auto', 'headings', 'prefix', 'none'].map((v) => [v, `collector.tt_stage_${v}`]), m.stage, 'collector.tt_stage_from');
+          }
+          h += sel('times', ['auto', 'start', 'range', 'none'].map((v) => [v, `collector.tt_times_${v}`]), m.times, 'collector.tt_times');
+          h += `<label class="co-tt-opt"><span>${esc(t('collector.tt_tz'))}</span><input class="input sm mono" type="number" data-m="tz" min="-12" max="14" step="0.5" value="${m.tz / 60}" title="${esc(t('collector.tt_tz_hint'))}"></label>`;
+          h += `<div class="co-tt-chks">${res.mode === 'table' && tb ? chk('header', tb.header, 'collector.tt_header') : chk('join', m.join, 'collector.tt_join')}${chk('timed_only', m.timed_only, 'collector.tt_timed_only')}${chk('credits', m.credits === 'strip', 'collector.tt_credits')}</div>`;
+          h += `<div class="co-tt-mapfoot">${res.remembered ? `<small data-remembered>${esc(t('collector.tt_remembered', { name: ed.series || ed.edition }))}</small>` : ''}<button type="button" class="btn sm ghost" data-reset>${I.retry}${esc(t('collector.tt_reset'))}</button></div>`;
+          opts.innerHTML = h;
         };
+        const cell = (r, k, max, label, ph) => {
+          const v = k === 'time' ? timeOf(r) : r[k];
+          return `<input class="input sm${k === 'time' ? ' mono' : ''}" data-k="${k}" data-n="${r.line}" data-part="${r.part}" value="${esc(v || '')}" maxlength="${max}" aria-label="${esc(t(label))}" title="${esc(t(label))}"${ph ? ` placeholder="${esc(ph)}"` : ''} spellcheck="false">`;
+        };
+        const roleSel = (l) => {
+          const auto = l.forced ? '' : l.kind;
+          const cur = l.forced ? (l.kind === 'skip' ? 'ignore' : l.kind) : '';
+          const autoLabel = t('collector.tt_kind_auto', { kind: kindName(auto || 'set') });
+          const o = [['', l.forced ? t('collector.tt_kind_reset') : autoLabel], ['set', kindName('set')], ['stage', kindName('stage')], ['day', kindName('day')], ['ignore', kindName('ignore')]];
+          const dis = l.kind === 'joined' ? ' disabled' : '';
+          return `<select class="select sm" data-role="${l.n}" aria-label="${esc(t('collector.tt_line_role', { n: l.n + 1 }))}"${dis}>${o.map(([v, x]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+        };
+        const lineRows = (l) => {
+          const src = `<td class="co-tt-src" rowspan="${Math.max(1, l.rows.length)}"><code title="${esc(l.text)}">${esc(l.text)}</code></td>`;
+          const first = `<td class="co-tt-role" rowspan="${Math.max(1, l.rows.length)}">${roleSel(l)}</td>${src}`;
+          if (l.kind === 'set' && l.rows.length) {
+            return l.rows.map((r, j) => `<tr class="k-set${r.dup ? ' dup' : ''}" data-line="${l.n}">${j ? '' : first}
+              <td>${cell(r, 'time', 13, 'collector.col_when', '18:00–19:00')}</td><td class="clip">${cell(r, 'artist', 120, 'collector.f_artist')}${r.dup ? `<small>${esc(t('collector.tt_dup'))}</small>` : r.set_type ? `<small>${esc(HC.fest.setType(r.set_type))}</small>` : ''}</td>
+              <td>${cell(r, 'stage', 40, 'fest.p_stage')}</td><td>${cell(r, 'day', 40, 'collector.f_day')}</td></tr>`).join('');
+          }
+          if (l.kind === 'stage' || l.kind === 'day') {
+            return `<tr class="k-head k-${l.kind}" data-line="${l.n}">${first}<td colspan="4"><input class="input sm" data-label="${l.n}" data-kind="${l.kind}" value="${esc(l.label || '')}" maxlength="40" aria-label="${esc(t('collector.tt_label'))}" title="${esc(t('collector.tt_label'))}" spellcheck="false"></td></tr>`;
+          }
+          return `<tr class="k-other k-${l.kind}" data-line="${l.n}">${first}<td colspan="4"><span class="co-tt-kind">${esc(kindName(l.kind))}</span></td></tr>`;
+        };
+        // nach dem Neuzeichnen den Fokus auf dasselbe Bedienelement zurücksetzen (Tastaturbedienung)
+        const focusKey = (el) => {
+          if (!el || !el.dataset || !back.contains(el) || el === ta) return null;
+          const d = el.dataset;
+          if (d.k) return `[data-k="${d.k}"][data-n="${d.n}"][data-part="${d.part}"]`;
+          const k = ['role', 'col', 'm', 'label'].find((x) => d[x] !== undefined);
+          return k ? `[data-${k}="${d[k]}"]` : d.all !== undefined ? '[data-all]' : el.matches('[data-reset]') ? '[data-reset]' : null;
+        };
+        const paint = () => {
+          const keep = focusKey(document.activeElement);
+          paintOne();
+          if (keep) { const el = $(keep, back); if (el) el.focus(); }
+        };
+        const paintOne = () => {
+          paintOpts();
+          count();
+          const list = (res && res.lines) || [];
+          const rows = liveRows();
+          const skipped = list.filter((l) => l.kind === 'skip').length;
+          sum.textContent = rows.length ? [t('collector.tt_sum', { n: rows.length }), res.days.length ? t('collector.tt_days', { n: res.days.length }) : '', res.stages.length ? t('collector.tt_stages', { n: res.stages.length }) : '', skipped ? t('collector.tt_skipped', { n: skipped }) : ''].filter(Boolean).join(' · ') : '';
+          prev.dataset.state = !list.length ? 'empty' : 'ready';
+          if (!list.length) { prev.innerHTML = `<div class="co-tt-empty">${I.copy}<span>${esc(t(ta.value.trim() ? 'collector.tt_nothing' : 'collector.tt_empty'))}</span></div>`; return; }
+          const tb = res.mode === 'table' && res.table;
+          const cols = tb ? `<div class="co-tt-cols" role="group" aria-label="${esc(t('collector.tt_columns'))}">${tb.columns.map((c, j) => `<label class="co-tt-col"><span class="mono">${esc(c.head || t('collector.tt_col', { n: j + 1 }))}</span>
+              <select class="select sm" data-col="${j}" aria-label="${esc(t('collector.tt_col_role', { n: j + 1 }))}">${TT_ROLES.map((r) => opt(r, t(`collector.tt_role_${r}`), c.role)).join('')}</select>
+              <small title="${esc(c.samples.join(' · '))}">${esc(c.samples.join(' · ') || '–')}</small></label>`).join('')}</div>` : '';
+          const shown = all ? list.slice(0, 600) : list.slice(0, TT_FIRST);
+          const more = list.length > TT_FIRST ? `<button type="button" class="btn sm ghost co-tt-all" data-all>${esc(t(all ? 'collector.tt_show_less' : 'collector.tt_show_all', { n: all ? TT_FIRST : list.length }))}</button>` : '';
+          prev.innerHTML = `${cols}<div class="co-tt-hint">${esc(t('collector.tt_edit_hint'))}</div>
+            <table class="co-tt-lines"><thead><tr><th class="co-tt-role">${esc(t('collector.tt_h_read'))}</th><th class="co-tt-src">${esc(t('collector.tt_h_line'))}</th><th class="co-tt-time">${esc(t('collector.col_when'))}</th><th>${esc(t('collector.f_artist'))}</th><th>${esc(t('fest.p_stage'))}</th><th>${esc(t('collector.f_day'))}</th></tr></thead>
+            <tbody>${shown.map(lineRows).join('')}</tbody></table>${more}`;
+        };
+        const parse = async () => {
+          const my = ++n;
+          const m = mapping ? Object.assign({}, mapping, { lines, edits }) : (Object.keys(lines).length || Object.keys(edits).length ? { lines, edits } : null);
+          const r = await HC.bridge.safe('analyze_timetable', ta.value, m, ed.edition_id);
+          if (my !== n || !back.isConnected) return;
+          res = r && r.ok ? r : null;
+          if (res && !mapping) mapping = Object.assign({}, res.mapping);
+          paint();
+        };
+        const reparse = () => { prev.dataset.state = 'busy'; parse(); };
+        opts.addEventListener('change', (e) => {
+          const el = e.target.closest('[data-m]');
+          if (el) e.stopPropagation();
+          if (!el || !res) return;
+          mapping = Object.assign({}, res.mapping, mapping || {});
+          const k = el.dataset.m;
+          if (k === 'tz') mapping.tz = Math.round((parseFloat(el.value) || 0) * 4) * 15;
+          else if (k === 'join' || k === 'timed_only') mapping[k] = el.checked;
+          else if (k === 'credits') mapping.credits = el.checked ? 'strip' : 'keep';
+          else if (k === 'header') { mapping.header = el.checked; mapping.columns = null; }
+          else if (k === 'delimiter') { mapping.delimiter = el.value; mapping.columns = null; mapping.header = null; }
+          else if (k === 'mode') { mapping.mode = el.value; if (el.value === 'table' && res.table) mapping.delimiter = res.table.delimiter; }
+          else mapping[k] = el.value;
+          reparse();
+        });
+        opts.addEventListener('click', (e) => {
+          if (!e.target.closest('[data-reset]')) return;
+          mapping = {}; lines = {}; edits = {};
+          reparse();
+        });
+        prev.addEventListener('change', (e) => {
+          const role = e.target.closest('[data-role]'), col = e.target.closest('[data-col]');
+          if (role) {
+            if (role.value) lines[role.dataset.role] = role.value; else delete lines[role.dataset.role];
+            reparse();
+          } else if (col && res && res.table) {
+            mapping = Object.assign({}, res.mapping, mapping || {}, { mode: 'table', delimiter: res.table.delimiter, header: res.table.header });
+            mapping.columns = res.table.columns.map((c, j) => (j === +col.dataset.col ? col.value : c.role));
+            reparse();
+          } else if (e.target.closest('[data-label]')) {
+            const el = e.target.closest('[data-label]');
+            lines[el.dataset.label] = el.dataset.kind;
+            edits[`${el.dataset.label}:0`] = Object.assign({}, edits[`${el.dataset.label}:0`], { label: el.value.trim() });
+            reparse();
+          }
+        });
         prev.addEventListener('input', (e) => {
-          const el = e.target.closest('[data-k]'), row = el && parsed && parsed.rows[+el.closest('tr').dataset.i];
+          const el = e.target.closest('[data-k]');
+          if (!el || !res) return;
+          const line = res.lines.find((l) => String(l.n) === el.dataset.n), row = line && line.rows[+el.dataset.part];
           if (!row) return;
-          edited = true;
+          const key = `${el.dataset.n}:${el.dataset.part}`, ch = (edits[key] = Object.assign({}, edits[key]));
           if (el.dataset.k === 'time') {
             const [s, e2] = el.value.trim().split(/\s*[-–—]\s*/);
-            row.start = s || null;
-            row.end = e2 || null;
+            row.start = ch.start = s || null;
+            row.end = ch.end = e2 || null;
           } else {
-            row[el.dataset.k] = el.dataset.k === 'artist' ? el.value : el.value.trim() || null;
+            row[el.dataset.k] = ch[el.dataset.k] = el.dataset.k === 'artist' ? el.value : el.value.trim() || null;
           }
           count();
         });
         prev.addEventListener('click', (e) => {
-          const b = e.target.closest('[data-rm]');
-          if (!b || !parsed) return;
-          parsed.rows.splice(+b.closest('tr').dataset.i, 1);
-          edited = true;
+          if (!e.target.closest('[data-all]')) return;
+          all = !all;
           paint();
+          const b = $('[data-all]', prev);
+          if (b) b.focus();
         });
-        const parse = async () => {
-          const my = ++n, r = await HC.bridge.safe('parse_timetable', ta.value);
-          if (my !== n || !back.isConnected) return;
-          parsed = r && r.ok ? r : null;
-          edited = false; // the text was read again: its rows replace the edited ones
-          paint();
-        };
-        ta.addEventListener('input', util.debounce(parse, 220));
+        ta.addEventListener('input', util.debounce(() => { lines = {}; edits = {}; reparse(); }, 220));
         back._parse = parse;
         paint();
         ta.focus();
@@ -641,9 +754,9 @@
       onOk: async (back) => {
         const ta = $('[data-f=text]', back), err = $('[data-err]', back), ok = $('[data-act=ok]', back);
         if (ok.disabled || !ta.value.trim()) return false;
-        const data = edited ? live().map((r) => ({ ...r, artist: r.artist.trim() })) : ta.value;
+        const data = liveRows().map((r) => ({ artist: r.artist.trim(), stage: r.stage || null, day: r.day || null, start: r.start || null, end: r.end || null, set_type: r.set_type || null }));
         ui.busy(ok, true);
-        const r = await HC.bridge.safe('import_timetable', ed.edition_id, data);
+        const r = await HC.bridge.safe('import_timetable', ed.edition_id, data, res ? res.mapping : null);
         ui.busy(ok, false);
         if (!r) return false;
         if (!r.ok) { err.hidden = false; err.textContent = (r.errors && Object.values(r.errors)[0]) || r.error || t('err.generic'); return false; }

@@ -901,7 +901,7 @@ def test_table_guess_and_column_roles():
     text = "Sefa\tRED\t18:00\nRooler\tRED\t19:00\nCyber\tBLUE\t18:30"
     res = tt.analyze(text)
     assert res["mode"] == "text"  # tabs without header: the line parser reads it ...
-    assert res["table"] is None
+    assert res["table"] is None and res["delimiters"] == ["\t"]
     tab = tt.analyze(text, {"mode": "table"})  # ... the user can read it as a table
     assert tab["mode"] == "table" and tab["csv"]
     assert tab["table"]["delimiter"] == "\t" and tab["table"]["width"] == 3
@@ -947,7 +947,7 @@ def test_table_mode_line_roles_and_day_rows():
 
 
 def test_table_offers_only_real_tables():
-    assert tt.analyze("18:00 Sefa\n19:00 Rooler")["table"] is None
+    assert tt.analyze("18:00 Sefa\n19:00 Rooler")["delimiters"] == []
     assert tt.analyze("18:00 Sefa\n19:00 Rooler", {"mode": "table"})["mode"] == "text"
 
 

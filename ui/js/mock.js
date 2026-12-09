@@ -984,6 +984,116 @@
     return { ok: true, rows, skipped, days: uniq('day'), stages: uniq('stage'), csv };
   }
 
+  /* Geführte Zuordnung (vereinfacht nach core/timetable.analyze): Zeilen mit Art (set/stage/day/ignore/skip/info/
+     header/joined), Tabellen-Spalten, Optionen; die Zuordnung wird pro Serie gemerkt (TT_MAPS). */
+  const TT_MAP_DEFAULTS = { mode: 'auto', delimiter: null, header: null, columns: null, stage: 'auto', times: 'auto', timed_only: false, tz: 0, join: true, credits: 'keep' };
+  const TT_MAPS = new Map();
+  const TT_HEAD = { artist: ['artist', 'dj', 'act', 'name', 'artists'], stage: ['stage', 'area', 'floor'], day: ['day', 'date'], start: ['start', 'from'], end: ['end', 'to'], time: ['time', 'slot'], set_type: ['type', 'set type'] };
+  const ttRemembered = (m) => Object.fromEntries(Object.keys(TT_MAP_DEFAULTS).map((k) => [k, m && m[k] !== undefined ? m[k] : TT_MAP_DEFAULTS[k]]));
+  function clAnalyze(text, mapping, eid) {
+    let saved = null;
+    if (mapping == null && eid != null) { const e = clEd(eid); saved = e ? TT_MAPS.get(e.series_id) || null : null; }
+    const m = Object.assign(ttRemembered(mapping || saved), { lines: (mapping && mapping.lines) || {}, edits: (mapping && mapping.edits) || {} });
+    const hm = (h, mi) => (+h < 24 && +mi < 60 ? `${pad(+h)}:${mi}` : null);
+    const tm = (s) => { const x = /^(\d{1,2})[:.h](\d{2})$/.exec(String(s || '').trim()); return x ? hm(x[1], x[2]) : null; };
+    const shift = (t) => { if (!t || !m.tz) return t; const [h, mi] = t.split(':').map(Number); const v = (((h * 60 + mi + m.tz) % 1440) + 1440) % 1440; return `${pad(Math.floor(v / 60))}:${pad(v % 60)}`; };
+    const stageOf = (s) => STAGES.concat(settings.festivals.extra_stages || []).find((x) => x.toLowerCase() === String(s || '').trim().toLowerCase()) || null;
+    const src = String(text || '').split(/\r?\n/).map((t, n) => ({ n, t: t.trim() })).filter((l) => l.t);
+    const split = (t, d) => (d === '|' ? t.replace(/^\||\|$/g, '').split('|') : t.split(d)).map((c) => c.trim());
+    const offers = ['\t', ';', ',', '|'].filter((d) => { const w = src.filter((l) => l.t.includes(d) && split(l.t, d).length >= 2); return w.length >= Math.max(2, Math.ceil(src.length * 0.6)); });
+    const headOf = (t, d) => split(t, d).map((c) => Object.keys(TT_HEAD).find((k) => TT_HEAD[k].includes(c.toLowerCase())) || null);
+    const autoDelim = src.length && offers.find((d) => headOf(src[0].t, d).includes('artist'));
+    let mode = m.mode === 'auto' ? (autoDelim ? 'table' : 'text') : m.mode;
+    const delim = m.delimiter && offers.includes(m.delimiter) ? m.delimiter : autoDelim || offers[0];
+    if (mode === 'table' && !delim) mode = 'text';
+    const rows = [], skipped = [], lines = [];
+    let day = null, stage = null, table = null;
+    const role = (n) => m.lines[String(n)] || null;
+    const label = (n, t) => ((m.edits[`${n}:0`] || {}).label || t.replace(/^[#=\s>*-]+|[=\s:*]+$/g, ''));
+    const add = (line, r) => { rows.push(Object.assign({ artist: '', stage: stage, day: day, start: null, end: null, set_type: null, line: line.n, part: line.rows.length, dup: false }, r)); line.rows.push(rows[rows.length - 1]); };
+    if (mode === 'table') {
+      const cells = src.map((l) => split(l.t, delim));
+      const width = Math.max(2, ...cells.map((c) => c.length).filter((w) => cells.filter((c) => c.length === w).length >= 2));
+      const head = m.header === null ? headOf(src[0].t, delim).includes('artist') : m.header;
+      const guess = head ? headOf(src[0].t, delim).map((k) => k || 'ignore') : Array.from({ length: width }, (_, j) => (cells.slice(0, 5).every((c) => c[j] && /\d[:.h]\d\d/.test(c[j])) ? (/[-–]/.test(cells[1] ? cells[1][j] || '' : '') ? 'time' : 'start') : j === 0 ? 'artist' : cells.slice(0, 5).every((c) => stageOf(c[j])) ? 'stage' : cells.slice(0, 5).every((c) => /^(?:mon|tues|wednes|thurs|fri|satur|sun)day$/i.test(c[j] || '')) ? 'day' : 'ignore'));
+      const cols = m.columns && m.columns.length === guess.length ? m.columns : guess;
+      table = { delimiter: delim, delimiters: offers, header: !!head, width: guess.length, guess, columns: cols.map((r, j) => ({ role: r, head: head ? split(src[0].t, delim)[j] || null : null, samples: cells.slice(head ? 1 : 0).map((c) => c[j]).filter(Boolean).slice(0, 3) })) };
+      src.forEach((l, k) => {
+        const line = { n: l.n, text: l.t, kind: 'info', forced: !!role(l.n), label: null, rows: [] };
+        lines.push(line);
+        const r = role(l.n);
+        if (k === 0 && head && !r) { line.kind = 'header'; return; }
+        if (r === 'ignore') { line.kind = 'ignore'; return; }
+        if (r === 'stage' || r === 'day') { line.kind = r; line.label = label(l.n, l.t); if (r === 'day') { day = line.label; stage = null; } else stage = line.label; return; }
+        const c = cells[k];
+        if (c.length < 2 && r !== 'set') { if (/day|tag|sat|sun|fri/i.test(l.t)) { line.kind = 'day'; line.label = day = l.t; } else { line.kind = 'skip'; skipped.push(l.t); } return; }
+        if (!/[\p{L}\p{N}]/u.test(c.join(''))) return;
+        const v = {};
+        cols.forEach((role2, j) => { if (role2 !== 'ignore' && c[j] && !(role2 in v)) v[role2] = c[j]; });
+        if (!v.artist) { line.kind = 'skip'; skipped.push(l.t); return; }
+        let start = tm(v.start), end = tm(v.end);
+        if (v.time) { const x = TT_RANGE.exec(v.time); if (x) { start = hm(x[1], x[2]); end = hm(x[3], x[4]); } else start = tm(v.time); }
+        line.kind = 'set';
+        add(line, { artist: v.artist, stage: v.stage || stage, day: v.day || day, start, end, set_type: SET_TYPES.some((x) => x.code === v.set_type) ? v.set_type : null });
+      });
+    } else {
+      let prev = null;
+      src.forEach((l) => {
+        const r = role(l.n);
+        let t = l.t.replace(/^\[[^\]]{6,24}\] [^:]{1,40}: /, '').replace(/\x60/g, '').replace(/\s*(?:→|->)\s*/g, ' – ').replace(/(\d{1,2}[:.]\d{2})\s?(?:CET|CEST|UTC|GMT|EST|EDT|PST|BST)(?:\s?\/\s?\d{1,2}[:.]\d{2}\s?(?:CET|CEST|UTC|GMT|EST|EDT|PST|BST))*/g, '$1');
+        if (m.join && prev && prev.n === l.n - 1 && / (?:&|b2b|vs\.?)$/i.test(prev.t) && !TT_RANGE.test(t) && !TT_ONE.test(t) && !r) {
+          lines.push({ n: l.n, text: l.t, kind: 'joined', forced: false, label: null, rows: [], into: prev.n });
+          const last = prev.line.rows[prev.line.rows.length - 1];
+          if (last) last.artist = `${last.artist} ${t}`;
+          prev = { n: l.n, t, line: prev.line };
+          return;
+        }
+        const line = { n: l.n, text: l.t, kind: 'info', forced: !!r, label: null, rows: [] };
+        lines.push(line);
+        prev = { n: l.n, t, line };
+        if (r === 'ignore') { line.kind = 'ignore'; return; }
+        const timed = TT_RANGE.test(t) || TT_ONE.test(t);
+        const bare = t.replace(/^[#=\s>*-]+|[=\s:*]+$/g, '').replace(/^\[(.+)\]$/, '$1');
+        const isDay = /^((?:mon|tues|wednes|thurs|fri|satur|sun)day|day\s*\d+)\b/i.test(bare) && !timed;
+        const isStage = !timed && (stageOf(bare) || /^(?:stage|area)\b/i.test(bare) || (/^[\p{Lu}\d\s&-]{2,24}$/u.test(bare) && bare.split(/\s+/).length <= 3));
+        if (!r && !/[\p{L}\p{N}]/u.test(bare.replace(/\d{1,2}[:.]\d{2}|[?#]/g, ''))) { if (/[\p{L}\p{N}?]/u.test(bare)) { line.kind = 'skip'; skipped.push(l.t); } return; }
+        if (r === 'day' || (!r && isDay)) {
+          const dm = /^(.+?day|day\s*\d+)\s*(?:-|–|—|,)\s*(.+)$/i.exec(bare);
+          line.kind = 'day'; line.label = r ? label(l.n, bare) : dm ? dm[1] : bare; day = line.label; stage = !r && dm ? stageOf(dm[2]) || dm[2] : null; return;
+        }
+        if (r === 'stage' || (!r && isStage)) { line.kind = 'stage'; line.label = r ? label(l.n, bare) : stageOf(bare) || bare.replace(/^(?:stage|area)\s*:?\s*/i, ''); stage = line.label; return; }
+        if (!r && !timed && (/^(forwarded from|tba|tbc)\b/i.test(bare) || /https?:|www\.|#\w|tickets?|swipe|follow|line-?up|timetable|schedule/i.test(bare) || bare.split(/\s+/).length > 5)) { line.kind = 'skip'; skipped.push(l.t); return; }
+        let start = null, end = null;
+        let rest = t.replace(/^[-*•·]\s+/, '');
+        const x = TT_RANGE.exec(rest), one = x ? null : TT_ONE.exec(rest);
+        if (x) { start = hm(x[1], x[2]); end = hm(x[3], x[4]); rest = rest.replace(x[0], ' '); } else if (one) { start = hm(one[1], one[2]); rest = rest.replace(one[0], ' '); }
+        let type = null;
+        rest = rest.replace(/\(\s*live\s*\)/i, () => { type = 'live_set'; return ''; });
+        rest = rest.replace(/^[\s\-–—|:]+|[\s\-–—|:]+$/g, '').trim();
+        if (!rest) { line.kind = r === 'set' ? 'set' : 'info'; if (!r) return; }
+        line.kind = 'set';
+        add(line, { artist: rest || bare, start, end, set_type: type });
+      });
+    }
+    // globale Optionen, Bearbeitungen, Duplikate
+    const seen = new Set();
+    rows.slice().forEach((r) => {
+      const forced = role(r.line) === 'set', line = lines.find((x) => x.n === r.line);
+      const drop = () => { line.rows.splice(line.rows.indexOf(r), 1); rows.splice(rows.indexOf(r), 1); if (!line.rows.length) { line.kind = 'skip'; skipped.push(line.text); } };
+      if (!forced && /^(tba|tbc|tbd|to be announced)$/i.test(r.artist)) return drop();
+      if (m.credits === 'strip') r.artist = r.artist.replace(/\s*[([]?\s*(?:ft\.?|feat\.?|w\/|with|hosted by|&|\+)\s+(?:mc|host)\b.*$/i, '').trim() || r.artist;
+      if (mode === 'text' && m.stage === 'none') r.stage = null;
+      if (m.times === 'none') r.start = r.end = null; else if (m.times === 'start') r.end = null;
+      if (m.timed_only && !r.start && !forced) return drop();
+      r.start = shift(r.start); r.end = shift(r.end);
+    });
+    if (m.times === 'range') rows.forEach((r, i) => { if (r.start && !r.end) { const nx = rows.slice(i + 1).find((x) => x.start && x.day === r.day && x.stage === r.stage); if (nx && nx.start !== r.start) r.end = nx.start; } });
+    lines.forEach((line) => line.rows.forEach((r, j) => { r.part = j; Object.entries(m.edits[`${line.n}:${j}`] || {}).forEach(([f, v]) => { if (f !== 'label') r[f] = f === 'artist' ? v : v || null; }); }));
+    const out = rows.filter((r) => { const k = `${clKey(r)}|${r.start || ''}`; r.dup = seen.has(k) && !!r.artist.trim(); if (!r.dup) seen.add(k); return !r.dup && r.artist.trim(); });
+    const uniq = (k) => [...new Set(out.map((r) => r[k]).filter(Boolean))];
+    return { ok: true, mode, mapping: ttRemembered(m), remembered: !!saved && mapping == null, table, delimiters: offers, lines, rows: out, skipped, days: uniq('day'), stages: uniq('stage'), csv: mode === 'table' };
+  }
+
   /* Suchauftrag (wie collector.run_job, im Zeitraffer): eine Zeile pro Schritt, 2 von 3 mit Treffer. */
   const clTodo = (cl, restart) => cl.rows.filter((r) => r.checked && !r.ignored && !r.video_id && (restart || !r.searched));
   const clPerHour = () => Math.min(settings.festivals.collector_searches_per_hour, settings.throttle.max_searches_per_hour);
@@ -2738,9 +2848,11 @@
       });
     },
     parse_timetable: (text) => later(50, () => clParse(text)),
-    import_timetable(eid, data) {
+    analyze_timetable: (text, mapping, eid) => later(50, () => clAnalyze(text, mapping == null ? null : clone(mapping), eid)),
+    import_timetable(eid, data, mapping) {
       return later(120, () => {
         if (!clEd(eid)) return { ok: false, errors: { edition_id: 'Unknown edition.' }, error: 'Unknown edition.' };
+        if (mapping && typeof mapping === 'object') TT_MAPS.set(clEd(eid).series_id, ttRemembered(mapping));
         const parsed = Array.isArray(data) ? { rows: data, skipped: [] } : clParse(data);
         clOpen(+eid);
         const out = clMerge(+eid, parsed.rows, 'timetable');

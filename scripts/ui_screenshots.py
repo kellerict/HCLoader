@@ -654,9 +654,27 @@ class Shooter:
             "22.00 - 23.00 D-Sturb b2b Act of Rage\n??:??\n\nSunday - BLACK\n"
             "Partyraiser 21:00-22:00\nSefa 22:00-23:00 (Live)\n- The Endshow",
         )
-        page.wait_for_selector(".co-tt-prev table")
+        page.wait_for_selector(".co-tt-prev[data-state=ready] table")
+        # guided mapping (v0.12.0): the user marks the title line as ignored
+        page.select_option('.co-tt-prev [data-role="0"]', "ignore")
+        page.wait_for_selector('.co-tt-prev[data-state=ready] tr.k-ignore[data-line="0"]')
         self.settle()
         self.shot("library-collector-timetable")
+        page.keyboard.press("Escape")
+        # a pasted spreadsheet read as a table: one meaning per column
+        page.click('.co-tools [data-co="paste"]')
+        page.wait_for_selector(".modal.co-tt")
+        page.fill(
+            ".co-tt textarea",
+            "Sound Rush\tRED\t17:00-18:00\tFriday\nPhuture Noize\tRED\t18:00-19:00\tFriday\n"
+            "Brennan Heart\tRED\t19:00-20:00\tFriday\nAct of Rage\tBLUE\t19:00-20:00\tSaturday\n"
+            "Rooler\tBLUE\t20:00-21:00\tSaturday\nSefa\tBLACK\t22:00-23:00\tSunday",
+        )
+        page.wait_for_selector(".co-tt-prev[data-state=ready] table")
+        page.select_option('.co-tt-opts [data-m="mode"]', "table")
+        page.wait_for_selector(".co-tt-prev[data-state=ready] .co-tt-cols")
+        self.settle()
+        self.shot("library-collector-timetable-table")
         page.keyboard.press("Escape")
         page.click('.co-tools [data-co="playlist"]')
         page.wait_for_selector(".modal.co-dlg")
