@@ -322,6 +322,10 @@ class Api:
         # thread (offline, low priority); the last check report stays in memory
         self._care_worker = Worker("hcloader-import")
         self._care_cancel = threading.Event()
+        # review v0.13.0 m2: import scan/commit, library check, repair and restore exclude each
+        # other through one claim (taken in the bridge call, released when the job ends)
+        self._care_lock = threading.Lock()
+        self._care_job: str | None = None
         self._check_report: dict[str, Any] | None = None
 
     # ================================================================== lifecycle (internal)
@@ -2987,14 +2991,59 @@ class Api:
 
     # ======================================================== import & library care (v0.13.0)
 
-    def _care_busy(self) -> str | None:
-        """Refusal while an import scan/commit or a library check runs (one at a time)."""
-        w = self._care_worker
-        if w.busy("library_check"):
-            return tr("check.busy")
-        if w.busy("import") or w.busy("import_commit"):
-            return tr("import.busy")
+    _CARE_BUSY = {
+        "import": "import.busy",
+        "import_commit": "import.busy",
+        "library_check": "check.busy",
+        "check_repair": "check.busy",
+        "restore": "backup.restore_busy",
+    }
+
+    def _care_claim(self, job: str) -> str | None:
+        """Take the care claim for `job` atomically; the refusal text if another job holds it."""
+        with self._care_lock:
+            if self._care_job is not None:
+                return tr(self._CARE_BUSY.get(self._care_job, "import.busy"))
+            self._care_job = job
         return None
+
+    def _care_release(self, job: str) -> None:
+        with self._care_lock:
+            if self._care_job == job:
+                self._care_job = None
+
+    def _care_submit(self, job: str, fn: Callable[..., Any], *args: Any) -> None:
+        """Run a claimed job in the import worker; the claim ends with it."""
+
+        def run() -> Any:
+            try:
+                return fn(*args)
+            finally:
+                self._care_release(job)
+
+        try:
+            self._care_worker.submit(job, run)
+        except Exception:
+            self._care_release(job)
+            raise
+
+    def _care_maint(self, job: str, fn: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        """Run a claimed job in the maintenance worker (waits like `_job`)."""
+        started = threading.Event()
+
+        def body() -> dict[str, Any]:
+            started.set()
+            try:
+                return fn()
+            finally:
+                self._care_release(job)
+
+        try:
+            res = self._job(job, body, JOB_TIMEOUT_S)
+        finally:
+            if not started.is_set() and not self._worker.busy(job):
+                self._care_release(job)  # refused (another maintenance job) - never ran
+        return res
 
     def get_import_status(self) -> dict[str, Any]:
         """Scan state: {root, files, fingerprint, scanned, total, finished, cancelled,
@@ -3021,12 +3070,12 @@ class Api:
         root = config.expand_path(folder)
         if files is None and not root.is_dir():
             return {"ok": False, "error": tr("import.folder_missing", path=str(root))}
-        busy = self._care_busy()
+        busy = self._care_claim("import")
         if busy:
             return {"ok": False, "error": busy}
         use_fp = bool(o.get("fingerprint", self._cfg.maintenance.import_fingerprint))
         self._care_cancel.clear()
-        self._care_worker.submit("import", self._do_import_scan, root, files, use_fp)
+        self._care_submit("import", self._do_import_scan, root, files, use_fp)
         return {"ok": True, "started": True, "root": str(root)}
 
     def _do_import_scan(self, root: Path, files: list[str] | None, use_fp: bool) -> dict[str, Any]:
@@ -3087,12 +3136,12 @@ class Api:
         include = [str(p) for p in (o.get("include") or []) if isinstance(p, str)]
         if not include:
             return {"ok": False, "error": tr("import.nothing_chosen")}
-        busy = self._care_busy()
+        busy = self._care_claim("import_commit")
         if busy:
             return {"ok": False, "error": busy}
         move = bool(o.get("move", self._cfg.maintenance.import_move))
         self._care_cancel.clear()
-        self._care_worker.submit("import_commit", self._do_import_commit, include, move)
+        self._care_submit("import_commit", self._do_import_commit, include, move)
         return {"ok": True, "started": True}
 
     def _do_import_commit(self, include: list[str], move: bool) -> dict[str, Any]:
@@ -3139,21 +3188,24 @@ class Api:
 
     def discard_import(self) -> dict[str, Any]:
         """Forget the scan (files are never touched)."""
-        busy = self._care_busy()
+        busy = self._care_claim("import")
         if busy:
             return {"ok": False, "error": busy}
-        importer.discard(self._db)
+        try:
+            importer.discard(self._db)
+        finally:
+            self._care_release("import")
         return {"ok": True}
 
     def start_library_check(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
         """Offline check of library, music folder and archive (import worker); progress and
         the report via `library_check`. opts {tags?: bool (default true)}."""
         o = opts if isinstance(opts, dict) else {}
-        busy = self._care_busy()
+        busy = self._care_claim("library_check")
         if busy:
             return {"ok": False, "error": busy}
         self._care_cancel.clear()
-        self._care_worker.submit("library_check", self._do_library_check, o.get("tags", True))
+        self._care_submit("library_check", self._do_library_check, o.get("tags", True))
         return {"ok": True, "started": True}
 
     def _do_library_check(self, tags: Any = True) -> dict[str, Any]:
@@ -3217,10 +3269,10 @@ class Api:
             actions = [a for a in (o.get("actions") or []) if isinstance(a, dict)]
         if not actions:
             return {"ok": False, "error": tr("check.nothing_to_do")}
-        busy = self._care_busy()
+        busy = self._care_claim("check_repair")
         if busy:
             return {"ok": False, "error": busy}
-        return self._job("check_repair", lambda: self._do_repair(actions), JOB_TIMEOUT_S)
+        return self._care_maint("check_repair", lambda: self._do_repair(actions))
 
     def _do_repair(self, actions: list[dict[str, Any]]) -> dict[str, Any]:
         def progress(data: dict[str, Any]) -> None:
@@ -3310,16 +3362,31 @@ class Api:
         p = Path(str(path or ""))
         if not str(path or "").strip() or not p.is_file():
             return {"ok": False, "error": tr("backup.not_found", path=str(path or ""))}
-        if any(i["state"] == "active" for i in self._queue.snapshot()["items"]):
-            return {"ok": False, "error": tr("backup.busy_queue")}
-        busy = self._care_busy()
+        busy = self._care_claim("restore")
         if busy:
             return {"ok": False, "error": busy}
-        return self._job("restore", lambda: self._do_restore(p), JOB_TIMEOUT_S)
-
-    def _do_restore(self, path: Path) -> dict[str, Any]:
+        # m2: pause first, then look - no download can start between the check and the restore
         was_paused = self._queue.paused
         self._queue.set_paused(True)
+        if any(i["state"] == "active" for i in self._queue.snapshot()["items"]):
+            if not was_paused:
+                self._queue.set_paused(False)
+            self._care_release("restore")
+            return {"ok": False, "error": tr("backup.busy_queue")}
+
+        def run() -> dict[str, Any]:
+            try:
+                return self._do_restore(p)
+            finally:
+                if not was_paused:
+                    self._queue.set_paused(False)
+
+        res = self._care_maint("restore", run)
+        if res.get("error") and not self._worker.busy("restore") and not was_paused:
+            self._queue.set_paused(False)  # refused before it ran
+        return res
+
+    def _do_restore(self, path: Path) -> dict[str, Any]:
         try:
             res = backup.restore(
                 path,
@@ -3333,9 +3400,6 @@ class Api:
         except Exception as exc:
             log.exception(tr("backup.restore_failed", error=exc))
             res = {"ok": False, "error": tr("backup.restore_failed", error=exc)}
-        finally:
-            if not was_paused:
-                self._queue.set_paused(False)
         if not res.get("ok"):
             log.error(tr("backup.restore_failed", error=res.get("error")))
             return res
