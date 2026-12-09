@@ -6,14 +6,17 @@ Offline: compares the DB, the music folder and the download archive and reports
 - `orphans`: audio files in the music folder that no library item points to (offered to the
   import, core/importer.py),
 - `tags`: library files whose tags are unreadable or lack the title or our id tag (re-tag with
-  the existing code, core/library.retag),
+  the existing code, core/library.retag; `ours` = the file carries our matching id tag),
 - `archive_only`: archive lines whose id has no library row (or one that is not done/ignored -
   such a video would be skipped as «already downloaded»),
 - `archive_missing`: library items without an archive line (could be downloaded again).
 
 Repairs (`repair`) never delete a user file. «Fix all safe ones» = relink to a found file, add
-missing archive lines, re-tag broken tags. Removing an entry or an archive line needs the
-user's explicit choice per item.
+missing archive lines, re-tag files that carry our own matching id tag. A re-tag rewrites tags
+and may rename/move the file to the path template, so a file without our id tag (an imported
+foreign file) is only re-tagged as an explicit per-item action with `confirmed: true` after a
+confirmation that lists what changes (review v0.13.0 M1). Removing an entry or an archive line
+needs the user's explicit choice per item.
 """
 
 from __future__ import annotations
@@ -67,23 +70,34 @@ def _archive_ids(archive: Path) -> dict[str, str]:
     return out
 
 
-def tag_problem(path: Path, video_id: str, reader=importer.read_file) -> str | None:
-    """None if the tags look like ours, else "unreadable" | "no_tags" | "no_title" | "no_id"
-    | "wrong_id"."""
+def tag_state(path: Path, video_id: str, reader=importer.read_file) -> tuple[str | None, bool]:
+    """(problem, ours): problem None if the tags look like ours, else "unreadable" | "no_tags"
+    | "no_title" | "no_id" | "wrong_id"; ours = the file carries our id tag of `video_id`."""
     info = reader(path)
     if not info.get("readable"):
-        return "unreadable"
-    if not info.get("has_tags"):
-        return "no_tags"
-    if not str(info.get("title") or "").strip():
-        return "no_title"
+        return "unreadable", False
     platform = platforms.platform_of(video_id)
     tag_id = (info.get("tag_ids") or {}).get(platform)
+    ours = bool(tag_id) and platforms.db_id(platform, str(tag_id).strip()) == video_id
+    if not info.get("has_tags"):
+        return "no_tags", ours
+    if not str(info.get("title") or "").strip():
+        return "no_title", ours
     if not tag_id:
-        return "no_id"
-    if platforms.db_id(platform, tag_id) != video_id:
-        return "wrong_id"
-    return None
+        return "no_id", False
+    if not ours:
+        return "wrong_id", False
+    return None, True
+
+
+def tag_problem(path: Path, video_id: str, reader=importer.read_file) -> str | None:
+    """See `tag_state` (problem only)."""
+    return tag_state(path, video_id, reader)[0]
+
+
+def has_our_id(path: Path, video_id: str, reader=importer.read_file) -> bool:
+    """True if the file carries our id tag of `video_id` (a re-tag is then a safe fix)."""
+    return tag_state(path, video_id, reader)[1]
 
 
 def check(
@@ -139,6 +153,7 @@ def check(
 
     # 2) missing files and tags of the present ones
     missing_ids: set[str] = set()
+    safe_tags = 0  # re-tags of files with our own id tag (the only safe ones, M1)
     total = len(rows)
     for i, r in enumerate(rows, 1):
         if cancelled or (cancel is not None and cancel.is_set()):
@@ -165,8 +180,10 @@ def check(
             )
         elif check_tags and path is not None and not platforms.is_local(r["id"]):
             # v0.13.0: local files carry the user's own tags - never «fixed» in bulk
-            problem = tag_problem(path, r["id"], reader)
+            problem, ours = tag_state(path, r["id"], reader)
             if problem:
+                if ours:
+                    safe_tags += 1
                 add(
                     "tags",
                     {
@@ -174,6 +191,8 @@ def check(
                         "title": r.get("title") or "",
                         "file_path": fp,
                         "problem": problem,
+                        "ours": ours,
+                        "moves": root_ok and importer._under(path, root),  # noqa: SLF001
                         "actions": ["retag"],
                     },
                 )
@@ -217,7 +236,7 @@ def check(
 
     safe = (
         sum(1 for e in items["missing"] if e.get("candidate"))
-        + counts["tags"]
+        + safe_tags
         + counts["archive_missing"]
     )
     return {
@@ -242,7 +261,8 @@ def safe_actions(report: Mapping[str, Any]) -> list[dict[str, Any]]:
                 {"kind": "missing", "action": "relink", "id": e["id"], "path": e["candidate"]}
             )
     for e in items.get("tags") or []:
-        out.append({"kind": "tags", "action": "retag", "id": e["id"]})
+        if e.get("ours"):  # files without our id tag are re-tagged only one by one (M1)
+            out.append({"kind": "tags", "action": "retag", "id": e["id"]})
     for e in items.get("archive_missing") or []:
         out.append({"kind": "archive_missing", "action": "archive_add", "id": e["id"]})
     return out
@@ -261,7 +281,8 @@ def repair(
     progress: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     """Apply chosen actions: relink {id, path} | forget {id} (entry leaves the library as
-    `ignored`, no file is touched, the archive line stays) | retag {id} | archive_add {id} |
+    `ignored`, no file is touched, the archive line stays) | retag {id, confirmed?} (without
+    `confirmed` only for files with our id tag) | archive_add {id} |
     archive_remove {id}. `import` is not handled here (the UI starts the import). Returns
     {ok, done, failed, errors, fixed: [{kind, action, id|path}]}."""
     from . import library
@@ -336,6 +357,10 @@ def _apply(
             forget(vid)
         return None
     if action == "retag":
+        if not row or row.get("status") != "done" or not row.get("file_path"):
+            return tr("library.not_in_library")
+        if not a.get("confirmed") and not has_our_id(Path(row["file_path"]), vid):
+            return tr("check.retag_needs_confirm")
         res = retag(vid) if retag is not None else library.retag(db, settings, vid)
         return None if res.get("ok") else str(res.get("error") or tr("check.retag_failed"))
     if action == "archive_add":
