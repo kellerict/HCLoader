@@ -181,7 +181,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "duplicate_title": "Judul sangat mirip dan durasi sama dengan “{title}” dari {p} – sudah diunduh atau diantrekan di sana. Anda tetap bisa mengunduhnya.",
     "preview": "Hanya pratinjau (Go+) – tidak dapat diunduh",
     "preview_title": "SoundCloud hanya menyediakan pratinjau 30 detik (Go+) untuk trek ini. Trek ini tidak dapat diunduh.",
-    "select_title": "Unggahan Mixcloud ini hanya tersedia bagi pelanggan pembuatnya (Mixcloud Select). Tidak bisa diunduh."
+    "select_title": "Unggahan Mixcloud ini hanya tersedia bagi pelanggan pembuatnya (Mixcloud Select). Tidak bisa diunduh.",
+    "duration_unknown": "Durasi tidak diketahui",
+    "duration_unknown_title": "Pencarian tidak mengembalikan durasi video ini. Periksa sebelum mengunduh – daftar pantau tidak pernah mengunduh hasil seperti ini secara otomatis."
   },
   "discover": {
     "placeholder": "Cari mix, live set, DJ, acara …",
@@ -228,9 +230,6 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "f_show": "Tampilan",
     "f_hide": "Sembunyikan yang terunduh & diabaikan",
     "f_blacklist": "Terapkan daftar hitam kanal",
-    "count": {
-      "other": "{n} hasil · {hidden} disaring"
-    },
     "selected": "{n} dipilih",
     "select_all": "Pilih semua",
     "download_sel": "Unduh pilihan",
@@ -269,7 +268,55 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "other": "{n} hasil"
+    },
+    "filtered_out": {
+      "other": "{n} tersaring"
+    },
+    "filtered_show": "Tampilkan hasil tersembunyi dan alasannya",
+    "filtered_title": "Tersaring",
+    "filtered_hint": "Disembunyikan oleh filter Anda. Longgarkan filter di kiri untuk mengembalikan hasil ke kisi. Tidak ada di daftar ini = pencarian tidak mengembalikannya.",
+    "filtered_close": "Sembunyikan daftar",
+    "pace_more": "Tempo: lebih",
+    "pace_unlimited": "Tempo: tanpa pertimbangan",
+    "pace_title": "Tempo YouTube bukan “Lembut” – klik untuk membuka Pengaturan › Pembatasan",
+    "why": {
+      "live": "Siaran langsung",
+      "geo": "Tidak tersedia di wilayah Anda",
+      "select_only": "Khusus pelanggan (Mixcloud Select)",
+      "preview": "Hanya pratinjau (Go+)",
+      "too_short": "Terlalu pendek (di bawah {min} mnt)",
+      "too_long": "Terlalu panjang (di atas {max} mnt)",
+      "date_unknown": "Tanggal unggah tidak diketahui",
+      "outside_period": "Di luar periode unggah",
+      "no_include": "Tidak ada kata kunci wajib",
+      "exclude_keyword": "Kata kunci dikecualikan “{kw}”",
+      "channel_blocked": "Kanal masuk daftar hitam",
+      "downloaded": "Sudah diunduh",
+      "ignored": "Diabaikan",
+      "duplicate": "Duplikat dari platform lain ({p})",
+      "genre": "Genre tidak dipilih ({genre})",
+      "duration_unknown": "Durasi tidak diketahui"
+    },
+    "why_short": {
+      "live": "Langsung",
+      "geo": "Wilayah",
+      "select_only": "Khusus pelanggan",
+      "preview": "Pratinjau",
+      "too_short": "Terlalu pendek",
+      "too_long": "Terlalu panjang",
+      "date_unknown": "Tanggal tidak diketahui",
+      "outside_period": "Di luar periode",
+      "no_include": "Tanpa kata kunci wajib",
+      "exclude_keyword": "Kata kunci dikecualikan",
+      "channel_blocked": "Daftar hitam kanal",
+      "downloaded": "Sudah diunduh",
+      "ignored": "Diabaikan",
+      "duplicate": "Duplikat",
+      "genre": "Genre tidak dipilih"
+    }
   },
   "inbox": {
     "title": "Kotak masuk",
@@ -734,7 +781,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "quiet": "Jam tenang",
       "ms_paths": "Jalur & waktu",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Sidik jari"
+      "fingerprint": "Sidik jari",
+      "pace": "Tempo YouTube"
     },
     "general": {
       "language": {
@@ -962,6 +1010,14 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "backoff_max_hours": {
         "label": "Backoff – maksimum",
         "help": "Lama blokir berlipat ganda pada setiap blokir berikutnya hingga nilai ini."
+      },
+      "pace": {
+        "label": "Tempo YouTube",
+        "help": "Seberapa keras HCLoader boleh memakai YouTube. Hanya untuk YouTube; platform lain memakai nilainya sendiri. Permintaan selalu berjalan satu per satu, dan HTTP 429 / pemeriksaan bot selalu memulai backoff."
+      },
+      "resolve_missing_details": {
+        "label": "Muat detail yang hilang",
+        "help": "Dengan “Lebih banyak hasil & detail” atau “Tanpa pertimbangan”: hasil tanpa durasi atau tanggal unggah dimuat satu per satu (hingga 10 / 25 per pencarian). Masing-masing dihitung sebagai permintaan."
       }
     },
     "backoff": {
@@ -1523,6 +1579,12 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "running": "Mencocokkan … {done} / {total} · {found} ditemukan",
       "show": "Tampilkan {n} di pustaka",
       "no_ffmpeg": "Sidik jari memerlukan ffmpeg (bin\\ffmpeg.exe, dipasang oleh setup.ps1). Pengaturan › Pemeliharaan menampilkan statusnya."
+    },
+    "pace": {
+      "desc_gentle": "Bawaan. Jeda dan batas di bawah berlaku tanpa perubahan.",
+      "desc_more": "Hingga 100 hasil per pencarian, durasi/tanggal pasti untuk hasil yang belum punya, paling lama 1 dtk antar permintaan, 10–30 dtk antar unduhan, minimal 60 pencarian per jam. Menggantikan nilai yang lebih ketat di bawah.",
+      "desc_unlimited": "Tanpa jeda antar permintaan atau unduhan, tanpa batas pencarian per jam, tanpa batas kecepatan, hingga 200 hasil per pencarian. Batas unduhan per proses dan per hari tetap berlaku.",
+      "warn": "<b>YouTube berhak memblokir alamat IP Anda – sementara atau lebih lama.</b> Gunakan dengan risiko sendiri. Backoff setelah HTTP 429 / pemeriksaan bot tetap aktif, agar blokir tidak terus dibebani."
     }
   },
   "opt": {
@@ -1572,6 +1634,13 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
         "off": "Nonaktif",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Lembut",
+        "more": "Lebih banyak hasil & detail",
+        "unlimited": "Tanpa pertimbangan"
       }
     }
   },
@@ -1643,6 +1712,11 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "ok": "Hapus file",
       "text": "“{title}” kemungkinan mix yang sama dengan “{of}”. Hapus file yang lebih baru ini?",
       "note": "Aslinya tetap ada. Entri diubah menjadi “diabaikan” dan tidak diunduh lagi."
+    },
+    "pace": {
+      "title": "Beralih ke “Tanpa pertimbangan”?",
+      "text": "HCLoader kemudian mengirim permintaannya ke YouTube tanpa jeda dan tanpa batas per jam.",
+      "ok": "Gunakan dengan risiko sendiri"
     }
   },
   "toast": {

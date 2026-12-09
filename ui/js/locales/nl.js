@@ -182,7 +182,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "duplicate_title": "Zeer vergelijkbare titel en dezelfde duur als “{title}” van {p} – daar al gedownload of in de wachtrij. Je kunt het toch downloaden.",
     "preview": "Alleen preview (Go+) – kan niet worden gedownload",
     "preview_title": "SoundCloud levert voor deze track alleen een preview van 30 seconden (Go+). Hij kan niet worden gedownload.",
-    "select_title": "Deze Mixcloud-upload is alleen beschikbaar voor abonnees van de maker (Mixcloud Select). Hij kan niet worden gedownload."
+    "select_title": "Deze Mixcloud-upload is alleen beschikbaar voor abonnees van de maker (Mixcloud Select). Hij kan niet worden gedownload.",
+    "duration_unknown": "Duur onbekend",
+    "duration_unknown_title": "De zoekopdracht gaf voor deze video geen lengte terug. Controleer die vóór het downloaden – de volglijst downloadt zo’n resultaat nooit automatisch."
   },
   "discover": {
     "placeholder": "Zoek naar mix, liveset, dj, evenement …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "f_show": "Weergave",
     "f_hide": "Gedownload en genegeerd verbergen",
     "f_blacklist": "Kanaalzwarte lijst toepassen",
-    "count": {
-      "one": "{n} resultaat · {hidden} uitgefilterd",
-      "other": "{n} resultaten · {hidden} uitgefilterd"
-    },
     "selected": "{n} geselecteerd",
     "select_all": "Alles selecteren",
     "download_sel": "Selectie downloaden",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} resultaat",
+      "other": "{n} resultaten"
+    },
+    "filtered_out": {
+      "one": "{n} weggefilterd",
+      "other": "{n} weggefilterd"
+    },
+    "filtered_show": "Verborgen resultaten tonen en waarom ze verborgen zijn",
+    "filtered_title": "Weggefilterd",
+    "filtered_hint": "Verborgen door je filters. Versoepel links een filter om een resultaat terug in het raster te halen. Niet in deze lijst = de zoekopdracht gaf het niet terug.",
+    "filtered_close": "Lijst verbergen",
+    "pace_more": "Tempo: meer",
+    "pace_unlimited": "Tempo: zonder rekening te houden",
+    "pace_title": "YouTube-tempo is niet ‘Zuinig’ – klik om Instellingen › Beperkingen te openen",
+    "why": {
+      "live": "Livestream",
+      "geo": "Niet beschikbaar in je regio",
+      "select_only": "Alleen abonnees (Mixcloud Select)",
+      "preview": "Alleen voorbeeld (Go+)",
+      "too_short": "Te kort (minder dan {min} min)",
+      "too_long": "Te lang (meer dan {max} min)",
+      "date_unknown": "Uploaddatum onbekend",
+      "outside_period": "Buiten de uploadperiode",
+      "no_include": "Geen include-trefwoord",
+      "exclude_keyword": "Uitgesloten trefwoord ‘{kw}’",
+      "channel_blocked": "Kanaal op de zwarte lijst",
+      "downloaded": "Al gedownload",
+      "ignored": "Genegeerd",
+      "duplicate": "Duplicaat van een ander platform ({p})",
+      "genre": "Genre niet gekozen ({genre})",
+      "duration_unknown": "Duur onbekend"
+    },
+    "why_short": {
+      "live": "Livestream",
+      "geo": "Regio",
+      "select_only": "Alleen abonnees",
+      "preview": "Voorbeeld",
+      "too_short": "Te kort",
+      "too_long": "Te lang",
+      "date_unknown": "Datum onbekend",
+      "outside_period": "Buiten periode",
+      "no_include": "Geen include-trefwoord",
+      "exclude_keyword": "Uitgesloten trefwoord",
+      "channel_blocked": "Kanaal op zwarte lijst",
+      "downloaded": "Gedownload",
+      "ignored": "Genegeerd",
+      "duplicate": "Duplicaat",
+      "genre": "Genre niet gekozen"
+    }
   },
   "inbox": {
     "title": "Inbox",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "quiet": "Stille uren",
       "ms_paths": "Paden & moment",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Vingerafdruk"
+      "fingerprint": "Vingerafdruk",
+      "pace": "YouTube-tempo"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "backoff_max_hours": {
         "label": "Backoff – maximum",
         "help": "De blokkeertijd verdubbelt bij elke volgende blokkade tot deze waarde."
+      },
+      "pace": {
+        "label": "YouTube-tempo",
+        "help": "Hoe zwaar HCLoader YouTube mag belasten. Geldt alleen voor YouTube; de andere platforms houden hun eigen waarden. Verzoeken lopen altijd na elkaar, en HTTP 429 / een botcontrole start altijd de backoff."
+      },
+      "resolve_missing_details": {
+        "label": "Ontbrekende details ophalen",
+        "help": "Bij ‘Meer resultaten & details’ of ‘Zonder rekening te houden’: resultaten zonder lengte of uploaddatum worden één voor één opgehaald (tot 10 / 25 per zoekopdracht). Elk telt als een verzoek."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "running": "Vergelijken … {done} / {total} · {found} gevonden",
       "show": "{n} tonen in de bibliotheek",
       "no_ffmpeg": "Vingerafdrukken hebben ffmpeg nodig (bin\\ffmpeg.exe, geïnstalleerd door setup.ps1). Instellingen › Onderhoud toont de status."
+    },
+    "pace": {
+      "desc_gentle": "Standaard. De pauzes en limieten hieronder gelden ongewijzigd.",
+      "desc_more": "Tot 100 resultaten per zoekopdracht, exacte lengte/datum voor resultaten zonder, hoogstens 1 s tussen verzoeken, 10–30 s tussen downloads, minstens 60 zoekopdrachten per uur. Overschrijft strengere waarden hieronder.",
+      "desc_unlimited": "Geen pauzes tussen verzoeken of downloads, geen uurlimiet voor zoekopdrachten, geen snelheidslimiet, tot 200 resultaten per zoekopdracht. De downloadlimieten per run en per dag blijven.",
+      "warn": "<b>YouTube kan je IP-adres terecht blokkeren – tijdelijk of langer.</b> Gebruik op eigen risico. De backoff na HTTP 429 / botcontrole blijft actief, zodat een blokkade niet verder wordt belast."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
         "off": "Uit",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Zuinig",
+        "more": "Meer resultaten & details",
+        "unlimited": "Zonder rekening te houden"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "ok": "Bestand verwijderen",
       "text": "‘{title}’ is waarschijnlijk dezelfde mix als ‘{of}’. Dit nieuwere bestand verwijderen?",
       "note": "Het origineel blijft. Het item wordt op ‘genegeerd’ gezet en niet opnieuw gedownload."
+    },
+    "pace": {
+      "title": "Overschakelen naar ‘Zonder rekening te houden’?",
+      "text": "HCLoader stuurt zijn verzoeken dan zonder enige pauze en zonder uurlimiet naar YouTube.",
+      "ok": "Op eigen risico gebruiken"
     }
   },
   "toast": {

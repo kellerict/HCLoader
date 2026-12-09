@@ -182,7 +182,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "duplicate_title": "Väga sarnane pealkiri ja sama kestus nagu „{title}” ({p}) – seal juba allalaaditud või järjekorras. Saad selle siiski alla laadida.",
     "preview": "Ainult eelvaade (Go+) – allalaadimine pole võimalik",
     "preview_title": "SoundCloud pakub sellele loole ainult 30-sekundilist eelvaadet (Go+). Seda ei saa alla laadida.",
-    "select_title": "See Mixcloudi üleslaadimine on saadaval ainult looja tellijatele (Mixcloud Select). Seda ei saa alla laadida."
+    "select_title": "See Mixcloudi üleslaadimine on saadaval ainult looja tellijatele (Mixcloud Select). Seda ei saa alla laadida.",
+    "duration_unknown": "Kestus teadmata",
+    "duration_unknown_title": "Otsing ei tagastanud selle video pikkust. Kontrolli seda enne allalaadimist – jälgitavate loend ei laadi sellist tulemust kunagi automaatselt alla."
   },
   "discover": {
     "placeholder": "Otsi miksi, live-sette, DJ-sid, üritusi …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "f_show": "Kuvamine",
     "f_hide": "Peida allalaaditud ja eiratud",
     "f_blacklist": "Rakenda kanalite musta nimekirja",
-    "count": {
-      "one": "{n} tulemus · {hidden} filtreeritud välja",
-      "other": "{n} tulemust · {hidden} filtreeritud välja"
-    },
     "selected": "Valitud: {n}",
     "select_all": "Vali kõik",
     "download_sel": "Laadi valitud alla",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} tulemus",
+      "other": "{n} tulemust"
+    },
+    "filtered_out": {
+      "one": "{n} välja filtreeritud",
+      "other": "{n} välja filtreeritud"
+    },
+    "filtered_show": "Näita peidetud tulemusi ja põhjust",
+    "filtered_title": "Välja filtreeritud",
+    "filtered_hint": "Sinu filtrid peitsid need. Leevenda vasakul mõnda filtrit, et tulemus ruudustikku tagasi tuua. Pole selles loendis = otsing ei tagastanud seda.",
+    "filtered_close": "Peida loend",
+    "pace_more": "Tempo: rohkem",
+    "pace_unlimited": "Tempo: ilma arvestamata",
+    "pace_title": "YouTube'i tempo pole „Säästlik“ – klõpsa, et avada Seaded › Aeglustamine",
+    "why": {
+      "live": "Otseülekanne",
+      "geo": "Sinu piirkonnas pole saadaval",
+      "select_only": "Ainult tellijatele (Mixcloud Select)",
+      "preview": "Ainult eelvaade (Go+)",
+      "too_short": "Liiga lühike (alla {min} min)",
+      "too_long": "Liiga pikk (üle {max} min)",
+      "date_unknown": "Üleslaadimise kuupäev teadmata",
+      "outside_period": "Väljaspool üleslaadimise perioodi",
+      "no_include": "Kaasamise märksõna puudub",
+      "exclude_keyword": "Välistatud märksõna „{kw}“",
+      "channel_blocked": "Kanal on mustas nimekirjas",
+      "downloaded": "Juba alla laaditud",
+      "ignored": "Eiratud",
+      "duplicate": "Teise platvormi duplikaat ({p})",
+      "genre": "Žanr pole valitud ({genre})",
+      "duration_unknown": "Kestus teadmata"
+    },
+    "why_short": {
+      "live": "Otse",
+      "geo": "Piirkond",
+      "select_only": "Ainult tellijatele",
+      "preview": "Eelvaade",
+      "too_short": "Liiga lühike",
+      "too_long": "Liiga pikk",
+      "date_unknown": "Kuupäev teadmata",
+      "outside_period": "Väljaspool perioodi",
+      "no_include": "Kaasamise sõna puudub",
+      "exclude_keyword": "Välistatud märksõna",
+      "channel_blocked": "Must nimekiri",
+      "downloaded": "Alla laaditud",
+      "ignored": "Eiratud",
+      "duplicate": "Duplikaat",
+      "genre": "Žanr pole valitud"
+    }
   },
   "inbox": {
     "title": "Saabunud",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "quiet": "Vaiksed tunnid",
       "ms_paths": "Teed ja ajastus",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Sõrmejälg"
+      "fingerprint": "Sõrmejälg",
+      "pace": "YouTube'i tempo"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "backoff_max_hours": {
         "label": "Paus – maksimum",
         "help": "Blokeerimisaeg kahekordistub iga järgmise blokeeringuga kuni selle väärtuseni."
+      },
+      "pace": {
+        "label": "YouTube'i tempo",
+        "help": "Kui tugevalt HCLoader tohib YouTube'i koormata. Kehtib ainult YouTube'ile; teised platvormid jäävad oma väärtuste juurde. Päringud käivad alati ükshaaval ja HTTP 429 / robotikontroll käivitab alati pausi."
+      },
+      "resolve_missing_details": {
+        "label": "Laadi puuduvad üksikasjad",
+        "help": "Valikuga „Rohkem tulemusi ja üksikasju“ või „Ilma arvestamata“: ilma pikkuse või üleslaadimise kuupäevata tulemused laaditakse ükshaaval (kuni 10 / 25 otsingu kohta). Iga on üks päring."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "running": "Võrdlemine … {done} / {total} · leitud: {found}",
       "show": "Näita kogus ({n})",
       "no_ffmpeg": "Sõrmejäljed vajavad ffmpegi (bin\\ffmpeg.exe, paigaldab setup.ps1). Olekut näitab Seaded › Hooldus."
+    },
+    "pace": {
+      "desc_gentle": "Vaikimisi. Allolevad pausid ja piirangud kehtivad muutmata.",
+      "desc_more": "Kuni 100 tulemust otsingu kohta, täpne pikkus/kuupäev tulemustele, millel need puuduvad, kõige rohkem 1 s päringute vahel, 10–30 s allalaadimiste vahel, vähemalt 60 otsingut tunnis. Asendab allolevad rangemad väärtused.",
+      "desc_unlimited": "Pole pause päringute ega allalaadimiste vahel, pole tunnipiirangut otsingutele, pole kiiruspiirangut, kuni 200 tulemust otsingu kohta. Allalaadimiste piirangud käivituse ja päeva kohta jäävad.",
+      "warn": "<b>YouTube võib õigustatult sinu IP-aadressi blokeerida – ajutiselt või kauemaks.</b> Kasuta omal vastutusel. Paus pärast HTTP 429 / robotikontrolli jääb sisse, et blokeeringut rohkem ei koormataks."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
         "off": "Väljas",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Säästlik",
+        "more": "Rohkem tulemusi ja üksikasju",
+        "unlimited": "Ilma arvestamata"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "ok": "Kustuta fail",
       "text": "„{title}“ on tõenäoliselt sama miks nagu „{of}“. Kas kustutada see uuem fail?",
       "note": "Originaal jääb alles. Kirje märgitakse „eiratud“ ja seda enam alla ei laadita."
+    },
+    "pace": {
+      "title": "Lülitada „Ilma arvestamata“ peale?",
+      "text": "HCLoader saadab siis oma päringud YouTube'i ilma igasuguse pausi ja tunnipiiranguta.",
+      "ok": "Kasuta omal vastutusel"
     }
   },
   "toast": {

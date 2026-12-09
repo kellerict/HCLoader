@@ -184,7 +184,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "duplicate_title": "Labai panašus pavadinimas ir ta pati trukmė kaip „{title}“ ({p}) – ten jau atsisiųsta arba įtraukta į eilę. Vis tiek galite atsisiųsti.",
     "preview": "Tik peržiūra (Go+) – atsisiųsti negalima",
     "preview_title": "„SoundCloud“ šiam kūriniui pateikia tik 30 sekundžių peržiūrą (Go+). Jo atsisiųsti negalima.",
-    "select_title": "Šis Mixcloud įkėlimas prieinamas tik kūrėjo prenumeratoriams (Mixcloud Select). Jo atsisiųsti negalima."
+    "select_title": "Šis Mixcloud įkėlimas prieinamas tik kūrėjo prenumeratoriams (Mixcloud Select). Jo atsisiųsti negalima.",
+    "duration_unknown": "Trukmė nežinoma",
+    "duration_unknown_title": "Paieška negrąžino šio vaizdo įrašo trukmės. Patikrinkite prieš atsisiųsdami – stebimų sąrašas niekada automatiškai neatsisiunčia tokio rezultato."
   },
   "discover": {
     "placeholder": "Ieškokite miksų, gyvų setų, DJ, renginių …",
@@ -231,12 +233,6 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "f_show": "Rodymas",
     "f_hide": "Slėpti atsisiųstus ir ignoruojamus",
     "f_blacklist": "Taikyti kanalų juodąjį sąrašą",
-    "count": {
-      "one": "{n} rezultatas · {hidden} išfiltruota",
-      "few": "{n} rezultatai · {hidden} išfiltruota",
-      "many": "{n} rezultatų · {hidden} išfiltruota",
-      "other": "{n} rezultatų · {hidden} išfiltruota"
-    },
     "selected": "Pasirinkta: {n}",
     "select_all": "Pasirinkti viską",
     "download_sel": "Atsisiųsti pasirinktus",
@@ -275,7 +271,61 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} rezultatas",
+      "few": "{n} rezultatai",
+      "many": "{n} rezultato",
+      "other": "{n} rezultatų"
+    },
+    "filtered_out": {
+      "one": "{n} atfiltruotas",
+      "few": "{n} atfiltruoti",
+      "many": "{n} atfiltruota",
+      "other": "{n} atfiltruota"
+    },
+    "filtered_show": "Rodyti paslėptus rezultatus ir priežastį",
+    "filtered_title": "Atfiltruota",
+    "filtered_hint": "Paslėpta jūsų filtrų. Sušvelninkite filtrą kairėje, kad rezultatas grįžtų į tinklelį. Nėra šiame sąraše = paieška jo negrąžino.",
+    "filtered_close": "Slėpti sąrašą",
+    "pace_more": "Tempas: daugiau",
+    "pace_unlimited": "Tempas: be atodairos",
+    "pace_title": "YouTube tempas nėra „Tausojantis“ – spustelėkite, kad atvertumėte Nustatymai › Spartos ribojimas",
+    "why": {
+      "live": "Tiesioginė transliacija",
+      "geo": "Nepasiekiama jūsų regione",
+      "select_only": "Tik prenumeratoriams (Mixcloud Select)",
+      "preview": "Tik peržiūra (Go+)",
+      "too_short": "Per trumpas (mažiau nei {min} min.)",
+      "too_long": "Per ilgas (daugiau nei {max} min.)",
+      "date_unknown": "Įkėlimo data nežinoma",
+      "outside_period": "Už įkėlimo laikotarpio ribų",
+      "no_include": "Nėra įtraukiamo raktažodžio",
+      "exclude_keyword": "Neįtraukiamas raktažodis „{kw}“",
+      "channel_blocked": "Kanalas juodajame sąraše",
+      "downloaded": "Jau atsisiųsta",
+      "ignored": "Ignoruojama",
+      "duplicate": "Kitos platformos dublikatas ({p})",
+      "genre": "Žanras nepasirinktas ({genre})",
+      "duration_unknown": "Trukmė nežinoma"
+    },
+    "why_short": {
+      "live": "Transliacija",
+      "geo": "Regionas",
+      "select_only": "Tik prenumeratoriams",
+      "preview": "Peržiūra",
+      "too_short": "Per trumpas",
+      "too_long": "Per ilgas",
+      "date_unknown": "Data nežinoma",
+      "outside_period": "Už laikotarpio",
+      "no_include": "Nėra įtraukiamo žodžio",
+      "exclude_keyword": "Neįtraukiamas raktažodis",
+      "channel_blocked": "Juodasis sąrašas",
+      "downloaded": "Atsisiųsta",
+      "ignored": "Ignoruojama",
+      "duplicate": "Dublikatas",
+      "genre": "Žanras nepasirinktas"
+    }
   },
   "inbox": {
     "title": "Gauti",
@@ -794,7 +844,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "quiet": "Tylos valandos",
       "ms_paths": "Keliai ir laikas",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Piršto atspaudas"
+      "fingerprint": "Piršto atspaudas",
+      "pace": "YouTube tempas"
     },
     "general": {
       "language": {
@@ -1022,6 +1073,14 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "backoff_max_hours": {
         "label": "Pauzė – maksimumas",
         "help": "Blokavimo laikas padvigubėja po kiekvieno kito blokavimo iki šios reikšmės."
+      },
+      "pace": {
+        "label": "YouTube tempas",
+        "help": "Kiek stipriai HCLoader gali apkrauti YouTube. Taikoma tik YouTube; kitos platformos išlaiko savo reikšmes. Užklausos visada vyksta po vieną, o HTTP 429 / botų patikra visada įjungia pauzę."
+      },
+      "resolve_missing_details": {
+        "label": "Įkelti trūkstamas detales",
+        "help": "Su „Daugiau rezultatų ir detalių“ arba „Be atodairos“: rezultatai be trukmės ar įkėlimo datos įkeliami po vieną (iki 10 / 25 per paiešką). Kiekvienas – viena užklausa."
       }
     },
     "backoff": {
@@ -1586,6 +1645,12 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "running": "Lyginama … {done} / {total} · rasta: {found}",
       "show": "Rodyti bibliotekoje ({n})",
       "no_ffmpeg": "Piršto atspaudams reikia ffmpeg (bin\\ffmpeg.exe, įdiegia setup.ps1). Būseną rodo Nustatymai › Priežiūra."
+    },
+    "pace": {
+      "desc_gentle": "Numatytasis. Toliau nurodytos pauzės ir ribos galioja nepakeistos.",
+      "desc_more": "Iki 100 rezultatų per paiešką, tiksli trukmė/data rezultatams be jų, ne daugiau kaip 1 s tarp užklausų, 10–30 s tarp atsisiuntimų, bent 60 paieškų per valandą. Pakeičia griežtesnes reikšmes žemiau.",
+      "desc_unlimited": "Jokių pauzių tarp užklausų ar atsisiuntimų, jokios valandinės paieškų ribos, jokio greičio ribojimo, iki 200 rezultatų per paiešką. Atsisiuntimų ribos per paleidimą ir per dieną lieka.",
+      "warn": "<b>YouTube gali pagrįstai užblokuoti jūsų IP adresą – laikinai ar ilgiau.</b> Naudokite savo rizika. Pauzė po HTTP 429 / botų patikros lieka įjungta, kad blokavimas nebūtų dar labiau apkraunamas."
     }
   },
   "opt": {
@@ -1635,6 +1700,13 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
         "off": "Išjungta",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Tausojantis",
+        "more": "Daugiau rezultatų ir detalių",
+        "unlimited": "Be atodairos"
       }
     }
   },
@@ -1712,6 +1784,11 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "ok": "Ištrinti failą",
       "text": "„{title}“ tikriausiai yra tas pats miksas kaip „{of}“. Ištrinti šį naujesnį failą?",
       "note": "Originalas lieka. Įrašas pažymimas „ignoruojamas“ ir daugiau nesiunčiamas."
+    },
+    "pace": {
+      "title": "Perjungti į „Be atodairos“?",
+      "text": "Tada HCLoader siųs užklausas į YouTube be jokių pauzių ir be valandinės ribos.",
+      "ok": "Naudoti savo rizika"
     }
   },
   "toast": {

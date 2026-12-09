@@ -152,6 +152,10 @@
     ] },
     { id: 'throttle', fields: [
       { custom: 'backoff', arg: 'youtube' },
+      /* v0.12.0: YouTube-Tempo – ausdrückliche Wahl des Users, Standard «schonend» (docs/decisions.md) */
+      { h: 'set.h.pace' },
+      { k: 'throttle.pace', type: 'pace', options: ['gentle', 'more', 'unlimited'] },
+      { k: 'throttle.resolve_missing_details', type: 'bool', enabled: (w) => w.throttle.pace !== 'gentle' },
       { h: 'set.h.pauses' },
       { k: 'throttle.sleep_requests', type: 'float', min: 0, max: 60, unit: 'unit.s' },
       { k: 'throttle.sleep_interval', type: 'int', min: 0, max: 3600, unit: 'unit.s' },
@@ -288,7 +292,7 @@
   const optLabel = (def, v) => (def.optLabel ? def.optLabel(v) : t(`opt.${def.k}.${v === '' ? 'none' : v}`));
   function fmtValue(def, v) {
     if (def.type === 'bool') return t(v ? 'common.on' : 'common.off');
-    if (def.type === 'select' || def.type === 'seg') return optLabel(def, v);
+    if (def.type === 'select' || def.type === 'seg' || def.type === 'pace') return optLabel(def, v);
     if (def.type === 'chips') return v.length ? (v.length > 5 ? `${v.slice(0, 5).join(', ')} … (+${v.length - 5})` : v.join(', ')) : t('common.empty_list');
     if ((def.type === 'int' || def.type === 'float') && def.zeroEmpty && !v) return t('set.not_set');
     if (def.type === 'int' || def.type === 'float') return `${util.showNum(v / (def.scale || 1))}${def.unit ? ' ' + t(def.unit) : ''}`;
@@ -315,6 +319,15 @@
         return `<select class="select" data-c>${def.options.map((o) => `<option value="${esc(o)}"${o === v ? ' selected' : ''}>${esc(optLabel(def, o))}</option>`).join('')}</select>`;
       case 'seg':
         return `<div class="seg wide optseg" data-c role="radiogroup">${def.options.map((o) => `<button type="button" role="radio" data-v="${esc(o)}" class="${o === v ? 'on' : ''}" aria-checked="${o === v}">${esc(optLabel(def, o))}</button>`).join('')}</div>`;
+      case 'pace': {
+        const i = Math.max(0, def.options.indexOf(v));
+        return `<div class="pace" data-c data-level="${esc(v)}">
+          <input class="range pace-range" type="range" min="0" max="${def.options.length - 1}" step="1" value="${i}" aria-label="${esc(t('set.throttle.pace.label'))}" aria-valuetext="${esc(optLabel(def, v))}" style="--p:${(i / (def.options.length - 1)) * 100}%">
+          <div class="pace-steps" role="radiogroup" aria-label="${esc(t('set.throttle.pace.label'))}">${def.options.map((o) => `<button type="button" role="radio" data-v="${esc(o)}" class="${o === v ? 'on' : ''}" aria-checked="${o === v}">${esc(optLabel(def, o))}</button>`).join('')}</div>
+          <p class="pace-desc">${t(`set.pace.desc_${def.options[i]}`)}</p>
+          <div class="pace-warn"${v === 'unlimited' ? '' : ' hidden'}>${ui.notice('error', t('set.pace.warn'))}</div>
+        </div>`;
+      }
       case 'int':
       case 'float':
         return `${def.stepper ? `<button type="button" class="iconbtn" data-step="-1" title="${esc(t('discover.f_year_prev'))}">${I.left}</button>` : ''}<input class="input mono num" data-c type="number" inputmode="decimal" step="${def.type === 'int' && !def.scale ? 1 : 'any'}" value="${v == null || (def.zeroEmpty && !v) ? '' : util.trimNum(v / (def.scale || 1))}"${def.zeroEmpty ? ` placeholder="${esc(t('set.not_set'))}"` : ''}>${def.stepper ? `<button type="button" class="iconbtn" data-step="1" title="${esc(t('discover.f_year_next'))}">${I.right}</button>` : ''}${def.unit ? `<span class="unit">${t(def.unit)}</span>` : ''}`;
@@ -369,6 +382,38 @@
         $$('button', c).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
         commit(b.dataset.v);
       });
+    } else if (def.type === 'pace') {
+      /* v0.12.0: Schieber mit drei Stufen; «Ohne Rücksicht» nur nach Bestätigung (rote Warnung). */
+      const rng = $('.pace-range', d);
+      const paint = (val) => {
+        const i = Math.max(0, def.options.indexOf(val));
+        rng.value = i;
+        rng.style.setProperty('--p', `${(i / (def.options.length - 1)) * 100}%`);
+        rng.setAttribute('aria-valuetext', optLabel(def, val));
+        c.dataset.level = val;
+        $$('.pace-steps button', d).forEach((b) => { const on = b.dataset.v === val; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+        $('.pace-desc', d).innerHTML = t(`set.pace.desc_${def.options[i]}`);
+        $('.pace-warn', d).hidden = val !== 'unlimited';
+      };
+      let asking = false;
+      const pick = async (val) => {
+        const now = get(work, def.k);
+        if (asking || !def.options.includes(val) || val === now) { paint(now); return; }
+        if (val === 'unlimited') {
+          asking = true;
+          paint(now);
+          const yes = await ui.modal({
+            title: t('dlg.pace.title'), kind: 'warn', okLabel: t('dlg.pace.ok'), danger: true,
+            body: `<p>${t('dlg.pace.text')}</p>${ui.notice('error', t('set.pace.warn'))}`,
+          });
+          asking = false;
+          if (!yes) { paint(get(work, def.k)); return; }
+        }
+        paint(val);
+        commit(val);
+      };
+      rng.addEventListener('change', () => pick(def.options[+rng.value]));
+      $$('.pace-steps button', d).forEach((b) => b.addEventListener('click', () => pick(b.dataset.v)));
     } else if (def.type === 'int' || def.type === 'float') {
       c.addEventListener('input', () => {
         if (c.value.trim() === '') return commit(def.zeroEmpty ? 0 : null);

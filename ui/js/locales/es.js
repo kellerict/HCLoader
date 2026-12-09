@@ -182,7 +182,9 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "duplicate_title": "Título muy parecido y misma duración que «{title}» de {p}: ya descargado o en cola allí. Aun así puedes descargarlo.",
     "preview": "Solo vista previa (Go+): no se puede descargar",
     "preview_title": "SoundCloud solo ofrece una vista previa de 30 segundos (Go+) de esta pista. No se puede descargar.",
-    "select_title": "Esta subida de Mixcloud solo está disponible para suscriptores del creador (Mixcloud Select). No se puede descargar."
+    "select_title": "Esta subida de Mixcloud solo está disponible para suscriptores del creador (Mixcloud Select). No se puede descargar.",
+    "duration_unknown": "Duración desconocida",
+    "duration_unknown_title": "La búsqueda no devolvió la duración de este vídeo. Revísala antes de descargar: la lista de seguimiento nunca descarga un resultado así automáticamente."
   },
   "discover": {
     "placeholder": "Buscar mix, live set, DJ, evento …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "f_show": "Mostrar",
     "f_hide": "Ocultar descargados e ignorados",
     "f_blacklist": "Aplicar lista negra de canales",
-    "count": {
-      "one": "{n} resultado · {hidden} filtrados",
-      "other": "{n} resultados · {hidden} filtrados"
-    },
     "selected": "{n} seleccionados",
     "select_all": "Seleccionar todo",
     "download_sel": "Descargar selección",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} resultado",
+      "other": "{n} resultados"
+    },
+    "filtered_out": {
+      "one": "{n} filtrado",
+      "other": "{n} filtrados"
+    },
+    "filtered_show": "Mostrar los resultados ocultos y el motivo",
+    "filtered_title": "Filtrados",
+    "filtered_hint": "Ocultos por tus filtros. Relaja un filtro a la izquierda para devolver un resultado a la cuadrícula. Si no está en esta lista, la búsqueda no lo devolvió.",
+    "filtered_close": "Ocultar lista",
+    "pace_more": "Ritmo: más",
+    "pace_unlimited": "Ritmo: sin consideración",
+    "pace_title": "El ritmo de YouTube no es «Suave» – haz clic para abrir Ajustes › Limitación",
+    "why": {
+      "live": "Directo",
+      "geo": "No disponible en tu región",
+      "select_only": "Solo suscriptores (Mixcloud Select)",
+      "preview": "Solo vista previa (Go+)",
+      "too_short": "Demasiado corto (menos de {min} min)",
+      "too_long": "Demasiado largo (más de {max} min)",
+      "date_unknown": "Fecha de subida desconocida",
+      "outside_period": "Fuera del periodo de subida",
+      "no_include": "Ninguna palabra clave incluida",
+      "exclude_keyword": "Palabra clave excluida «{kw}»",
+      "channel_blocked": "Canal en la lista negra",
+      "downloaded": "Ya descargado",
+      "ignored": "Ignorado",
+      "duplicate": "Duplicado de otra plataforma ({p})",
+      "genre": "Género no seleccionado ({genre})",
+      "duration_unknown": "Duración desconocida"
+    },
+    "why_short": {
+      "live": "Directo",
+      "geo": "Región",
+      "select_only": "Solo suscriptores",
+      "preview": "Vista previa",
+      "too_short": "Demasiado corto",
+      "too_long": "Demasiado largo",
+      "date_unknown": "Fecha desconocida",
+      "outside_period": "Fuera del periodo",
+      "no_include": "Sin palabra clave incluida",
+      "exclude_keyword": "Palabra clave excluida",
+      "channel_blocked": "Canal en lista negra",
+      "downloaded": "Descargado",
+      "ignored": "Ignorado",
+      "duplicate": "Duplicado",
+      "genre": "Género no seleccionado"
+    }
   },
   "inbox": {
     "title": "Bandeja de entrada",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "quiet": "Horas de silencio",
       "ms_paths": "Rutas y momento",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Huella"
+      "fingerprint": "Huella",
+      "pace": "Ritmo de YouTube"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "backoff_max_hours": {
         "label": "Bloqueo temporal: máximo",
         "help": "El tiempo de bloqueo se duplica con cada nuevo bloqueo hasta este valor."
+      },
+      "pace": {
+        "label": "Ritmo de YouTube",
+        "help": "Cuánto puede exigir HCLoader a YouTube. Solo afecta a YouTube; las demás plataformas mantienen sus propios valores. Las solicitudes van siempre una tras otra y un HTTP 429 / control anti-bot siempre inicia el bloqueo temporal."
+      },
+      "resolve_missing_details": {
+        "label": "Cargar detalles que faltan",
+        "help": "Con «Más resultados y detalles» o «Sin consideración»: los resultados sin duración o fecha de subida se cargan uno a uno (hasta 10 / 25 por búsqueda). Cada uno cuenta como una solicitud."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "running": "Comparando … {done} / {total} · {found} encontradas",
       "show": "Mostrar {n} en la biblioteca",
       "no_ffmpeg": "Las huellas necesitan ffmpeg (bin\\ffmpeg.exe, instalado por setup.ps1). Ajustes › Mantenimiento muestra su estado."
+    },
+    "pace": {
+      "desc_gentle": "Predeterminado. Las pausas y límites de abajo se aplican sin cambios.",
+      "desc_more": "Hasta 100 resultados por búsqueda, duración/fecha exactas para los que no las tienen, como máximo 1 s entre solicitudes, 10–30 s entre descargas, al menos 60 búsquedas por hora. Sustituye los valores más estrictos de abajo.",
+      "desc_unlimited": "Sin pausas entre solicitudes ni descargas, sin límite de búsquedas por hora, sin límite de velocidad, hasta 200 resultados por búsqueda. Los límites de descargas por ejecución y por día se mantienen.",
+      "warn": "<b>YouTube puede bloquear con razón tu dirección IP, temporalmente o por más tiempo.</b> Úsalo bajo tu propio riesgo. El bloqueo temporal tras HTTP 429 / control anti-bot sigue activo para no insistir sobre un bloqueo."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
         "off": "Desactivado",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Suave",
+        "more": "Más resultados y detalles",
+        "unlimited": "Sin consideración"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "ok": "Borrar archivo",
       "text": "«{title}» es probablemente el mismo mix que «{of}». ¿Borrar este archivo más nuevo?",
       "note": "El original se queda. La entrada pasa a «ignorada» y no se vuelve a descargar."
+    },
+    "pace": {
+      "title": "¿Cambiar a «Sin consideración»?",
+      "text": "HCLoader enviará entonces sus solicitudes a YouTube sin ninguna pausa y sin límite por hora.",
+      "ok": "Usar bajo mi riesgo"
     }
   },
   "toast": {

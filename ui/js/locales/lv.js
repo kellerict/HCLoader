@@ -183,7 +183,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "duplicate_title": "Ļoti līdzīgs nosaukums un tāds pats garums kā “{title}” ({p}) – tur jau lejupielādēts vai ielikts rindā. Joprojām varat lejupielādēt.",
     "preview": "Tikai priekšskatījums (Go+) – nevar lejupielādēt",
     "preview_title": "SoundCloud šim ierakstam nodrošina tikai 30 sekunžu priekšskatījumu (Go+). To nevar lejupielādēt.",
-    "select_title": "Šī Mixcloud augšupielāde ir pieejama tikai autora abonentiem (Mixcloud Select). To nevar lejupielādēt."
+    "select_title": "Šī Mixcloud augšupielāde ir pieejama tikai autora abonentiem (Mixcloud Select). To nevar lejupielādēt.",
+    "duration_unknown": "Ilgums nav zināms",
+    "duration_unknown_title": "Meklēšana neatgrieza šī video garumu. Pārbaudi to pirms lejupielādes – vērojamo saraksts nekad automātiski nelejupielādē šādu rezultātu."
   },
   "discover": {
     "placeholder": "Meklējiet miksus, dzīvos setus, DJ, pasākumus …",
@@ -230,11 +232,6 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "f_show": "Attēlošana",
     "f_hide": "Slēpt lejupielādētos un ignorētos",
     "f_blacklist": "Piemērot kanālu melno sarakstu",
-    "count": {
-      "zero": "{n} rezultātu · {hidden} izfiltrēti",
-      "one": "{n} rezultāts · {hidden} izfiltrēti",
-      "other": "{n} rezultāti · {hidden} izfiltrēti"
-    },
     "selected": "Atlasīti: {n}",
     "select_all": "Atlasīt visu",
     "download_sel": "Lejupielādēt atlasītos",
@@ -273,7 +270,59 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "zero": "{n} rezultātu",
+      "one": "{n} rezultāts",
+      "other": "{n} rezultāti"
+    },
+    "filtered_out": {
+      "zero": "{n} izfiltrēti",
+      "one": "{n} izfiltrēts",
+      "other": "{n} izfiltrēti"
+    },
+    "filtered_show": "Rādīt paslēptos rezultātus un iemeslu",
+    "filtered_title": "Izfiltrēti",
+    "filtered_hint": "Paslēpti ar taviem filtriem. Atvieglo filtru kreisajā pusē, lai rezultāts atgrieztos režģī. Nav šajā sarakstā = meklēšana to neatgrieza.",
+    "filtered_close": "Paslēpt sarakstu",
+    "pace_more": "Temps: vairāk",
+    "pace_unlimited": "Temps: bez apdomas",
+    "pace_title": "YouTube temps nav “Saudzīgs” – noklikšķini, lai atvērtu Iestatījumi › Ierobežošana",
+    "why": {
+      "live": "Tiešraide",
+      "geo": "Nav pieejams tavā reģionā",
+      "select_only": "Tikai abonentiem (Mixcloud Select)",
+      "preview": "Tikai priekšskatījums (Go+)",
+      "too_short": "Pārāk īss (mazāk par {min} min)",
+      "too_long": "Pārāk garš (vairāk par {max} min)",
+      "date_unknown": "Augšupielādes datums nav zināms",
+      "outside_period": "Ārpus augšupielādes perioda",
+      "no_include": "Nav iekļaujamā atslēgvārda",
+      "exclude_keyword": "Izslēgts atslēgvārds “{kw}”",
+      "channel_blocked": "Kanāls melnajā sarakstā",
+      "downloaded": "Jau lejupielādēts",
+      "ignored": "Ignorēts",
+      "duplicate": "Citas platformas dublikāts ({p})",
+      "genre": "Žanrs nav izvēlēts ({genre})",
+      "duration_unknown": "Ilgums nav zināms"
+    },
+    "why_short": {
+      "live": "Tiešraide",
+      "geo": "Reģions",
+      "select_only": "Tikai abonentiem",
+      "preview": "Priekšskatījums",
+      "too_short": "Pārāk īss",
+      "too_long": "Pārāk garš",
+      "date_unknown": "Datums nav zināms",
+      "outside_period": "Ārpus perioda",
+      "no_include": "Nav iekļaujamā vārda",
+      "exclude_keyword": "Izslēgts atslēgvārds",
+      "channel_blocked": "Melnais saraksts",
+      "downloaded": "Lejupielādēts",
+      "ignored": "Ignorēts",
+      "duplicate": "Dublikāts",
+      "genre": "Žanrs nav izvēlēts"
+    }
   },
   "inbox": {
     "title": "Ienākošie",
@@ -774,7 +823,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "quiet": "Klusuma stundas",
       "ms_paths": "Ceļi un laiks",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Pirkstu nospiedums"
+      "fingerprint": "Pirkstu nospiedums",
+      "pace": "YouTube temps"
     },
     "general": {
       "language": {
@@ -1002,6 +1052,14 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "backoff_max_hours": {
         "label": "Pauze – maksimums",
         "help": "Bloķēšanas laiks dubultojas ar katru nākamo bloķēšanu līdz šai vērtībai."
+      },
+      "pace": {
+        "label": "YouTube temps",
+        "help": "Cik stipri HCLoader drīkst noslogot YouTube. Attiecas tikai uz YouTube; pārējās platformas saglabā savas vērtības. Pieprasījumi vienmēr notiek pa vienam, un HTTP 429 / robotu pārbaude vienmēr ieslēdz pauzi."
+      },
+      "resolve_missing_details": {
+        "label": "Ielādēt trūkstošās detaļas",
+        "help": "Ar “Vairāk rezultātu un detaļu” vai “Bez apdomas”: rezultāti bez garuma vai augšupielādes datuma tiek ielādēti pa vienam (līdz 10 / 25 uz meklējumu). Katrs ir viens pieprasījums."
       }
     },
     "backoff": {
@@ -1565,6 +1623,12 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "running": "Salīdzina … {done} / {total} · atrasti: {found}",
       "show": "Rādīt bibliotēkā ({n})",
       "no_ffmpeg": "Pirkstu nospiedumiem vajag ffmpeg (bin\\ffmpeg.exe, instalē setup.ps1). Stāvokli rāda Iestatījumi › Uzturēšana."
+    },
+    "pace": {
+      "desc_gentle": "Noklusējums. Zemāk esošās pauzes un ierobežojumi darbojas nemainīti.",
+      "desc_more": "Līdz 100 rezultātiem uz meklējumu, precīzs garums/datums rezultātiem bez tiem, ne vairāk kā 1 s starp pieprasījumiem, 10–30 s starp lejupielādēm, vismaz 60 meklējumi stundā. Aizstāj stingrākās vērtības zemāk.",
+      "desc_unlimited": "Bez pauzēm starp pieprasījumiem vai lejupielādēm, bez stundas meklējumu limita, bez ātruma ierobežojuma, līdz 200 rezultātiem uz meklējumu. Lejupielāžu limiti uz palaišanu un dienu paliek.",
+      "warn": "<b>YouTube var pamatoti bloķēt tavu IP adresi – uz laiku vai ilgāk.</b> Izmanto uz savu risku. Pauze pēc HTTP 429 / robotu pārbaudes paliek ieslēgta, lai bloķēšana netiktu vēl vairāk noslogota."
     }
   },
   "opt": {
@@ -1614,6 +1678,13 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
         "off": "Izslēgts",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Saudzīgs",
+        "more": "Vairāk rezultātu un detaļu",
+        "unlimited": "Bez apdomas"
       }
     }
   },
@@ -1689,6 +1760,11 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "ok": "Dzēst failu",
       "text": "“{title}”, iespējams, ir tas pats mikss, kas “{of}”. Dzēst šo jaunāko failu?",
       "note": "Oriģināls paliek. Ieraksts tiek iestatīts kā “ignorēts” un vairs netiek lejupielādēts."
+    },
+    "pace": {
+      "title": "Pārslēgties uz “Bez apdomas”?",
+      "text": "Tad HCLoader sūtīs pieprasījumus uz YouTube bez jebkādām pauzēm un bez stundas limita.",
+      "ok": "Izmantot uz savu risku"
     }
   },
   "toast": {

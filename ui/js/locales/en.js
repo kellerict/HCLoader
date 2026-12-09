@@ -182,7 +182,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "duplicate_title": "Very similar title and same duration as “{title}” from {p} – already downloaded or queued there. You can still download it.",
     "preview": "Preview only (Go+) – cannot be downloaded",
     "preview_title": "SoundCloud only provides a 30-second preview (Go+) for this track. It cannot be downloaded.",
-    "select_title": "This Mixcloud upload is only available to subscribers of the creator (Mixcloud Select). It cannot be downloaded."
+    "select_title": "This Mixcloud upload is only available to subscribers of the creator (Mixcloud Select). It cannot be downloaded.",
+    "duration_unknown": "Duration unknown",
+    "duration_unknown_title": "The search returned no length for this video. Check it before downloading – the watchlist never downloads such a hit automatically."
   },
   "discover": {
     "placeholder": "Search for mix, live set, DJ, event …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "f_show": "Display",
     "f_hide": "Hide downloaded & ignored",
     "f_blacklist": "Apply channel blacklist",
-    "count": {
-      "one": "{n} result · {hidden} filtered out",
-      "other": "{n} results · {hidden} filtered out"
-    },
     "selected": "{n} selected",
     "select_all": "Select all",
     "download_sel": "Download selection",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} result",
+      "other": "{n} results"
+    },
+    "filtered_out": {
+      "one": "{n} filtered out",
+      "other": "{n} filtered out"
+    },
+    "filtered_show": "Show the hidden results and why they are hidden",
+    "filtered_title": "Filtered out",
+    "filtered_hint": "Hidden by your filters. Loosen a filter on the left to bring a result back into the grid. Not in this list = the search did not return it.",
+    "filtered_close": "Hide list",
+    "pace_more": "Pace: more",
+    "pace_unlimited": "Pace: no consideration",
+    "pace_title": "YouTube pace is not “Gentle” – click to open Settings › Throttling",
+    "why": {
+      "live": "Livestream",
+      "geo": "Not available in your region",
+      "select_only": "Subscribers only (Mixcloud Select)",
+      "preview": "Preview only (Go+)",
+      "too_short": "Too short (under {min} min)",
+      "too_long": "Too long (over {max} min)",
+      "date_unknown": "Upload date unknown",
+      "outside_period": "Outside the upload period",
+      "no_include": "No include keyword",
+      "exclude_keyword": "Excluded keyword “{kw}”",
+      "channel_blocked": "Channel blacklisted",
+      "downloaded": "Already downloaded",
+      "ignored": "Ignored",
+      "duplicate": "Cross-platform duplicate ({p})",
+      "genre": "Genre not selected ({genre})",
+      "duration_unknown": "Duration unknown"
+    },
+    "why_short": {
+      "live": "Livestream",
+      "geo": "Region",
+      "select_only": "Subscribers only",
+      "preview": "Preview",
+      "too_short": "Too short",
+      "too_long": "Too long",
+      "date_unknown": "Date unknown",
+      "outside_period": "Outside period",
+      "no_include": "No include keyword",
+      "exclude_keyword": "Excluded keyword",
+      "channel_blocked": "Channel blacklisted",
+      "downloaded": "Downloaded",
+      "ignored": "Ignored",
+      "duplicate": "Duplicate",
+      "genre": "Genre not selected"
+    }
   },
   "inbox": {
     "title": "Inbox",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "quiet": "Quiet hours",
       "ms_paths": "Paths & timing",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Fingerprint"
+      "fingerprint": "Fingerprint",
+      "pace": "YouTube pace"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "backoff_max_hours": {
         "label": "Backoff – maximum",
         "help": "The block time doubles with each further block up to this value."
+      },
+      "pace": {
+        "label": "YouTube pace",
+        "help": "How hard HCLoader may use YouTube. Applies to YouTube only; the other platforms keep their own values. Requests always run one after another, and HTTP 429 / a bot check always starts the backoff."
+      },
+      "resolve_missing_details": {
+        "label": "Load missing details",
+        "help": "With “More results & details” or “No consideration”: results without length or upload date are loaded one by one (up to 10 / 25 per search). Each one is a request."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "running": "Comparing … {done} / {total} · {found} found",
       "show": "Show {n} in the library",
       "no_ffmpeg": "Fingerprints need ffmpeg (bin\\ffmpeg.exe, installed by setup.ps1). Settings › Maintenance shows its status."
+    },
+    "pace": {
+      "desc_gentle": "Default. The pauses and limits below apply unchanged.",
+      "desc_more": "Up to 100 results per search, exact length/date for results without them, at most 1 s between requests, 10–30 s between downloads, at least 60 searches per hour. Overrides stricter values below.",
+      "desc_unlimited": "No pauses between requests or downloads, no hourly search limit, no speed cap, up to 200 results per search. The run and daily download limits stay.",
+      "warn": "<b>YouTube may rightfully block your IP address – temporarily or longer.</b> Use at your own risk. The backoff after HTTP 429 / bot check stays active, so a block is not hammered any further."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
         "off": "Off",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Gentle",
+        "more": "More results & details",
+        "unlimited": "No consideration"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "ok": "Delete file",
       "text": "“{title}” is probably the same mix as “{of}”. Delete this newer file?",
       "note": "The original stays. The entry is set to “ignored” and is not downloaded again."
+    },
+    "pace": {
+      "title": "Switch to “No consideration”?",
+      "text": "HCLoader then sends its requests to YouTube without any pause and without an hourly limit.",
+      "ok": "Use at my own risk"
     }
   },
   "toast": {

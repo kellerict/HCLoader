@@ -33,6 +33,7 @@
   const STORE_KEY = 'hcl.discover.platform';
   let progress = null; // «Alle»: {p, i, n} – welche Plattform gerade gesucht wird
   let menuOpen = false;
+  let showHidden = false; // v0.12.0: Liste «ausgefiltert» offen?
   const stash = {}; // Treffer der gerade nicht gezeigten Plattform: {results, last}
 
   function defaultsFromSettings() {
@@ -105,26 +106,13 @@
   const appendYear = () => HC.settings.values.search.append_year !== false;
   const yearInQuery = (o) => (o.year && appendYear() ? o.year : null);
 
-  function passes(v) {
-    if (v.is_live) return false; // Livestreams nie (SPEC §4); nur das Backend erkennt sie (Feld is_live)
-    /* Go+-Vorschau (30 s, nie ladbar): wie «geladen/ignoriert» behandelt – sichtbar nur ohne «ausblenden», dann mit Hinweis. */
-    if (v.preview) { if (f.hide) return false; } else {
-      if (v.duration == null || v.duration < f.min * 60) return false;
-      if (f.max && v.duration > f.max * 60) return false;
-    }
-    if (v.duplicate_of && HC.settings.values.filters.hide_cross_platform_duplicates) return false;
-    if (!util.inUploadPeriod(v, f)) return false;
-    if (!f.genres.has(v.genre)) return false;
-    if (f.inc.length && !f.inc.some((k) => util.kwMatch(v.title, k))) return false;
-    if (f.exc.some((k) => util.kwMatch(v.title, k))) return false;
-    if (f.blacklist && blocked.has(v.channel_id)) return false;
-    if (f.hide && (v.status === 'done' || v.status === 'ignored')) return false;
-    return true;
-  }
+  /** v0.12.0: Filtergrund (Spiegel von core/filters.reason_code, siehe util.filterReason) – null = sichtbar. */
+  const reasonOf = (v) => util.filterReason(v, f, { blocked, hideDup: !!HC.settings.values.filters.hide_cross_platform_duplicates });
+  const passes = (v) => !reasonOf(v);
   function sorted(list) {
     const by = {
       date: (a, b) => (util.daysAgo(a.upload_date) || 0) - (util.daysAgo(b.upload_date) || 0),
-      dur: (a, b) => b.duration - a.duration,
+      dur: (a, b) => (b.duration || 0) - (a.duration || 0),
       views: (a, b) => (b.view_count || 0) - (a.view_count || 0),
     }[$('#sort', el).value];
     return by ? list.slice().sort(by) : list;
@@ -177,26 +165,73 @@
     box.innerHTML = `${q}${skip}${stale ? `<span class="stale" title="${util.esc(t('discover.re_search_title'))}"><span class="led warn"></span>${t('discover.stale')}<button class="linkbtn" data-re>${t('discover.re_search')}</button></span>` : ''}`;
     box.hidden = false;
   }
+  /** v0.12.0: YouTube-Tempo (Einstellungen › Schonung) – Badge, solange es nicht «schonend» ist. */
+  const pace = () => ((HC.settings.values.throttle || {}).pace || 'gentle');
+  const ytMax = (x) => (pace() === 'unlimited' ? '∞' : util.esc(x));
+  function paceBadge() {
+    const p = pace();
+    if (p === 'gentle' || (platform !== 'youtube' && platform !== ALL)) return '';
+    return ` <button type="button" class="pace-badge ${p}" id="pace-badge" title="${util.esc(t('discover.pace_title'))}">${p === 'unlimited' ? I.warn || '' : ''}${t(`discover.pace_${p}`)}</button>`;
+  }
   function renderQuota() {
     if (!HC.status) return;
     if (platform === ALL) {
-      const list = allTargets().map((p) => { const x = HC.platform.state(p); return `<span title="${util.esc(HC.platform.label(p))}">${HC.platform.short(p)} <b>${util.esc(x.counters.searches_hour || 0)}</b>/${util.esc(x.limits.searches_hour)}</span>`; }).join(' · ');
-      $('#quota', el).innerHTML = t('discover.quota_all', { list });
+      const list = allTargets().map((p) => { const x = HC.platform.state(p); return `<span title="${util.esc(HC.platform.label(p))}">${HC.platform.short(p)} <b>${util.esc(x.counters.searches_hour || 0)}</b>/${p === 'youtube' ? ytMax(x.limits.searches_hour) : util.esc(x.limits.searches_hour)}</span>`; }).join(' · ');
+      $('#quota', el).innerHTML = t('discover.quota_all', { list }) + paceBadge();
       return;
     }
     const st = HC.platform.state(platform);
-    $('#quota', el).innerHTML = t(pkey('discover.quota'), { p: util.esc(HC.platform.label(platform)), n: `<b>${util.esc(st.counters.searches_hour || 0)}</b>`, max: util.esc(st.limits.searches_hour) });
+    $('#quota', el).innerHTML = t(pkey('discover.quota'), { p: util.esc(HC.platform.label(platform)), n: `<b>${util.esc(st.counters.searches_hour || 0)}</b>`, max: platform === 'youtube' ? ytMax(st.limits.searches_hour) : util.esc(st.limits.searches_hour) }) + paceBadge();
   }
   function renderCount(list) {
     const n = list.length, hidden = results ? results.length - n : 0;
     const prev = results ? results.filter((v) => v.preview).length : 0;
+    const hidBtn = hidden ? `<button type="button" class="linkbtn hid-toggle" id="hid-toggle" aria-expanded="${showHidden}" aria-controls="hidden-box" title="${util.esc(t('discover.filtered_show'))}">${t('discover.filtered_out', { n: util.fmtNum(hidden), count: hidden })}</button>`
+      : `<span class="hid-none">${t('discover.filtered_out', { n: 0, count: 0 })}</span>`;
     $('#count', el).innerHTML = searching ? (platform === ALL ? (progress ? `${HC.platform.icon(progress.p)}${t('discover.searching_all', { p: util.esc(HC.platform.label(progress.p)), i: progress.i, n: progress.n })}` : '') : t(pkey('discover.searching'), { p: HC.platform.label(platform) }))
       : !results ? ''
-        : t('discover.count', { n: `<b>${util.fmtNum(n)}</b>`, count: n, hidden }) + (prev ? ` · <span class="prevcount" title="${util.esc(t(platform === 'mixcloud' ? 'discover.previews_mc_title' : 'discover.previews_title'))}">${t(platform === 'mixcloud' ? 'discover.previews_mc' : 'discover.previews', { n: prev })}</span>` : '')
+        : `${t('discover.shown', { n: `<b>${util.fmtNum(n)}</b>`, count: n })} · ${hidBtn}` + (prev ? ` · <span class="prevcount" title="${util.esc(t(platform === 'mixcloud' ? 'discover.previews_mc_title' : 'discover.previews_title'))}">${t(platform === 'mixcloud' ? 'discover.previews_mc' : 'discover.previews', { n: prev })}</span>` : '')
           + (sel.size ? ` · ${t('discover.selected', { n: `<b>${sel.size}</b>` })}` : '');
     $('#dl-sel', el).disabled = !sel.size;
     $('#dl-sel-n', el).textContent = sel.size ? ` (${sel.size})` : '';
     $('#sel-all', el).disabled = !list.some(ui.canLoad);
+  }
+  /** Text eines Filtergrunds (Locale «discover.why.<code>»). */
+  function whyText(v, r) {
+    const p = {};
+    if (r.code === 'too_short') p.min = util.trimNum(f.min);
+    if (r.code === 'too_long') p.max = util.trimNum(f.max);
+    if (r.code === 'exclude_keyword') p.kw = r.kw;
+    if (r.code === 'genre') p.genre = v.genre;
+    if (r.code === 'duplicate') p.p = HC.platform.label((v.duplicate_of || {}).platform);
+    return t(`discover.why.${r.code}`, p);
+  }
+  /**
+   * v0.12.0: Die ausgefilterten Treffer mit Grund – ruhige Liste unter dem Raster (Klick auf «N ausgefiltert»).
+   * Oben eine Zusammenfassung je Grund, darunter eine Zeile pro Treffer (Dauer, Titel, Kanal · Datum, Grund).
+   */
+  function renderHidden() {
+    const box = $('#hidden-box', el);
+    const list = results && !searching ? results.map((v) => [v, reasonOf(v)]).filter((x) => x[1]) : [];
+    if (!showHidden || !list.length) { box.hidden = true; box.innerHTML = ''; if (!list.length) showHidden = false; return; }
+    const counts = new Map();
+    list.forEach(([, r]) => counts.set(r.code, (counts.get(r.code) || 0) + 1));
+    const sum = util.REASONS.filter((c) => counts.has(c)).map((c) => `<span class="why-sum" data-code="${c}">${util.esc(t(`discover.why_short.${c}`))} <b>${util.fmtNum(counts.get(c))}</b></span>`).join('');
+    const rows = list.map(([v, r]) => {
+      const up = util.uploadLabel(v);
+      const dur = util.durationKnown(v.duration) ? util.fmtDur(v.duration) : '–';
+      return `<li class="hid-row" data-id="${util.esc(v.id)}" data-code="${r.code}">
+        <span class="hid-dur mono${util.durationKnown(v.duration) ? '' : ' unknown'}" title="${util.esc(util.durationKnown(v.duration) ? '' : t('card.duration_unknown'))}">${dur}</span>
+        <span class="hid-main"><button type="button" class="hid-title" data-open title="${util.esc(t('card.open'))}">${util.esc(v.title)}</button>
+          <small>${util.esc(v.channel_name || '')}${up.text ? ` · <span class="${up.approx ? 'approx' : ''}">${util.esc(up.text)}</span>` : ''}</small></span>
+        <span class="why-tag why-${r.code}">${util.esc(whyText(v, r))}</span></li>`;
+    }).join('');
+    box.innerHTML = `<div class="hid-head"><h4>${t('discover.filtered_title')} <span class="mono">${util.fmtNum(list.length)}</span></h4>
+        <button type="button" class="linkbtn" data-hid-close>${t('discover.filtered_close')}</button></div>
+      <p class="fhint">${t('discover.filtered_hint')}</p>
+      <div class="why-sums">${sum}</div>
+      <ul class="hid-list">${rows}</ul>`;
+    box.hidden = false;
   }
   function renderGrid(animate) {
     const grid = $('#grid', el);
@@ -211,6 +246,7 @@
     else if (!list.length) grid.innerHTML = `<div class="empty">${I.filter}<h4>${t('discover.none_title')}</h4>${f.period === 'year' ? t('discover.none_year', { year: f.year }) : t('discover.none_text')}</div>`;
     else grid.innerHTML = list.map((v) => ui.card(v, { selected: sel.has(v.id) })).join('');
     renderCount(list);
+    renderHidden();
     renderSearchInfo();
     if (animate) fx.stagger(grid);
   }
@@ -462,6 +498,7 @@
           </div>
           <div class="search-info" id="search-info" hidden></div>
           <div class="grid" id="grid"></div>
+          <section class="hidden-box" id="hidden-box" aria-label="${util.esc(t('discover.filtered_title'))}" hidden></section>
         </div>
       </div>`;
 
@@ -536,6 +573,18 @@
     $('#f-blacklist', el).addEventListener('change', (e) => { f.blacklist = e.target.checked; renderGrid(); });
     $('#f-reset', el).onclick = () => { defaultsFromSettings(); syncControls(); renderGrid(true); };
     $('#f-toggle', el).onclick = () => $('#disc', el).classList.toggle('no-filters');
+    $('#quota', el).addEventListener('click', (e) => { if (e.target.closest('#pace-badge')) HC.app.go('settings', 'throttle'); });
+    $('#count', el).addEventListener('click', (e) => {
+      if (!e.target.closest('#hid-toggle')) return;
+      showHidden = !showHidden;
+      renderGrid();
+      if (showHidden) $('#hidden-box', el).scrollIntoView({ block: 'nearest', behavior: fx.reduced() ? 'auto' : 'smooth' });
+    });
+    $('#hidden-box', el).addEventListener('click', (e) => {
+      if (e.target.closest('[data-hid-close]')) { showHidden = false; renderGrid(); $('#hid-toggle', el) && $('#hid-toggle', el).focus(); return; }
+      const row = e.target.closest('[data-open]') && e.target.closest('.hid-row');
+      if (row) { const v = HC.store.get(row.dataset.id); if (v) HC.actions.open(v); }
+    });
     $('#genre-chips', el).addEventListener('click', (e) => {
       const c = e.target.closest('.chip');
       if (!c) return;

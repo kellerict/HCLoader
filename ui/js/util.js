@@ -101,6 +101,36 @@
       const days = { '7d': 7, '30d': 30, '1y': 365 }[p.period];
       return days ? util.daysAgo(v.upload_date) <= days : true;
     },
+    /** v0.12.0: Dauer bekannt? (flache Treffer liefern sie nicht immer) – wie core/filters.duration_known */
+    durationKnown: (d) => typeof d === 'number' && d > 0,
+    /** Codes der Filtergründe in Prüfreihenfolge – dieselben wie core/filters.REASON_CODES, dazu «genre» (nur Sitzungsfilter). */
+    REASONS: ['live', 'geo', 'select_only', 'preview', 'too_short', 'too_long', 'date_unknown', 'outside_period', 'no_include', 'exclude_keyword', 'channel_blocked', 'downloaded', 'ignored', 'duplicate', 'genre'],
+    /**
+     * v0.12.0: Warum ein Treffer ausgeblendet ist – {code, kw?} oder null (= sichtbar). Spiegel von
+     * core/filters.reason_code (+ Duplikat und Genre-Chips). f = Filter der Ansicht: {min, max (Minuten), period,
+     * year, from, to, inc, exc, hide, blacklist, genres (Set|null)}; ctx = {blocked: Set der Kanal-IDs, hideDup}.
+     * Go+-Vorschau und Region-Sperre: nur mit «ausblenden» weg (sonst sichtbar mit Hinweis).
+     * Unbekannte Dauer blendet nie aus (Hinweis auf der Karte).
+     */
+    filterReason(v, f, ctx) {
+      const c = ctx || {};
+      if (v.is_live) return { code: 'live' };
+      if (v.geo_blocked) { if (f.hide) return { code: 'geo' }; }
+      else if (v.preview) { if (f.hide) return { code: v.platform === 'mixcloud' ? 'select_only' : 'preview' }; }
+      else if (util.durationKnown(v.duration)) {
+        if (v.duration < f.min * 60) return { code: 'too_short' };
+        if (f.max && v.duration > f.max * 60) return { code: 'too_long' };
+      }
+      if (!util.inUploadPeriod(v, f)) return { code: parseDate(v.upload_date) ? 'outside_period' : 'date_unknown' };
+      if (f.inc.length && !f.inc.some((k) => util.kwMatch(v.title, k))) return { code: 'no_include' };
+      const hit = f.exc.find((k) => util.kwMatch(v.title, k));
+      if (hit) return { code: 'exclude_keyword', kw: hit };
+      if (f.blacklist && c.blocked && c.blocked.has(v.channel_id)) return { code: 'channel_blocked' };
+      if (f.hide && (v.status === 'done' || v.status === 'ignored')) return { code: v.status === 'done' ? 'downloaded' : 'ignored' };
+      if (v.duplicate_of && c.hideDup) return { code: 'duplicate' };
+      if (f.genres && !f.genres.has(v.genre)) return { code: 'genre' };
+      return null;
+    },
     /** Thumbnails nur von den Bild-CDNs von YouTube (https://*.ytimg.com), SoundCloud (https://*.sndcdn.com),
         Mixcloud (https://thumbnailer.mixcloud.com) und hearthis.at (https://*.hearthis.at) – sonst Platzhalter. */
     safeThumb(url) {

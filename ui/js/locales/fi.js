@@ -182,7 +182,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "duplicate_title": "Hyvin samankaltainen nimi ja sama kesto kuin kohteella ”{title}” palvelusta {p} – jo ladattu tai jonossa siellä. Voit silti ladata sen.",
     "preview": "Vain esikuuntelu (Go+) – ei ladattavissa",
     "preview_title": "SoundCloud tarjoaa tälle kappaleelle vain 30 sekunnin esikuuntelun (Go+). Sitä ei voi ladata.",
-    "select_title": "Tämä Mixcloud-lataus on vain tekijän tilaajien saatavilla (Mixcloud Select). Sitä ei voi ladata."
+    "select_title": "Tämä Mixcloud-lataus on vain tekijän tilaajien saatavilla (Mixcloud Select). Sitä ei voi ladata.",
+    "duration_unknown": "Kesto tuntematon",
+    "duration_unknown_title": "Haku ei palauttanut tämän videon pituutta. Tarkista se ennen lataamista – seuranta ei koskaan lataa tällaista tulosta automaattisesti."
   },
   "discover": {
     "placeholder": "Hae mixiä, live-settiä, DJ:tä, tapahtumaa …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "f_show": "Näyttö",
     "f_hide": "Piilota ladatut ja ohitetut",
     "f_blacklist": "Käytä kanavien estolistaa",
-    "count": {
-      "one": "{n} tulos · {hidden} suodatettu pois",
-      "other": "{n} tulosta · {hidden} suodatettu pois"
-    },
     "selected": "{n} valittu",
     "select_all": "Valitse kaikki",
     "download_sel": "Lataa valitut",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} tulos",
+      "other": "{n} tulosta"
+    },
+    "filtered_out": {
+      "one": "{n} suodatettu pois",
+      "other": "{n} suodatettu pois"
+    },
+    "filtered_show": "Näytä piilotetut tulokset ja syy",
+    "filtered_title": "Suodatettu pois",
+    "filtered_hint": "Suodattimesi piilottivat nämä. Löysennä suodatinta vasemmalla tuodaksesi tuloksen takaisin ruudukkoon. Ei tällä listalla = haku ei palauttanut sitä.",
+    "filtered_close": "Piilota lista",
+    "pace_more": "Tahti: enemmän",
+    "pace_unlimited": "Tahti: ilman varovaisuutta",
+    "pace_title": "YouTube-tahti ei ole ”Hellävarainen” – avaa Asetukset › Rajoitus napsauttamalla",
+    "why": {
+      "live": "Livestriimi",
+      "geo": "Ei saatavilla alueellasi",
+      "select_only": "Vain tilaajille (Mixcloud Select)",
+      "preview": "Vain esikatselu (Go+)",
+      "too_short": "Liian lyhyt (alle {min} min)",
+      "too_long": "Liian pitkä (yli {max} min)",
+      "date_unknown": "Latauspäivä tuntematon",
+      "outside_period": "Latausajanjakson ulkopuolella",
+      "no_include": "Ei sisällytettävää avainsanaa",
+      "exclude_keyword": "Poissuljettu avainsana ”{kw}”",
+      "channel_blocked": "Kanava estolistalla",
+      "downloaded": "Jo ladattu",
+      "ignored": "Ohitettu",
+      "duplicate": "Kaksoiskappale toiselta alustalta ({p})",
+      "genre": "Genreä ei valittu ({genre})",
+      "duration_unknown": "Kesto tuntematon"
+    },
+    "why_short": {
+      "live": "Livestriimi",
+      "geo": "Alue",
+      "select_only": "Vain tilaajat",
+      "preview": "Esikatselu",
+      "too_short": "Liian lyhyt",
+      "too_long": "Liian pitkä",
+      "date_unknown": "Päivä tuntematon",
+      "outside_period": "Ajanjakson ulkopuolella",
+      "no_include": "Ei sisällytettävää sanaa",
+      "exclude_keyword": "Poissuljettu avainsana",
+      "channel_blocked": "Estetty kanava",
+      "downloaded": "Ladattu",
+      "ignored": "Ohitettu",
+      "duplicate": "Kaksoiskappale",
+      "genre": "Genreä ei valittu"
+    }
   },
   "inbox": {
     "title": "Saapuneet",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "quiet": "Hiljaiset tunnit",
       "ms_paths": "Polut ja ajoitus",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Sormenjälki"
+      "fingerprint": "Sormenjälki",
+      "pace": "YouTube-tahti"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "backoff_max_hours": {
         "label": "Backoff – enimmäisarvo",
         "help": "Eston kesto kaksinkertaistuu jokaisen uuden eston jälkeen tähän arvoon asti."
+      },
+      "pace": {
+        "label": "YouTube-tahti",
+        "help": "Kuinka kovaa HCLoader saa kuormittaa YouTubea. Koskee vain YouTubea; muut alustat pitävät omat arvonsa. Pyynnöt kulkevat aina yksi kerrallaan, ja HTTP 429 / bottitarkistus käynnistää aina tauon."
+      },
+      "resolve_missing_details": {
+        "label": "Hae puuttuvat tiedot",
+        "help": "Tahdeilla ”Enemmän tuloksia ja tietoja” tai ”Ilman varovaisuutta”: tulokset ilman pituutta tai latauspäivää haetaan yksi kerrallaan (enintään 10 / 25 hakua kohden). Jokainen on yksi pyyntö."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "running": "Verrataan … {done} / {total} · {found} löydetty",
       "show": "Näytä kirjastossa ({n})",
       "no_ffmpeg": "Sormenjäljet tarvitsevat ffmpegin (bin\\ffmpeg.exe, asentaa setup.ps1). Asetukset › Ylläpito näyttää tilan."
+    },
+    "pace": {
+      "desc_gentle": "Oletus. Alla olevat tauot ja rajat ovat voimassa sellaisenaan.",
+      "desc_more": "Enintään 100 tulosta hakua kohden, tarkka pituus/päivä tuloksille ilman niitä, enintään 1 s pyyntöjen välillä, 10–30 s latausten välillä, vähintään 60 hakua tunnissa. Ohittaa alla olevat tiukemmat arvot.",
+      "desc_unlimited": "Ei taukoja pyyntöjen tai latausten välillä, ei tuntirajaa hauille, ei nopeusrajaa, enintään 200 tulosta hakua kohden. Ajo- ja päiväkohtaiset latausrajat säilyvät.",
+      "warn": "<b>YouTube voi aiheellisesti estää IP-osoitteesi – tilapäisesti tai pidempään.</b> Käyttö omalla vastuulla. Tauko HTTP 429:n / bottitarkistuksen jälkeen pysyy käytössä, jotta estoa ei kuormiteta lisää."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
         "off": "Pois",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Hellävarainen",
+        "more": "Enemmän tuloksia ja tietoja",
+        "unlimited": "Ilman varovaisuutta"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "ok": "Poista tiedosto",
       "text": "”{title}” on todennäköisesti sama miksaus kuin ”{of}”. Poistetaanko tämä uudempi tiedosto?",
       "note": "Alkuperäinen säilyy. Kohde merkitään ”ohitetuksi” eikä sitä ladata uudelleen."
+    },
+    "pace": {
+      "title": "Vaihdetaanko tahtiin ”Ilman varovaisuutta”?",
+      "text": "HCLoader lähettää silloin pyyntönsä YouTubeen ilman taukoja ja ilman tuntirajaa.",
+      "ok": "Käytä omalla vastuulla"
     }
   },
   "toast": {

@@ -329,6 +329,8 @@
     if (v.preview) return `<div class="cnote prev" title="${esc(t('card.preview_title'))}">${I.ban}<span>${esc(t('card.preview'))}</span></div>`;
     const d = v.duplicate_of;
     if (d) return `<div class="cnote dup" title="${esc(t('card.duplicate_title', { title: d.title || '', p: HC.platform.label(d.platform) }))}">${I.copy}<span>${esc(t('card.duplicate', { p: HC.platform.label(d.platform) }))}</span></div>`;
+    /* v0.12.0: flacher Treffer ohne Länge – sichtbar, aber mit Hinweis (die Watchlist lädt so etwas nie automatisch). */
+    if (!HC.util.durationKnown(v.duration) && !v.is_live) return `<div class="cnote nodur" title="${esc(t('card.duration_unknown_title'))}">${I.info}<span>${esc(t('card.duration_unknown'))}</span></div>`;
     return '';
   }
   /** o: {selected, source: Name der Watchlist-Quelle (Badge im Eingang),

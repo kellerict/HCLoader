@@ -182,7 +182,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "duplicate_title": "Svært lik tittel og samme varighet som «{title}» fra {p} – allerede lastet ned eller i kø der. Du kan likevel laste den ned.",
     "preview": "Bare forhåndsvisning (Go+) – kan ikke lastes ned",
     "preview_title": "SoundCloud gir bare en forhåndsvisning på 30 sekunder (Go+) for dette sporet. Det kan ikke lastes ned.",
-    "select_title": "Denne Mixcloud-opplastingen er bare tilgjengelig for skaperens abonnenter (Mixcloud Select). Den kan ikke lastes ned."
+    "select_title": "Denne Mixcloud-opplastingen er bare tilgjengelig for skaperens abonnenter (Mixcloud Select). Den kan ikke lastes ned.",
+    "duration_unknown": "Ukjent varighet",
+    "duration_unknown_title": "Søket ga ingen lengde for denne videoen. Sjekk den før nedlasting – overvåkingen laster aldri ned et slikt treff automatisk."
   },
   "discover": {
     "placeholder": "Søk etter mix, live-sett, DJ, event …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "f_show": "Visning",
     "f_hide": "Skjul nedlastede og ignorerte",
     "f_blacklist": "Bruk kanalsvartelisten",
-    "count": {
-      "one": "{n} resultat · {hidden} filtrert bort",
-      "other": "{n} resultater · {hidden} filtrert bort"
-    },
     "selected": "{n} valgt",
     "select_all": "Velg alle",
     "download_sel": "Last ned utvalg",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} treff",
+      "other": "{n} treff"
+    },
+    "filtered_out": {
+      "one": "{n} filtrert bort",
+      "other": "{n} filtrert bort"
+    },
+    "filtered_show": "Vis skjulte treff og hvorfor de er skjult",
+    "filtered_title": "Filtrert bort",
+    "filtered_hint": "Skjult av filtrene dine. Løsne på et filter til venstre for å få et treff tilbake i rutenettet. Ikke i denne listen = søket returnerte det ikke.",
+    "filtered_close": "Skjul listen",
+    "pace_more": "Tempo: mer",
+    "pace_unlimited": "Tempo: uten hensyn",
+    "pace_title": "YouTube-tempoet er ikke «Skånsomt» – klikk for å åpne Innstillinger › Struping",
+    "why": {
+      "live": "Direktesending",
+      "geo": "Ikke tilgjengelig i din region",
+      "select_only": "Kun abonnenter (Mixcloud Select)",
+      "preview": "Kun forhåndsvisning (Go+)",
+      "too_short": "For kort (under {min} min)",
+      "too_long": "For lang (over {max} min)",
+      "date_unknown": "Opplastingsdato ukjent",
+      "outside_period": "Utenfor opplastingsperioden",
+      "no_include": "Ingen inkluderingsord",
+      "exclude_keyword": "Ekskludert nøkkelord «{kw}»",
+      "channel_blocked": "Kanalen er svartelistet",
+      "downloaded": "Allerede lastet ned",
+      "ignored": "Ignorert",
+      "duplicate": "Duplikat fra en annen plattform ({p})",
+      "genre": "Sjangeren er ikke valgt ({genre})",
+      "duration_unknown": "Ukjent varighet"
+    },
+    "why_short": {
+      "live": "Direkte",
+      "geo": "Region",
+      "select_only": "Kun abonnenter",
+      "preview": "Forhåndsvisning",
+      "too_short": "For kort",
+      "too_long": "For lang",
+      "date_unknown": "Dato ukjent",
+      "outside_period": "Utenfor perioden",
+      "no_include": "Ingen inkluderingsord",
+      "exclude_keyword": "Ekskludert nøkkelord",
+      "channel_blocked": "Svartelistet kanal",
+      "downloaded": "Lastet ned",
+      "ignored": "Ignorert",
+      "duplicate": "Duplikat",
+      "genre": "Sjanger ikke valgt"
+    }
   },
   "inbox": {
     "title": "Innboks",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "quiet": "Stille timer",
       "ms_paths": "Stier og tidspunkt",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Fingeravtrykk"
+      "fingerprint": "Fingeravtrykk",
+      "pace": "YouTube-tempo"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "backoff_max_hours": {
         "label": "Backoff – maksimum",
         "help": "Sperretiden dobles ved hver ny blokkering opp til denne verdien."
+      },
+      "pace": {
+        "label": "YouTube-tempo",
+        "help": "Hvor hardt HCLoader kan belaste YouTube. Gjelder bare YouTube; de andre plattformene beholder sine egne verdier. Forespørsler går alltid én etter én, og HTTP 429 / en botsjekk starter alltid backoff."
+      },
+      "resolve_missing_details": {
+        "label": "Hent manglende detaljer",
+        "help": "Med «Flere treff og detaljer» eller «Uten hensyn»: treff uten lengde eller opplastingsdato hentes ett og ett (opptil 10 / 25 per søk). Hvert teller som en forespørsel."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "running": "Sammenligner … {done} / {total} · {found} funnet",
       "show": "Vis {n} i biblioteket",
       "no_ffmpeg": "Fingeravtrykk krever ffmpeg (bin\\ffmpeg.exe, installert av setup.ps1). Innstillinger › Vedlikehold viser statusen."
+    },
+    "pace": {
+      "desc_gentle": "Standard. Pausene og grensene nedenfor gjelder uendret.",
+      "desc_more": "Opptil 100 treff per søk, nøyaktig lengde/dato for treff uten, høyst 1 s mellom forespørsler, 10–30 s mellom nedlastinger, minst 60 søk per time. Overstyrer strengere verdier nedenfor.",
+      "desc_unlimited": "Ingen pauser mellom forespørsler eller nedlastinger, ingen timegrense for søk, ingen hastighetsgrense, opptil 200 treff per søk. Nedlastingsgrensene per kjøring og dag blir værende.",
+      "warn": "<b>YouTube kan med rette blokkere IP-adressen din – midlertidig eller lenger.</b> Bruk på egen risiko. Backoff etter HTTP 429 / botsjekk er fortsatt aktiv, så en blokkering ikke belastes ytterligere."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
         "off": "Av",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Skånsomt",
+        "more": "Flere treff og detaljer",
+        "unlimited": "Uten hensyn"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "ok": "Slett fil",
       "text": "«{title}» er trolig samme miks som «{of}». Slette denne nyere filen?",
       "note": "Originalen blir. Oppføringen settes til «ignorert» og lastes ikke ned igjen."
+    },
+    "pace": {
+      "title": "Bytte til «Uten hensyn»?",
+      "text": "HCLoader sender da forespørslene til YouTube uten noen pause og uten timegrense.",
+      "ok": "Bruk på egen risiko"
     }
   },
   "toast": {

@@ -59,7 +59,7 @@
     throttle: {
       sleep_requests: 3, sleep_interval: 30, max_sleep_interval: 120, limit_rate_mb: 3.0,
       max_downloads_per_run: 10, max_downloads_per_day: 25, max_searches_per_hour: 20,
-      backoff_initial_hours: 6, backoff_max_hours: 48,
+      backoff_initial_hours: 6, backoff_max_hours: 48, pace: 'gentle', resolve_missing_details: true,
     },
     network: { po_token_mode: 'script', po_token_port: 4416, po_token_ttl_hours: 6, cookies_from_browser: '', proxy: '' },
     soundcloud: {
@@ -212,6 +212,9 @@
   };
   /* Abschnitt «soundcloud» erbt die Schonungs-Felder (gleiche Grenzen und Meldungen wie «throttle»). */
   Object.keys(RULES).filter((k) => k.startsWith('throttle.')).forEach((k) => { ['soundcloud', 'mixcloud', 'hearthis'].forEach((sec) => { RULES[k.replace('throttle.', `${sec}.`)] = RULES[k]; }); });
+  /* v0.12.0: YouTube-Tempo – nur im YouTube-Abschnitt */
+  RULES['throttle.pace'] = { oneOf: ['gentle', 'more', 'unlimited'] };
+  RULES['throttle.resolve_missing_details'] = { bool: 1 };
   const PLACEHOLDERS = ['genre', 'artist', 'channel', 'year', 'date', 'title', 'id', 'platform', 'festival', 'event_year', 'stage'];
   const MIN_YEAR = 2005;
 
@@ -328,6 +331,9 @@
     V('tTerr0rLive', 'Terrorcore Liveset – 300 BPM Closing Madness', 'terror', 44, 15, 6, 6900, 'Uptempo', 'queued'),
     V('eReverseB4s', 'Reverse Bass Classics Mix – Hardstyle 2008–2012', 'euph', 102, 44, 60, 133500, 'Hardstyle'),
     V('cGabb4Fail1', 'Gabba Nation Liveset (Full Set, Members Only)', 'concrete', 66, 2, 11, 5200, 'Hardcore', 'failed'),
+    /* v0.12.0: flacher Treffer ohne Länge (wie der 31-Minuten-Mix von 2012) – sichtbar mit «Dauer unbekannt»;
+       mit YouTube-Tempo «mehr» lädt die Suche die echte Länge nach (resolve_duration). */
+    Object.assign(V('mShuff1e12', 'Melbourne Shuffle Mix 2012 – Hardstyle Classics', 'euph', 0, 0, 4990, 31800, 'Hardstyle'), { duration: null, resolve_duration: 1862 }),
     V('zUpt3mpoZH2', 'Uptempo Warm Up Mix – Road to Winter Edition', 'zrh', 37, 52, 0, 1200, 'Uptempo', 'inbox'),
   ];
   /* Eingang: Treffer kennen ihre Watchlist-Quelle (Video.source_id, siehe bridge.js). */
@@ -2107,14 +2113,21 @@
         if (!PLATS.includes(p)) return { ok: false, error: 'Unbekannte Plattform.' };
         if (p !== 'youtube' && !settings[p].enabled) return { ok: false, error: `${PLABEL[p]} is turned off (Settings › ${PLABEL[p]})` };
         if (boOf(p).active) return { ok: false, error: p !== 'youtube' ? `Backoff (${PLABEL[p]}) active until ${hhmm(boOf(p).until)} – search blocked` : 'Backoff active – search is blocked.' };
-        if (cntOf(p).searches_hour >= thOf(p).max_searches_per_hour) return { ok: false, error: 'Limit “searches per hour” reached.' };
+        const pace = p === 'youtube' ? settings.throttle.pace || 'gentle' : 'gentle';
+        if (pace !== 'unlimited' && cntOf(p).searches_hour >= Math.max(thOf(p).max_searches_per_hour, pace === 'more' ? 60 : 0)) return { ok: false, error: 'Limit “searches per hour” reached.' };
         const effective = effectiveQuery(query, o);
         const ids = sc ? SC_SEARCH_IDS : p === 'mixcloud' ? MC_SEARCH_IDS : p === 'hearthis' ? HT_SEARCH_IDS : o.year ? yearHits(o.year) : SEARCH_IDS;
         lastSearch = { query, effective_query: effective, genre: o.genre, year: o.year || null, ids, platform: p };
         cntOf(p).searches_hour++;
         pushLog('info', `Search${p !== 'youtube' ? ` (${PLABEL[p]})` : ''} “${effective}” · ${ids.length} results (flat)`);
+        /* v0.12.0: Tempo «mehr»/«ohne Rücksicht» – Treffer ohne Länge werden einzeln nachgeladen (wie core/discover.resolve_missing). */
+        let resolved = 0;
+        if (pace !== 'gentle' && settings.throttle.resolve_missing_details) {
+          ids.forEach((id) => { const v = byId(id); if (v && v.duration == null && v.resolve_duration) { v.duration = v.resolve_duration; resolved++; } });
+          if (resolved) pushLog('info', `YouTube pace: exact duration/date loaded for ${resolved} results`);
+        }
         pushStatus();
-        return { ok: true, results: ids.map((id) => asSearchHit(byId(id))), effective_query: effective, query, genre: o.genre, year: o.year || null, hidden_count: 0, platform: p };
+        return { ok: true, results: ids.map((id) => asSearchHit(byId(id))), effective_query: effective, query, genre: o.genre, year: o.year || null, hidden_count: 0, platform: p, resolved, pace };
       });
     },
     get_inbox: () => later(40, () => clone(VIDEOS.filter((v) => v.status === 'inbox'))),

@@ -182,7 +182,9 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "duplicate_title": "Mycket lik titel och samma längd som ”{title}” från {p} – redan nedladdad eller i kö där. Du kan ändå ladda ner den.",
     "preview": "Endast förhandslyssning (Go+) – kan inte laddas ner",
     "preview_title": "SoundCloud ger bara en förhandslyssning på 30 sekunder (Go+) för det här spåret. Det kan inte laddas ner.",
-    "select_title": "Den här Mixcloud-uppladdningen är bara tillgänglig för skaparens prenumeranter (Mixcloud Select). Den kan inte laddas ned."
+    "select_title": "Den här Mixcloud-uppladdningen är bara tillgänglig för skaparens prenumeranter (Mixcloud Select). Den kan inte laddas ned.",
+    "duration_unknown": "Okänd längd",
+    "duration_unknown_title": "Sökningen gav ingen längd för den här videon. Kontrollera den innan du laddar ned – bevakningen laddar aldrig ned en sådan träff automatiskt."
   },
   "discover": {
     "placeholder": "Sök efter mix, livesets, DJ, event …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "f_show": "Visning",
     "f_hide": "Dölj nedladdade och ignorerade",
     "f_blacklist": "Använd kanalsvartlistan",
-    "count": {
-      "one": "{n} resultat · {hidden} bortfiltrerade",
-      "other": "{n} resultat · {hidden} bortfiltrerade"
-    },
     "selected": "{n} markerade",
     "select_all": "Markera alla",
     "download_sel": "Ladda ner markerade",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} träff",
+      "other": "{n} träffar"
+    },
+    "filtered_out": {
+      "one": "{n} bortfiltrerad",
+      "other": "{n} bortfiltrerade"
+    },
+    "filtered_show": "Visa dolda träffar och varför de döljs",
+    "filtered_title": "Bortfiltrerade",
+    "filtered_hint": "Dolda av dina filter. Lätta på ett filter till vänster för att få tillbaka en träff i rutnätet. Inte i listan = sökningen returnerade den inte.",
+    "filtered_close": "Dölj listan",
+    "pace_more": "Tempo: mer",
+    "pace_unlimited": "Tempo: utan hänsyn",
+    "pace_title": "YouTube-tempot är inte ”Skonsamt” – klicka för att öppna Inställningar › Strypning",
+    "why": {
+      "live": "Livestream",
+      "geo": "Inte tillgänglig i din region",
+      "select_only": "Endast prenumeranter (Mixcloud Select)",
+      "preview": "Endast förhandsvisning (Go+)",
+      "too_short": "För kort (under {min} min)",
+      "too_long": "För lång (över {max} min)",
+      "date_unknown": "Uppladdningsdatum okänt",
+      "outside_period": "Utanför uppladdningsperioden",
+      "no_include": "Inget inkluderingsord",
+      "exclude_keyword": "Uteslutet nyckelord ”{kw}”",
+      "channel_blocked": "Kanalen är svartlistad",
+      "downloaded": "Redan nedladdad",
+      "ignored": "Ignorerad",
+      "duplicate": "Dubblett från en annan plattform ({p})",
+      "genre": "Genren är inte vald ({genre})",
+      "duration_unknown": "Okänd längd"
+    },
+    "why_short": {
+      "live": "Livestream",
+      "geo": "Region",
+      "select_only": "Endast prenumeranter",
+      "preview": "Förhandsvisning",
+      "too_short": "För kort",
+      "too_long": "För lång",
+      "date_unknown": "Datum okänt",
+      "outside_period": "Utanför perioden",
+      "no_include": "Inget inkluderingsord",
+      "exclude_keyword": "Uteslutet nyckelord",
+      "channel_blocked": "Svartlistad kanal",
+      "downloaded": "Nedladdad",
+      "ignored": "Ignorerad",
+      "duplicate": "Dubblett",
+      "genre": "Genre ej vald"
+    }
   },
   "inbox": {
     "title": "Inkorg",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "quiet": "Tysta timmar",
       "ms_paths": "Sökvägar & tidpunkt",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Fingeravtryck"
+      "fingerprint": "Fingeravtryck",
+      "pace": "YouTube-tempo"
     },
     "general": {
       "language": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "backoff_max_hours": {
         "label": "Backoff – maximum",
         "help": "Spärrtiden fördubblas vid varje ny blockering upp till detta värde."
+      },
+      "pace": {
+        "label": "YouTube-tempo",
+        "help": "Hur hårt HCLoader får belasta YouTube. Gäller bara YouTube; övriga plattformar behåller sina egna värden. Förfrågningar körs alltid en i taget, och HTTP 429 / en botkontroll startar alltid backoff."
+      },
+      "resolve_missing_details": {
+        "label": "Hämta saknade detaljer",
+        "help": "Med ”Fler träffar & detaljer” eller ”Utan hänsyn”: träffar utan längd eller uppladdningsdatum hämtas en och en (upp till 10 / 25 per sökning). Var och en räknas som en förfrågan."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "running": "Jämför … {done} / {total} · {found} hittade",
       "show": "Visa {n} i biblioteket",
       "no_ffmpeg": "Fingeravtryck kräver ffmpeg (bin\\ffmpeg.exe, installeras av setup.ps1). Inställningar › Underhåll visar statusen."
+    },
+    "pace": {
+      "desc_gentle": "Standard. Pauserna och gränserna nedan gäller oförändrade.",
+      "desc_more": "Upp till 100 träffar per sökning, exakt längd/datum för träffar utan, högst 1 s mellan förfrågningar, 10–30 s mellan nedladdningar, minst 60 sökningar per timme. Ersätter striktare värden nedan.",
+      "desc_unlimited": "Inga pauser mellan förfrågningar eller nedladdningar, ingen timgräns för sökningar, ingen hastighetsgräns, upp till 200 träffar per sökning. Nedladdningsgränserna per körning och dag finns kvar.",
+      "warn": "<b>YouTube kan med rätta blockera din IP-adress – tillfälligt eller längre.</b> Använd på egen risk. Backoff efter HTTP 429 / botkontroll är fortfarande aktiv, så att en blockering inte belastas ytterligare."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
         "off": "Av",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Skonsamt",
+        "more": "Fler träffar & detaljer",
+        "unlimited": "Utan hänsyn"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "ok": "Radera fil",
       "text": "”{title}” är troligen samma mix som ”{of}”. Radera den här nyare filen?",
       "note": "Originalet finns kvar. Posten sätts till ”ignorerad” och laddas inte ned igen."
+    },
+    "pace": {
+      "title": "Byta till ”Utan hänsyn”?",
+      "text": "HCLoader skickar då sina förfrågningar till YouTube utan någon paus och utan timgräns.",
+      "ok": "Använd på egen risk"
     }
   },
   "toast": {

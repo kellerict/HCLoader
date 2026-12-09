@@ -216,10 +216,6 @@ HC.i18n.register({"code": "de-x-frk", "name": "Fränggisch", "dir": "ltr", "intl
     "f_show": "Anzeige",
     "f_hide": "Gladne & ignorierde ausblenden",
     "f_blacklist": "Kanal-Blacklist anwenden",
-    "count": {
-      "one": "{n} Treffer · {hidden} rausgfiltert",
-      "other": "{n} Treffer · {hidden} rausgfiltert"
-    },
     "selected": "{n} ausgwählt",
     "select_all": "Alle wähln",
     "download_sel": "Auswahl ladn",

@@ -74,7 +74,10 @@
                                            zusätzlich effective_query, genre, year, hidden_count (wie search);
                                            daraus zeigt die UI «Gesucht mit …» und den Hinweis «neu suchen»
      search(query, opts)                -> {ok:true, results:[Video], effective_query, query, genre, year,
-                                            hidden_count} | {ok:false, error}
+                                            hidden_count, resolved, pace} | {ok:false, error}
+                                           v0.12.0: Video zusätzlich filter_code/filter_params (Grund-Code,
+                                           siehe HC.util.filterReason); resolved = mit YouTube-Tempo
+                                           nachgeladene Treffer, pace = gentle|more|unlimited
                                            opts = {genre: <Genre-Name>|null, year: <int>|null,
                                                    platform?: "youtube" (Standard) | "soundcloud"}
                                            Antwort zusätzlich platform. SoundCloud ausgeschaltet ->

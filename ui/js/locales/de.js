@@ -182,7 +182,9 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "duplicate_title": "Sehr ähnlicher Titel und gleiche Dauer wie «{title}» von {p} – dort schon geladen oder eingereiht. Laden ist trotzdem möglich.",
     "preview": "Nur Vorschau (Go+) – nicht ladbar",
     "preview_title": "SoundCloud liefert für diesen Track nur eine 30-Sekunden-Vorschau (Go+). Er kann nicht geladen werden.",
-    "select_title": "Dieser Mixcloud-Upload ist nur für Abonnenten des Erstellers verfügbar (Mixcloud Select). Er lässt sich nicht laden."
+    "select_title": "Dieser Mixcloud-Upload ist nur für Abonnenten des Erstellers verfügbar (Mixcloud Select). Er lässt sich nicht laden.",
+    "duration_unknown": "Dauer unbekannt",
+    "duration_unknown_title": "Die Suche hat für dieses Video keine Länge geliefert. Vor dem Laden prüfen – die Watchlist lädt so einen Treffer nie automatisch."
   },
   "discover": {
     "placeholder": "Suche nach Mix, Liveset, DJ, Event …",
@@ -229,10 +231,6 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "f_show": "Anzeige",
     "f_hide": "Geladene & ignorierte ausblenden",
     "f_blacklist": "Kanal-Blacklist anwenden",
-    "count": {
-      "one": "{n} Treffer · {hidden} herausgefiltert",
-      "other": "{n} Treffer · {hidden} herausgefiltert"
-    },
     "selected": "{n} ausgewählt",
     "select_all": "Alle wählen",
     "download_sel": "Auswahl laden",
@@ -271,7 +269,57 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list} …",
-    "kw_sum_line": "{label}: {list}"
+    "kw_sum_line": "{label}: {list}",
+    "shown": {
+      "one": "{n} Treffer",
+      "other": "{n} Treffer"
+    },
+    "filtered_out": {
+      "one": "{n} ausgefiltert",
+      "other": "{n} ausgefiltert"
+    },
+    "filtered_show": "Ausgeblendete Treffer und den Grund dafür zeigen",
+    "filtered_title": "Ausgefiltert",
+    "filtered_hint": "Von deinen Filtern ausgeblendet. Lockere links einen Filter, um einen Treffer zurück ins Raster zu holen. Nicht in dieser Liste = die Suche hat ihn nicht geliefert.",
+    "filtered_close": "Liste ausblenden",
+    "pace_more": "Tempo: mehr",
+    "pace_unlimited": "Tempo: ohne Rücksicht",
+    "pace_title": "YouTube-Tempo ist nicht «Schonend» – Klick öffnet Einstellungen › Schonung",
+    "why": {
+      "live": "Livestream",
+      "geo": "In deiner Region nicht verfügbar",
+      "select_only": "Nur für Abonnenten (Mixcloud Select)",
+      "preview": "Nur Vorschau (Go+)",
+      "too_short": "Zu kurz (unter {min} Min.)",
+      "too_long": "Zu lang (über {max} Min.)",
+      "date_unknown": "Upload-Datum unbekannt",
+      "outside_period": "Ausserhalb des Upload-Zeitraums",
+      "no_include": "Kein Include-Keyword",
+      "exclude_keyword": "Ausgeschlossenes Keyword «{kw}»",
+      "channel_blocked": "Kanal auf der Blacklist",
+      "downloaded": "Bereits geladen",
+      "ignored": "Ignoriert",
+      "duplicate": "Duplikat einer anderen Plattform ({p})",
+      "genre": "Genre nicht gewählt ({genre})",
+      "duration_unknown": "Dauer unbekannt"
+    },
+    "why_short": {
+      "live": "Livestream",
+      "geo": "Region",
+      "select_only": "Nur Abonnenten",
+      "preview": "Vorschau",
+      "too_short": "Zu kurz",
+      "too_long": "Zu lang",
+      "date_unknown": "Datum unbekannt",
+      "outside_period": "Ausserhalb Zeitraum",
+      "no_include": "Kein Include-Keyword",
+      "exclude_keyword": "Ausgeschlossenes Keyword",
+      "channel_blocked": "Kanal-Blacklist",
+      "downloaded": "Geladen",
+      "ignored": "Ignoriert",
+      "duplicate": "Duplikat",
+      "genre": "Genre nicht gewählt"
+    }
   },
   "inbox": {
     "title": "Eingang",
@@ -754,7 +802,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "quiet": "Ruhezeit",
       "ms_paths": "Pfade & Zeitpunkt",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "Fingerabdruck"
+      "fingerprint": "Fingerabdruck",
+      "pace": "YouTube-Tempo"
     },
     "general": {
       "start_view": {
@@ -982,6 +1031,14 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "backoff_max_hours": {
         "label": "Backoff – Maximum",
         "help": "Die Sperrzeit verdoppelt sich bei jeder weiteren Sperre bis zu diesem Wert."
+      },
+      "pace": {
+        "label": "YouTube-Tempo",
+        "help": "Wie stark HCLoader YouTube beanspruchen darf. Gilt nur für YouTube; die anderen Plattformen behalten ihre eigenen Werte. Anfragen laufen immer nacheinander, und HTTP 429 / eine Bot-Prüfung startet immer den Backoff."
+      },
+      "resolve_missing_details": {
+        "label": "Fehlende Details nachladen",
+        "help": "Bei «Mehr Treffer & Details» oder «Ohne Rücksicht»: Treffer ohne Länge oder Upload-Datum werden einzeln nachgeladen (bis 10 / 25 pro Suche). Jeder zählt als Anfrage."
       }
     },
     "backoff": {
@@ -1544,6 +1601,12 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "running": "Abgleich läuft … {done} / {total} · {found} gefunden",
       "show": "{n} in der Bibliothek zeigen",
       "no_ffmpeg": "Fingerabdrücke brauchen ffmpeg (bin\\ffmpeg.exe, installiert durch setup.ps1). Einstellungen › Wartung zeigt den Zustand."
+    },
+    "pace": {
+      "desc_gentle": "Standard. Die Pausen und Grenzen unten gelten unverändert.",
+      "desc_more": "Bis 100 Treffer pro Suche, genaue Länge/Datum für Treffer ohne, höchstens 1 s zwischen Anfragen, 10–30 s zwischen Downloads, mindestens 60 Suchen pro Stunde. Übersteuert strengere Werte unten.",
+      "desc_unlimited": "Keine Pausen zwischen Anfragen oder Downloads, keine Stundengrenze für Suchen, keine Tempobegrenzung, bis 200 Treffer pro Suche. Die Download-Grenzen pro Lauf und Tag bleiben.",
+      "warn": "<b>YouTube kann deine IP-Adresse zu Recht sperren – vorübergehend oder länger.</b> Nutzung auf eigenes Risiko. Der Backoff nach HTTP 429 / Bot-Prüfung bleibt aktiv, damit eine Sperre nicht weiter mit Anfragen belastet wird."
     }
   },
   "opt": {
@@ -1593,6 +1656,13 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
         "off": "Aus",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "Schonend",
+        "more": "Mehr Treffer & Details",
+        "unlimited": "Ohne Rücksicht"
       }
     }
   },
@@ -1666,6 +1736,11 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "ok": "Datei löschen",
       "text": "«{title}» ist vermutlich derselbe Mix wie «{of}». Diese neuere Datei löschen?",
       "note": "Das Original bleibt. Der Eintrag wird auf «ignoriert» gesetzt und nicht erneut geladen."
+    },
+    "pace": {
+      "title": "Auf «Ohne Rücksicht» wechseln?",
+      "text": "HCLoader schickt seine Anfragen an YouTube dann ohne Pause und ohne Stundengrenze.",
+      "ok": "Auf eigenes Risiko nutzen"
     }
   },
   "toast": {

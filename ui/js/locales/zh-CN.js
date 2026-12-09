@@ -181,7 +181,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "duplicate_title": "与 {p} 的“{title}”标题非常相似且时长相同 – 已在那边下载或排队。仍可继续下载。",
     "preview": "仅试听（Go+）– 无法下载",
     "preview_title": "SoundCloud 只为此曲目提供 30 秒试听（Go+），无法下载。",
-    "select_title": "此 Mixcloud 上传仅对创作者的订阅者开放（Mixcloud Select），无法下载。"
+    "select_title": "此 Mixcloud 上传仅对创作者的订阅者开放（Mixcloud Select），无法下载。",
+    "duration_unknown": "时长未知",
+    "duration_unknown_title": "搜索没有返回此视频的时长。下载前请检查 – 关注列表从不自动下载这类结果。"
   },
   "discover": {
     "placeholder": "搜索 mix、live set、DJ、活动…",
@@ -228,9 +230,6 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "f_show": "显示",
     "f_hide": "隐藏已下载和已忽略",
     "f_blacklist": "应用频道黑名单",
-    "count": {
-      "other": "{n} 条结果 · 已过滤 {hidden} 条"
-    },
     "selected": "已选 {n} 项",
     "select_all": "全选",
     "download_sel": "下载所选",
@@ -269,7 +268,55 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "kw_sum_inc": "+ {list}",
     "kw_sum_exc": "− {list}",
     "kw_sum_more": "{list}…",
-    "kw_sum_line": "{label}：{list}"
+    "kw_sum_line": "{label}：{list}",
+    "shown": {
+      "other": "{n} 个结果"
+    },
+    "filtered_out": {
+      "other": "已过滤 {n} 个"
+    },
+    "filtered_show": "显示被隐藏的结果及原因",
+    "filtered_title": "已过滤",
+    "filtered_hint": "被你的筛选条件隐藏。放宽左侧的某个筛选条件即可让结果回到网格中。不在此列表中 = 搜索没有返回它。",
+    "filtered_close": "隐藏列表",
+    "pace_more": "速度：更多",
+    "pace_unlimited": "速度：不加顾虑",
+    "pace_title": "YouTube 速度不是“温和” – 点击打开 设置 › 限速",
+    "why": {
+      "live": "直播",
+      "geo": "你所在地区不可用",
+      "select_only": "仅限订阅者（Mixcloud Select）",
+      "preview": "仅预览（Go+）",
+      "too_short": "太短（少于 {min} 分钟）",
+      "too_long": "太长（超过 {max} 分钟）",
+      "date_unknown": "上传日期未知",
+      "outside_period": "不在上传时间范围内",
+      "no_include": "没有包含关键词",
+      "exclude_keyword": "排除关键词“{kw}”",
+      "channel_blocked": "频道在黑名单中",
+      "downloaded": "已下载",
+      "ignored": "已忽略",
+      "duplicate": "其他平台的重复项（{p}）",
+      "genre": "未选择该流派（{genre}）",
+      "duration_unknown": "时长未知"
+    },
+    "why_short": {
+      "live": "直播",
+      "geo": "地区",
+      "select_only": "仅订阅者",
+      "preview": "预览",
+      "too_short": "太短",
+      "too_long": "太长",
+      "date_unknown": "日期未知",
+      "outside_period": "超出时间范围",
+      "no_include": "无包含关键词",
+      "exclude_keyword": "排除关键词",
+      "channel_blocked": "频道黑名单",
+      "downloaded": "已下载",
+      "ignored": "已忽略",
+      "duplicate": "重复项",
+      "genre": "未选流派"
+    }
   },
   "inbox": {
     "title": "收件箱",
@@ -734,7 +781,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "quiet": "免打扰时段",
       "ms_paths": "路径与时机",
       "more_sources": "Mixcloud & hearthis.at",
-      "fingerprint": "指纹"
+      "fingerprint": "指纹",
+      "pace": "YouTube 速度"
     },
     "general": {
       "language": {
@@ -962,6 +1010,14 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "backoff_max_hours": {
         "label": "退避 – 最大值",
         "help": "每次再被阻止，阻止时长翻倍，直至此值。"
+      },
+      "pace": {
+        "label": "YouTube 速度",
+        "help": "HCLoader 可以多大程度地使用 YouTube。仅适用于 YouTube；其他平台保留各自的设置。请求始终逐个进行，HTTP 429 / 机器人检查始终会触发退避。"
+      },
+      "resolve_missing_details": {
+        "label": "补充缺失的详情",
+        "help": "在“更多结果和详情”或“不加顾虑”下：没有时长或上传日期的结果会逐个加载（每次搜索最多 10 / 25 个）。每个都算一次请求。"
       }
     },
     "backoff": {
@@ -1523,6 +1579,12 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "running": "比对中 … {done} / {total} · 找到 {found} 个",
       "show": "在媒体库中显示 {n} 个",
       "no_ffmpeg": "指纹需要 ffmpeg（bin\\ffmpeg.exe，由 setup.ps1 安装）。设置 › 维护 中可查看其状态。"
+    },
+    "pace": {
+      "desc_gentle": "默认。下方的暂停和限制按原样生效。",
+      "desc_more": "每次搜索最多 100 个结果，为缺少时长/日期的结果加载精确值，请求间隔最多 1 秒，下载间隔 10–30 秒，每小时至少 60 次搜索。覆盖下方更严格的值。",
+      "desc_unlimited": "请求或下载之间无暂停，无每小时搜索上限，无速度限制，每次搜索最多 200 个结果。每次运行和每天的下载上限保持不变。",
+      "warn": "<b>YouTube 可能有理由封锁你的 IP 地址 – 暂时或更久。</b>风险自负。HTTP 429 / 机器人检查后的退避仍然有效，以免继续冲击封锁。"
     }
   },
   "opt": {
@@ -1572,6 +1634,13 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
         "off": "关闭",
         "plex": "Plex",
         "jellyfin": "Jellyfin"
+      }
+    },
+    "throttle": {
+      "pace": {
+        "gentle": "温和",
+        "more": "更多结果和详情",
+        "unlimited": "不加顾虑"
       }
     }
   },
@@ -1643,6 +1712,11 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "ok": "删除文件",
       "text": "“{title}”可能与“{of}”是同一混音。要删除这个较新的文件吗？",
       "note": "原始文件保留。该条目会设为“已忽略”，不会再次下载。"
+    },
+    "pace": {
+      "title": "切换到“不加顾虑”？",
+      "text": "HCLoader 将不加任何暂停、不受每小时限制地向 YouTube 发送请求。",
+      "ok": "风险自负，继续使用"
     }
   },
   "toast": {
