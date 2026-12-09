@@ -428,3 +428,111 @@ def test_start_sync_deletes_only_the_confirmed_plan(env, tmp_path):  # noqa: F81
     a._sync.join(10)
     assert not (t / "Hardcore" / "drop.mp3").exists()
     assert "delete_key" not in (a.get_sync_state()["last"] or {})
+
+
+def test_unrecorded_copies_after_a_hard_stop_are_adopted(db, settings, target, monkeypatch):
+    """re-review r1: the app dies after copying but before the manifest save -> the next run
+    adopts the copies from the journal, so «remove» can clean them up later."""
+    add(db, settings, "keep", 300, day=1)
+    add(db, settings, "drop", 300, genre="Hardcore", folder="Hardcore", day=2)
+    monkeypatch.setattr(ds, "MANIFEST_EVERY_S", 3600)
+    orig = ds.write_manifest
+    calls = []
+
+    def dying(t, m):
+        calls.append(1)
+        if len(calls) > 1:  # journal written, then the «kill» before any later save
+            raise KeyboardInterrupt
+        orig(t, m)
+
+    monkeypatch.setattr(ds, "write_manifest", dying)
+    with pytest.raises(KeyboardInterrupt):
+        ds.run(ds.plan(db, settings, opts(target))[0])
+    monkeypatch.setattr(ds, "write_manifest", orig)
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert man["files"] == {} and len(man["pending"]) == 2  # copied, but not recorded
+    p, _ = ds.plan(db, settings, opts(target))
+    assert sorted(p.adopt) == ["Hardcore/drop.mp3", "Hardstyle/keep.mp3"]
+    assert [i.action for i in p.skip] == ["skip", "skip"] and p.copy == []
+    ds.run(p)
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert set(man["files"]) == {"Hardcore/drop.mp3", "Hardstyle/keep.mp3"}
+    assert man["pending"] == {}
+    only_hs = {"target": str(target), "sources": [{"kind": "genre", "genre": "Hardstyle"}]}
+    p, _ = ds.plan(db, settings, {**only_hs, "remove": True})
+    assert [d["rel"] for d in p.delete] == ["Hardcore/drop.mp3"]
+
+
+def test_manifest_is_saved_after_an_unexpected_error(db, settings, target, monkeypatch):
+    """re-review r1: a non-OSError during the copies still records what was copied."""
+    add(db, settings, "aaa", 300, day=2)
+    add(db, settings, "bbb", 300, day=1)
+    orig = ds._copy
+    n = []
+
+    def boom(src, dest, cancel, on_bytes):
+        n.append(1)
+        if len(n) == 2:
+            raise RuntimeError("unexpected")
+        return orig(src, dest, cancel, on_bytes)
+
+    monkeypatch.setattr(ds, "_copy", boom)
+    with pytest.raises(RuntimeError):
+        ds.run(ds.plan(db, settings, opts(target))[0])
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert list(man["files"]) == ["Hardstyle/aaa.mp3"]
+
+
+def test_our_m3u_is_hash_checked_before_overwrite_or_delete(db, settings, target):
+    """re-review r2: an M3U the user edited (same name, ours in the manifest) is never
+    overwritten nor deleted when the name changes."""
+    add(db, settings, "aaa", 300)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert man["m3u"] == "HCLoader.m3u8" and man["m3u_meta"]["hash"]
+    # untouched: rewritten in place
+    p, _ = ds.plan(db, settings, opts(target))
+    assert p.m3u == "HCLoader.m3u8"
+    ds.run(p)
+    # edited by the user: kept, ours moves to a free name
+    (target / "HCLoader.m3u8").write_text("#EXTM3U\nmy edit\n", encoding="utf-8")
+    p, _ = ds.plan(db, settings, opts(target))
+    assert p.m3u == "HCLoader (2).m3u8"
+    ds.run(p)
+    assert (target / "HCLoader.m3u8").read_text(encoding="utf-8") == "#EXTM3U\nmy edit\n"
+    # name change: our «(2)» is deleted, the user's file stays
+    (target / "HCLoader.m3u8").write_text("#EXTM3U\nmy edit 2\n", encoding="utf-8")
+    p, _ = ds.plan(db, settings, opts(target, m3u_name="Phone"))
+    ds.run(p)
+    assert not (target / "HCLoader (2).m3u8").exists()
+    assert (target / "HCLoader.m3u8").exists() and (target / "Phone.m3u8").exists()
+    # edited, then renamed in the options: the edited file is not deleted
+    (target / "Phone.m3u8").write_text("#EXTM3U\nedited\n", encoding="utf-8")
+    ds.run(ds.plan(db, settings, opts(target, m3u_name="Other"))[0])
+    assert (target / "Phone.m3u8").read_text(encoding="utf-8") == "#EXTM3U\nedited\n"
+
+
+def test_replace_is_rechecked_right_before_the_copy(db, settings, target):
+    """re-review r4: the user replaces our file between plan and run -> it stays."""
+    src = add(db, settings, "aaa", 300)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    src.write_bytes(b"N" * 300)
+    p, _ = ds.plan(db, settings, opts(target))
+    assert [i.action for i in p.copy] == ["replace"]
+    (target / "Hardstyle" / "aaa.mp3").write_bytes(b"U" * 300)  # after the plan
+    res = ds.run(p)
+    assert res["copied"] == 0 and res["kept"] == 1
+    assert (target / "Hardstyle" / "aaa.mp3").read_bytes() == b"U" * 300
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert "Hardstyle/aaa.mp3" not in man["files"]
+
+
+def test_copy_never_overwrites_a_file_that_appeared_after_the_plan(db, settings, target):
+    """re-review r4: same for a plain copy whose name got taken meanwhile."""
+    add(db, settings, "aaa", 300)
+    p, _ = ds.plan(db, settings, opts(target))
+    (target / "Hardstyle").mkdir()
+    (target / "Hardstyle" / "aaa.mp3").write_bytes(b"F" * 10)
+    res = ds.run(p)
+    assert res["copied"] == 0 and res["kept"] == 1
+    assert (target / "Hardstyle" / "aaa.mp3").read_bytes() == b"F" * 10
