@@ -11,6 +11,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-09
+
 ### Highlights
 - **Guided timetable import**: see how every pasted line was read and fix it in place
 - Pick a meaning per column, or where stages and times come from in free text
@@ -23,6 +25,7 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ### Fixed
 - View titles no longer get cut off in the smallest window (e.g. Finnish watchlist)
+- An unchanged interpretation is no longer remembered for the festival
 
 ## [0.11.0] - 2026-11-20
 

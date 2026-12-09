@@ -1,4 +1,4 @@
-# Testplan HCLoader (Windows-Abnahme bis v0.11.0)
+# Testplan HCLoader (Windows-Abnahme bis v0.12.0)
 
 Gedacht für den Test auf einem echten Windows-PC und in Windows Sandbox. Alles, was auf Linux nur simuliert
 oder gar nicht prüfbar war, steht hier. Jede Zeile: Aktion → erwartetes Ergebnis. Haken setzen mit `- [x]`.
@@ -128,8 +128,11 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 - [ ] **Entdecken:** Keyword-Block eingeklappt zeigt die aktiven Keywords in einer Zeile; Filterbereich passt ohne Scrollen.
 - [ ] **Tastatur:** Menüs mit Pfeilen/Enter/Escape (Fokus kehrt zum Knopf zurück); Einstellungs-Tabs mit Pfeil hoch/runter, Pos1/Ende; Effekte reduziert (Einstellungen › Darstellung) → keine Animationen.
 
+### v0.12.0 (Geführter Timetable-Import)
+- [ ] Timetable-Text-Import mit geführter Zuordnung: nach dem Einfügen zeigt die Vorschau jede Zeile mit ihrer Deutung (Set, Bühnen-/Tages-Überschrift, nicht verstanden). Exotische Quelle einfügen (WhatsApp-/Telegram-Weiterleitung, Newsletter, PDF mit umbrochenen Zeilen, «20:00 CET / 14:00 EST», TBA, «ft. MC …»), Deutung anpassen (Lesen als Text/Tabelle, Spaltenbedeutung, Bühne aus, Zeiten, Zeitzonen-Verschiebung, «Nur Zeilen mit Zeit», «MC-Angaben entfernen»), einzelne Zeilen als Set/Bühne/Tag/ignorieren setzen, eine Überschrift kürzen, eine Zelle korrigieren → nur die erwarteten Sets werden importiert. Erneut einfügen für dieselbe Serie: Deutung ist vorgewählt («gemerkt»), «Zurücksetzen» geht zurück zur Vermutung. Alles per Tastatur bedienbar; kein «(Beta)» mehr im Titel.
+
 ### Selbst-Update (Updater, Phase 7a/8) und Migration
-- [ ] **0.10.2 → 0.11.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
+- [ ] **0.11.0 → 0.12.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
 - [ ] Update-Dialog listet übersprungene Versionen mit je eigenen Highlights, Links öffnen im Standardbrowser.
 - [ ] Update, während eine Datei (z.B. `.pyd`) gesperrt ist → Rückfall auf die alte Version, App startet weiter (Rollback).
 - [ ] Portable: Update in `C:\Tools\HCLoader` funktioniert und behält `config.yaml`; Integritätsprüfung (SHA256) schlägt bei manipuliertem Download an.
@@ -139,7 +142,7 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 
 - Installer und Portable sind **nicht signiert**: SmartScreen-Warnung beim ersten Start.
 - Portable kann WebView2 nicht selbst installieren (nur Meldung mit Link); Fixed-Version-Runtime braucht `HCLOADER_SKIP_WEBVIEW2_CHECK=1`.
-- Timetable-Text-Import mit geführter Zuordnung: nach dem Einfügen zeigt die Vorschau jede Zeile mit ihrer Deutung (Set, Bühnen-/Tages-Überschrift, nicht verstanden). Exotische Quelle einfügen (WhatsApp-/Telegram-Weiterleitung, Newsletter, PDF mit umbrochenen Zeilen, «20:00 CET / 14:00 EST», TBA, «ft. MC …»), Deutung anpassen (Lesen als Text/Tabelle, Spaltenbedeutung, Bühne aus, Zeiten, Zeitzonen-Verschiebung, «Nur Zeilen mit Zeit», «MC-Angaben entfernen»), einzelne Zeilen als Set/Bühne/Tag/ignorieren setzen, eine Überschrift kürzen, eine Zelle korrigieren → nur die erwarteten Sets werden importiert. Erneut einfügen für dieselbe Serie: Deutung ist vorgewählt («gemerkt»), «Zurücksetzen» geht zurück zur Vermutung. Alles per Tastatur bedienbar; kein «(Beta)» mehr im Titel.
+- Timetable-Text-Import: «Bühne: DJ 14:00»-Zeilen, unbekannte Bühnen in Klammern («DJ (Basement)») und Festival-App-Karten brauchen in der Vorschau einzelne Zellkorrekturen; Chat-Fusszeilen als «ignorieren» markieren.
 - Erster YouTube-Zugriff kann durch Bot-Check/429 gebremst werden; das ist gewollt (Backoff statt Wiederholung).
 - Neu taggen/Löschen einer Datei, die gerade analysiert/fingerprintet wird, kann einmalig scheitern; wiederholen.
 - Der Lautstärke-Fallback kann nur absenken, nicht anheben (wenn Web Audio stumm bleibt).
