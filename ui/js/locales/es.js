@@ -153,7 +153,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "backoff_tip": "{p}: bloqueo temporal hasta las {t} (quedan {rest})",
     "p_tip": "{p} · descargado hoy {day}/{day_max} · {s}/{s_max} búsquedas esta hora",
     "system": "Sistema",
-    "system_title": "Estado del sistema"
+    "system_title": "Estado del sistema",
+    "details_tip": "{n}/{max} consultas de detalles esta hora"
   },
   "schedule": {
     "due": "pendiente",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "genre": "Género no seleccionado"
     },
     "details_loading": "Cargando detalles … {i} de {n}",
-    "details_title": "Los resultados sin duración se completan uno a uno en segundo plano – a través de la limitación, cada uno cuenta como una búsqueda. Pueden aparecer más resultados.",
+    "details_title": "Los resultados sin duración se completan uno a uno en segundo plano – a través de la limitación, con su propia cuota por hora. Pueden aparecer más resultados.",
     "details_stopped": "Carga de detalles detenida: {why}. Sin cargar: {n} (duración desconocida).",
     "details_why": {
       "backoff": "backoff activo",
       "limit": "límite de búsquedas por hora alcanzado",
       "rate_limited": "YouTube está bloqueando (429 / control de bots)",
       "busy": "hay otra búsqueda o una actualización en curso",
-      "error": "error"
+      "error": "error",
+      "detail_limit": "límite por hora de consultas de detalles alcanzado"
     },
-    "details_dismiss": "Ocultar"
+    "details_dismiss": "Ocultar",
+    "quota_details": "Detalles esta hora: {n} / {max}",
+    "quota_details_title": "Las consultas de detalles de resultados sin duración tienen su propia cuota por hora (Ajustes › Limitación); no cuentan como búsquedas."
   },
   "inbox": {
     "title": "Bandeja de entrada",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       },
       "resolve_missing_per_search": {
         "label": "Cargar detalles faltantes por búsqueda",
-        "help": "Tras una búsqueda, los resultados de YouTube sin duración se cargan uno a uno en segundo plano (cada uno cuenta como una búsqueda). Con «Suave» como máximo esta cantidad por búsqueda; «Más resultados y detalles» y «Sin consideración» los cargan todos. 0 = desactivado."
+        "help": "Tras una búsqueda, los resultados de YouTube sin duración se cargan uno a uno en segundo plano (cuota propia por hora, ver abajo). Con «Suave» como máximo esta cantidad por búsqueda; «Más resultados y detalles» y «Sin consideración» los cargan todos. 0 = desactivado."
+      },
+      "max_details_per_hour": {
+        "label": "Consultas de detalles por hora",
+        "help": "Cuota propia por hora para completar resultados sin duración; las búsquedas mantienen su propio límite. 0 = sin consultas automáticas. «Más resultados y detalles» la sube a al menos 120, «Sin consideración» la elimina."
       }
     },
     "backoff": {

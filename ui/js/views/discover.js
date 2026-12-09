@@ -181,15 +181,22 @@
     if (p === 'gentle' || (platform !== 'youtube' && platform !== ALL)) return '';
     return ` <button type="button" class="pace-badge ${p}" id="pace-badge" title="${util.esc(t('discover.pace_title'))}">${p === 'unlimited' ? I.warn || '' : ''}${t(`discover.pace_${p}`)}</button>`;
   }
+  /** v0.12.0: eigenes Stundenkontingent der Detail-Abfragen (YouTube) – neben «Suchen diese Stunde», nicht bei 0 (aus). */
+  function detailsQuota() {
+    if (platform !== 'youtube' && platform !== ALL) return '';
+    const x = HC.platform.state('youtube'), max = +x.limits.details_hour || 0;
+    if (max <= 0) return '';
+    return ` <span class="quota-sep">·</span> <span id="quota-details" title="${util.esc(t('discover.quota_details_title'))}">${t('discover.quota_details', { n: `<b>${util.esc(x.counters.details_hour || 0)}</b>`, max: ytMax(max) })}</span>`;
+  }
   function renderQuota() {
     if (!HC.status) return;
     if (platform === ALL) {
       const list = allTargets().map((p) => { const x = HC.platform.state(p); return `<span title="${util.esc(HC.platform.label(p))}">${HC.platform.short(p)} <b>${util.esc(x.counters.searches_hour || 0)}</b>/${p === 'youtube' ? ytMax(x.limits.searches_hour) : util.esc(x.limits.searches_hour)}</span>`; }).join(' · ');
-      $('#quota', el).innerHTML = t('discover.quota_all', { list }) + paceBadge();
+      $('#quota', el).innerHTML = t('discover.quota_all', { list }) + detailsQuota() + paceBadge();
       return;
     }
     const st = HC.platform.state(platform);
-    $('#quota', el).innerHTML = t(pkey('discover.quota'), { p: util.esc(HC.platform.label(platform)), n: `<b>${util.esc(st.counters.searches_hour || 0)}</b>`, max: platform === 'youtube' ? ytMax(st.limits.searches_hour) : util.esc(st.limits.searches_hour) }) + paceBadge();
+    $('#quota', el).innerHTML = t(pkey('discover.quota'), { p: util.esc(HC.platform.label(platform)), n: `<b>${util.esc(st.counters.searches_hour || 0)}</b>`, max: platform === 'youtube' ? ytMax(st.limits.searches_hour) : util.esc(st.limits.searches_hour) }) + detailsQuota() + paceBadge();
   }
   function renderCount(list) {
     const n = list.length, hidden = results ? settled().length - n : 0;
@@ -320,7 +327,7 @@
     if (run) HC.bridge.safe('cancel_details');
     if (el && !quiet) renderGrid();
   }
-  const DETAIL_WHY = ['backoff', 'limit', 'rate_limited', 'busy'];
+  const DETAIL_WHY = ['backoff', 'detail_limit', 'limit', 'rate_limited', 'busy'];
   function renderDetails() {
     const bar = $('#details-bar', el);
     if (!bar) return;

@@ -153,7 +153,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "backoff_tip": "{p}: backoff tot {t} (nog {rest})",
     "p_tip": "{p} · vandaag gedownload {day}/{day_max} · {s}/{s_max} zoekopdrachten dit uur",
     "system": "Systeem",
-    "system_title": "Systeemstatus"
+    "system_title": "Systeemstatus",
+    "details_tip": "{n}/{max} detailopvragingen dit uur"
   },
   "schedule": {
     "due": "aan de beurt",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "genre": "Genre niet gekozen"
     },
     "details_loading": "Details laden … {i} van {n}",
-    "details_title": "Resultaten zonder lengte worden één voor één op de achtergrond aangevuld – via de beperkingen, elk telt als een zoekopdracht. Er kunnen nog resultaten bijkomen.",
+    "details_title": "Resultaten zonder lengte worden één voor één op de achtergrond aangevuld – via de beperkingen, met een eigen uurquotum. Er kunnen nog resultaten bijkomen.",
     "details_stopped": "Details laden gestopt: {why}. Niet geladen: {n} (duur onbekend).",
     "details_why": {
       "backoff": "backoff actief",
       "limit": "limiet zoekopdrachten per uur bereikt",
       "rate_limited": "YouTube blokkeert (429 / botcontrole)",
       "busy": "een andere zoekopdracht of een update loopt",
-      "error": "fout"
+      "error": "fout",
+      "detail_limit": "uurlimiet van detailopvragingen bereikt"
     },
-    "details_dismiss": "Verbergen"
+    "details_dismiss": "Verbergen",
+    "quota_details": "Details dit uur: {n} / {max}",
+    "quota_details_title": "Detailopvragingen voor resultaten zonder lengte hebben een eigen uurquotum (Instellingen › Beperkingen); ze tellen niet als zoekopdrachten."
   },
   "inbox": {
     "title": "Inbox",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       },
       "resolve_missing_per_search": {
         "label": "Ontbrekende details per zoekopdracht laden",
-        "help": "Na een zoekopdracht worden YouTube-resultaten zonder lengte één voor één op de achtergrond geladen (elk telt als een zoekopdracht). Bij ‘Zuinig’ hoogstens zoveel per zoekopdracht; ‘Meer resultaten & details’ en ‘Zonder rekening te houden’ laden ze allemaal. 0 = uit."
+        "help": "Na een zoekopdracht worden YouTube-resultaten zonder lengte één voor één op de achtergrond geladen (eigen uurquotum, zie hieronder). Bij ‘Zuinig’ hoogstens zoveel per zoekopdracht; ‘Meer resultaten & details’ en ‘Zonder rekening te houden’ laden ze allemaal. 0 = uit."
+      },
+      "max_details_per_hour": {
+        "label": "Detailopvragingen per uur",
+        "help": "Eigen uurquotum om resultaten zonder lengte aan te vullen; zoekopdrachten houden hun eigen limiet. 0 = geen automatische opvragingen. ‘Meer resultaten & details’ verhoogt het tot minstens 120, ‘Zonder rekening te houden’ heft het op."
       }
     },
     "backoff": {

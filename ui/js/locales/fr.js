@@ -153,7 +153,8 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     "backoff_tip": "{p} : blocage temporaire jusqu’à {t} (encore {rest})",
     "p_tip": "{p} · téléchargés aujourd’hui {day}/{day_max} · {s}/{s_max} recherches cette heure",
     "system": "Système",
-    "system_title": "État du système"
+    "system_title": "État du système",
+    "details_tip": "{n}/{max} recherches de détails cette heure"
   },
   "schedule": {
     "due": "dû",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "genre": "Genre non sélectionné"
     },
     "details_loading": "Chargement des détails … {i} sur {n}",
-    "details_title": "Les résultats sans durée sont complétés un par un en arrière-plan – via la limitation, chacun compte comme une recherche. D’autres résultats peuvent apparaître.",
+    "details_title": "Les résultats sans durée sont complétés un par un en arrière-plan – via la limitation, avec leur propre quota horaire. D’autres résultats peuvent apparaître.",
     "details_stopped": "Chargement des détails arrêté : {why}. Non chargés : {n} (durée inconnue).",
     "details_why": {
       "backoff": "backoff actif",
       "limit": "limite de recherches par heure atteinte",
       "rate_limited": "YouTube bloque (429 / contrôle anti-bot)",
       "busy": "une autre recherche ou une mise à jour est en cours",
-      "error": "erreur"
+      "error": "erreur",
+      "detail_limit": "limite horaire des recherches de détails atteinte"
     },
-    "details_dismiss": "Masquer"
+    "details_dismiss": "Masquer",
+    "quota_details": "Détails cette heure : {n} / {max}",
+    "quota_details_title": "Les recherches de détails pour les résultats sans durée ont leur propre quota horaire (Paramètres › Limitation) ; elles ne comptent pas comme des recherches."
   },
   "inbox": {
     "title": "Boîte de réception",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       },
       "resolve_missing_per_search": {
         "label": "Charger les détails manquants par recherche",
-        "help": "Après une recherche, les résultats YouTube sans durée sont chargés un par un en arrière-plan (chacun compte comme une recherche). En « Doux », au plus ce nombre par recherche ; « Plus de résultats et de détails » et « Sans ménagement » les chargent tous. 0 = désactivé."
+        "help": "Après une recherche, les résultats YouTube sans durée sont chargés un par un en arrière-plan (quota horaire propre, voir ci-dessous). En « Doux », au plus ce nombre par recherche ; « Plus de résultats et de détails » et « Sans ménagement » les chargent tous. 0 = désactivé."
+      },
+      "max_details_per_hour": {
+        "label": "Recherches de détails par heure",
+        "help": "Quota horaire propre pour compléter les résultats sans durée ; les recherches gardent leur propre limite. 0 = aucune recherche automatique. « Plus de résultats et de détails » le porte à au moins 120, « Sans ménagement » le supprime."
       }
     },
     "backoff": {

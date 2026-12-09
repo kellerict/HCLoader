@@ -424,11 +424,13 @@
                   po_token: {state: "active"|"inactive"|"error", mode: "off"|"script"|"http", detail},
                   backoff: {active, until (ISO|null), level, remaining_s},
                   next_check (ISO|null), queue_length, queue_paused, inbox_count,
-                  counters: {downloads_run, downloads_day, searches_hour},
+                  counters: {downloads_run, downloads_day, searches_hour, details_hour},
                   platforms: {youtube: P, soundcloud: P, mixcloud: P, hearthis: P}}   (7a, v0.10.0; backoff/counters oben = YouTube)
                   P = {enabled, backoff: {active, until, level, remaining_s, reason},
-                       counters: {downloads_run, downloads_day, searches_hour},
-                       limits: {downloads_run, downloads_day, searches_hour}}
+                       counters: {downloads_run, downloads_day, searches_hour, details_hour},
+                       limits: {downloads_run, downloads_day, searches_hour, details_hour}}
+                  details_hour (v0.12.0): Detail-Abfragen der letzten Stunde / wirksames Kontingent
+                  (nur YouTube, sonst 0; Tempo «ohne Rücksicht» = 1000000 → UI «∞»)
                   next_check = der frühere Termin von In-App-Intervall und Windows-Aufgabe (null = beides aus
                   bzw. noch nichts geplant). Woher er stammt («App»/«Aufgabe»), leitet die UI aus
                   schedule.in_app_check / task_scheduler_enabled / task_time ab (HC.schedule in app.js).

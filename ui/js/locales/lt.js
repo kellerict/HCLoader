@@ -155,7 +155,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "backoff_tip": "{p}: pauzė iki {t} (liko {rest})",
     "p_tip": "{p} · šiandien atsisiųsta {day}/{day_max} · šią valandą paieškų {s}/{s_max}",
     "system": "Sistema",
-    "system_title": "Sistemos būsena"
+    "system_title": "Sistemos būsena",
+    "details_tip": "{n}/{max} informacijos užklausų šią valandą"
   },
   "schedule": {
     "due": "laikas",
@@ -327,16 +328,19 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "genre": "Žanras nepasirinktas"
     },
     "details_loading": "Įkeliama informacija … {i} iš {n}",
-    "details_title": "Rezultatai be trukmės papildomi po vieną fone – per spartos ribojimą, kiekvienas skaičiuojamas kaip paieška. Gali atsirasti daugiau rezultatų.",
+    "details_title": "Rezultatai be trukmės papildomi po vieną fone – per spartos ribojimą, su atskira valandine kvota. Gali atsirasti daugiau rezultatų.",
     "details_stopped": "Informacijos įkėlimas sustabdytas: {why}. Neįkelta: {n} (trukmė nežinoma).",
     "details_why": {
       "backoff": "backoff aktyvus",
       "limit": "pasiekta paieškų per valandą riba",
       "rate_limited": "YouTube blokuoja (429 / botų patikra)",
       "busy": "vyksta kita paieška arba atnaujinimas",
-      "error": "klaida"
+      "error": "klaida",
+      "detail_limit": "pasiekta informacijos užklausų valandinė riba"
     },
-    "details_dismiss": "Slėpti"
+    "details_dismiss": "Slėpti",
+    "quota_details": "Informacija šią valandą: {n} / {max}",
+    "quota_details_title": "Informacijos užklausos rezultatams be trukmės turi savo valandinę kvotą (Nustatymai › Spartos ribojimas); jos neskaičiuojamos kaip paieškos."
   },
   "inbox": {
     "title": "Gauti",
@@ -1091,7 +1095,11 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       },
       "resolve_missing_per_search": {
         "label": "Trūkstamos informacijos įkėlimas per paiešką",
-        "help": "Po paieškos YouTube rezultatai be trukmės fone įkeliami po vieną (kiekvienas skaičiuojamas kaip paieška). Lygiu „Tausojantis“ ne daugiau kaip tiek per paiešką; „Daugiau rezultatų ir detalių“ ir „Be atodairos“ įkelia visus. 0 = išjungta."
+        "help": "Po paieškos YouTube rezultatai be trukmės fone įkeliami po vieną (atskira valandinė kvota, žr. žemiau). Lygiu „Tausojantis“ ne daugiau kaip tiek per paiešką; „Daugiau rezultatų ir detalių“ ir „Be atodairos“ įkelia visus. 0 = išjungta."
+      },
+      "max_details_per_hour": {
+        "label": "Informacijos užklausų per valandą",
+        "help": "Atskira valandinė kvota rezultatams be trukmės papildyti; paieškos turi savo ribą. 0 = jokių automatinių užklausų. „Daugiau rezultatų ir detalių“ ją padidina bent iki 120, „Be atodairos“ panaikina."
       }
     },
     "backoff": {

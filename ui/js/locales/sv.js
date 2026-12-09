@@ -153,7 +153,8 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "backoff_tip": "{p}: backoff till {t} ({rest} kvar)",
     "p_tip": "{p} · nedladdat idag {day}/{day_max} · {s}/{s_max} sökningar denna timme",
     "system": "System",
-    "system_title": "Systemstatus"
+    "system_title": "Systemstatus",
+    "details_tip": "{n}/{max} detaljuppslag denna timme"
   },
   "schedule": {
     "due": "aktuell",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "genre": "Genre ej vald"
     },
     "details_loading": "Hämtar detaljer … {i} av {n}",
-    "details_title": "Träffar utan längd kompletteras en i taget i bakgrunden – via strypningen, var och en räknas som en sökning. Fler träffar kan dyka upp.",
+    "details_title": "Träffar utan längd kompletteras en i taget i bakgrunden – via strypningen, med egen timkvot. Fler träffar kan dyka upp.",
     "details_stopped": "Hämtning av detaljer stoppad: {why}. Inte hämtade: {n} (okänd längd).",
     "details_why": {
       "backoff": "backoff aktiv",
       "limit": "gränsen för sökningar per timme nådd",
       "rate_limited": "YouTube blockerar (429 / botkontroll)",
       "busy": "en annan sökning eller en uppdatering pågår",
-      "error": "fel"
+      "error": "fel",
+      "detail_limit": "timgränsen för detaljuppslag nådd"
     },
-    "details_dismiss": "Dölj"
+    "details_dismiss": "Dölj",
+    "quota_details": "Detaljer denna timme: {n} / {max}",
+    "quota_details_title": "Detaljuppslag för träffar utan längd har en egen timkvot (Inställningar › Strypning); de räknas inte som sökningar."
   },
   "inbox": {
     "title": "Inkorg",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       },
       "resolve_missing_per_search": {
         "label": "Hämta saknade detaljer per sökning",
-        "help": "Efter en sökning hämtas YouTube-träffar utan längd en i taget i bakgrunden (var och en räknas som en sökning). Med ”Skonsamt” högst så många per sökning; ”Fler träffar & detaljer” och ”Utan hänsyn” hämtar alla. 0 = av."
+        "help": "Efter en sökning hämtas YouTube-träffar utan längd en i taget i bakgrunden (egen timkvot, se nedan). Med ”Skonsamt” högst så många per sökning; ”Fler träffar & detaljer” och ”Utan hänsyn” hämtar alla. 0 = av."
+      },
+      "max_details_per_hour": {
+        "label": "Detaljuppslag per timme",
+        "help": "Egen timkvot för att komplettera träffar utan längd; sökningar behåller sin egen gräns. 0 = inga automatiska uppslag. ”Fler träffar & detaljer” höjer den till minst 120, ”Utan hänsyn” tar bort den."
       }
     },
     "backoff": {

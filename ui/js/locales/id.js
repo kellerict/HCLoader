@@ -152,7 +152,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "backoff_tip": "{p}: backoff hingga {t} (sisa {rest})",
     "p_tip": "{p} · terunduh hari ini {day}/{day_max} · {s}/{s_max} pencarian jam ini",
     "system": "Sistem",
-    "system_title": "Status sistem"
+    "system_title": "Status sistem",
+    "details_tip": "{n}/{max} pencarian detail jam ini"
   },
   "schedule": {
     "due": "jatuh tempo",
@@ -318,16 +319,19 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "genre": "Genre tidak dipilih"
     },
     "details_loading": "Memuat detail … {i} dari {n}",
-    "details_title": "Hasil tanpa durasi dilengkapi satu per satu di latar belakang – melalui pembatasan, masing-masing dihitung sebagai pencarian. Hasil lain mungkin muncul.",
+    "details_title": "Hasil tanpa durasi dilengkapi satu per satu di latar belakang – melalui pembatasan, dengan kuota per jam sendiri. Hasil lain mungkin muncul.",
     "details_stopped": "Pemuatan detail dihentikan: {why}. Tidak dimuat: {n} (durasi tidak diketahui).",
     "details_why": {
       "backoff": "backoff aktif",
       "limit": "batas pencarian per jam tercapai",
       "rate_limited": "YouTube memblokir (429 / pemeriksaan bot)",
       "busy": "pencarian lain atau pembaruan sedang berjalan",
-      "error": "galat"
+      "error": "galat",
+      "detail_limit": "batas per jam pencarian detail tercapai"
     },
-    "details_dismiss": "Sembunyikan"
+    "details_dismiss": "Sembunyikan",
+    "quota_details": "Detail jam ini: {n} / {max}",
+    "quota_details_title": "Pencarian detail untuk hasil tanpa durasi memiliki kuota per jam sendiri (Pengaturan › Pembatasan); tidak dihitung sebagai pencarian."
   },
   "inbox": {
     "title": "Kotak masuk",
@@ -1028,7 +1032,11 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       },
       "resolve_missing_per_search": {
         "label": "Muat detail yang hilang per pencarian",
-        "help": "Setelah pencarian, hasil YouTube tanpa durasi dimuat satu per satu di latar belakang (masing-masing dihitung sebagai pencarian). Pada “Lembut” paling banyak sejumlah ini per pencarian; “Lebih banyak hasil & detail” dan “Tanpa pertimbangan” memuat semuanya. 0 = mati."
+        "help": "Setelah pencarian, hasil YouTube tanpa durasi dimuat satu per satu di latar belakang (kuota per jam sendiri, lihat di bawah). Pada “Lembut” paling banyak sejumlah ini per pencarian; “Lebih banyak hasil & detail” dan “Tanpa pertimbangan” memuat semuanya. 0 = mati."
+      },
+      "max_details_per_hour": {
+        "label": "Pencarian detail per jam",
+        "help": "Kuota per jam sendiri untuk melengkapi hasil tanpa durasi; pencarian tetap memiliki batasnya sendiri. 0 = tanpa pencarian otomatis. “Lebih banyak hasil & detail” menaikkannya menjadi minimal 120, “Tanpa pertimbangan” menghapusnya."
       }
     },
     "backoff": {

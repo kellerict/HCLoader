@@ -153,7 +153,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "backoff_tip": "{p}: backoff until {t} ({rest} left)",
     "p_tip": "{p} · downloaded today {day}/{day_max} · {s}/{s_max} searches this hour",
     "system": "System",
-    "system_title": "System status"
+    "system_title": "System status",
+    "details_tip": "{n}/{max} detail lookups this hour"
   },
   "schedule": {
     "due": "due",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "genre": "Genre not selected"
     },
     "details_loading": "Loading details … {i} of {n}",
-    "details_title": "Results without a length are completed one by one in the background – through the throttle, each one counts as a search. More results may appear.",
+    "details_title": "Results without a length are completed one by one in the background – through the throttle, with their own hourly quota. More results may appear.",
     "details_stopped": "Loading details stopped: {why}. Not loaded: {n} (duration unknown).",
     "details_why": {
       "backoff": "backoff active",
       "limit": "hourly search limit reached",
       "rate_limited": "YouTube is blocking (429 / bot check)",
       "busy": "another search or an update is running",
-      "error": "error"
+      "error": "error",
+      "detail_limit": "hourly limit of detail lookups reached"
     },
-    "details_dismiss": "Dismiss"
+    "details_dismiss": "Dismiss",
+    "quota_details": "Details this hour: {n} / {max}",
+    "quota_details_title": "Detail lookups for results without a length have their own hourly quota (Settings › Throttling); they do not count as searches."
   },
   "inbox": {
     "title": "Inbox",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       },
       "resolve_missing_per_search": {
         "label": "Load missing details per search",
-        "help": "After a search, YouTube results without a length are loaded one by one in the background (each one counts as a search). With “Gentle” at most this many per search, “More results & details” and “No consideration” load all of them. 0 = off."
+        "help": "After a search, YouTube results without a length are loaded one by one in the background (own hourly quota, see below). With “Gentle” at most this many per search, “More results & details” and “No consideration” load all of them. 0 = off."
+      },
+      "max_details_per_hour": {
+        "label": "Detail lookups per hour",
+        "help": "Own hourly quota for loading results without a length; searches keep their own limit. 0 = no automatic lookups. “More results & details” raises it to at least 120, “No consideration” removes it."
       }
     },
     "backoff": {

@@ -153,7 +153,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "backoff_tip": "{p}: paus kuni {t} (jäänud {rest})",
     "p_tip": "{p} · täna allalaaditud {day}/{day_max} · selle tunni otsinguid {s}/{s_max}",
     "system": "Süsteem",
-    "system_title": "Süsteemi olek"
+    "system_title": "Süsteemi olek",
+    "details_tip": "{n}/{max} üksikasjapäringut sel tunnil"
   },
   "schedule": {
     "due": "on aeg",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "genre": "Žanr pole valitud"
     },
     "details_loading": "Laadin üksikasju … {i}/{n}",
-    "details_title": "Pikkuseta tulemusi täiendatakse taustal ükshaaval – aeglustamise kaudu, iga päring loeb otsinguna. Tulemusi võib juurde tulla.",
+    "details_title": "Kestuseta tulemusi täiendatakse taustal ükshaaval – aeglustamise kaudu, oma tunnikvoodiga. Tulemusi võib juurde tulla.",
     "details_stopped": "Üksikasjade laadimine peatatud: {why}. Laadimata: {n} (kestus teadmata).",
     "details_why": {
       "backoff": "backoff aktiivne",
       "limit": "otsingute tunnilimiit täis",
       "rate_limited": "YouTube blokeerib (429 / robotikontroll)",
       "busy": "käib teine otsing või uuendus",
-      "error": "viga"
+      "error": "viga",
+      "detail_limit": "üksikasjapäringute tunnilimiit täis"
     },
-    "details_dismiss": "Peida"
+    "details_dismiss": "Peida",
+    "quota_details": "Üksikasju sel tunnil: {n} / {max}",
+    "quota_details_title": "Kestuseta tulemuste üksikasjapäringutel on oma tunnikvoot (Seaded › Aeglustamine); neid ei loeta otsinguteks."
   },
   "inbox": {
     "title": "Saabunud",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       },
       "resolve_missing_per_search": {
         "label": "Puuduvate üksikasjade laadimine otsingu kohta",
-        "help": "Pärast otsingut laaditakse kestuseta YouTube’i tulemused taustal ükshaaval (iga loeb otsinguna). Tasemel „Säästlik“ kõige rohkem nii palju otsingu kohta; „Rohkem tulemusi ja üksikasju“ ja „Ilma arvestamata“ laadivad kõik. 0 = väljas."
+        "help": "Pärast otsingut laaditakse kestuseta YouTube’i tulemused taustal ükshaaval (oma tunnikvoot, vt allpool). Tasemel „Säästlik“ kõige rohkem nii palju otsingu kohta; „Rohkem tulemusi ja üksikasju“ ja „Ilma arvestamata“ laadivad kõik. 0 = väljas."
+      },
+      "max_details_per_hour": {
+        "label": "Üksikasjapäringuid tunnis",
+        "help": "Oma tunnikvoot kestuseta tulemuste täiendamiseks; otsingutel jääb oma limiit. 0 = automaatseid päringuid pole. „Rohkem tulemusi ja üksikasju“ tõstab selle vähemalt 120-ni, „Ilma arvestamata“ eemaldab selle."
       }
     },
     "backoff": {

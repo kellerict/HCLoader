@@ -157,6 +157,8 @@
       { k: 'throttle.pace', type: 'pace', options: ['gentle', 'more', 'unlimited'] },
       /* v0.12.0: Treffer ohne Dauer nach der Suche einzeln nachladen – bei «schonend» höchstens so viele, sonst alle; 0 = aus */
       { k: 'throttle.resolve_missing_per_search', type: 'int', min: 0, max: 30 },
+      /* eigenes Stundenkontingent der Detail-Abfragen (zählt nicht als Suche); 0 = keine automatischen Abfragen */
+      { k: 'throttle.max_details_per_hour', type: 'int', min: 0, max: 200 },
       { h: 'set.h.pauses' },
       { k: 'throttle.sleep_requests', type: 'float', min: 0, max: 60, unit: 'unit.s' },
       { k: 'throttle.sleep_interval', type: 'int', min: 0, max: 3600, unit: 'unit.s' },

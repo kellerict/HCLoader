@@ -347,7 +347,7 @@
       const st = HC.status || {}, v = (HC.settings && HC.settings.values) || {};
       const x = st.platforms && st.platforms[p];
       const th = v[SECTION[p] || 'throttle'] || {};
-      const limits = { downloads_run: th.max_downloads_per_run, downloads_day: th.max_downloads_per_day, searches_hour: th.max_searches_per_hour };
+      const limits = { downloads_run: th.max_downloads_per_run, downloads_day: th.max_downloads_per_day, searches_hour: th.max_searches_per_hour, details_hour: p === 'youtube' ? th.max_details_per_hour || 0 : 0 };
       if (x) return { enabled: x.enabled !== false, backoff: x.backoff || {}, counters: x.counters || {}, limits: Object.assign(limits, x.limits) };
       if (p === 'youtube') return { enabled: true, backoff: st.backoff || {}, counters: st.counters || {}, limits };
       return { enabled: false, backoff: {}, counters: {}, limits };

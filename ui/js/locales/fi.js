@@ -153,7 +153,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "backoff_tip": "{p}: backoff asti {t} ({rest} jäljellä)",
     "p_tip": "{p} · ladattu tänään {day}/{day_max} · {s}/{s_max} hakua tällä tunnilla",
     "system": "Järjestelmä",
-    "system_title": "Järjestelmän tila"
+    "system_title": "Järjestelmän tila",
+    "details_tip": "{n}/{max} tietohakua tällä tunnilla"
   },
   "schedule": {
     "due": "erääntynyt",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "genre": "Genreä ei valittu"
     },
     "details_loading": "Ladataan tietoja … {i}/{n}",
-    "details_title": "Tulokset ilman kestoa täydennetään yksi kerrallaan taustalla – rajoituksen kautta, jokainen lasketaan hauksi. Tuloksia voi tulla lisää.",
+    "details_title": "Tulokset ilman kestoa täydennetään yksi kerrallaan taustalla – rajoituksen kautta, omalla tuntikiintiöllä. Tuloksia voi tulla lisää.",
     "details_stopped": "Tietojen lataus pysäytetty: {why}. Lataamatta: {n} (kesto tuntematon).",
     "details_why": {
       "backoff": "backoff päällä",
       "limit": "hakujen tuntiraja täynnä",
       "rate_limited": "YouTube estää (429 / bottitarkistus)",
       "busy": "toinen haku tai päivitys on käynnissä",
-      "error": "virhe"
+      "error": "virhe",
+      "detail_limit": "tietohakujen tuntiraja täynnä"
     },
-    "details_dismiss": "Piilota"
+    "details_dismiss": "Piilota",
+    "quota_details": "Tietoja tällä tunnilla: {n} / {max}",
+    "quota_details_title": "Tietohauilla tuloksille ilman kestoa on oma tuntikiintiö (Asetukset › Rajoitus); niitä ei lasketa hauiksi."
   },
   "inbox": {
     "title": "Saapuneet",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       },
       "resolve_missing_per_search": {
         "label": "Lataa puuttuvat tiedot hakua kohden",
-        "help": "Haun jälkeen YouTube-tulokset ilman kestoa ladataan yksi kerrallaan taustalla (jokainen lasketaan hauksi). ”Hellävarainen”-tasolla enintään näin monta hakua kohden; ”Enemmän tuloksia ja tietoja” ja ”Ilman varovaisuutta” lataavat kaikki. 0 = pois."
+        "help": "Haun jälkeen YouTube-tulokset ilman kestoa ladataan yksi kerrallaan taustalla (oma tuntikiintiö, ks. alla). ”Hellävarainen”-tasolla enintään näin monta hakua kohden; ”Enemmän tuloksia ja tietoja” ja ”Ilman varovaisuutta” lataavat kaikki. 0 = pois."
+      },
+      "max_details_per_hour": {
+        "label": "Tietohakuja tunnissa",
+        "help": "Oma tuntikiintiö tulosten täydentämiseen ilman kestoa; hauilla on oma rajansa. 0 = ei automaattisia hakuja. ”Enemmän tuloksia ja tietoja” nostaa sen vähintään 120:een, ”Ilman varovaisuutta” poistaa sen."
       }
     },
     "backoff": {

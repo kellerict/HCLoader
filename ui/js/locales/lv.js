@@ -154,7 +154,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "backoff_tip": "{p}: pauze līdz {t} (atlicis {rest})",
     "p_tip": "{p} · šodien lejupielādēts {day}/{day_max} · šajā stundā meklējumu {s}/{s_max}",
     "system": "Sistēma",
-    "system_title": "Sistēmas stāvoklis"
+    "system_title": "Sistēmas stāvoklis",
+    "details_tip": "{n}/{max} informācijas vaicājumi šajā stundā"
   },
   "schedule": {
     "due": "jāpārbauda",
@@ -324,16 +325,19 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "genre": "Žanrs nav izvēlēts"
     },
     "details_loading": "Ielādē informāciju … {i} no {n}",
-    "details_title": "Rezultāti bez ilguma tiek papildināti pa vienam fonā – caur ierobežošanu, katrs skaitās kā meklēšana. Var parādīties vēl rezultāti.",
+    "details_title": "Rezultāti bez ilguma tiek papildināti pa vienam fonā – caur ierobežošanu, ar savu stundas kvotu. Var parādīties vēl rezultāti.",
     "details_stopped": "Informācijas ielāde apturēta: {why}. Nav ielādēti: {n} (ilgums nezināms).",
     "details_why": {
       "backoff": "backoff aktīvs",
       "limit": "sasniegts meklēšanu limits stundā",
       "rate_limited": "YouTube bloķē (429 / robotu pārbaude)",
       "busy": "notiek cita meklēšana vai atjaunināšana",
-      "error": "kļūda"
+      "error": "kļūda",
+      "detail_limit": "sasniegts informācijas vaicājumu stundas limits"
     },
-    "details_dismiss": "Paslēpt"
+    "details_dismiss": "Paslēpt",
+    "quota_details": "Informācija šajā stundā: {n} / {max}",
+    "quota_details_title": "Informācijas vaicājumiem rezultātiem bez ilguma ir sava stundas kvota (Iestatījumi › Ierobežošana); tie neskaitās kā meklēšanas."
   },
   "inbox": {
     "title": "Ienākošie",
@@ -1070,7 +1074,11 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       },
       "resolve_missing_per_search": {
         "label": "Ielādēt trūkstošo informāciju uz meklēšanu",
-        "help": "Pēc meklēšanas YouTube rezultāti bez ilguma fonā tiek ielādēti pa vienam (katrs skaitās kā meklēšana). Līmenī “Saudzīgs” ne vairāk kā tik daudz uz meklēšanu; “Vairāk rezultātu un detaļu” un “Bez apdomas” ielādē visus. 0 = izslēgts."
+        "help": "Pēc meklēšanas YouTube rezultāti bez ilguma fonā tiek ielādēti pa vienam (sava stundas kvota, skatīt zemāk). Līmenī “Saudzīgs” ne vairāk kā tik daudz uz meklēšanu; “Vairāk rezultātu un detaļu” un “Bez apdomas” ielādē visus. 0 = izslēgts."
+      },
+      "max_details_per_hour": {
+        "label": "Informācijas vaicājumi stundā",
+        "help": "Sava stundas kvota rezultātu bez ilguma papildināšanai; meklēšanām paliek savs limits. 0 = nav automātisku vaicājumu. “Vairāk rezultātu un detaļu” to paaugstina vismaz līdz 120, “Bez apdomas” to noņem."
       }
     },
     "backoff": {

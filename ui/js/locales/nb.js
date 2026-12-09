@@ -153,7 +153,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "backoff_tip": "{p}: backoff til {t} ({rest} igjen)",
     "p_tip": "{p} · lastet ned i dag {day}/{day_max} · {s}/{s_max} søk denne timen",
     "system": "System",
-    "system_title": "Systemstatus"
+    "system_title": "Systemstatus",
+    "details_tip": "{n}/{max} detaljoppslag denne timen"
   },
   "schedule": {
     "due": "forfalt",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "genre": "Sjanger ikke valgt"
     },
     "details_loading": "Henter detaljer … {i} av {n}",
-    "details_title": "Treff uten lengde fylles ut ett om gangen i bakgrunnen – via strupingen, hvert treff teller som et søk. Flere treff kan dukke opp.",
+    "details_title": "Treff uten lengde fylles ut ett om gangen i bakgrunnen – via strupingen, med egen timekvote. Flere treff kan dukke opp.",
     "details_stopped": "Henting av detaljer stoppet: {why}. Ikke hentet: {n} (ukjent lengde).",
     "details_why": {
       "backoff": "backoff aktiv",
       "limit": "grensen for søk per time er nådd",
       "rate_limited": "YouTube blokkerer (429 / bot-sjekk)",
       "busy": "et annet søk eller en oppdatering pågår",
-      "error": "feil"
+      "error": "feil",
+      "detail_limit": "timegrensen for detaljoppslag er nådd"
     },
-    "details_dismiss": "Skjul"
+    "details_dismiss": "Skjul",
+    "quota_details": "Detaljer denne timen: {n} / {max}",
+    "quota_details_title": "Detaljoppslag for treff uten lengde har en egen timekvote (Innstillinger › Struping); de teller ikke som søk."
   },
   "inbox": {
     "title": "Innboks",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       },
       "resolve_missing_per_search": {
         "label": "Hent manglende detaljer per søk",
-        "help": "Etter et søk hentes YouTube-treff uten lengde ett om gangen i bakgrunnen (hvert teller som et søk). Med «Skånsomt» høyst så mange per søk; «Flere treff og detaljer» og «Uten hensyn» henter alle. 0 = av."
+        "help": "Etter et søk hentes YouTube-treff uten lengde ett om gangen i bakgrunnen (egen timekvote, se nedenfor). Med «Skånsomt» høyst så mange per søk; «Flere treff og detaljer» og «Uten hensyn» henter alle. 0 = av."
+      },
+      "max_details_per_hour": {
+        "label": "Detaljoppslag per time",
+        "help": "Egen timekvote for å fylle ut treff uten lengde; søk beholder sin egen grense. 0 = ingen automatiske oppslag. «Flere treff og detaljer» hever den til minst 120, «Uten hensyn» fjerner den."
       }
     },
     "backoff": {

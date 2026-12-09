@@ -232,7 +232,10 @@
     const tip = (p, key) => { const x = HC.platform.state(p); return t(key, { p: HC.platform.label(p), day: x.counters.downloads_day || 0, day_max: x.limits.downloads_day, s: x.counters.searches_hour || 0, s_max: unlimited(p) ? '∞' : x.limits.searches_hour }); };
     const ytTip = HC.platform.anyOther() ? tip('youtube', 'statusbar.yt_tip') : '';
     $('#sb-backoff-it').title = ytTip;
-    $('#sb-day-it').title = ytTip;
+    /* v0.12.0: Detail-Abfragen haben ein eigenes Stundenkontingent (YouTube) – im Tooltip neben den Suchen. */
+    const yt = HC.platform.state('youtube'), dMax = +yt.limits.details_hour || 0;
+    const dTip = dMax > 0 ? t('statusbar.details_tip', { n: yt.counters.details_hour || 0, max: unlimited('youtube') ? '∞' : dMax }) : '';
+    $('#sb-day-it').title = [ytTip, dTip].filter(Boolean).join(' · ');
     HC.platform.others.forEach((p) => {
       const cls = { soundcloud: 'sc', mixcloud: 'mc', hearthis: 'ht' }[p];
       const it = $(`#sb-${cls}-it`);

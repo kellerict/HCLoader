@@ -59,7 +59,7 @@
     throttle: {
       sleep_requests: 3, sleep_interval: 30, max_sleep_interval: 120, limit_rate_mb: 3.0,
       max_downloads_per_run: 10, max_downloads_per_day: 25, max_searches_per_hour: 20,
-      backoff_initial_hours: 6, backoff_max_hours: 48, pace: 'gentle', resolve_missing_per_search: 10,
+      backoff_initial_hours: 6, backoff_max_hours: 48, pace: 'gentle', resolve_missing_per_search: 10, max_details_per_hour: 30,
     },
     network: { po_token_mode: 'script', po_token_port: 4416, po_token_ttl_hours: 6, cookies_from_browser: '', proxy: '' },
     soundcloud: {
@@ -215,6 +215,7 @@
   /* v0.12.0: YouTube-Tempo – nur im YouTube-Abschnitt */
   RULES['throttle.pace'] = { oneOf: ['gentle', 'more', 'unlimited'] };
   RULES['throttle.resolve_missing_per_search'] = { int: 1, min: 0, max: 30 };
+  RULES['throttle.max_details_per_hour'] = { int: 1, min: 0, max: 200 };
   const PLACEHOLDERS = ['genre', 'artist', 'channel', 'year', 'date', 'title', 'id', 'platform', 'festival', 'event_year', 'stage'];
   const MIN_YEAR = 2005;
 
@@ -1326,7 +1327,7 @@
       { id: 'tTerr0rLive', state: 'waiting', phase: 'waiting', pct: 0, speed: 0, eta: 0, error: null },
       { id: 'cGabb4Fail1', state: 'failed', phase: 'download', pct: 12, speed: 0, eta: 0, error: 'HTTP 403 – video only available to channel members' },
     ],
-    counters: { downloads_run: 1, downloads_day: 3, searches_hour: 4 },
+    counters: { downloads_run: 1, downloads_day: 3, searches_hour: 4, details_hour: 0 },
     po: { state: 'active', detail: 'Token generated 4 min ago', created: Date.now() - 4 * 60000 },
     backoff: { active: false, until: null, level: 0 }, // YouTube
     sc: { backoff: { active: false, until: null, level: 0 }, counters: { downloads_run: 0, downloads_day: 1, searches_hour: 2 } }, // SoundCloud: eigene Zähler
@@ -1378,9 +1379,14 @@
   const thOf = (p) => (PSTATE[p] ? settings[p] : settings.throttle);
   /* v0.12.0: Details nachladen (wie Settings.resolve_budget / discover.resolve_pending) */
   const det = { job: 0, run: null, timer: null, holdAt: null };
+  /* Eigenes Stundenkontingent der Detail-Abfragen (wie config.apply_pace): 0 = aus, «mehr» mind. 120, «ohne Rücksicht» ohne Grenze. */
+  function detLimit() {
+    const n = +settings.throttle.max_details_per_hour || 0, pace = settings.throttle.pace || 'gentle';
+    return n <= 0 ? 0 : pace === 'unlimited' ? 1000000 : pace === 'more' ? Math.max(n, 120) : n;
+  }
   function detailsBudget() {
     const cap = +settings.throttle.resolve_missing_per_search || 0;
-    return cap <= 0 ? 0 : (settings.throttle.pace || 'gentle') === 'gentle' ? cap : 1000;
+    return cap <= 0 || detLimit() <= 0 ? 0 : (settings.throttle.pace || 'gentle') === 'gentle' ? cap : 1000;
   }
   function detEnd(stopped, message) {
     const r = det.run;
@@ -1398,10 +1404,9 @@
     if (!r) return;
     if (det.holdAt != null && r.done >= det.holdAt) { det.timer = setTimeout(detStep, 300 * speed.factor); return; } // Screenshots: Zustand halten
     if (boOf('youtube').active) { detEnd('backoff', 'Backoff active – search is blocked.'); return; }
-    const pace = settings.throttle.pace || 'gentle';
-    if (pace !== 'unlimited' && cntOf('youtube').searches_hour >= Math.max(thOf('youtube').max_searches_per_hour, pace === 'more' ? 60 : 0)) { detEnd('limit', 'Limit “searches per hour” reached.'); return; }
+    if ((state.counters.details_hour || 0) >= detLimit()) { detEnd('detail_limit', `Limit reached: detail lookups per hour (${detLimit()})`); return; }
     const v = byId(r.ids[r.done]);
-    cntOf('youtube').searches_hour++;
+    state.counters.details_hour = (state.counters.details_hour || 0) + 1;
     if (v && v.duration == null && v.resolve_duration) { v.duration = v.resolve_duration; r.resolved++; }
     r.done++;
     emit('details', { job: r.job, video: asSearchHit(v), done: r.done, total: r.ids.length });
@@ -1418,7 +1423,7 @@
     const th = thOf(p);
     return {
       enabled: p === 'youtube' || !!settings[p].enabled, backoff: boView(p), counters: clone(cntOf(p)),
-      limits: { downloads_run: th.max_downloads_per_run, downloads_day: th.max_downloads_per_day, searches_hour: th.max_searches_per_hour },
+      limits: { downloads_run: th.max_downloads_per_run, downloads_day: th.max_downloads_per_day, searches_hour: th.max_searches_per_hour, details_hour: p === 'youtube' ? detLimit() : 0 },
     };
   };
   function status() {

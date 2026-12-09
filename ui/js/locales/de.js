@@ -153,7 +153,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "backoff_tip": "{p}: Backoff bis {t} (noch {rest})",
     "p_tip": "{p} · heute geladen {day}/{day_max} · {s}/{s_max} Suchen in dieser Stunde",
     "system": "System",
-    "system_title": "Systemstatus"
+    "system_title": "Systemstatus",
+    "details_tip": "{n}/{max} Detail-Abfragen diese Stunde"
   },
   "schedule": {
     "due": "fällig",
@@ -321,16 +322,19 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "genre": "Genre nicht gewählt"
     },
     "details_loading": "Details laden … {i} von {n}",
-    "details_title": "Treffer ohne Länge werden im Hintergrund einzeln ergänzt – über die Schonung, jeder zählt als Suche. Es können noch Treffer dazukommen.",
+    "details_title": "Treffer ohne Länge werden im Hintergrund einzeln ergänzt – über die Schonung, mit eigenem Stundenkontingent. Es können noch Treffer dazukommen.",
     "details_stopped": "Details laden gestoppt: {why}. Nicht geladen: {n} (Dauer unbekannt).",
     "details_why": {
       "backoff": "Backoff aktiv",
       "limit": "Limit Suchen pro Stunde erreicht",
       "rate_limited": "YouTube blockiert (429 / Bot-Check)",
       "busy": "eine andere Suche oder ein Update läuft",
-      "error": "Fehler"
+      "error": "Fehler",
+      "detail_limit": "Stundenlimit der Detail-Abfragen erreicht"
     },
-    "details_dismiss": "Ausblenden"
+    "details_dismiss": "Ausblenden",
+    "quota_details": "Details diese Stunde: {n} / {max}",
+    "quota_details_title": "Detail-Abfragen für Treffer ohne Länge haben ein eigenes Stundenkontingent (Einstellungen › Schonung); sie zählen nicht als Suchen."
   },
   "inbox": {
     "title": "Eingang",
@@ -1049,7 +1053,11 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       },
       "resolve_missing_per_search": {
         "label": "Fehlende Details pro Suche laden",
-        "help": "Nach einer Suche werden YouTube-Treffer ohne Länge im Hintergrund einzeln geladen (jeder zählt als Suche). Bei «Schonend» höchstens so viele pro Suche, «Mehr Treffer & Details» und «Ohne Rücksicht» laden alle. 0 = aus."
+        "help": "Nach einer Suche werden YouTube-Treffer ohne Länge im Hintergrund einzeln geladen (eigenes Stundenkontingent, siehe unten). Bei «Schonend» höchstens so viele pro Suche, «Mehr Treffer & Details» und «Ohne Rücksicht» laden alle. 0 = aus."
+      },
+      "max_details_per_hour": {
+        "label": "Detail-Abfragen pro Stunde",
+        "help": "Eigenes Stundenkontingent zum Nachladen von Treffern ohne Länge; Suchen behalten ihr eigenes Limit. 0 = keine automatischen Abfragen. «Mehr Treffer & Details» hebt es auf mindestens 120, «Ohne Rücksicht» hebt es auf."
       }
     },
     "backoff": {

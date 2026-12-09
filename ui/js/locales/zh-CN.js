@@ -152,7 +152,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "backoff_tip": "{p}：退避至 {t}（剩余 {rest}）",
     "p_tip": "{p} · 今日已下载 {day}/{day_max} · 本小时已搜索 {s}/{s_max} 次",
     "system": "系统",
-    "system_title": "系统状态"
+    "system_title": "系统状态",
+    "details_tip": "本小时详情查询 {n}/{max}"
   },
   "schedule": {
     "due": "已到期",
@@ -318,16 +319,19 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "genre": "未选流派"
     },
     "details_loading": "正在加载详情 … 第 {i}/{n} 个",
-    "details_title": "没有时长的结果会在后台逐个补全——经过限速，每个都计为一次搜索。可能还会出现更多结果。",
+    "details_title": "没有时长的结果会在后台逐个补全——经过限速，使用单独的每小时配额。可能还会出现更多结果。",
     "details_stopped": "加载详情已停止：{why}。未加载：{n} 个（时长未知）。",
     "details_why": {
       "backoff": "退避生效中",
       "limit": "已达到每小时搜索上限",
       "rate_limited": "YouTube 正在拦截（429 / 机器人检查）",
       "busy": "另一个搜索或更新正在进行",
-      "error": "错误"
+      "error": "错误",
+      "detail_limit": "已达到每小时详情查询上限"
     },
-    "details_dismiss": "隐藏"
+    "details_dismiss": "隐藏",
+    "quota_details": "本小时详情：{n} / {max}",
+    "quota_details_title": "为无时长结果查询详情有单独的每小时配额（设置 › 限速）；不计入搜索次数。"
   },
   "inbox": {
     "title": "收件箱",
@@ -1028,7 +1032,11 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       },
       "resolve_missing_per_search": {
         "label": "每次搜索加载缺失详情",
-        "help": "搜索后，没有时长的 YouTube 结果会在后台逐个加载（每个计为一次搜索）。“温和”模式下每次搜索最多加载这么多；“更多结果和详情”与“不加顾虑”会全部加载。0 = 关闭。"
+        "help": "搜索后，没有时长的 YouTube 结果会在后台逐个加载（单独的每小时配额，见下方）。“温和”模式下每次搜索最多加载这么多；“更多结果和详情”与“不加顾虑”会全部加载。0 = 关闭。"
+      },
+      "max_details_per_hour": {
+        "label": "每小时详情查询次数",
+        "help": "用于补全无时长结果的单独每小时配额；搜索保留自己的上限。0 = 不自动查询。“更多结果和详情”至少提高到 120，“不加顾虑”取消上限。"
       }
     },
     "backoff": {
