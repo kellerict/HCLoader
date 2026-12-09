@@ -304,6 +304,7 @@
     layers: svg('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/>'),
     /* v0.8.0: DJ (Kopfhörer), Playlist-Export, zusammenführen */
     dj: svg('<path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/>'),
+    phone: svg('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),
     playlist: svg('<path d="M4 6h12M4 11h12M4 16h7"/><path d="M15 15l3 3 3-3"/><path d="M18 11v7"/>'),
     merge: svg('<path d="M6 4v5a6 6 0 006 6h0a6 6 0 016 6"/><path d="M18 4v5a6 6 0 01-3 5.2"/><path d="M3 7l3-3 3 3"/><path d="M15 7l3-3 3 3"/>'),
     /* v0.9.0 Statistik, Benachrichtigungen, Medienserver */

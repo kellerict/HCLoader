@@ -421,6 +421,7 @@ def _saved_view(r: Mapping[str, Any]) -> dict[str, Any]:
         "name": r["name"],
         "path": r["path"],
         "kind": spec.get("kind"),
+        "spec": spec,  # v0.14.0: the sync dialog offers saved playlists as sources
         "relative": bool(r["relative"]),
         "sync": bool(r["sync"]),
         "count": r["count"],

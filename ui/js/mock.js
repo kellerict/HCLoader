@@ -81,6 +81,7 @@
     reupload: { enabled: true, fingerprint_after_download: true, head_minutes: 3, windows: 3, min_score: 15, precheck: false },
     player: { mode: 'internal', normalize: true, target_lufs: -18, resume: 'ask', waveform: true },
     loudness: { analyse_after_download: true, write_tags: true, waveforms: true },
+    tempo: { analyse_after_download: true, write_tags: 'own', genre_hint: true },
     playlists: { folder: '', relative_paths: true, sync_after_download: false },
     notifications: { enabled: true, new_sets: true, downloads_done: true, downloads_failed: true, quiet_hours: false, quiet_from: '22:00', quiet_to: '07:00' },
     media_server: { type: 'off', url: '', library: '', library_name: '', server_root: '', delay_seconds: 120, verify_tls: true },
@@ -606,6 +607,21 @@
   htLinked.status = 'done';
   LIBRARY.splice(5, 0, Object.assign(otherLib(htLinked, 4, 192, 'mp3', 'hearthis'), { reupload: ruOf('rIndoorCls2', 0.31, 'linked') }));
   LIBRARY.forEach((l) => { if (!('reupload' in l)) l.reupload = null; });
+  /* v0.14.0 BPM & Tonart: deterministisch nach Genre; ein paar Einträge noch ohne Analyse, «Unsortiert» mit Vorschlag. */
+  const TEMPO_BASE = { Hardstyle: 150, Hardcore: 175, Uptempo: 205, Unsortiert: 168 };
+  const MOCK_KEYS = ['Am', 'F#m', 'C', 'Em', 'G#m', 'Dm', 'Bbm', 'Eb', 'Fm', 'Cm', 'G', 'Bm'];
+  const CAMELOT = { C: '8B', 'C#': '3B', D: '10B', Eb: '5B', E: '12B', F: '7B', 'F#': '2B', G: '9B', Ab: '4B', A: '11B', Bb: '6B', B: '1B',
+    Cm: '5A', 'C#m': '12A', Dm: '7A', Ebm: '2A', Em: '9A', Fm: '4A', 'F#m': '11A', Gm: '6A', 'G#m': '1A', Am: '8A', Bbm: '3A', Bm: '10A' };
+  const tempoOf = (l, i) => {
+    if (l.missing || i % 9 === 4) return { bpm: null, bpm_min: null, bpm_max: null, bpm_conf: null, key: null, camelot: null, key_conf: null };
+    const base = TEMPO_BASE[l.genre] || 160, h = l.id.charCodeAt(1) + l.id.charCodeAt(4) * 3;
+    const bpm = base + (h % 9) - 2, key = MOCK_KEYS[h % MOCK_KEYS.length], wide = h % 4 === 0;
+    return { bpm, bpm_min: wide ? bpm - 6 : bpm - 1, bpm_max: wide ? bpm + 8 : bpm + 1, bpm_conf: wide ? 0.62 : 0.88, key, camelot: CAMELOT[key], key_conf: 0.7 };
+  };
+  LIBRARY.forEach((l, i) => {
+    Object.assign(l, tempoOf(l, i), { plays: i % 5 === 1 ? 2 : 0, last_played: i % 5 === 1 ? isoAt(i % 20, 21, 0) : null });
+    if (l.genre === 'Unsortiert' && l.bpm) l.genre_hint = l.bpm >= 190 ? 'Uptempo' : l.bpm >= 160 ? 'Hardcore' : 'Hardstyle';
+  });
   /* Diese Dateien liegen noch am Ort eines älteren Ablage-Musters: «Neu taggen» verschiebt sie (neuer Pfad in der Antwort). */
   const STALE = { cIndVol016: 'Concrete Noise', gMillClass2: 'Gabber Vault Archive' };
   Object.entries(STALE).forEach(([id, folder]) => {
@@ -1874,8 +1890,100 @@
   /* Playlists: «Dateien» nur im Speicher; ein Ordner auf einem anderen Laufwerk als die Musik = absolute Pfade. */
   const PL_FILES = new Set();
   let PLAYLISTS = [], plSeq = 0;
+  /* ---------- v0.14.0 intelligente Playlists (Regeln wie core/smartlists.py) ---------- */
+  let smartSeq = 0;
+  const SR_RULE = (field, op, value) => ({ field, op, value: value === undefined ? null : value });
+  let SMART = [
+    { id: ++smartSeq, name: 'Uptempo 200+', match: 'all', rules: [SR_RULE('bpm', 'between', [200, null])], sort: 'bpm', max_items: null, created: isoAt(20, 12, 0), updated: isoAt(3, 18, 0) },
+    { id: ++smartSeq, name: 'Unplayed Hardcore this year', match: 'all', rules: [SR_RULE('genre', 'in', ['Hardcore']), SR_RULE('played', 'is_not'), SR_RULE('added', 'within', 365)], sort: 'newest', max_items: null, created: isoAt(40, 9, 0), updated: isoAt(10, 9, 0) },
+    { id: ++smartSeq, name: 'Warm-up in A minor', match: 'any', rules: [SR_RULE('key', 'compatible', 'Am'), SR_RULE('title', 'contains', 'warm up')], sort: 'bpm', max_items: 25, created: isoAt(8, 20, 0), updated: isoAt(8, 20, 0) },
+  ];
+  const SMART_FIELDS = { genre: ['in', 'not_in'], series: ['in', 'not_in', 'is', 'is_not'], dj: ['in', 'not_in'], year: ['between'], uploaded: ['within', 'not_within'], duration: ['between'], bpm: ['between'], key: ['in', 'not_in', 'compatible'], platform: ['in', 'not_in'], played: ['is', 'is_not', 'within', 'not_within'], added: ['within', 'not_within'], title: ['contains', 'not_contains'] };
+  const camelotCompat = (key) => {
+    const c = CAMELOT[key];
+    if (!c) return new Set();
+    const n = +c.slice(0, -1), L = c.slice(-1), O = L === 'A' ? 'B' : 'A';
+    const want = new Set([`${n}${L}`, `${n}${O}`, `${(n % 12) + 1}${L}`, `${((n + 10) % 12) + 1}${L}`]);
+    return new Set(Object.keys(CAMELOT).filter((k) => want.has(CAMELOT[k])));
+  };
+  function smartCheck(sp) {
+    const rules = Array.isArray(sp.rules) ? sp.rules : [];
+    if (rules.length > 20) return 'At most 20 rules per smart playlist';
+    for (const r of rules) {
+      const ops = SMART_FIELDS[r && r.field];
+      const bad = !ops || !ops.includes(r.op)
+        || (r.op === 'between' && (!Array.isArray(r.value) || (r.value[0] == null && r.value[1] == null) || r.value.some((x) => x != null && x !== '' && !isFinite(+x))))
+        || (['in', 'not_in'].includes(r.op) && (!Array.isArray(r.value) || !r.value.length))
+        || (['within', 'not_within'].includes(r.op) && !(+r.value >= 1))
+        || (['contains', 'not_contains', 'compatible'].includes(r.op) && !String(r.value || '').trim());
+      if (bad) return `Rule “${(r && r.field) || '?'}” is incomplete or invalid`;
+    }
+    return null;
+  }
+  function smartHit(l, r) {
+    const v = r.value, neg = r.op.startsWith('not_') || r.op === 'is_not', days = (iso) => (Date.now() - Date.parse(iso)) / 86400000;
+    const between = (x) => x != null && (v[0] == null || v[0] === '' || x >= +v[0]) && (v[1] == null || v[1] === '' || x <= +v[1]);
+    let hit;
+    switch (r.field) {
+      case 'genre': hit = v.includes(l.genre); break;
+      case 'series': hit = r.op === 'is' || r.op === 'is_not' ? !!l.festival : !!l.festival && v.map(Number).includes(l.festival.series_id); break;
+      case 'dj': hit = v.some((n) => foldName(l.title).includes(foldName(n)) || foldName(l.artist) === foldName(n)); break;
+      case 'year': return between(+l.year || null);
+      case 'duration': return between(l.duration ? l.duration / 60 : null);
+      case 'bpm': return between(l.bpm);
+      case 'key': if (r.op === 'compatible') return !!l.key && camelotCompat(v).has(l.key); hit = !!l.key && v.includes(l.key); break;
+      case 'platform': hit = v.includes(l.platform || 'youtube'); break;
+      case 'played': hit = r.op === 'is' || r.op === 'is_not' ? !!l.plays : !!l.last_played && days(l.last_played) <= +v; break;
+      case 'added': hit = days(l.downloaded_at) <= +v; break;
+      case 'uploaded': hit = days(String(l.upload_date)) <= +v; break;
+      case 'title': hit = foldName(`${l.title} ${l.artist}`).includes(foldName(v)); break;
+      default: return false;
+    }
+    return neg ? !hit : hit;
+  }
+  function smartEval(sp) {
+    const rules = sp.rules || [];
+    const list = LIBRARY.filter((l) => !rules.length || (sp.match === 'any' ? rules.some((r) => smartHit(l, r)) : rules.every((r) => smartHit(l, r))));
+    const by = { oldest: (a, b) => a.downloaded_at.localeCompare(b.downloaded_at), title: (a, b) => a.title.localeCompare(b.title), bpm: (a, b) => (a.bpm == null) - (b.bpm == null) || (a.bpm || 0) - (b.bpm || 0),
+      bpm_desc: (a, b) => (a.bpm == null) - (b.bpm == null) || (b.bpm || 0) - (a.bpm || 0), duration: (a, b) => (b.duration || 0) - (a.duration || 0), played: (a, b) => String(b.last_played || '').localeCompare(String(a.last_played || '')),
+      upload: (a, b) => String(b.upload_date).localeCompare(String(a.upload_date)) }[sp.sort] || ((a, b) => b.downloaded_at.localeCompare(a.downloaded_at));
+    list.sort(by);
+    return sp.max_items ? list.slice(0, +sp.max_items) : list;
+  }
+  const smartView = (sp) => { const items = smartEval(sp); return Object.assign(clone(sp), { count: items.length, seconds: items.reduce((n, l) => n + (l.duration || 0), 0) }); };
+  /* ---------- v0.14.0 Abgleich mit Handy/USB ---------- */
+  const syncState = { running: false, cancel: false, timer: null, state: null, last: null, onTarget: new Map() };
+  function syncPlan(o) {
+    const opts = o || {};
+    const target = String(opts.target || '').trim();
+    if (!target) return { error: 'Please choose a target folder or drive' };
+    if (!/^([a-z]:\\|\\\\)/i.test(target)) return { error: 'The target must be a full path (e.g. E:\\Music)' };
+    if (target.toLowerCase().startsWith(TARGET.toLowerCase())) return { error: 'The target must not be the music folder, a folder inside it or a folder that contains it' };
+    const sources = Array.isArray(opts.sources) ? opts.sources : [];
+    if (!sources.length) return { error: 'Please choose at least one playlist or filter' };
+    const seen = new Set(), rows = [];
+    sources.forEach((sp) => plItems(sp).forEach((l) => { if (!seen.has(l.id) && !l.missing) { seen.add(l.id); rows.push(l); } }));
+    if (opts.strategy === 'played') rows.sort((a, b) => String(b.last_played || '').localeCompare(String(a.last_played || '')) || b.downloaded_at.localeCompare(a.downloaded_at));
+    else if (opts.strategy === 'random') rows.sort((a, b) => (a.id.charCodeAt(3) * 7 + a.id.charCodeAt(5)) % 13 - (b.id.charCodeAt(3) * 7 + b.id.charCodeAt(5)) % 13);
+    else rows.sort((a, b) => b.downloaded_at.localeCompare(a.downloaded_at));
+    const limit = +opts.limit_mb > 0 ? +opts.limit_mb : null, have = syncState.onTarget.get(target.toLowerCase()) || new Map();
+    const free = 58.2 * 1024, copy = [], skip = [], left = [];
+    let used = 0;
+    rows.forEach((l) => {
+      const mb = l.size_mb || 0, rel = `${l.genre}/${l.artist}/${l.upload_date} - ${l.title}.mp3`.replace(/[<>:"\\|?*]/g, '_');
+      if (limit != null && used + mb > limit) { left.push({ id: l.id, title: l.title, size: Math.round(mb * 1048576), reason: 'limit' }); return; }
+      used += mb;
+      (have.has(l.id) ? skip : copy).push({ id: l.id, title: l.title, rel, size: Math.round(mb * 1048576), action: have.has(l.id) ? 'skip' : 'copy', duration: l.duration, src: null });
+    });
+    const del = [...have.keys()].filter((id) => !seen.has(id) || !copy.concat(skip).some((x) => x.id === id)).map((id) => ({ rel: have.get(id), size: 120 * 1048576 }));
+    const sum = (a) => a.reduce((n, x) => n + (x.size || 0), 0);
+    return { plan: { target, fs: 'exFAT', free: Math.round(free * 1048576), limit: limit ? Math.round(limit * 1048576) : null, copy: copy.length, copy_bytes: sum(copy), skip: skip.length, skip_bytes: sum(skip),
+      left_out: left.length, left_out_bytes: sum(left), too_large: 0, delete: opts.remove ? del.length : 0, delete_bytes: opts.remove ? sum(del) : 0, kept: opts.remove ? 0 : del.length,
+      m3u: opts.m3u === false ? null : `${String(opts.m3u_name || 'HCLoader').trim() || 'HCLoader'}.m3u8`, strategy: opts.strategy || 'newest', remove: !!opts.remove,
+      copy_items: copy.slice(0, 50), delete_items: opts.remove ? del.slice(0, 50) : [], left_items: left.slice(0, 50) }, copy, skip, del };
+  }
   const plFolder = () => (settings.playlists && settings.playlists.folder) || `${TARGET}\\Playlists`;
-  const plKinds = ['edition', 'series', 'genre', 'artist', 'filter', 'checklist', 'continue'];
+  const plKinds = ['edition', 'series', 'genre', 'artist', 'filter', 'checklist', 'continue', 'smart'];
   function plItems(spec) {
     const done = (l) => l;
     switch (spec.kind) {
@@ -1885,6 +1993,7 @@
       case 'artist': { const a = artFind(spec.key); return a ? artSets(a) : []; }
       case 'checklist': { const c = CL.get(+spec.edition_id); return c ? c.rows.map(clRowView).filter((r) => r.status === 'downloaded' && r.video_id).map((r) => libById(r.video_id)).filter(Boolean) : []; }
       case 'continue': return [...PB.keys()].map(libById).filter(Boolean);
+      case 'smart': { const sp = SMART.find((x) => x.id === +spec.id); return sp ? smartEval(sp) : []; }
       default: {
         const f = spec.filters || {}, q = foldName(f.search);
         return LIBRARY.filter((l) => (!f.genre || l.genre === f.genre) && (!f.channel || l.artist === f.channel) && (!f.year || String(l.year) === String(f.year))
@@ -1902,11 +2011,12 @@
       case 'genre': return spec.genre;
       case 'artist': { const a = artFind(spec.key); return a ? artName(a) : spec.key; }
       case 'continue': return 'Continue listening';
+      case 'smart': { const sp = SMART.find((x) => x.id === +spec.id); return sp ? sp.name : 'Smart playlist'; }
       default: { const f = spec.filters || {}; const parts = [f.edition_id ? ed(f.edition_id) : '', f.search, f.genre, f.channel, f.year].filter(Boolean); return parts.length ? parts.join(' · ') : 'Library'; }
     }
   }
   const plSpecKey = (spec) => JSON.stringify(Object.keys(spec).sort().reduce((o, k) => { o[k] = spec[k]; return o; }, {}));
-  const plSaved = (p) => ({ id: p.id, name: p.name, path: p.path, kind: p.spec.kind, relative: p.relative, sync: p.sync, count: p.count, updated: p.updated, exists: PL_FILES.has(p.path) });
+  const plSaved = (p) => ({ id: p.id, name: p.name, path: p.path, kind: p.spec.kind, spec: clone(p.spec), relative: p.relative, sync: p.sync, count: p.count, updated: p.updated, exists: PL_FILES.has(p.path) });
   const plSan = (n) => String(n || '').replace(/[:/\\|]/g, '-').replace(/"/g, "'").replace(/[<>?*]/g, '').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '');
 
 
@@ -3393,6 +3503,105 @@
         return { ok: true, path, count: ok.length, skipped: all.length - ok.length, absolute_fallback: other ? ok.length : 0, relative, sync: !!o.sync };
       });
     },
+    /* ---------- v0.14.0 BPM & Tonart ---------- */
+    get_tempo_status: () => later(30, () => {
+      const lib = LIBRARY.filter((l) => !l.missing), done = lib.filter((l) => l.bpm != null).length;
+      return { ok: true, total: lib.length, analysed: done, tagged: done - 2, failed: 0, pending: lib.length - done, last_pass: state.tempo ? state.tempo.lastPass : null, ffmpeg: true, numpy: true, running: !!(state.tempo && state.tempo.running) };
+    }),
+    analyse_tempo_library(opts) {
+      return later(60, () => {
+        const st = (state.tempo = state.tempo || { running: false, lastPass: null });
+        const scope = opts && opts.scope === 'all' ? 'all' : 'new';
+        if (st.running) return { ok: true, started: false, running: true };
+        const todo = LIBRARY.filter((l) => !l.missing && (scope === 'all' || l.bpm == null));
+        Object.assign(st, { running: true, cancel: false });
+        emit('tempo', { phase: 'start', scope });
+        let done = 0;
+        const total = todo.length;
+        const step = () => {
+          if (!st.cancel && done < total) {
+            const l = todo[done++];
+            const i = LIBRARY.indexOf(l);
+            Object.assign(l, tempoOf(Object.assign({}, l, { missing: false }), i === 4 ? 5 : i));
+            emit('tempo_analysed', { id: l.id, ok: true, bpm: l.bpm, bpm_min: l.bpm_min, bpm_max: l.bpm_max, bpm_conf: l.bpm_conf, key: l.key, camelot: l.camelot, key_conf: l.key_conf, tagged: true });
+            emit('tempo', { phase: 'progress', scope, done, total, analysed: done, failed: 0 });
+          }
+          if (!st.cancel && done < total) { st.timer = setTimeout(step, 600 * speed.factor); return; }
+          st.running = false;
+          if (!st.cancel) st.lastPass = new Date().toISOString();
+          emit('tempo', { phase: 'done', scope, ok: true, cancelled: st.cancel, total, done, analysed: done, failed: 0 });
+        };
+        st.timer = setTimeout(step, 300 * speed.factor);
+        return { ok: true, started: true, scope };
+      });
+    },
+    cancel_tempo_library: () => later(20, () => { if (state.tempo) state.tempo.cancel = true; return { ok: true, running: !!(state.tempo && state.tempo.running) }; }),
+    /* ---------- v0.14.0 intelligente Playlists ---------- */
+    get_smart_playlists: () => later(40, () => ({ ok: true, playlists: SMART.slice().sort((a, b) => a.name.localeCompare(b.name)).map(smartView) })),
+    preview_smart_playlist(data) {
+      return later(50, () => {
+        const sp = Object.assign({ match: 'all', rules: [], sort: 'newest', max_items: null }, data || {});
+        const err = smartCheck(sp);
+        if (err) return { ok: false, error: err };
+        const items = smartEval(sp), ok = items.filter((l) => !l.missing);
+        return { ok: true, count: items.length, missing: items.length - ok.length, seconds: items.reduce((n, l) => n + (l.duration || 0), 0), size_mb: +ok.reduce((n, l) => n + (l.size_mb || 0), 0).toFixed(1), sample: items.slice(0, 8).map((l) => ({ id: l.id, title: l.title, bpm: l.bpm })) };
+      });
+    },
+    save_smart_playlist(data) {
+      return later(80, () => {
+        const d = data || {}, name = String(d.name || '').trim();
+        if (!name) return { ok: false, error: 'Please enter a name' };
+        const err = smartCheck(d);
+        if (err) return { ok: false, error: err };
+        if (SMART.some((x) => x.name.toLowerCase() === name.toLowerCase() && x.id !== d.id)) return { ok: false, error: `A smart playlist named “${name}” already exists` };
+        let sp = d.id != null ? SMART.find((x) => x.id === d.id) : null;
+        if (d.id != null && !sp) return { ok: false, error: 'Smart playlist not found' };
+        if (!sp) SMART.push((sp = { id: ++smartSeq, created: nowIso() }));
+        Object.assign(sp, { name, match: d.match === 'any' ? 'any' : 'all', rules: clone(d.rules || []), sort: d.sort || 'newest', max_items: d.max_items ? +d.max_items : null, updated: nowIso() });
+        return { ok: true, playlist: clone(sp) };
+      });
+    },
+    delete_smart_playlist(id) {
+      return later(40, () => { const n = SMART.length; SMART = SMART.filter((x) => x.id !== id); return n === SMART.length ? { ok: false, error: 'Smart playlist not found' } : { ok: true }; });
+    },
+    /* ---------- v0.14.0 Abgleich mit Handy/USB ---------- */
+    get_sync_state: () => later(30, () => ({ ok: true, running: syncState.running, state: clone(syncState.state), last: clone(syncState.last) })),
+    plan_sync(opts) {
+      return later(160, () => { const r = syncPlan(opts); return r.error ? { ok: false, error: r.error } : { ok: true, plan: r.plan }; });
+    },
+    start_sync(opts) {
+      return later(120, () => {
+        if (syncState.running) return { ok: false, error: 'A sync is already running' };
+        const r = syncPlan(opts);
+        if (r.error) return { ok: false, error: r.error };
+        syncState.last = clone(opts);
+        Object.assign(syncState, { running: true, cancel: false });
+        const key = r.plan.target.toLowerCase(), have = syncState.onTarget.get(key) || new Map();
+        syncState.onTarget.set(key, have);
+        const base = { target: r.plan.target, total: r.copy.length, total_bytes: r.plan.copy_bytes };
+        const res = { copied: 0, skipped: r.skip.length, deleted: 0, failed: 0, bytes: 0 };
+        const send = (phase, extra) => { syncState.state = Object.assign({ phase }, base, res, extra || {}); emit('sync', clone(syncState.state)); };
+        if (opts && opts.remove) r.del.forEach((d) => { [...have.entries()].forEach(([id, rel]) => { if (rel === d.rel) have.delete(id); }); res.deleted++; });
+        send('start');
+        let i = 0;
+        const step = () => {
+          if (syncState.cancel || i >= r.copy.length) {
+            syncState.running = false;
+            send('done', { ok: true, cancelled: syncState.cancel, errors: [] });
+            return;
+          }
+          const it = r.copy[i++];
+          have.set(it.id, it.rel);
+          res.copied++;
+          res.bytes += it.size;
+          send('progress', { current: it.title });
+          syncState.timer = setTimeout(step, 450 * speed.factor);
+        };
+        syncState.timer = setTimeout(step, 250 * speed.factor);
+        return { ok: true, started: true, plan: r.plan };
+      });
+    },
+    cancel_sync: () => later(20, () => { syncState.cancel = true; return { ok: true, running: syncState.running }; }),
     get_saved_playlists: () => later(40, () => ({ ok: true, playlists: PLAYLISTS.slice().sort((a, b) => b.updated.localeCompare(a.updated)).map(plSaved), sync_enabled: !!(settings.playlists && settings.playlists.sync_after_download) })),
     set_playlist_sync(id, sync) {
       return later(30, () => { const p = PLAYLISTS.find((x) => x.id === id); if (!p) return { ok: false, error: 'Playlist not found' }; p.sync = !!sync; return { ok: true }; });

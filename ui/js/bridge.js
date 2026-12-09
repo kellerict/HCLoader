@@ -259,7 +259,7 @@
                                            | {ok:false, exists:true, path} (fragen, dann overwrite:true) | {ok:false, error}
                                            opts {name, folder, relative, overwrite, sync}
      get_saved_playlists()              -> {ok, playlists:[SavedPlaylist], sync_enabled}
-                                           SavedPlaylist = {id, name, path, kind, relative, sync, count, updated, exists}
+                                           SavedPlaylist = {id, name, path, kind, spec, relative, sync, count, updated, exists}
      set_playlist_sync(id, sync)        -> {ok} | {ok:false, error}
      forget_playlist(id)                -> {ok} | {ok:false, error}   nur aus der Liste, die Datei bleibt
      sync_playlists(ids?)               -> {ok, synced, failed, paths}   jetzt neu schreiben (ohne ids: alle mit sync)
@@ -281,6 +281,31 @@
      scan_media_server()                -> {ok, server, files, requests, partial, at} | {ok:false, code, error}
                                            ganze Bibliothek jetzt einlesen (gespeicherte Einstellungen); auch Event "media_scan"
 
+   BPM & Tonart, intelligente Playlists, Abgleich mit Handy/USB (v0.14.0, offline; Vertrag + Datenformen:
+   docs/bridge-api.md «BPM and key, smart playlists, device sync»)
+     get_tempo_status()                 -> {ok, total, analysed, tagged, failed, pending, last_pass, ffmpeg, numpy, running}
+     analyse_tempo_library(opts?)       -> {ok, started, scope} | {ok, started:false, running:true} | {ok:false, error}
+                                           opts {scope:"new"|"all"}; Fortschritt: Event "tempo", pro Datei "tempo_analysed"
+     cancel_tempo_library()             -> {ok, running}
+     get_smart_playlists()              -> {ok, playlists:[SmartPlaylist + count, seconds]}
+                                           SmartPlaylist = {id, name, match:"all"|"any", rules:[Rule], sort, max_items, created, updated}
+                                           Rule = {field, op, value}; field genre|series|dj|year|uploaded|duration|bpm|key|
+                                           platform|played|added|title (Operatoren: docs/bridge-api.md)
+     preview_smart_playlist(data)       -> {ok, count, missing, seconds, size_mb, sample:[{id, title, bpm}]} | {ok:false, error}
+     save_smart_playlist(data)          -> {ok, playlist: SmartPlaylist} | {ok:false, error}   data {id?, name, match, rules,
+                                           sort, max_items}; Export als M3U: export_playlist({kind:"smart", id})
+     delete_smart_playlist(id)          -> {ok} | {ok:false, error}
+     get_sync_state()                   -> {ok, running, state: letztes "sync"-Event | null, last: SyncOpts | null}
+     plan_sync(opts)                    -> {ok, plan: SyncPlan} | {ok:false, error}   schreibt nichts
+                                           SyncOpts {target, sources:[spec wie export_playlist], limit_mb, strategy:
+                                           "newest"|"random"|"played", remove, m3u, m3u_name}
+                                           SyncPlan {target, fs, free, limit, copy, copy_bytes, skip, skip_bytes, left_out,
+                                           left_out_bytes, too_large, delete, delete_bytes, kept, m3u, strategy, remove,
+                                           copy_items, delete_items, left_items}
+     start_sync(opts)                   -> {ok, started, plan} | {ok:false, error}   plant neu, kopiert im Hintergrund;
+                                           löscht nur Dateien aus dem Manifest des Ziels (UI fragt vorher); Event "sync"
+     cancel_sync()                      -> {ok, running}
+
    Re-Uploads per Audio-Fingerabdruck (v0.10.0; Vertrag: docs/bridge-api.md «Re-upload detection»)
      get_reupload_status()              -> {ok?, total, fingerprinted, failed, pending, open, kept, linked, last_pass,
                                             ffmpeg, running, enabled}
@@ -290,7 +315,7 @@
      cancel_fingerprint_library()       -> {ok, running}
 
    Automatischer Nachlauf (v0.10.1, offline; Vertrag: docs/bridge-api.md «Automatic catch-up passes»)
-     get_catchup_status()               -> {ok, running: "festivals"|"tracklists"|"analysis"|"fingerprints"|null}
+     get_catchup_status()               -> {ok, running: "festivals"|"tracklists"|"analysis"|"fingerprints"|"tempo"|null}
      cancel_catchup()                   -> {ok, cancelled}   stoppt den Nachlauf für diese Sitzung (nächster Start macht weiter)
      get_reuploads(opts?)               -> {ok, items:[{id, title, platform, channel, file_path, downloaded_at,
                                             reupload: Reupload}]}   opts {state:"open" (Standard) | "all"}
@@ -418,6 +443,9 @@
                   v0.3.0: festival (Festival|null), festival_suggestion (Festival ohne manual|null).
                   v0.10.0: reupload (Reupload|null) – «Vermutlich Re-Upload von X»; Filter get_library({reupload:true})
                   = nur offene Markierungen.
+                  v0.14.0: bpm, bpm_min, bpm_max, bpm_conf (0..1), key («Am», «F#»), camelot («8A»), key_conf – alle null
+                  ohne Analyse; plays (Hörsitzungen), last_played (ISO|null); genre_hint (nur bei «Unsortiert», schwacher
+                  Vorschlag aus dem Tempo, nie automatisch gesetzt). Filter get_library({bpm_min, bpm_max, key}).
      Reupload    {of: {id, title, platform, channel, in_library, present}, score (0..1), offset_s, state: "open"|"kept"|"linked"}
                  present: "ok" (Datei da + lesbar) | "missing" (Eintrag da, Datei fehlt) | "gone" (nicht mehr in der
                  Bibliothek) | "unknown" (Zielordner nicht erreichbar)
@@ -517,6 +545,11 @@
                      phase: "start"|"progress"|"done"|"error" (v0.10.0, «Bibliothek abgleichen»)
                      v0.10.1: festival_assign, tracklist_index, audio_analysis, fingerprint tragen auto:true, wenn
                      der automatische Nachlauf sie gestartet hat (UI: dezent in der Statusleiste, kein Toast)
+     tempo           {phase, scope, done?, total?, analysed?, failed?, cancelled?, error?, auto?}
+                     phase: "start"|"progress"|"done"|"error" (v0.14.0, «BPM & Tonart analysieren»)
+     tempo_analysed  {id, ok, bpm, bpm_min, bpm_max, bpm_conf, key, camelot, key_conf, tagged, error?}   v0.14.0
+     sync            {phase, target, copied?, skipped?, deleted?, failed?, bytes?, total_bytes, total, current?,
+                     cancelled?, errors?, error?}   phase "start"|"progress"|"done"|"error" (v0.14.0 Abgleich)
      auto_pass       {phase:"step", step} | {phase:"end", cancelled}   v0.10.1 automatischer Nachlauf beim GUI-Start
      reupload        {id, reupload: Reupload|null, deleted?, adopted?, pass?}   v0.10.0 Markierung neu/geändert/aufgelöst
                      (pass: true = Treffer des Bibliotheks-Abgleichs, die UI zeigt dafür keinen Toast)

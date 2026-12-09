@@ -616,7 +616,25 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "export": "M3U",
     "export_title": "Export what is shown as an M3U8 playlist",
     "export_continue": "Export “Continue listening” as a playlist",
-    "sections": "Library sections"
+    "sections": "Library sections",
+    "bpm_none": "Not analysed yet (BPM and key are measured offline after the download)",
+    "bpm_range": "{bpm} BPM (median, {min}–{max} across the mix)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Key {key} ({camelot})",
+    "bpm_unsure": "Uncertain measurement",
+    "genre_hint_title": "{bpm} BPM suggests {genre} – click to set this genre",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (median BPM) and key (Camelot)",
+    "all_keys": "All keys",
+    "f_key": "Key",
+    "f_bpm": "BPM range",
+    "f_bpm_title": "Only mixes whose median tempo lies in this range",
+    "bpm_from": "from",
+    "bpm_to": "to",
+    "bpm_min": "Minimum BPM",
+    "bpm_max": "Maximum BPM",
+    "sort_bpm": "BPM ascending",
+    "sort_bpm_desc": "BPM descending"
   },
   "player": {
     "label": "Mini player",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "pace": "YouTube pace",
       "backup": "Backup & restore",
       "care": "Import & check",
-      "diagnostics": "Diagnostics"
+      "diagnostics": "Diagnostics",
+      "tempo": "BPM & key (offline)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "create": "Create diagnostics bundle",
       "creating": "Collecting …",
       "note": "Passwords, tokens and cookies are removed; your user name in paths is replaced. No music and no database."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analyse after each download",
+        "help": "Measures tempo and key offline with ffmpeg at low priority. No network access."
+      },
+      "write_tags": {
+        "label": "Write BPM/key tags",
+        "help": "TBPM and TKEY in the file. «Own files» only touches files HCLoader downloaded itself, never imported ones."
+      },
+      "genre_hint": {
+        "label": "Genre hint from BPM",
+        "help": "Unsorted mixes get a suggestion (e.g. 200 BPM → Uptempo). Only a hint, never applied automatically."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} of {total} files measured",
+      "counts": "{tagged} tagged · {failed} failed",
+      "help": "Runs offline over the library, one file at a time at low priority. Can be cancelled at any time and resumes where it stopped.",
+      "button": "Measure new files",
+      "button_n": "Measure {n} new",
+      "all": "Measure all again",
+      "all_title": "Measure every file again (e.g. after replacing files outside the app)",
+      "running": "Measuring … {done} / {total}",
+      "no_numpy_title": "numpy missing",
+      "no_numpy": "BPM and key detection needs the Python package numpy. Run setup.ps1 again or update the app.",
+      "no_ffmpeg": "BPM and key detection needs ffmpeg (bin\\ffmpeg.exe, installed by setup.ps1). Settings › Maintenance shows its status."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
         "gentle": "Gentle",
         "more": "More results & details",
         "unlimited": "No consideration"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Off",
+        "own": "Own files",
+        "all": "All files"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "backup_file_done": "Backup saved: {path}",
     "restored": "Backup restored",
     "restored_reload": "Backup restored – reloading …",
-    "diag_done": "Diagnostics bundle saved: {path}"
+    "diag_done": "Diagnostics bundle saved: {path}",
+    "tempo_done": "BPM and key measured: {n} files ({failed} failed)",
+    "tempo_cancelled": "BPM measurement cancelled after {n} files"
   },
   "upd": {
     "available": "Version {v} available",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "festivals": "Assigning festivals",
       "tracklists": "Reading tracklists",
       "analysis": "Analysing loudness",
-      "fingerprints": "Fingerprinting"
+      "fingerprints": "Fingerprinting",
+      "tempo": "Measuring BPM and key"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     },
     "foreign": "not from HCLoader – re-tag one by one",
     "fix_safe_rename": "Only files with an HCLoader id tag are re-tagged; they can be renamed or moved to match your folder template."
+  },
+  "smart": {
+    "title": "Smart playlists",
+    "sub": "Rules instead of lists – they update themselves",
+    "sub_n": {
+      "one": "{n} smart playlist",
+      "other": "{n} smart playlists"
+    },
+    "new": "New smart playlist",
+    "nav": "Smart playlists",
+    "open_title": "Smart playlists and sync to phone or USB drive",
+    "empty_title": "No smart playlists yet",
+    "empty_text": "Combine genre, BPM, key, DJ, festival or played status – the list keeps itself up to date.",
+    "no_rules": "All mixes",
+    "no_rules_help": "Without rules the list contains the whole library.",
+    "or": "or",
+    "max_n": "max. {n}",
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "title": "Title",
+      "bpm": "BPM ascending",
+      "bpm_desc": "BPM descending",
+      "duration": "Longest first",
+      "played": "Recently played",
+      "upload": "Upload date"
+    },
+    "field": {
+      "genre": "Genre",
+      "series": "Festival/series",
+      "dj": "DJ",
+      "year": "Year",
+      "uploaded": "Uploaded",
+      "duration": "Length",
+      "bpm": "BPM",
+      "key": "Key",
+      "platform": "Platform",
+      "played": "Played",
+      "added": "Added",
+      "title": "Title"
+    },
+    "op": {
+      "in": "is",
+      "not_in": "is not",
+      "between": "between",
+      "within": "in the last",
+      "not_within": "not in the last",
+      "is": "yes",
+      "is_not": "no",
+      "contains": "contains",
+      "not_contains": "does not contain",
+      "compatible": "fits harmonically with"
+    },
+    "days": {
+      "one": "{n} day",
+      "other": "{n} days"
+    },
+    "days_label": "Number of days",
+    "days_unit": "days",
+    "from": "from",
+    "to": "to",
+    "dj_hint": "DJ names, separated by commas",
+    "field_label": "Field",
+    "op_label": "Condition",
+    "remove_rule": "Remove rule",
+    "name": "Name",
+    "match": "Mixes must match",
+    "match_all": "all rules",
+    "match_any": "any rule",
+    "add_rule": "Add rule",
+    "sort_label": "Order",
+    "max": "Limit",
+    "max_none": "no limit",
+    "edit_title": "Edit «{name}»",
+    "new_title": "New smart playlist",
+    "saved": "«{name}» saved",
+    "delete": "Delete smart playlist",
+    "delete_title": "Delete smart playlist?",
+    "delete_text": "«{name}» is removed. The mixes themselves stay in the library.",
+    "deleted": "«{name}» deleted",
+    "export_title": "Export «{name}» as M3U"
+  },
+  "sync": {
+    "title": "Sync to phone or USB drive",
+    "button": "Sync",
+    "button_long": "Sync to device",
+    "from_library_title": "Copy the current view (or playlists) to a phone or USB drive",
+    "src_view": "Current library view",
+    "n_files": {
+      "one": "{n} file",
+      "other": "{n} files"
+    },
+    "group_preset": "From the library",
+    "group_smart": "Smart playlists",
+    "group_saved": "Playlists",
+    "group_genre": "Genres",
+    "target": "Target folder or drive",
+    "target_hint": "e.g. E:\\Music",
+    "sources": "What to copy",
+    "limit": "Size limit",
+    "limit_none": "no limit",
+    "strategy": "If it does not fit, prefer",
+    "strategy_newest": "Newest",
+    "strategy_newest_title": "Most recently downloaded mixes first",
+    "strategy_random": "Random",
+    "strategy_random_title": "A random selection that stays the same until the sources change",
+    "strategy_played": "Recently played",
+    "strategy_played_title": "Mixes you played most recently first (HCLoader has no ratings)",
+    "remove": "Remove deselected files",
+    "remove_help": "Only files HCLoader copied there itself (list on the target). Your other files stay untouched. Asks first.",
+    "m3u": "Write M3U playlist",
+    "m3u_help": "A playlist with relative paths next to the files on the target.",
+    "will_copy": "To copy",
+    "already": "Already there",
+    "will_delete": "To remove",
+    "left_out": "Left out (limit)",
+    "free": "{size} free",
+    "limit_is": "limit {size}",
+    "too_large": "{n} files are larger than 4 GB and cannot be stored on FAT32.",
+    "kept": "{n} files changed on the target are kept.",
+    "need_target": "Choose a target folder or drive.",
+    "need_source": "Choose at least one playlist or genre.",
+    "close": "Close",
+    "start": "Sync",
+    "start_delete": "Sync and remove {n}",
+    "confirm_delete": "{n} files ({size}) that HCLoader copied earlier will be removed from the target. Click again to confirm.",
+    "nothing": "Everything is already up to date.",
+    "running": "Copied {done} / {total} · {size} of {all}",
+    "stop": "Cancel",
+    "done_errors": "Sync finished with {failed} errors – see the log.",
+    "toast_done": "Sync done: {copied} copied, {skipped} already there, {deleted} removed",
+    "toast_cancelled": "Sync cancelled: {copied} copied, {skipped} already there, {deleted} removed"
   }
 });

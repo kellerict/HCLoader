@@ -74,6 +74,12 @@
       { k: 'loudness.analyse_after_download', type: 'bool' },
       { k: 'loudness.write_tags', type: 'bool' },
       { k: 'loudness.waveforms', type: 'bool' },
+      /* v0.14.0 BPM & Tonart (offline, ffmpeg + numpy) */
+      { h: 'set.h.tempo' },
+      { custom: 'tempoStatus' },
+      { k: 'tempo.analyse_after_download', type: 'bool' },
+      { k: 'tempo.write_tags', type: 'seg', options: ['off', 'own', 'all'] },
+      { k: 'tempo.genre_hint', type: 'bool' },
     ] },
     { id: 'filters', fields: [
       { h: 'set.h.search' },
@@ -294,7 +300,7 @@
   let genreKeys = []; // stabile Schlüssel für die Genre-Zeilen (FLIP)
   let gk = 0;
   let plReload = null; // «Gespeicherte Playlists» neu laden (ein Listener aus init, Review m10)
-  const cache = { notify: null, ms: null, msTest: null, msLibs: null, task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, playlists: null, reupload: null, fpRun: null };
+  const cache = { notify: null, ms: null, msTest: null, msLibs: null, task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, tempo: null, tpRun: null, playlists: null, reupload: null, fpRun: null };
 
   const isDirtyKey = (k) => !eq(get(work, k), get(saved, k));
   const dirtyKeys = () => [...new Set(TABS.flatMap(tabKeys))].filter(isDirtyKey); // ein Feld kann in zwei Tabs stehen
@@ -1139,6 +1145,51 @@
       load();
     },
 
+    /* ---------- BPM & Tonart (v0.14.0): Stand + «BPM & Tonart analysieren» ---------- */
+    /* analyse_tempo_library / cancel_tempo_library, Fortschritt: Event tempo */
+    tempoStatus(host) {
+      const paint = () => {
+        const s = cache.tempo, a = cache.tpRun;
+        if (!s) { host.innerHTML = box('off', t('common.loading'), '&nbsp;', '', '', 'off'); return; }
+        const running = a ? !!a.running : !!s.running;
+        const pct = a && a.total ? Math.round(((a.done || 0) / a.total) * 100) : 0;
+        if (!s.ffmpeg || s.numpy === false) {
+          host.innerHTML = box('warn', esc(t(s.ffmpeg ? 'set.tempo_status.no_numpy_title' : 'set.analysis.no_ffmpeg_title')), esc(t(s.ffmpeg ? 'set.tempo_status.no_numpy' : 'set.tempo_status.no_ffmpeg')), '', '', 'warn');
+          return;
+        }
+        const detail = `${esc(t('set.tempo_status.counts', { tagged: util.fmtNum(s.tagged), failed: util.fmtNum(s.failed) }))} · ${t('set.fest_status.last')}: <b>${esc(s.last_pass ? util.fmtWhen(s.last_pass) : t('fmt.never'))}</b><br>${esc(t('set.tempo_status.help'))}`;
+        const actions = running
+          ? `<button class="btn sm danger" data-tp="cancel"${a && a.cancelling ? ' disabled' : ''}>${I.x}${t('common.cancel')}</button>`
+          : `<button class="btn sm primary" data-tp="new"${s.total ? '' : ' disabled'}>${I.wave}${esc(s.pending ? t('set.tempo_status.button_n', { n: util.fmtNum(s.pending) }) : t('set.tempo_status.button'))}</button>
+             <button class="btn sm ghost" data-tp="all"${s.total ? '' : ' disabled'} title="${esc(t('set.tempo_status.all_title'))}">${esc(t('set.tempo_status.all'))}</button>`;
+        const res = a && a.result;
+        const extra = running
+          ? `<div class="fest-prog"><div class="progress${a && a.total ? '' : ' indet'}"><div class="bar kick" style="width:${pct}%;--p:${pct}"></div></div><span class="unit">${esc(t('set.tempo_status.running', { done: util.fmtNum((a && a.done) || 0), total: a && a.total ? util.fmtNum(a.total) : '…' }))}</span></div>`
+          : res ? ui.notice(res.ok === false ? 'error' : res.cancelled ? 'warn' : 'ok', esc(res.ok === false ? res.error || t('err.generic') : t(res.cancelled ? 'toast.tempo_cancelled' : 'toast.tempo_done', { n: res.analysed || 0, failed: res.failed || 0 }))) : '';
+        host.innerHTML = box(running ? 'warn' : s.pending ? 'off' : 'ok', esc(t('set.tempo_status.title', { done: util.fmtNum(s.analysed), total: util.fmtNum(s.total) })), detail, actions, extra, running ? 'warn blink' : s.pending ? 'off' : '');
+      };
+      const load = async () => { const s = await HC.bridge.safe('get_tempo_status'); if (s) { cache.tempo = s; if (!s.running && cache.tpRun && cache.tpRun.running) cache.tpRun = null; if (host.isConnected) paint(); } };
+      host._paint = paint;
+      host._load = load;
+      host.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-tp]');
+        if (!b || b.disabled) return;
+        if (b.dataset.tp === 'cancel') {
+          if (cache.tpRun) cache.tpRun.cancelling = true;
+          paint();
+          await HC.bridge.safe('cancel_tempo_library');
+          return;
+        }
+        ui.busy(b, true);
+        const r = await HC.bridge.safe('analyse_tempo_library', { scope: b.dataset.tp });
+        if (r && r.ok) { if (!cache.tpRun || !cache.tpRun.running) cache.tpRun = { running: true, done: 0, total: 0 }; }
+        else if (r) ui.toast(r.error || t('err.generic'), 'err');
+        paint();
+      });
+      paint();
+      load();
+    },
+
     /* ---------- Re-Uploads (v0.10.0) ---------- */
     /* fingerprint_library / cancel_fingerprint_library, Fortschritt: Event fingerprint, Treffer: Event reupload */
     reuploadStatus(host) {
@@ -1654,6 +1705,18 @@
       }
       if (host && host._paint) host._paint();
     });
+    /* v0.14.0 «BPM & Tonart analysieren»: Fortschritt in den Tab, Ergebnis als Toast (nicht beim Nachlauf). */
+    HC.bridge.on('tempo', (d) => {
+      const host = $('[data-custom=tempoStatus]', el);
+      if (d.phase === 'start' || d.phase === 'progress') cache.tpRun = Object.assign(cache.tpRun && cache.tpRun.running ? cache.tpRun : { running: true, done: 0, total: 0 }, d.done != null ? { done: d.done } : {}, d.total != null ? { total: d.total } : {});
+      else {
+        cache.tpRun = { running: false, result: d };
+        if (d.auto) { /* still */ } else if (d.phase === 'error' || d.ok === false) ui.toast(d.error || t('err.generic'), 'err');
+        else ui.toast(t(d.cancelled ? 'toast.tempo_cancelled' : 'toast.tempo_done', { n: d.analysed || 0, failed: d.failed || 0 }), d.cancelled ? 'warn' : 'ok', 5000);
+        if (host && host._load) host._load();
+      }
+      if (host && host._paint) host._paint();
+    });
     /* v0.10.0 «Bibliothek abgleichen» (Fingerabdrücke): Fortschritt in den Tab, Ergebnis als Toast. */
     HC.bridge.on('fingerprint', (d) => {
       const host = $('[data-custom=reuploadStatus]', el);
@@ -1692,5 +1755,5 @@
     render();
   }
 
-  HC.views.settings = { init, show, reset() { saved = null; Object.assign(cache, { task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, playlists: null }); } };
+  HC.views.settings = { init, show, reset() { saved = null; Object.assign(cache, { task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, tempo: null, tpRun: null, playlists: null }); } };
 })();

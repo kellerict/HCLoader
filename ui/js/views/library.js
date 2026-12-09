@@ -27,6 +27,10 @@
    Menü «Beide behalten» / «Als gleichen Mix verknüpfen» / «Neue Datei löschen» / «Original zeigen» (resolve_reupload).
    Verknüpfte zeigen «Gleicher Mix wie …». Chip «Re-Uploads (n)» filtert offene Markierungen (#library/reuploads).
 
+   BPM & Tonart (v0.14.0): Spalte «BPM» (Tempo + Camelot-Code), Filter Tonart und BPM-Bereich, Sortierung nach BPM;
+   bei «Unsortiert» ein schwacher Genre-Vorschlag aus dem Tempo (≈ Hardcore?, Klick = übernehmen). Intelligente
+   Playlists + Abgleich mit Handy/USB: Unteransicht views/smart.js (#library/playlists), Knopf «Abgleichen» (js/sync.js).
+
    get_library() wird ohne Filter aufgerufen: gefiltert, sortiert und gruppiert wird hier
    (sofortige Reaktion, kein Roundtrip). Grosse Bibliotheken werden in Blöcken gezeichnet.
    ===================================================================== */
@@ -39,7 +43,7 @@
   const I = HC.icons;
   const PAGE = 120; // Einträge pro Block
   const STORE_KEY = 'hc.library';
-  const SORTS = ['newest', 'title', 'channel', 'duration'];
+  const SORTS = ['newest', 'title', 'channel', 'duration', 'bpm', 'bpm_desc'];
 
   let el;
   let items = [];
@@ -92,20 +96,26 @@
   };
   const byText = (a, b) => String(a).localeCompare(String(b), 'de', { sensitivity: 'base', numeric: true });
 
+  /* v0.14.0: BPM-Bereich und Tonart (leer = egal; mit Bereich nur analysierte Einträge) */
+  const bpmRange = () => { const a = parseFloat($('#lib-bpm-min', el).value), b = parseFloat($('#lib-bpm-max', el).value); return [isFinite(a) ? a : null, isFinite(b) ? b : null]; };
+  const bpmOk = (l, r) => (r[0] == null && r[1] == null) || (l.bpm != null && (r[0] == null || l.bpm >= r[0]) && (r[1] == null || l.bpm <= r[1]));
   function filtered() {
     const q = util.norm($('#lib-q', el).value.trim());
-    const g = $('#lib-genre', el).value, c = $('#lib-channel', el).value, y = $('#lib-year', el).value;
+    const g = $('#lib-genre', el).value, c = $('#lib-channel', el).value, y = $('#lib-year', el).value, k = $('#lib-key', el).value, br = bpmRange();
     const list = items.filter((l) => (!g || l.genre === g) && (!c || l.artist === c) && (!y || year(l) === y)
+      && (!k || l.key === k) && bpmOk(l, br)
       && (!onlyMissing || l.missing) && (!onlyReup || ruOpen(l)) && (!q || util.norm(`${l.title} ${l.artist} ${l.file_path} ${HC.platform.label(HC.platform.of(l))} ${l.festival ? HC.fest.full(l.festival) : ''}`).includes(q)));
     const cmp = {
       newest: (a, b) => stamp(b) - stamp(a) || byText(a.title, b.title),
       title: (a, b) => byText(a.title, b.title),
       channel: (a, b) => byText(a.artist, b.artist) || stamp(b) - stamp(a),
       duration: (a, b) => (b.duration || 0) - (a.duration || 0),
+      bpm: (a, b) => (a.bpm == null) - (b.bpm == null) || (a.bpm || 0) - (b.bpm || 0) || byText(a.title, b.title),
+      bpm_desc: (a, b) => (a.bpm == null) - (b.bpm == null) || (b.bpm || 0) - (a.bpm || 0) || byText(a.title, b.title),
     }[prefs.sort];
     return list.sort(cmp);
   }
-  const filtersActive = () => !!($('#lib-q', el).value.trim() || $('#lib-genre', el).value || $('#lib-channel', el).value || $('#lib-year', el).value || onlyMissing || onlyReup);
+  const filtersActive = () => !!($('#lib-q', el).value.trim() || $('#lib-genre', el).value || $('#lib-channel', el).value || $('#lib-year', el).value || $('#lib-key', el).value || $('#lib-bpm-min', el).value || $('#lib-bpm-max', el).value || onlyMissing || onlyReup);
 
   /* ---------- Zeile / Kachel ---------- */
   const playerMode = () => { const pl = HC.settings.values.player; return pl && pl.mode === 'external' ? 'external' : 'internal'; };
@@ -122,6 +132,17 @@
   const cls = (l) => `${l.missing ? ' missing' : ''}${busy.has(l.id) ? ' working' : ''}${isNow(l) ? ` now${now.playing ? '' : ' paused'}` : ''}`;
   const genreTag = (l, dot) => ui.gtag(l.genre, { edit: true, manual: !!l.genre_manual, busy: busy.has(l.id), dot });
   const festTag = (l, add) => HC.fest.badge(l, { add, busy: busy.has(l.id) });
+  /* v0.14.0 BPM & Tonart: «175» + «8A», Tooltip mit Bereich, Sicherheit und Tonart; Genre-Vorschlag aus dem Tempo */
+  const bpmTitle = (l) => {
+    if (l.bpm == null && !l.key) return t('library.bpm_none');
+    const parts = [];
+    if (l.bpm != null) parts.push(l.bpm_min != null && l.bpm_max != null && l.bpm_max - l.bpm_min >= 2 ? t('library.bpm_range', { bpm: Math.round(l.bpm), min: Math.round(l.bpm_min), max: Math.round(l.bpm_max) }) : t('library.bpm_one', { bpm: Math.round(l.bpm) }));
+    if (l.key) parts.push(t('library.key_title', { key: l.key, camelot: l.camelot || '' }));
+    if (l.bpm_conf != null && l.bpm_conf < 0.4) parts.push(t('library.bpm_unsure'));
+    return parts.join(' · ');
+  };
+  const bpmCell = (l) => (l.bpm == null && !l.key ? '–' : `${l.bpm != null ? `<b>${Math.round(l.bpm)}</b>` : ''}${l.camelot ? `<small>${esc(l.camelot)}</small>` : ''}`);
+  const hintTag = (l) => (l.genre_hint ? `<button type="button" class="hint-tag" data-act="genre-hint" title="${esc(t('library.genre_hint_title', { genre: l.genre_hint, bpm: Math.round(l.bpm || 0) }))}">≈ ${esc(l.genre_hint)}?</button>` : '');
   const nowMark = (l) => (isNow(l) ? `<span class="nowplay" title="${esc(t('library.now_playing'))}">${ui.eq()}</span>` : '');
   /* v0.10.0 Re-Upload: offen -> klickbares Kennzeichen, verknüpft -> «Gleicher Mix», behalten -> nichts */
   const ruOpen = (l) => !!(l.reupload && l.reupload.state === 'open');
@@ -138,8 +159,9 @@
       <td class="clip"><div class="cell-title">${ui.thumb(l, 'mini')}${nowMark(l)}</div>
         <div><b title="${esc(l.title)}">${esc(l.title)}</b><small title="${esc(l.file_path)}">${ui.pbadge(l)}${l.missing ? missTag() : ''}${ruTag(l)}${l.has_cue && !l.missing ? cueTag() : ''}${festTag(l, true)}</small></div></div></td>
       <td class="clip" title="${esc(l.artist)}">${esc(l.artist)}</td>
-      <td>${genreTag(l, true)}</td>
+      <td>${genreTag(l, true)}${hintTag(l)}</td>
       <td class="mono">${esc(year(l) || '–')}</td>
+      <td class="mono num c-bpm" title="${esc(bpmTitle(l))}">${bpmCell(l)}</td>
       <td class="mono num">${util.fmtDur(l.duration)}</td>
       <td class="mono num">${l.missing ? '–' : fmtSize(l.size_mb)}</td>
       <td class="mono lib-loaded" title="${esc(util.fmtFull(l.downloaded_at))}">${util.fmtDate(l.downloaded_at)}</td>
@@ -150,7 +172,7 @@
       ${ui.thumb(l)}<span class="tl">${genreTag(l)}${ui.pbadge(l)}</span><span class="dur">${util.fmtDur(l.duration)}</span>${l.missing ? missTag() : ''}${nowMark(l)}</div>
       <div class="cbody">
         <div class="ctitle" title="${esc(l.title)}">${esc(l.title)}</div>
-        <div class="cmeta" title="${esc(l.file_path)}"><span class="ch">${esc(l.artist)}</span><span>·</span><span>${esc(year(l) || '–')}</span><span>·</span><span>${l.missing ? '–' : fmtSize(l.size_mb)}</span></div>
+        <div class="cmeta" title="${esc(l.file_path)}"><span class="ch">${esc(l.artist)}</span><span>·</span><span>${esc(year(l) || '–')}</span>${l.bpm != null ? `<span>·</span><span class="cbpm" title="${esc(bpmTitle(l))}">${Math.round(l.bpm)} ${esc(t('unit.bpm'))}${l.camelot ? ` · ${esc(l.camelot)}` : ''}</span>` : ''}<span>·</span><span>${l.missing ? '–' : fmtSize(l.size_mb)}</span></div>
         ${l.festival || l.festival_suggestion ? `<div class="cfest">${festTag(l)}</div>` : ''}
         ${l.reupload && l.reupload.state !== 'kept' ? `<div class="cfest">${ruTag(l)}</div>` : ''}
         <div class="cfoot"><span class="lib-date" title="${esc(t('library.col_loaded'))}: ${esc(util.fmtFull(l.downloaded_at))}">${util.fmtDate(l.downloaded_at)}</span>${l.has_cue && !l.missing ? cueTag() : ''}<span class="spacer"></span>${actions(l)}</div>
@@ -315,9 +337,9 @@
     } else {
       body.innerHTML = `${sv ? sv.head : ''}<table class="lib-table">
         <thead><tr><th>${t('library.col_title')}</th><th class="c-ch">${t('library.col_channel')}</th><th class="c-genre">${t('library.col_genre')}</th>
-          <th class="c-year">${t('library.col_year')}</th><th class="num c-dur">${t('library.col_duration')}</th><th class="num c-size">${t('library.col_size')}</th>
+          <th class="c-year">${t('library.col_year')}</th><th class="num c-bpm" title="${esc(t('library.col_bpm_title'))}">${t('library.col_bpm')}</th><th class="num c-dur">${t('library.col_duration')}</th><th class="num c-size">${t('library.col_size')}</th>
           <th class="c-loaded lib-loaded">${t('library.col_loaded')}</th><th class="c-act"></th></tr></thead>
-        <tbody>${groups.map((g) => `${g.key != null ? `<tr class="grp"${style(g)}><td colspan="8">${groupHead(g)}</td></tr>` : ''}${g.list.map(row).join('')}`).join('')}</tbody></table>`;
+        <tbody>${groups.map((g) => `${g.key != null ? `<tr class="grp"${style(g)}><td colspan="9">${groupHead(g)}</td></tr>` : ''}${g.list.map(row).join('')}`).join('')}</tbody></table>`;
     }
     fixSpans();
     if (rest > 0) {
@@ -440,6 +462,10 @@
     keep($('#lib-genre', el), opts('library.all_genres', genreOrder()));
     keep($('#lib-channel', el), opts('library.all_channels', [...new Set(items.map((l) => l.artist).filter(Boolean))].sort(byText)));
     keep($('#lib-year', el), opts('library.all_years', [...new Set(items.map(year).filter(Boolean))].sort().reverse()));
+    /* Tonarten nach Camelot-Rad (1A, 1B, 2A …), Anzeige «Am · 8A» */
+    const keys = [...new Map(items.filter((l) => l.key).map((l) => [l.key, l.camelot || ''])).entries()]
+      .sort((a, b) => (parseInt(a[1], 10) || 99) - (parseInt(b[1], 10) || 99) || a[1].localeCompare(b[1]));
+    keep($('#lib-key', el), `<option value="">${t('library.all_keys')}</option>` + keys.map(([k, c]) => `<option value="${esc(k)}">${esc(k)}${c ? ` · ${esc(c)}` : ''}</option>`).join(''));
   }
   function paintControls() {
     $$('#lib-view button', el).forEach((b) => { const on = b.dataset.v === prefs.view; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -455,7 +481,7 @@
   }
   function clearFilters() {
     $('#lib-q', el).value = '';
-    ['#lib-genre', '#lib-channel', '#lib-year'].forEach((s) => { $(s, el).value = ''; });
+    ['#lib-genre', '#lib-channel', '#lib-year', '#lib-key', '#lib-bpm-min', '#lib-bpm-max'].forEach((s) => { $(s, el).value = ''; });
     onlyMissing = false;
     onlyReup = false;
     refilter(true);
@@ -484,15 +510,19 @@
   /** Was gerade zu sehen ist -> spec für export_playlist (docs/bridge-api.md). */
   function exportSpec() {
     const q = $('#lib-q', el).value.trim(), g = $('#lib-genre', el).value, c = $('#lib-channel', el).value, y = $('#lib-year', el).value;
-    if (shownFest && !q && !g && !c && !y) {
+    const k = $('#lib-key', el).value, br = bpmRange(), tempoF = !!(k || br[0] != null || br[1] != null);
+    if (shownFest && !q && !g && !c && !y && !tempoF) {
       return shownFest.edition_id != null ? { kind: 'edition', edition_id: shownFest.edition_id } : { kind: 'series', series_id: shownFest.series_id };
     }
-    if (g && !q && !c && !y && !shownFest) return { kind: 'genre', genre: g };
+    if (g && !q && !c && !y && !shownFest && !tempoF) return { kind: 'genre', genre: g };
     const filters = {};
     if (q) filters.search = q;
     if (g) filters.genre = g;
     if (c) filters.channel = c;
     if (y) filters.year = y;
+    if (k) filters.key = k;
+    if (br[0] != null) filters.bpm_min = br[0];
+    if (br[1] != null) filters.bpm_max = br[1];
     if (shownFest) { if (shownFest.edition_id != null) filters.edition_id = shownFest.edition_id; else filters.series_id = shownFest.series_id; }
     return { kind: 'filter', filters, sort: prefs.sort };
   }
@@ -575,7 +605,7 @@
   function showOriginal(of) {
     onlyReup = false;
     onlyMissing = false;
-    ['#lib-genre', '#lib-channel', '#lib-year'].forEach((x) => { $(x, el).value = ''; });
+    ['#lib-genre', '#lib-channel', '#lib-year', '#lib-key', '#lib-bpm-min', '#lib-bpm-max'].forEach((x) => { $(x, el).value = ''; });
     $('#lib-q', el).value = of.title || '';
     refilter(true);
     const n = nodeOf(of.id);
@@ -734,6 +764,7 @@
       <div class="view-head"><h2 class="glitch" data-text="${t('library.title')}">${t('library.title')}</h2><span class="sub" id="lib-sub"></span>
         <div class="lib-tabs" role="group" aria-label="${esc(t('library.sections'))}">
           <button type="button" class="btn ghost lib-tracks" id="lib-tracks-btn" title="${esc(t('tracks.open_title'))}">${I.list}${esc(t('tracks.nav'))}</button>
+          <button type="button" class="btn ghost lib-smart" id="lib-smart-btn" title="${esc(t('smart.open_title'))}">${I.playlist}${esc(t('smart.nav'))}</button>
           <button type="button" class="btn ghost lib-djs" id="lib-djs-btn" title="${esc(t('djs.open_title'))}">${I.dj}${esc(t('djs.nav'))}</button>
           <button type="button" class="btn ghost lib-collector" id="lib-collector-btn" title="${esc(t('collector.open_title'))}">${I.flag}${esc(t('collector.nav'))}</button>
           <button type="button" class="btn ghost lib-care" id="lib-care-btn" title="${esc(t('care.open_title'))}">${I.layers}${esc(t('care.nav'))}</button>
@@ -756,12 +787,17 @@
           <div class="stat genres" role="group" aria-label="${esc(t('library.stat_genres'))}"><div class="gbar" id="ls-bar"></div><div class="glist" id="ls-genres"></div></div>
         </div>
         <div class="lib-bar">
-          ${sel('lib-genre', 'library.f_genre', 138)}${sel('lib-channel', 'library.f_channel', 168)}${sel('lib-year', 'library.f_year', 112)}
+          ${sel('lib-genre', 'library.f_genre', 138)}${sel('lib-channel', 'library.f_channel', 168)}${sel('lib-year', 'library.f_year', 112)}${sel('lib-key', 'library.f_key', 116)}
+          <div class="bpm-range" role="group" aria-label="${esc(t('library.f_bpm'))}" title="${esc(t('library.f_bpm_title'))}"><span class="bar-lbl">${esc(t('unit.bpm'))}</span>
+            <input class="input mono" id="lib-bpm-min" type="number" inputmode="numeric" min="40" max="400" step="1" placeholder="${esc(t('library.bpm_from'))}" aria-label="${esc(t('library.bpm_min'))}">
+            <span aria-hidden="true">–</span>
+            <input class="input mono" id="lib-bpm-max" type="number" inputmode="numeric" min="40" max="400" step="1" placeholder="${esc(t('library.bpm_to'))}" aria-label="${esc(t('library.bpm_max'))}"></div>
           <select class="select" id="lib-sort" aria-label="${esc(t('library.f_sort'))}" title="${esc(t('library.f_sort'))}" style="width:160px">${SORTS.map((s) => `<option value="${s}">${t('library.sort_' + s)}</option>`).join('')}</select>
           <div class="bar-group"><span class="bar-lbl" id="lib-groupby-l">${t('library.group_by')}</span>
             <div class="seg" id="lib-groupby" role="radiogroup" aria-labelledby="lib-groupby-l">${GROUPS.map((g) => `<button type="button" role="radio" data-g="${g}">${t('library.group_' + g)}</button>`).join('')}</div></div>
           <span class="spacer"></span>
           <button type="button" class="btn sm ghost lib-export" id="lib-export" title="${esc(t('library.export_title'))}">${I.playlist}${esc(t('library.export'))}</button>
+          <button type="button" class="btn sm ghost lib-sync" id="lib-sync" title="${esc(t('sync.from_library_title'))}">${I.phone}${esc(t('sync.button'))}</button>
           <button type="button" class="linkbtn" id="lib-clear" hidden>${t('library.clear')}</button>
           <button type="button" class="chip warnchip" id="lib-missing" title="${esc(t('library.missing_chip_title'))}" hidden>${I.warn}<span></span></button>
           <button type="button" class="chip ruchip" id="lib-reup" title="${esc(t('reupload.chip_title'))}" hidden>${I.copy}<span></span></button>
@@ -771,6 +807,7 @@
       <div class="collector" id="lib-collector" hidden></div>
       <div class="tracks" id="lib-tracks" hidden></div>
       <div class="djs" id="lib-djs" hidden></div>
+      <div class="smart" id="lib-smart" hidden></div>
       <div class="care" id="lib-care" hidden></div>`;
     paintControls();
     HC.collector.init($('#lib-collector', el), {
@@ -812,6 +849,24 @@
       },
     });
     $('#lib-djs-btn', el).addEventListener('click', () => HC.app.go('library', 'djs'));
+    /* Intelligente Playlists & Abgleich (v0.14.0): Unteransicht #library/playlists (views/smart.js) */
+    HC.smart.init($('#lib-smart', el), {
+      opened: () => el.classList.add('smarting'),
+      closed(silent) {
+        el.classList.remove('smarting');
+        try { history.replaceState(null, '', '#library'); } catch (e) { /* file:// – egal */ }
+        if (!silent) refresh(true);
+      },
+    });
+    $('#lib-smart-btn', el).addEventListener('click', () => HC.app.go('library', 'playlists'));
+    $('#lib-sync', el).addEventListener('click', () => HC.sync.open({ sources: [{ spec: exportSpec(), label: t('sync.src_view') }] }));
+    /* BPM/Tonart einer Datei ist fertig analysiert -> Zeile an Ort und Stelle nachziehen */
+    HC.bridge.on('tempo_analysed', (d) => {
+      const l = items.find((x) => x.id === d.id);
+      if (!l || !d.ok) return;
+      ['bpm', 'bpm_min', 'bpm_max', 'bpm_conf', 'key', 'camelot', 'key_conf'].forEach((k) => { if (k in d) l[k] = d[k]; });
+      if (HC.app.current() === 'library') { fillSelects(); repaint(l); }
+    });
     /* Import & Prüfung (v0.13.0): Unteransicht #library/import bzw. #library/check (views/care.js) */
     HC.care.init($('#lib-care', el), {
       opened: () => el.classList.add('caring'),
@@ -833,7 +888,11 @@
 
     $('#lib-q', el).addEventListener('input', util.debounce(() => refilter(), 120));
     $('#lib-q', el).addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.value) { e.target.value = ''; refilter(); } });
-    ['#lib-genre', '#lib-channel', '#lib-year'].forEach((s) => $(s, el).addEventListener('change', () => refilter(true)));
+    ['#lib-genre', '#lib-channel', '#lib-year', '#lib-key'].forEach((s) => $(s, el).addEventListener('change', () => refilter(true)));
+    ['#lib-bpm-min', '#lib-bpm-max'].forEach((s) => {
+      $(s, el).addEventListener('input', util.debounce(() => refilter(), 200));
+      $(s, el).addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.value) { e.target.value = ''; refilter(); } });
+    });
     $('#lib-sort', el).addEventListener('change', (e) => { prefs.sort = e.target.value; savePrefs(); refilter(true); });
     $('#lib-groupby', el).addEventListener('click', (e) => {
       const b = e.target.closest('button[data-g]');
@@ -902,6 +961,7 @@
       else if (b.dataset.act === 'play') play(l, playerMode() === 'internal' || isNow(l));
       else if (b.dataset.act === 'more') more(l, b);
       else if (b.dataset.act === 'genre') ui.genreMenu(b, l.genre, (name) => setGenre(l, name));
+      else if (b.dataset.act === 'genre-hint') setGenre(l, l.genre_hint);
       else if (b.dataset.act === 'fest') festMenu(l, b);
       else if (b.dataset.act === 'reupload') reupMenu(l, b);
       else if (b.dataset.act === 'fest-accept') acceptFestival(l);
@@ -926,7 +986,10 @@
     /* arg «collector» / «collector-<edition_id>» öffnet den Festival-Sammler. Ohne arg bleibt eine offene Unteransicht
        stehen, wenn man aus einer anderen Ansicht zurückkommt; ein Klick auf «Bibliothek» in der Bibliothek schliesst sie. */
     show(arg, changed) {
-      const C = HC.collector, T = HC.tracks, D = HC.djs, K = HC.care;
+      const C = HC.collector, T = HC.tracks, D = HC.djs, K = HC.care, S = HC.smart;
+      if (arg === 'playlists') { if (C.active()) C.close(true); if (T.active()) T.close(true); if (D.active()) D.close(true); if (K.active()) K.close(true); return S.open(); }
+      if (S.active() && changed && !arg) return S.open();
+      if (S.active()) S.close(true);
       if (arg === 'import' || arg === 'check') { if (C.active()) C.close(true); if (T.active()) T.close(true); if (D.active()) D.close(true); return K.open(arg); }
       if (K.active() && changed && !arg) return K.open();
       if (K.active()) K.close(true);
@@ -942,6 +1005,6 @@
       if (arg === 'reuploads') { onlyReup = true; return refresh(changed); }
       return refresh(changed);
     },
-    reset() { items = []; cont = []; loaded = false; targetDown = null; limit = PAGE; onlyMissing = false; onlyReup = false; busy.clear(); nav.series = nav.edition = null; HC.collector.reset(); HC.tracks.reset(); HC.djs.reset(); HC.care.reset(); },
+    reset() { items = []; cont = []; loaded = false; targetDown = null; limit = PAGE; onlyMissing = false; onlyReup = false; busy.clear(); nav.series = nav.edition = null; HC.collector.reset(); HC.tracks.reset(); HC.djs.reset(); HC.care.reset(); HC.smart.reset(); },
   };
 })();

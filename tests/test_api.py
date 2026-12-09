@@ -884,6 +884,15 @@ def test_library_from_db(env, tmp_path):
         "festival",
         "festival_suggestion",
         "reupload",  # v0.10.0
+        "bpm",  # v0.14.0
+        "bpm_min",
+        "bpm_max",
+        "bpm_conf",
+        "key",
+        "camelot",
+        "key_conf",
+        "plays",
+        "last_played",
     }
     assert lib[0]["missing"] is False and lib[0]["has_cue"] is False
     assert lib[0]["reupload"] is None

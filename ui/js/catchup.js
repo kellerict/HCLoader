@@ -12,7 +12,7 @@
   'use strict';
   const HC = window.HC;
   const t = (k, v) => HC.t(k, v);
-  const EVENTS = { festival_assign: 'festivals', tracklist_index: 'tracklists', audio_analysis: 'analysis', fingerprint: 'fingerprints' };
+  const EVENTS = { festival_assign: 'festivals', tracklist_index: 'tracklists', audio_analysis: 'analysis', fingerprint: 'fingerprints', tempo: 'tempo' };
   const cur = { step: null, done: 0, total: 0 };
 
   const $ = (id) => document.getElementById(id);
