@@ -35,6 +35,11 @@
   let menuOpen = false;
   let showHidden = false; // v0.12.0: Liste «ausgefiltert» offen?
   const stash = {}; // Treffer der gerade nicht gezeigten Plattform: {results, last}
+  /* v0.12.0: Details (Dauer) nachladen – YouTube-Treffer ohne Dauer werden nach der Suche einzeln
+     im Hintergrund aufgelöst (Backend: resolve_details, Events «details»/«details_done»).
+     {job, wait:Set<id>, done, total, stopped, message, running} – null = nichts nachzuladen. */
+  let details = null;
+  let lastJob = 0; // höchste bekannte Job-Nummer: spätere Events alter Jobs werden ignoriert
 
   function defaultsFromSettings() {
     const s = HC.settings.values.filters;
@@ -117,7 +122,10 @@
     }[$('#sort', el).value];
     return by ? list.slice().sort(by) : list;
   }
-  const visible = () => (results ? sorted(results.filter(passes)) : []);
+  /** v0.12.0: Treffer, deren Dauer gerade nachgeladen wird, erscheinen erst mit der Dauer (sichtbar oder ausgefiltert). */
+  const waiting = (v) => !!(details && details.running && details.wait.has(v.id));
+  const settled = () => (results ? results.filter((v) => !waiting(v)) : []);
+  const visible = () => sorted(settled().filter(passes));
 
   function renderChips() {
     const box = $('#genre-chips', el);
@@ -184,7 +192,7 @@
     $('#quota', el).innerHTML = t(pkey('discover.quota'), { p: util.esc(HC.platform.label(platform)), n: `<b>${util.esc(st.counters.searches_hour || 0)}</b>`, max: platform === 'youtube' ? ytMax(st.limits.searches_hour) : util.esc(st.limits.searches_hour) }) + paceBadge();
   }
   function renderCount(list) {
-    const n = list.length, hidden = results ? results.length - n : 0;
+    const n = list.length, hidden = results ? settled().length - n : 0;
     const prev = results ? results.filter((v) => v.preview).length : 0;
     const hidBtn = hidden ? `<button type="button" class="linkbtn hid-toggle" id="hid-toggle" aria-expanded="${showHidden}" aria-controls="hidden-box" title="${util.esc(t('discover.filtered_show'))}">${t('discover.filtered_out', { n: util.fmtNum(hidden), count: hidden })}</button>`
       : `<span class="hid-none">${t('discover.filtered_out', { n: 0, count: 0 })}</span>`;
@@ -212,7 +220,7 @@
    */
   function renderHidden() {
     const box = $('#hidden-box', el);
-    const list = results && !searching ? results.map((v) => [v, reasonOf(v)]).filter((x) => x[1]) : [];
+    const list = results && !searching ? settled().map((v) => [v, reasonOf(v)]).filter((x) => x[1]) : [];
     if (!showHidden || !list.length) { box.hidden = true; box.innerHTML = ''; if (!list.length) showHidden = false; return; }
     const counts = new Map();
     list.forEach(([, r]) => counts.set(r.code, (counts.get(r.code) || 0) + 1));
@@ -248,7 +256,88 @@
     renderCount(list);
     renderHidden();
     renderSearchInfo();
+    renderDetails();
     if (animate) fx.stagger(grid);
+  }
+
+  /* ---------- v0.12.0: Details nachladen (fortschreitende Treffer) ---------- */
+  /**
+   * Startet das Nachladen für die Treffer ohne Dauer (`pending` der Suche). Nur Treffer, die sonst
+   * sichtbar wären, werden angefragt (billig vor teuer: was ohnehin ausgefiltert ist, kostet nichts).
+   */
+  async function startDetails(pending, year) {
+    const want = (Array.isArray(pending) ? pending : []).filter((id) => { const v = HC.store.get(id); return v && passes(v); });
+    details = null;
+    if (!want.length) { renderDetails(); return; }
+    details = { job: null, wait: new Set(want), done: 0, total: want.length, stopped: '', message: '', running: true };
+    const mine = details;
+    renderGrid();
+    const r = await HC.bridge.safe('resolve_details', want, { year: year || null });
+    if (details !== mine) return; // inzwischen neue Suche / abgebrochen
+    if (!r || !r.ok || !r.job) {
+      details = r && r.ok ? null : Object.assign(mine, { running: false, stopped: 'error', message: (r && r.error) || '', left: mine.total });
+      if (details) details.wait.clear();
+    } else {
+      mine.job = r.job;
+      mine.total = r.total || mine.total;
+      lastJob = Math.max(lastJob, r.job);
+      /* Das Backend kürzt auf das Limit je Suche: der Rest bleibt «Dauer unbekannt». */
+      [...mine.wait].slice(mine.total).forEach((id) => mine.wait.delete(id));
+    }
+    renderGrid();
+  }
+  /** Gehört ein Event zum laufenden Job? (Events können vor der Antwort von resolve_details eintreffen.) */
+  function ours(d) {
+    if (!details || !details.running || !d || typeof d.job !== 'number') return false;
+    if (details.job === null && d.job > lastJob) { details.job = d.job; lastJob = d.job; }
+    return details.job === d.job;
+  }
+  function onDetail(d) {
+    if (!ours(d)) return;
+    if (d.video && d.video.id) { HC.store.put([d.video]); details.wait.delete(d.video.id); }
+    details.done = Math.max(details.done, +d.done || 0);
+    details.total = +d.total || details.total;
+    renderGrid();
+  }
+  function onDetailsDone(d) {
+    if (!ours(d)) return;
+    details.running = false;
+    details.wait.clear();
+    details.done = +d.done || details.done;
+    details.stopped = d.stopped && d.stopped !== 'cancelled' ? String(d.stopped) : '';
+    details.message = String(d.message || '');
+    details.left = Math.max(0, (+d.total || details.total) - (+d.done || 0));
+    if (!details.stopped) details = null;
+    renderGrid();
+    renderQuota();
+  }
+  /** Neue Suche, Plattformwechsel, Ansicht verlassen: Nachladen beenden, Rest zeigt «Dauer unbekannt». */
+  function stopDetails(quiet) {
+    if (!details) return;
+    const run = details.running;
+    details = null;
+    if (run) HC.bridge.safe('cancel_details');
+    if (el && !quiet) renderGrid();
+  }
+  const DETAIL_WHY = ['backoff', 'limit', 'rate_limited', 'busy'];
+  function renderDetails() {
+    const bar = $('#details-bar', el);
+    if (!bar) return;
+    const d = !searching && results ? details : null;
+    if (!d) { bar.hidden = true; bar.className = 'details-bar'; bar.innerHTML = ''; return; }
+    if (d.running) {
+      bar.className = 'details-bar run';
+      bar.title = t('discover.details_title');
+      bar.innerHTML = `<span class="spinner" aria-hidden="true"></span><span class="dtxt">${t('discover.details_loading', { i: Math.min(d.total, d.done + 1), n: d.total })}</span>`
+        + `<span class="dsweep" aria-hidden="true"></span>`;
+    } else {
+      const why = DETAIL_WHY.includes(d.stopped) ? t(`discover.details_why.${d.stopped}`) : t('discover.details_why.error');
+      bar.className = 'details-bar stopped';
+      bar.title = d.message || '';
+      bar.innerHTML = `<span class="led warn" aria-hidden="true"></span><span class="dtxt">${t('discover.details_stopped', { n: d.left || 0, count: d.left || 0, why: util.esc(why) })}</span>`
+        + `<button type="button" class="linkbtn" data-details-close>${t('discover.details_dismiss')}</button>`;
+    }
+    bar.hidden = false;
   }
 
   async function search() {
@@ -257,6 +346,7 @@
     const q = inp.value.trim();
     if (!q) { ui.toast(t('discover.need_query'), 'info'); inp.focus(); return; }
     const opts = searchOpts();
+    stopDetails();
     searching = true;
     const btn = $('#btn-search', el);
     ui.busy(btn, true, t('discover.searching_btn'));
@@ -275,6 +365,7 @@
       } else ui.toast(out.error || t('discover.all_none'), 'err');
       renderGrid(true);
       renderQuota();
+      if (out.ok) startDetails(out.pending, opts.year);
       return;
     }
     const r = await HC.bridge.safe('search', q, opts);
@@ -287,6 +378,7 @@
       last = { query: q, effective: typeof r.effective_query === 'string' ? r.effective_query : '', genre: opts.genre, year: opts.year || null, known: true };
     } else if (r) ui.toast(r.error || t('err.generic'), 'err');
     renderGrid(true);
+    if (r && r.ok) startDetails(r.pending, opts.year);
   }
 
   /* ---------- «Alle»: eine Plattform nach der anderen ---------- */
@@ -305,6 +397,7 @@
    */
   async function searchAll(q, opts) {
     const targets = allTargets(), lists = [], skipped = [];
+    let pending = [];
     let effective = '', lastError = '';
     for (let i = 0; i < targets.length; i++) {
       const p = targets[i];
@@ -316,13 +409,14 @@
       if (r && r.ok) {
         lists.push(HC.store.put(r.results || []));
         if (!effective && typeof r.effective_query === 'string') effective = r.effective_query;
+        if (p === 'youtube' && Array.isArray(r.pending)) pending = r.pending;
       } else {
         lastError = (r && r.error) || '';
         skipped.push({ p, why: 'error', error: lastError });
       }
     }
     if (!lists.length) return { ok: false, error: skipped.length === 1 ? lastError : '' };
-    return { ok: true, results: interleave(lists), effective, skipped };
+    return { ok: true, results: interleave(lists), effective, skipped, pending };
   }
 
   /* ---------- Plattform-Auswahl (aufklappbar) ---------- */
@@ -371,6 +465,7 @@
   function setPlatform(p, keep) {
     if (!usable(p)) p = 'youtube';
     if (p === platform || searching) { paintPlatform(); return; }
+    stopDetails();
     stash[platform] = { results, last, q: $('#q', el).value };
     platform = p;
     if (!keep) remember();
@@ -496,6 +591,7 @@
             <button class="btn sm ghost" id="sel-all">${t('discover.select_all')}</button>
             <button class="btn sm primary" id="dl-sel" disabled>${I.download}${t('discover.download_sel')}<span id="dl-sel-n"></span></button>
           </div>
+          <div class="details-bar" id="details-bar" role="status" aria-live="polite" hidden></div>
           <div class="search-info" id="search-info" hidden></div>
           <div class="grid" id="grid"></div>
           <section class="hidden-box" id="hidden-box" aria-label="${util.esc(t('discover.filtered_title'))}" hidden></section>
@@ -580,6 +676,7 @@
       renderGrid();
       if (showHidden) $('#hidden-box', el).scrollIntoView({ block: 'nearest', behavior: fx.reduced() ? 'auto' : 'smooth' });
     });
+    $('#details-bar', el).addEventListener('click', (e) => { if (e.target.closest('[data-details-close]')) { details = null; renderDetails(); } });
     $('#hidden-box', el).addEventListener('click', (e) => {
       if (e.target.closest('[data-hid-close]')) { showHidden = false; renderGrid(); $('#hid-toggle', el) && $('#hid-toggle', el).focus(); return; }
       const row = e.target.closest('[data-open]') && e.target.closest('.hid-row');
@@ -625,6 +722,8 @@
     });
 
     HC.bridge.on('video', () => renderGrid());
+    HC.bridge.on('details', onDetail);
+    HC.bridge.on('details_done', onDetailsDone);
     HC.bridge.on('status_rendered', renderQuota);
     HC.bridge.on('blacklist_changed', loadBlacklist);
     HC.bridge.on('settings_changed', () => { defaultsFromSettings(); syncControls(); setPlatform(usable(platform) ? platform : 'youtube', true); renderGrid(); renderQuota(); });
@@ -673,5 +772,7 @@
     inp.focus();
     inp.select();
   }
-  HC.views.discover = { init, show, prefill, reset() { loaded = false; results = null; last = null; showHidden = false; sel.clear(); Object.keys(stash).forEach((k) => delete stash[k]); } };
+  /** v0.12.0: Ansicht verlassen → Details-Nachladen abbrechen (app.go ruft hide der vorigen Ansicht). */
+  function hide() { stopDetails(); }
+  HC.views.discover = { init, show, hide, prefill, reset() { stopDetails(true); loaded = false; results = null; last = null; showHidden = false; sel.clear(); Object.keys(stash).forEach((k) => delete stash[k]); } };
 })();

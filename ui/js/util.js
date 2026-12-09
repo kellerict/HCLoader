@@ -115,8 +115,10 @@
     filterReason(v, f, ctx) {
       const c = ctx || {};
       if (v.is_live) return { code: 'live' };
-      if (v.geo_blocked) { if (f.hide) return { code: 'geo' }; }
-      else if (v.preview) { if (f.hide) return { code: v.platform === 'mixcloud' ? 'select_only' : 'preview' }; }
+      /* Reihenfolge wie core/filters.reason_code: live, geo, Vorschau, Dauer … (Review v0.12.0 m1:
+         ein sichtbarer Geo-Treffer – «ausblenden» aus – durchläuft die Dauerprüfung; nur Vorschauen nicht). */
+      if (v.geo_blocked && f.hide) return { code: 'geo' };
+      if (v.preview) { if (f.hide) return { code: v.platform === 'mixcloud' ? 'select_only' : 'preview' }; }
       else if (util.durationKnown(v.duration)) {
         if (v.duration < f.min * 60) return { code: 'too_short' };
         if (f.max && v.duration > f.max * 60) return { code: 'too_long' };

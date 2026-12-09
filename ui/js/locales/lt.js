@@ -325,7 +325,18 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "ignored": "Ignoruojama",
       "duplicate": "Dublikatas",
       "genre": "Žanras nepasirinktas"
-    }
+    },
+    "details_loading": "Įkeliama informacija … {i} iš {n}",
+    "details_title": "Rezultatai be trukmės papildomi po vieną fone – per spartos ribojimą, kiekvienas skaičiuojamas kaip paieška. Gali atsirasti daugiau rezultatų.",
+    "details_stopped": "Informacijos įkėlimas sustabdytas: {why}. Neįkelta: {n} (trukmė nežinoma).",
+    "details_why": {
+      "backoff": "backoff aktyvus",
+      "limit": "pasiekta paieškų per valandą riba",
+      "rate_limited": "YouTube blokuoja (429 / botų patikra)",
+      "busy": "vyksta kita paieška arba atnaujinimas",
+      "error": "klaida"
+    },
+    "details_dismiss": "Slėpti"
   },
   "inbox": {
     "title": "Gauti",
@@ -1078,9 +1089,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
         "label": "YouTube tempas",
         "help": "Kiek stipriai HCLoader gali apkrauti YouTube. Taikoma tik YouTube; kitos platformos išlaiko savo reikšmes. Užklausos visada vyksta po vieną, o HTTP 429 / botų patikra visada įjungia pauzę."
       },
-      "resolve_missing_details": {
-        "label": "Įkelti trūkstamas detales",
-        "help": "Su „Daugiau rezultatų ir detalių“ arba „Be atodairos“: rezultatai be trukmės ar įkėlimo datos įkeliami po vieną (iki 10 / 25 per paiešką). Kiekvienas – viena užklausa."
+      "resolve_missing_per_search": {
+        "label": "Trūkstamos informacijos įkėlimas per paiešką",
+        "help": "Po paieškos YouTube rezultatai be trukmės fone įkeliami po vieną (kiekvienas skaičiuojamas kaip paieška). Lygiu „Tausojantis“ ne daugiau kaip tiek per paiešką; „Daugiau rezultatų ir detalių“ ir „Be atodairos“ įkelia visus. 0 = išjungta."
       }
     },
     "backoff": {

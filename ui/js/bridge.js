@@ -74,10 +74,16 @@
                                            zusätzlich effective_query, genre, year, hidden_count (wie search);
                                            daraus zeigt die UI «Gesucht mit …» und den Hinweis «neu suchen»
      search(query, opts)                -> {ok:true, results:[Video], effective_query, query, genre, year,
-                                            hidden_count, resolved, pace} | {ok:false, error}
+                                            hidden_count, pending, pace} | {ok:false, error}
                                            v0.12.0: Video zusätzlich filter_code/filter_params (Grund-Code,
-                                           siehe HC.util.filterReason); resolved = mit YouTube-Tempo
-                                           nachgeladene Treffer, pace = gentle|more|unlimited
+                                           siehe HC.util.filterReason); pending = YouTube-IDs ohne Dauer
+                                           (höchstens throttle.resolve_missing_per_search bei «schonend»),
+                                           pace = gentle|more|unlimited
+     resolve_details(ids, opts)         -> {ok, job, total} | {ok:true, job:null, total:0} | {ok:false, error}
+                                           v0.12.0: Treffer ohne Dauer einzeln im Hintergrund auflösen
+                                           (Such-Worker, Throttle, zählt als Suche); opts = {year}.
+                                           Events details / details_done mit derselben job-Nummer.
+     cancel_details()                   -> {ok:true}  laufendes Nachladen beenden (neue Suche, Ansicht verlassen)
                                            opts = {genre: <Genre-Name>|null, year: <int>|null,
                                                    platform?: "youtube" (Standard) | "soundcloud"}
                                            Antwort zusätzlich platform. SoundCloud ausgeschaltet ->
@@ -441,6 +447,10 @@
      failed          {id, title, error}                Download fehlgeschlagen
      queue           {}                                Warteschlange hat sich geändert -> UI ruft get_queue()
      video           {id, status, genre}               Status/Genre eines Videos geändert (auch "downloading")
+     details         {job, video, done, total}         v0.12.0: ein Treffer mit nachgeladener Dauer (Video wie search)
+     details_done    {job, done, total, resolved, stopped, message}
+                                                       v0.12.0: Nachladen fertig; stopped "" | backoff | limit |
+                                                       rate_limited | busy | cancelled | error
                      v0.3.0 nach set_festival/reset_festival zusätzlich festival, festival_suggestion
      status          Status                            Statusleiste (Backoff, Zähler, PO-Token, nächste Prüfung …)
      log             LogLine                           neue Protokollzeile (Live-Log)

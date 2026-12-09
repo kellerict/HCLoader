@@ -319,7 +319,18 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "ignored": "Ignorert",
       "duplicate": "Duplikat",
       "genre": "Sjanger ikke valgt"
-    }
+    },
+    "details_loading": "Henter detaljer … {i} av {n}",
+    "details_title": "Treff uten lengde fylles ut ett om gangen i bakgrunnen – via strupingen, hvert treff teller som et søk. Flere treff kan dukke opp.",
+    "details_stopped": "Henting av detaljer stoppet: {why}. Ikke hentet: {n} (ukjent lengde).",
+    "details_why": {
+      "backoff": "backoff aktiv",
+      "limit": "grensen for søk per time er nådd",
+      "rate_limited": "YouTube blokkerer (429 / bot-sjekk)",
+      "busy": "et annet søk eller en oppdatering pågår",
+      "error": "feil"
+    },
+    "details_dismiss": "Skjul"
   },
   "inbox": {
     "title": "Innboks",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
         "label": "YouTube-tempo",
         "help": "Hvor hardt HCLoader kan belaste YouTube. Gjelder bare YouTube; de andre plattformene beholder sine egne verdier. Forespørsler går alltid én etter én, og HTTP 429 / en botsjekk starter alltid backoff."
       },
-      "resolve_missing_details": {
-        "label": "Hent manglende detaljer",
-        "help": "Med «Flere treff og detaljer» eller «Uten hensyn»: treff uten lengde eller opplastingsdato hentes ett og ett (opptil 10 / 25 per søk). Hvert teller som en forespørsel."
+      "resolve_missing_per_search": {
+        "label": "Hent manglende detaljer per søk",
+        "help": "Etter et søk hentes YouTube-treff uten lengde ett om gangen i bakgrunnen (hvert teller som et søk). Med «Skånsomt» høyst så mange per søk; «Flere treff og detaljer» og «Uten hensyn» henter alle. 0 = av."
       }
     },
     "backoff": {

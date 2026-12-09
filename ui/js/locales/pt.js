@@ -319,7 +319,18 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "ignored": "Ignorado",
       "duplicate": "Duplicata",
       "genre": "Gênero não selecionado"
-    }
+    },
+    "details_loading": "A carregar detalhes … {i} de {n}",
+    "details_title": "Os resultados sem duração são completados um a um em segundo plano – através da limitação, cada um conta como uma pesquisa. Podem aparecer mais resultados.",
+    "details_stopped": "Carregamento de detalhes parado: {why}. Não carregados: {n} (duração desconhecida).",
+    "details_why": {
+      "backoff": "backoff ativo",
+      "limit": "limite de pesquisas por hora atingido",
+      "rate_limited": "o YouTube está a bloquear (429 / verificação de bots)",
+      "busy": "outra pesquisa ou uma atualização está em curso",
+      "error": "erro"
+    },
+    "details_dismiss": "Ocultar"
   },
   "inbox": {
     "title": "Caixa de entrada",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
         "label": "Ritmo do YouTube",
         "help": "O quanto o HCLoader pode exigir do YouTube. Vale só para o YouTube; as outras plataformas mantêm seus próprios valores. As solicitações sempre vão uma após a outra, e um HTTP 429 / verificação de bot sempre inicia o bloqueio temporário."
       },
-      "resolve_missing_details": {
-        "label": "Carregar detalhes ausentes",
-        "help": "Com “Mais resultados e detalhes” ou “Sem consideração”: resultados sem duração ou data de envio são carregados um a um (até 10 / 25 por busca). Cada um conta como uma solicitação."
+      "resolve_missing_per_search": {
+        "label": "Carregar detalhes em falta por pesquisa",
+        "help": "Após uma pesquisa, os resultados do YouTube sem duração são carregados um a um em segundo plano (cada um conta como uma pesquisa). Em «Suave» no máximo este número por pesquisa; «Mais resultados e detalhes» e «Sem consideração» carregam todos. 0 = desligado."
       }
     },
     "backoff": {

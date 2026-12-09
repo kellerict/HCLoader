@@ -319,7 +319,18 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "ignored": "Ignoré",
       "duplicate": "Doublon",
       "genre": "Genre non sélectionné"
-    }
+    },
+    "details_loading": "Chargement des détails … {i} sur {n}",
+    "details_title": "Les résultats sans durée sont complétés un par un en arrière-plan – via la limitation, chacun compte comme une recherche. D’autres résultats peuvent apparaître.",
+    "details_stopped": "Chargement des détails arrêté : {why}. Non chargés : {n} (durée inconnue).",
+    "details_why": {
+      "backoff": "backoff actif",
+      "limit": "limite de recherches par heure atteinte",
+      "rate_limited": "YouTube bloque (429 / contrôle anti-bot)",
+      "busy": "une autre recherche ou une mise à jour est en cours",
+      "error": "erreur"
+    },
+    "details_dismiss": "Masquer"
   },
   "inbox": {
     "title": "Boîte de réception",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
         "label": "Rythme YouTube",
         "help": "Jusqu’où HCLoader peut solliciter YouTube. Concerne uniquement YouTube ; les autres plateformes gardent leurs propres valeurs. Les requêtes passent toujours l’une après l’autre, et un HTTP 429 / contrôle anti-bot déclenche toujours le blocage temporaire."
       },
-      "resolve_missing_details": {
-        "label": "Charger les détails manquants",
-        "help": "Avec « Plus de résultats et de détails » ou « Sans ménagement » : les résultats sans durée ni date de mise en ligne sont chargés un par un (jusqu’à 10 / 25 par recherche). Chacun compte comme une requête."
+      "resolve_missing_per_search": {
+        "label": "Charger les détails manquants par recherche",
+        "help": "Après une recherche, les résultats YouTube sans durée sont chargés un par un en arrière-plan (chacun compte comme une recherche). En « Doux », au plus ce nombre par recherche ; « Plus de résultats et de détails » et « Sans ménagement » les chargent tous. 0 = désactivé."
       }
     },
     "backoff": {

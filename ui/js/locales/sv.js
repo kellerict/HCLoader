@@ -319,7 +319,18 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "ignored": "Ignorerad",
       "duplicate": "Dubblett",
       "genre": "Genre ej vald"
-    }
+    },
+    "details_loading": "Hämtar detaljer … {i} av {n}",
+    "details_title": "Träffar utan längd kompletteras en i taget i bakgrunden – via strypningen, var och en räknas som en sökning. Fler träffar kan dyka upp.",
+    "details_stopped": "Hämtning av detaljer stoppad: {why}. Inte hämtade: {n} (okänd längd).",
+    "details_why": {
+      "backoff": "backoff aktiv",
+      "limit": "gränsen för sökningar per timme nådd",
+      "rate_limited": "YouTube blockerar (429 / botkontroll)",
+      "busy": "en annan sökning eller en uppdatering pågår",
+      "error": "fel"
+    },
+    "details_dismiss": "Dölj"
   },
   "inbox": {
     "title": "Inkorg",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
         "label": "YouTube-tempo",
         "help": "Hur hårt HCLoader får belasta YouTube. Gäller bara YouTube; övriga plattformar behåller sina egna värden. Förfrågningar körs alltid en i taget, och HTTP 429 / en botkontroll startar alltid backoff."
       },
-      "resolve_missing_details": {
-        "label": "Hämta saknade detaljer",
-        "help": "Med ”Fler träffar & detaljer” eller ”Utan hänsyn”: träffar utan längd eller uppladdningsdatum hämtas en och en (upp till 10 / 25 per sökning). Var och en räknas som en förfrågan."
+      "resolve_missing_per_search": {
+        "label": "Hämta saknade detaljer per sökning",
+        "help": "Efter en sökning hämtas YouTube-träffar utan längd en i taget i bakgrunden (var och en räknas som en sökning). Med ”Skonsamt” högst så många per sökning; ”Fler träffar & detaljer” och ”Utan hänsyn” hämtar alla. 0 = av."
       }
     },
     "backoff": {

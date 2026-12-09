@@ -59,7 +59,7 @@
     throttle: {
       sleep_requests: 3, sleep_interval: 30, max_sleep_interval: 120, limit_rate_mb: 3.0,
       max_downloads_per_run: 10, max_downloads_per_day: 25, max_searches_per_hour: 20,
-      backoff_initial_hours: 6, backoff_max_hours: 48, pace: 'gentle', resolve_missing_details: true,
+      backoff_initial_hours: 6, backoff_max_hours: 48, pace: 'gentle', resolve_missing_per_search: 10,
     },
     network: { po_token_mode: 'script', po_token_port: 4416, po_token_ttl_hours: 6, cookies_from_browser: '', proxy: '' },
     soundcloud: {
@@ -214,7 +214,7 @@
   Object.keys(RULES).filter((k) => k.startsWith('throttle.')).forEach((k) => { ['soundcloud', 'mixcloud', 'hearthis'].forEach((sec) => { RULES[k.replace('throttle.', `${sec}.`)] = RULES[k]; }); });
   /* v0.12.0: YouTube-Tempo – nur im YouTube-Abschnitt */
   RULES['throttle.pace'] = { oneOf: ['gentle', 'more', 'unlimited'] };
-  RULES['throttle.resolve_missing_details'] = { bool: 1 };
+  RULES['throttle.resolve_missing_per_search'] = { int: 1, min: 0, max: 30 };
   const PLACEHOLDERS = ['genre', 'artist', 'channel', 'year', 'date', 'title', 'id', 'platform', 'festival', 'event_year', 'stage'];
   const MIN_YEAR = 2005;
 
@@ -331,8 +331,8 @@
     V('tTerr0rLive', 'Terrorcore Liveset – 300 BPM Closing Madness', 'terror', 44, 15, 6, 6900, 'Uptempo', 'queued'),
     V('eReverseB4s', 'Reverse Bass Classics Mix – Hardstyle 2008–2012', 'euph', 102, 44, 60, 133500, 'Hardstyle'),
     V('cGabb4Fail1', 'Gabba Nation Liveset (Full Set, Members Only)', 'concrete', 66, 2, 11, 5200, 'Hardcore', 'failed'),
-    /* v0.12.0: flacher Treffer ohne Länge (wie der 31-Minuten-Mix von 2012) – sichtbar mit «Dauer unbekannt»;
-       mit YouTube-Tempo «mehr» lädt die Suche die echte Länge nach (resolve_duration). */
+    /* v0.12.0: flacher Treffer ohne Länge (wie der 31-Minuten-Mix von 2012) – nach der Suche lädt
+       resolve_details die echte Länge nach (resolve_duration); bis dahin bzw. ohne Nachladen «Dauer unbekannt». */
     Object.assign(V('mShuff1e12', 'Melbourne Shuffle Mix 2012 – Hardstyle Classics', 'euph', 0, 0, 4990, 31800, 'Hardstyle'), { duration: null, resolve_duration: 1862 }),
     V('zUpt3mpoZH2', 'Uptempo Warm Up Mix – Road to Winter Edition', 'zrh', 37, 52, 0, 1200, 'Uptempo', 'inbox'),
   ];
@@ -346,8 +346,17 @@
       V('rTekn0Raid4', 'Hardtekno Raid Vol. 4 – Liveset', 'rave', 54, 30, 0, 310, 'Unsortiert')],
   };
   const CVIDEOS = []; // v0.5.0 Festival-Sammler: gespeicherte Treffer der Checklisten (weder Suche noch Eingang)
-  const byId = (id) => VIDEOS.find((v) => v.id === id) || CVIDEOS.find((v) => v.id === id);
+  /* v0.12.0: Suche mit «shuffle» – mehrere flache Treffer ohne Länge, damit das schrittweise Nachladen
+     («Details laden … 2 von 5») sichtbar wird; einer ist nach dem Nachladen zu kurz (ausgefiltert mit Grund). */
+  const DVIDEOS = [
+    Object.assign(V('mShuffl3Vo2', 'Melbourne Shuffle Hardstyle Mix Vol. 2', 'euph', 0, 0, 4620, 18400, 'Hardstyle'), { duration: null, resolve_duration: 3725 }),
+    Object.assign(V('mShuffM1ni5', 'Shuffle Hardstyle Mini Mix – Summer Edition', 'stage', 0, 0, 380, 9100, 'Hardstyle'), { duration: null, resolve_duration: 284 }),
+    Object.assign(V('mShuffl3Rw1', 'Raw Shuffle Session – 2 Hour Hardstyle Mix', 'kick', 0, 0, 95, 6300, 'Hardstyle'), { duration: null, resolve_duration: 7322 }),
+    Object.assign(V('mShuffl3Cl5', 'Hardstyle Shuffle Classics Mix 2015', 'rave', 0, 0, 3950, 41200, 'Hardstyle'), { duration: null, resolve_duration: 4410 }),
+  ];
+  const byId = (id) => VIDEOS.find((v) => v.id === id) || CVIDEOS.find((v) => v.id === id) || DVIDEOS.find((v) => v.id === id);
   const SEARCH_IDS = VIDEOS.filter((v) => v.id !== 'cGabb4Fail1').map((v) => v.id);
+  const SHUFFLE_IDS = ['eReverseB4s', 'kR4wPr3ss01', 'mShuff1e12', ...DVIDEOS.map((v) => v.id), 'eEuph0ric26'];
 
   /* ---------- SoundCloud (Phase 7a): IDs «sc:<zahl>», Thumbnails kämen von *.sndcdn.com ---------- */
   const SCU = {
@@ -1367,6 +1376,39 @@
   const boOf = (p) => (PSTATE[p] ? state[PSTATE[p]].backoff : state.backoff);
   const cntOf = (p) => (PSTATE[p] ? state[PSTATE[p]].counters : state.counters);
   const thOf = (p) => (PSTATE[p] ? settings[p] : settings.throttle);
+  /* v0.12.0: Details nachladen (wie Settings.resolve_budget / discover.resolve_pending) */
+  const det = { job: 0, run: null, timer: null, holdAt: null };
+  function detailsBudget() {
+    const cap = +settings.throttle.resolve_missing_per_search || 0;
+    return cap <= 0 ? 0 : (settings.throttle.pace || 'gentle') === 'gentle' ? cap : 1000;
+  }
+  function detEnd(stopped, message) {
+    const r = det.run;
+    clearTimeout(det.timer);
+    det.run = null;
+    if (!r) return;
+    if (r.resolved) pushLog('info', `Search details: exact duration loaded for ${r.resolved} of ${r.ids.length} results`);
+    if (stopped && stopped !== 'cancelled') pushLog('warn', `Search details stopped: ${message}`);
+    emit('details_done', { job: r.job, done: r.done, total: r.ids.length, resolved: r.resolved, stopped: stopped || '', message: message || '' });
+    pushStatus();
+  }
+  function stopDetails() { if (det.run) detEnd('cancelled', ''); }
+  function detStep() {
+    const r = det.run;
+    if (!r) return;
+    if (det.holdAt != null && r.done >= det.holdAt) { det.timer = setTimeout(detStep, 300 * speed.factor); return; } // Screenshots: Zustand halten
+    if (boOf('youtube').active) { detEnd('backoff', 'Backoff active – search is blocked.'); return; }
+    const pace = settings.throttle.pace || 'gentle';
+    if (pace !== 'unlimited' && cntOf('youtube').searches_hour >= Math.max(thOf('youtube').max_searches_per_hour, pace === 'more' ? 60 : 0)) { detEnd('limit', 'Limit “searches per hour” reached.'); return; }
+    const v = byId(r.ids[r.done]);
+    cntOf('youtube').searches_hour++;
+    if (v && v.duration == null && v.resolve_duration) { v.duration = v.resolve_duration; r.resolved++; }
+    r.done++;
+    emit('details', { job: r.job, video: asSearchHit(v), done: r.done, total: r.ids.length });
+    pushStatus();
+    if (r.done >= r.ids.length) detEnd('', '');
+    else det.timer = setTimeout(detStep, 900 * speed.factor);
+  }
   const hhmm = (iso) => { const d = new Date(iso); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const boView = (p) => {
     const b = boOf(p);
@@ -2116,20 +2158,31 @@
         const pace = p === 'youtube' ? settings.throttle.pace || 'gentle' : 'gentle';
         if (pace !== 'unlimited' && cntOf(p).searches_hour >= Math.max(thOf(p).max_searches_per_hour, pace === 'more' ? 60 : 0)) return { ok: false, error: 'Limit “searches per hour” reached.' };
         const effective = effectiveQuery(query, o);
-        const ids = sc ? SC_SEARCH_IDS : p === 'mixcloud' ? MC_SEARCH_IDS : p === 'hearthis' ? HT_SEARCH_IDS : o.year ? yearHits(o.year) : SEARCH_IDS;
+        const ids = sc ? SC_SEARCH_IDS : p === 'mixcloud' ? MC_SEARCH_IDS : p === 'hearthis' ? HT_SEARCH_IDS : o.year ? yearHits(o.year) : /shuffle/i.test(query) ? SHUFFLE_IDS : SEARCH_IDS;
         lastSearch = { query, effective_query: effective, genre: o.genre, year: o.year || null, ids, platform: p };
         cntOf(p).searches_hour++;
         pushLog('info', `Search${p !== 'youtube' ? ` (${PLABEL[p]})` : ''} “${effective}” · ${ids.length} results (flat)`);
-        /* v0.12.0: Tempo «mehr»/«ohne Rücksicht» – Treffer ohne Länge werden einzeln nachgeladen (wie core/discover.resolve_missing). */
-        let resolved = 0;
-        if (pace !== 'gentle' && settings.throttle.resolve_missing_details) {
-          ids.forEach((id) => { const v = byId(id); if (v && v.duration == null && v.resolve_duration) { v.duration = v.resolve_duration; resolved++; } });
-          if (resolved) pushLog('info', `YouTube pace: exact duration/date loaded for ${resolved} results`);
-        }
+        /* v0.12.0: YouTube-Treffer ohne Länge → pending (wie core/discover.pending_ids); die UI holt sie mit resolve_details. */
+        const pending = p === 'youtube' ? ids.filter((id) => byId(id).duration == null).slice(0, detailsBudget()) : [];
+        stopDetails();
         pushStatus();
-        return { ok: true, results: ids.map((id) => asSearchHit(byId(id))), effective_query: effective, query, genre: o.genre, year: o.year || null, hidden_count: 0, platform: p, resolved, pace };
+        return { ok: true, results: ids.map((id) => asSearchHit(byId(id))), effective_query: effective, query, genre: o.genre, year: o.year || null, hidden_count: 0, platform: p, pending, pace };
       });
     },
+    /* v0.12.0: Details nachladen – einzeln, mit Pause (Throttle), zählt als Suche; Events details/details_done. */
+    resolve_details(ids, opts) {
+      return later(40, () => {
+        if (!Array.isArray(ids)) return { ok: false, error: 'Invalid selection.' };
+        const want = ids.filter((id, i) => ids.indexOf(id) === i && byId(id) && byId(id).platform === 'youtube').slice(0, detailsBudget());
+        stopDetails();
+        if (!want.length) return { ok: true, job: null, total: 0 };
+        const job = ++det.job;
+        det.run = { job, ids: want, done: 0, resolved: 0, year: (opts && opts.year) || null };
+        det.timer = setTimeout(detStep, 900 * speed.factor);
+        return { ok: true, job, total: want.length };
+      });
+    },
+    cancel_details: () => later(20, () => { stopDetails(); return { ok: true }; }),
     get_inbox: () => later(40, () => clone(VIDEOS.filter((v) => v.status === 'inbox'))),
     enqueue(ids) {
       return later(60, () => {
@@ -3263,6 +3316,8 @@
         state.tools = o || null;
         pushStatus();
       },
+      /** v0.12.0: Details-Nachladen bei `n` erledigten Treffern anhalten (Screenshots/Tests); null = weiterlaufen. */
+      holdDetails(n) { det.holdAt = n == null ? null : +n; },
       /** Backoff einer Plattform auslösen (platform: "youtube" (Standard) | "soundcloud" | "mixcloud" | "hearthis"). */
       backoff(hours, platform) {
         const h = hours || 6, pk = PSTATE[platform];

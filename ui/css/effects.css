@@ -217,6 +217,10 @@ tr.leave td{transition:opacity 180ms;opacity:0}
 .pl-track:focus-visible,.pl-tracks li:focus-visible{box-shadow:0 0 0 1px var(--accent)}
 .pl-play:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--accent),0 0 14px var(--accent-glow)}
 
+.details-bar.run .dsweep::after{animation:sweep 1.4s var(--ease-out) infinite}
+.details-bar.run::after{animation:kickGlow var(--beat) linear infinite}
+.details-bar.run .spinner{animation:spin .7s linear infinite}
+
 /* =====================================================================
    Effekte reduzieren (Setting appearance.reduce_effects → body.reduced)
    ===================================================================== */
@@ -230,6 +234,9 @@ body.reduced tbody tr.checking td{background-image:none}
 body.reduced .card.leave,body.reduced .qitem.leave,body.reduced tr.leave td{opacity:1;transform:none}
 body.reduced .player.leave{opacity:1;transform:none}
 body.reduced .player.playing .pl-play::after{display:none}
+body.reduced .details-bar .dsweep::after{width:100%;background:var(--accent)}
+body.reduced .details-bar.run::after{display:none}
+body.reduced .details-bar .spinner{border:0;border-radius:2px;width:8px;height:8px;background:var(--accent);box-shadow:0 0 6px var(--accent-glow)}
 body.reduced .qitem.active::after,body.reduced .led.live::after,body.reduced .log-line.new::before,body.reduced .progress .bar.kick::before{display:none}
 
 @media (prefers-reduced-motion:reduce){
@@ -242,5 +249,8 @@ body.reduced .qitem.active::after,body.reduced .led.live::after,body.reduced .lo
   .card.leave,.qitem.leave,tr.leave td{opacity:1;transform:none}
   .player.leave{opacity:1;transform:none}
   .player.playing .pl-play::after{display:none}
+  .details-bar .dsweep::after{width:100%;background:var(--accent)}
+  .details-bar.run::after{display:none}
+  .details-bar .spinner{border:0;border-radius:2px;width:8px;height:8px;background:var(--accent);box-shadow:0 0 6px var(--accent-glow)}
   .qitem.active::after,.led.live::after,.log-line.new::before,.progress .bar.kick::before{display:none}
 }

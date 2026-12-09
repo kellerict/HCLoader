@@ -319,7 +319,18 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "ignored": "Ohitettu",
       "duplicate": "Kaksoiskappale",
       "genre": "Genreä ei valittu"
-    }
+    },
+    "details_loading": "Ladataan tietoja … {i}/{n}",
+    "details_title": "Tulokset ilman kestoa täydennetään yksi kerrallaan taustalla – rajoituksen kautta, jokainen lasketaan hauksi. Tuloksia voi tulla lisää.",
+    "details_stopped": "Tietojen lataus pysäytetty: {why}. Lataamatta: {n} (kesto tuntematon).",
+    "details_why": {
+      "backoff": "backoff päällä",
+      "limit": "hakujen tuntiraja täynnä",
+      "rate_limited": "YouTube estää (429 / bottitarkistus)",
+      "busy": "toinen haku tai päivitys on käynnissä",
+      "error": "virhe"
+    },
+    "details_dismiss": "Piilota"
   },
   "inbox": {
     "title": "Saapuneet",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
         "label": "YouTube-tahti",
         "help": "Kuinka kovaa HCLoader saa kuormittaa YouTubea. Koskee vain YouTubea; muut alustat pitävät omat arvonsa. Pyynnöt kulkevat aina yksi kerrallaan, ja HTTP 429 / bottitarkistus käynnistää aina tauon."
       },
-      "resolve_missing_details": {
-        "label": "Hae puuttuvat tiedot",
-        "help": "Tahdeilla ”Enemmän tuloksia ja tietoja” tai ”Ilman varovaisuutta”: tulokset ilman pituutta tai latauspäivää haetaan yksi kerrallaan (enintään 10 / 25 hakua kohden). Jokainen on yksi pyyntö."
+      "resolve_missing_per_search": {
+        "label": "Lataa puuttuvat tiedot hakua kohden",
+        "help": "Haun jälkeen YouTube-tulokset ilman kestoa ladataan yksi kerrallaan taustalla (jokainen lasketaan hauksi). ”Hellävarainen”-tasolla enintään näin monta hakua kohden; ”Enemmän tuloksia ja tietoja” ja ”Ilman varovaisuutta” lataavat kaikki. 0 = pois."
       }
     },
     "backoff": {

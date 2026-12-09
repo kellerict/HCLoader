@@ -161,7 +161,8 @@ def test_pace_slider_warning_confirm_and_badge(page):  # noqa: F811
     assert page.evaluate(LEVEL) == "gentle"
     assert page.is_hidden(f"{field} .pace-warn")
     assert page.get_attribute(f"{field} .pace-steps button.on", "data-v") == "gentle"
-    assert page.is_disabled('.field[data-k="throttle.resolve_missing_details"] [data-c]')
+    per = '.field[data-k="throttle.resolve_missing_per_search"] [data-c]'
+    assert page.input_value(per) == "10" and page.is_enabled(per)
 
     # «More results & details»: no confirm
     page.click(f'{field} .pace-steps button[data-v="more"]')
@@ -169,7 +170,6 @@ def test_pace_slider_warning_confirm_and_badge(page):  # noqa: F811
     assert page.locator(".modal").count() == 0
     assert "100 results" in page.inner_text(f"{field} .pace-desc")
     assert page.is_hidden(f"{field} .pace-warn")
-    assert page.is_enabled('.field[data-k="throttle.resolve_missing_details"] [data-c]')
 
     # «No consideration» via keyboard on the slider: confirm first, cancel keeps «more»
     page.focus(f"{field} .pace-range")
@@ -213,17 +213,126 @@ def test_pace_slider_warning_confirm_and_badge(page):  # noqa: F811
     assert page.locator("#pace-badge").count() == 0
 
 
-def test_pace_more_resolves_the_unknown_duration_in_the_mock(page):  # noqa: F811
-    _throttle_tab(page)
-    page.click('.field[data-k="throttle.pace"] .pace-steps button[data-v="more"]')
-    page.click("#btn-save")
-    page.wait_for_function("HC.settings.values.throttle.pace === 'more'")
-    _discover(page)
-    page.wait_for_selector("#pace-badge.more")
-    page.fill("#q", "melbourne shuffle")
-    page.click("#btn-search")
+BAR = "#details-bar"
+PENDING = ["mShuff1e12", "mShuffl3Vo2", "mShuffM1ni5", "mShuffl3Rw1", "mShuffl3Cl5"]
+CARD_IDS = "[...document.querySelectorAll('#grid .card[data-id]')].map((c) => c.dataset.id)"
+
+
+def _shuffle(pg, hold=None):
+    _discover(pg)
+    pg.wait_for_selector("#quota b")
+    before = int(pg.inner_text("#quota b"))
+    if hold is not None:
+        pg.evaluate(f"HC.mock.demo.holdDetails({hold})")
+    pg.fill("#q", "melbourne shuffle")
+    pg.click("#btn-search")
+    return before
+
+
+def test_progressive_details_in_gentle(page):  # noqa: F811
+    """v0.12.0: hits with a known duration at once, the unknown ones one by one afterwards."""
+    before = _shuffle(page, hold=1)
+    page.wait_for_selector(f"{BAR}.run:not([hidden])")
+    page.wait_for_function(f"document.querySelector('{BAR} .dtxt').textContent.includes('2 of 5')")
+    assert page.inner_text(f"{BAR} .dtxt").strip() == "Loading details … 2 of 5"
+    assert page.get_attribute(BAR, "aria-live") == "polite"
+    assert page.get_attribute(BAR, "role") == "status"
+    assert page.locator(f"{BAR} .spinner").count() == 1
+    assert page.locator(f"{BAR} .dsweep").count() == 1
+    cards = page.evaluate(CARD_IDS)
+    # the first one arrived with its length, the other four wait (neither card nor hidden row)
+    assert "mShuff1e12" in cards and "kR4wPr3ss01" in cards
+    assert page.inner_text('#grid .card[data-id="mShuff1e12"] .dur').strip() == "31:02"
+    assert not set(PENDING[1:]) & set(cards)
+    assert int(page.inner_text("#count b")) == len(cards)
+
+    page.evaluate("HC.mock.demo.holdDetails(null)")
+    page.wait_for_selector(BAR, state="hidden")
+    cards = page.evaluate(CARD_IDS)
+    assert {"mShuffl3Vo2", "mShuffl3Rw1", "mShuffl3Cl5"} <= set(cards)
+    assert "mShuffM1ni5" not in cards
+    assert int(page.inner_text("#count b")) == len(cards)
+    page.click("#hid-toggle")
+    page.wait_for_selector('#hidden-box .hid-row[data-id="mShuffM1ni5"][data-code="too_short"]')
+    # every details request counted as a search (1 search + 5 details)
     page.wait_for_function(
-        "(() => { const c = document.querySelector('#grid .card[data-id=\"mShuff1e12\"] .dur');"
-        " return c && c.textContent.trim() === '31:02'; })()"
+        f"document.querySelector('#quota b').textContent.trim() === '{before + 6}'"
     )
-    assert page.locator('#grid .card[data-id="mShuff1e12"] .cnote.nodur').count() == 0
+
+
+def test_new_search_and_leaving_the_view_cancel_details(page):  # noqa: F811
+    _shuffle(page, hold=0)
+    page.wait_for_selector(f"{BAR}.run:not([hidden])")
+    assert "1 of 5" in page.inner_text(f"{BAR} .dtxt")
+    # leaving Discover cancels: the waiting hits show up with «duration unknown»
+    page.click('.nav-item[data-view="library"]')
+    page.click('.nav-item[data-view="discover"]')
+    page.wait_for_selector(BAR, state="hidden")
+    page.wait_for_selector('#grid .card[data-id="mShuffl3Vo2"] .cnote.nodur')
+    cards = page.evaluate(CARD_IDS)
+    assert set(PENDING) <= set(cards)  # unknown passes the filter
+    page.evaluate("HC.mock.demo.holdDetails(null)")
+    # the cancelled job sends nothing more: the card keeps «duration unknown»
+    page.fill("#q", "hardcore liveset")
+    page.click("#btn-search")
+    page.wait_for_function("!document.querySelector('#grid .card[data-id=\"mShuffl3Vo2\"]')")
+    assert page.is_hidden(BAR)
+
+
+def test_stopped_details_show_the_reason(page):  # noqa: F811
+    _shuffle(page, hold=2)
+    page.wait_for_function(
+        f"document.querySelector('{BAR} .dtxt') && "
+        f"document.querySelector('{BAR} .dtxt').textContent.includes('3 of 5')"
+    )
+    page.evaluate("HC.mock.demo.backoff(6); HC.mock.demo.holdDetails(null)")
+    page.wait_for_selector(f"{BAR}.stopped")
+    txt = page.inner_text(f"{BAR} .dtxt")
+    assert "backoff active" in txt and "Not loaded: 3" in txt
+    # the three that were not loaded show «duration unknown»
+    for vid in PENDING[2:]:
+        page.wait_for_selector(f'#grid .card[data-id="{vid}"] .cnote.nodur')
+    page.click(f"{BAR} [data-details-close]")
+    page.wait_for_selector(BAR, state="hidden")
+
+
+def test_reduced_effects_show_a_static_marker(page):  # noqa: F811
+    page.evaluate("document.body.classList.add('reduced')")
+    _shuffle(page, hold=0)
+    page.wait_for_selector(f"{BAR}.run:not([hidden])")
+    anim = page.evaluate(
+        f"""(() => {{ const b = document.querySelector('{BAR}');
+        const sp = getComputedStyle(b.querySelector('.spinner'));
+        const sw = getComputedStyle(b.querySelector('.dsweep'), '::after');
+        return [sp.animationName, sw.animationName, b.textContent.trim()]; }})()"""
+    )
+    assert anim[0] == "none" and anim[1] == "none" and anim[2] == "Loading details … 1 of 5"
+    page.evaluate("HC.mock.demo.holdDetails(null)")
+
+
+def test_geo_hit_runs_the_duration_check_when_shown(page):  # noqa: F811
+    """Review v0.12.0 m1: «hide» off shows geo-blocked hits, but too short is still too short."""
+    r = page.evaluate(
+        """(() => {
+      const f = { min: 10, max: 60, period: 'all', year: 0, from: '', to: '', inc: [], exc: [],
+                  hide: false, blacklist: false, genres: null };
+      const c = (o) => { const x = HC.util.filterReason(Object.assign({ title: 'Mix',
+        duration: 3600, status: 'new', upload_date: '2012-03-04' }, o), f, {});
+        return x && x.code; };
+      return [c({ geo_blocked: true, duration: 120 }), c({ geo_blocked: true }),
+              c({ preview: true, duration: 30 })];
+    })()"""
+    )
+    assert r == ["too_short", None, None]
+
+
+def test_status_bar_tooltip_shows_infinity_for_unlimited(page):  # noqa: F811
+    """Review v0.12.0 m4."""
+    page.wait_for_function("HC.platform.anyOther()")
+    assert "∞" not in page.get_attribute("#sb-backoff-it", "title")
+    _throttle_tab(page)
+    page.click('.field[data-k="throttle.pace"] .pace-steps button[data-v="unlimited"]')
+    page.click(".modal [data-act=ok]")
+    page.click("#btn-save")
+    page.wait_for_function("HC.settings.values.throttle.pace === 'unlimited'")
+    page.wait_for_function("(document.getElementById('sb-backoff-it').title || '').includes('∞')")

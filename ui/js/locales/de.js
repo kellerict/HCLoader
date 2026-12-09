@@ -319,7 +319,18 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "ignored": "Ignoriert",
       "duplicate": "Duplikat",
       "genre": "Genre nicht gewählt"
-    }
+    },
+    "details_loading": "Details laden … {i} von {n}",
+    "details_title": "Treffer ohne Länge werden im Hintergrund einzeln ergänzt – über die Schonung, jeder zählt als Suche. Es können noch Treffer dazukommen.",
+    "details_stopped": "Details laden gestoppt: {why}. Nicht geladen: {n} (Dauer unbekannt).",
+    "details_why": {
+      "backoff": "Backoff aktiv",
+      "limit": "Limit Suchen pro Stunde erreicht",
+      "rate_limited": "YouTube blockiert (429 / Bot-Check)",
+      "busy": "eine andere Suche oder ein Update läuft",
+      "error": "Fehler"
+    },
+    "details_dismiss": "Ausblenden"
   },
   "inbox": {
     "title": "Eingang",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
         "label": "YouTube-Tempo",
         "help": "Wie stark HCLoader YouTube beanspruchen darf. Gilt nur für YouTube; die anderen Plattformen behalten ihre eigenen Werte. Anfragen laufen immer nacheinander, und HTTP 429 / eine Bot-Prüfung startet immer den Backoff."
       },
-      "resolve_missing_details": {
-        "label": "Fehlende Details nachladen",
-        "help": "Bei «Mehr Treffer & Details» oder «Ohne Rücksicht»: Treffer ohne Länge oder Upload-Datum werden einzeln nachgeladen (bis 10 / 25 pro Suche). Jeder zählt als Anfrage."
+      "resolve_missing_per_search": {
+        "label": "Fehlende Details pro Suche laden",
+        "help": "Nach einer Suche werden YouTube-Treffer ohne Länge im Hintergrund einzeln geladen (jeder zählt als Suche). Bei «Schonend» höchstens so viele pro Suche, «Mehr Treffer & Details» und «Ohne Rücksicht» laden alle. 0 = aus."
       }
     },
     "backoff": {

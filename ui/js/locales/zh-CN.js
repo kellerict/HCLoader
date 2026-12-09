@@ -316,7 +316,18 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "ignored": "已忽略",
       "duplicate": "重复项",
       "genre": "未选流派"
-    }
+    },
+    "details_loading": "正在加载详情 … 第 {i}/{n} 个",
+    "details_title": "没有时长的结果会在后台逐个补全——经过限速，每个都计为一次搜索。可能还会出现更多结果。",
+    "details_stopped": "加载详情已停止：{why}。未加载：{n} 个（时长未知）。",
+    "details_why": {
+      "backoff": "退避生效中",
+      "limit": "已达到每小时搜索上限",
+      "rate_limited": "YouTube 正在拦截（429 / 机器人检查）",
+      "busy": "另一个搜索或更新正在进行",
+      "error": "错误"
+    },
+    "details_dismiss": "隐藏"
   },
   "inbox": {
     "title": "收件箱",
@@ -1015,9 +1026,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
         "label": "YouTube 速度",
         "help": "HCLoader 可以多大程度地使用 YouTube。仅适用于 YouTube；其他平台保留各自的设置。请求始终逐个进行，HTTP 429 / 机器人检查始终会触发退避。"
       },
-      "resolve_missing_details": {
-        "label": "补充缺失的详情",
-        "help": "在“更多结果和详情”或“不加顾虑”下：没有时长或上传日期的结果会逐个加载（每次搜索最多 10 / 25 个）。每个都算一次请求。"
+      "resolve_missing_per_search": {
+        "label": "每次搜索加载缺失详情",
+        "help": "搜索后，没有时长的 YouTube 结果会在后台逐个加载（每个计为一次搜索）。“温和”模式下每次搜索最多加载这么多；“更多结果和详情”与“不加顾虑”会全部加载。0 = 关闭。"
       }
     },
     "backoff": {

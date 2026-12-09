@@ -2091,3 +2091,16 @@ footer .sb-sys:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0
 .pace-badge{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--warn);color:var(--warn);background:var(--warn-soft);border-radius:var(--radius-sm);padding:0 6px;font:600 11px/17px var(--f-mono);cursor:pointer;white-space:nowrap}
 .pace-badge.unlimited{border-color:var(--error);color:var(--error);background:var(--error-soft)}
 .pace-badge svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.2}
+
+/* v0.12.0: Details nachladen – Leiste über dem Raster (Akzent, Sweep am unteren Rand, Kick-Glow) */
+.details-bar{position:relative;display:flex;align-items:center;gap:10px;margin:-4px 0 12px;padding:7px 12px 9px;border-radius:var(--radius);
+  border-left:3px solid var(--accent);background:linear-gradient(90deg,var(--accent-soft),transparent 70%);font:12px/18px var(--f-body);color:var(--text);overflow:hidden;isolation:isolate}
+.details-bar[hidden]{display:none}
+.details-bar .spinner{color:var(--accent);filter:drop-shadow(0 0 4px var(--accent-glow))}
+.details-bar .dtxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.details-bar .dsweep{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,31,31,.18);pointer-events:none;overflow:hidden}
+.details-bar .dsweep::after{content:"";position:absolute;inset:0;width:25%;background:linear-gradient(90deg,transparent,var(--accent),transparent);box-shadow:0 0 10px var(--accent-glow)}
+.details-bar.run::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;box-shadow:inset 3px 0 14px var(--accent-glow)}
+.details-bar.stopped{border-left-color:var(--warn);background:linear-gradient(90deg,var(--warn-soft),transparent 70%);color:var(--muted)}
+.details-bar.stopped .linkbtn{margin-left:auto;font-size:12px;color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.details-bar.stopped .linkbtn:hover{color:var(--accent)}

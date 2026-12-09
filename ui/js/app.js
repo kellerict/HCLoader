@@ -120,6 +120,8 @@
     if (!VIEWS.includes(name)) name = 'discover';
     HC.ui.closeMenu();
     const changed = current !== name;
+    /* v0.12.0: die verlassene Ansicht beendet laufende Hintergrundarbeit (Entdecken: Details nachladen). */
+    if (changed && current && HC.views[current] && HC.views[current].hide) HC.views[current].hide();
     current = name;
     document.body.dataset.view = name;
     $$('.nav-item').forEach((n) => {
@@ -225,7 +227,9 @@
 
     /* Pro Plattform (Phase 7a, v0.10.0): «Backoff» oben = YouTube; SoundCloud, Mixcloud und hearthis.at bekommen je
        einen eigenen, kompakten Punkt – nur wenn eingeschaltet. */
-    const tip = (p, key) => { const x = HC.platform.state(p); return t(key, { p: HC.platform.label(p), day: x.counters.downloads_day || 0, day_max: x.limits.downloads_day, s: x.counters.searches_hour || 0, s_max: x.limits.searches_hour }); };
+    /* v0.12.0 (Review m4): YouTube-Tempo «ohne Rücksicht» hat kein Suchlimit pro Stunde → ∞ wie in Entdecken. */
+    const unlimited = (p) => p === 'youtube' && ((((HC.settings || {}).values || {}).throttle) || {}).pace === 'unlimited';
+    const tip = (p, key) => { const x = HC.platform.state(p); return t(key, { p: HC.platform.label(p), day: x.counters.downloads_day || 0, day_max: x.limits.downloads_day, s: x.counters.searches_hour || 0, s_max: unlimited(p) ? '∞' : x.limits.searches_hour }); };
     const ytTip = HC.platform.anyOther() ? tip('youtube', 'statusbar.yt_tip') : '';
     $('#sb-backoff-it').title = ytTip;
     $('#sb-day-it').title = ytTip;

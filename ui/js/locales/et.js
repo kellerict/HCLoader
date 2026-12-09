@@ -319,7 +319,18 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "ignored": "Eiratud",
       "duplicate": "Duplikaat",
       "genre": "Žanr pole valitud"
-    }
+    },
+    "details_loading": "Laadin üksikasju … {i}/{n}",
+    "details_title": "Pikkuseta tulemusi täiendatakse taustal ükshaaval – aeglustamise kaudu, iga päring loeb otsinguna. Tulemusi võib juurde tulla.",
+    "details_stopped": "Üksikasjade laadimine peatatud: {why}. Laadimata: {n} (kestus teadmata).",
+    "details_why": {
+      "backoff": "backoff aktiivne",
+      "limit": "otsingute tunnilimiit täis",
+      "rate_limited": "YouTube blokeerib (429 / robotikontroll)",
+      "busy": "käib teine otsing või uuendus",
+      "error": "viga"
+    },
+    "details_dismiss": "Peida"
   },
   "inbox": {
     "title": "Saabunud",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
         "label": "YouTube'i tempo",
         "help": "Kui tugevalt HCLoader tohib YouTube'i koormata. Kehtib ainult YouTube'ile; teised platvormid jäävad oma väärtuste juurde. Päringud käivad alati ükshaaval ja HTTP 429 / robotikontroll käivitab alati pausi."
       },
-      "resolve_missing_details": {
-        "label": "Laadi puuduvad üksikasjad",
-        "help": "Valikuga „Rohkem tulemusi ja üksikasju“ või „Ilma arvestamata“: ilma pikkuse või üleslaadimise kuupäevata tulemused laaditakse ükshaaval (kuni 10 / 25 otsingu kohta). Iga on üks päring."
+      "resolve_missing_per_search": {
+        "label": "Puuduvate üksikasjade laadimine otsingu kohta",
+        "help": "Pärast otsingut laaditakse kestuseta YouTube’i tulemused taustal ükshaaval (iga loeb otsinguna). Tasemel „Säästlik“ kõige rohkem nii palju otsingu kohta; „Rohkem tulemusi ja üksikasju“ ja „Ilma arvestamata“ laadivad kõik. 0 = väljas."
       }
     },
     "backoff": {

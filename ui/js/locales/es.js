@@ -319,7 +319,18 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "ignored": "Ignorado",
       "duplicate": "Duplicado",
       "genre": "Género no seleccionado"
-    }
+    },
+    "details_loading": "Cargando detalles … {i} de {n}",
+    "details_title": "Los resultados sin duración se completan uno a uno en segundo plano – a través de la limitación, cada uno cuenta como una búsqueda. Pueden aparecer más resultados.",
+    "details_stopped": "Carga de detalles detenida: {why}. Sin cargar: {n} (duración desconocida).",
+    "details_why": {
+      "backoff": "backoff activo",
+      "limit": "límite de búsquedas por hora alcanzado",
+      "rate_limited": "YouTube está bloqueando (429 / control de bots)",
+      "busy": "hay otra búsqueda o una actualización en curso",
+      "error": "error"
+    },
+    "details_dismiss": "Ocultar"
   },
   "inbox": {
     "title": "Bandeja de entrada",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
         "label": "Ritmo de YouTube",
         "help": "Cuánto puede exigir HCLoader a YouTube. Solo afecta a YouTube; las demás plataformas mantienen sus propios valores. Las solicitudes van siempre una tras otra y un HTTP 429 / control anti-bot siempre inicia el bloqueo temporal."
       },
-      "resolve_missing_details": {
-        "label": "Cargar detalles que faltan",
-        "help": "Con «Más resultados y detalles» o «Sin consideración»: los resultados sin duración o fecha de subida se cargan uno a uno (hasta 10 / 25 por búsqueda). Cada uno cuenta como una solicitud."
+      "resolve_missing_per_search": {
+        "label": "Cargar detalles faltantes por búsqueda",
+        "help": "Tras una búsqueda, los resultados de YouTube sin duración se cargan uno a uno en segundo plano (cada uno cuenta como una búsqueda). Con «Suave» como máximo esta cantidad por búsqueda; «Más resultados y detalles» y «Sin consideración» los cargan todos. 0 = desactivado."
       }
     },
     "backoff": {

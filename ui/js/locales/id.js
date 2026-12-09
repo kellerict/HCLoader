@@ -316,7 +316,18 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "ignored": "Diabaikan",
       "duplicate": "Duplikat",
       "genre": "Genre tidak dipilih"
-    }
+    },
+    "details_loading": "Memuat detail … {i} dari {n}",
+    "details_title": "Hasil tanpa durasi dilengkapi satu per satu di latar belakang – melalui pembatasan, masing-masing dihitung sebagai pencarian. Hasil lain mungkin muncul.",
+    "details_stopped": "Pemuatan detail dihentikan: {why}. Tidak dimuat: {n} (durasi tidak diketahui).",
+    "details_why": {
+      "backoff": "backoff aktif",
+      "limit": "batas pencarian per jam tercapai",
+      "rate_limited": "YouTube memblokir (429 / pemeriksaan bot)",
+      "busy": "pencarian lain atau pembaruan sedang berjalan",
+      "error": "galat"
+    },
+    "details_dismiss": "Sembunyikan"
   },
   "inbox": {
     "title": "Kotak masuk",
@@ -1015,9 +1026,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
         "label": "Tempo YouTube",
         "help": "Seberapa keras HCLoader boleh memakai YouTube. Hanya untuk YouTube; platform lain memakai nilainya sendiri. Permintaan selalu berjalan satu per satu, dan HTTP 429 / pemeriksaan bot selalu memulai backoff."
       },
-      "resolve_missing_details": {
-        "label": "Muat detail yang hilang",
-        "help": "Dengan “Lebih banyak hasil & detail” atau “Tanpa pertimbangan”: hasil tanpa durasi atau tanggal unggah dimuat satu per satu (hingga 10 / 25 per pencarian). Masing-masing dihitung sebagai permintaan."
+      "resolve_missing_per_search": {
+        "label": "Muat detail yang hilang per pencarian",
+        "help": "Setelah pencarian, hasil YouTube tanpa durasi dimuat satu per satu di latar belakang (masing-masing dihitung sebagai pencarian). Pada “Lembut” paling banyak sejumlah ini per pencarian; “Lebih banyak hasil & detail” dan “Tanpa pertimbangan” memuat semuanya. 0 = mati."
       }
     },
     "backoff": {

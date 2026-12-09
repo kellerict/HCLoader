@@ -319,7 +319,18 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "ignored": "Genegeerd",
       "duplicate": "Duplicaat",
       "genre": "Genre niet gekozen"
-    }
+    },
+    "details_loading": "Details laden … {i} van {n}",
+    "details_title": "Resultaten zonder lengte worden één voor één op de achtergrond aangevuld – via de beperkingen, elk telt als een zoekopdracht. Er kunnen nog resultaten bijkomen.",
+    "details_stopped": "Details laden gestopt: {why}. Niet geladen: {n} (duur onbekend).",
+    "details_why": {
+      "backoff": "backoff actief",
+      "limit": "limiet zoekopdrachten per uur bereikt",
+      "rate_limited": "YouTube blokkeert (429 / botcontrole)",
+      "busy": "een andere zoekopdracht of een update loopt",
+      "error": "fout"
+    },
+    "details_dismiss": "Verbergen"
   },
   "inbox": {
     "title": "Inbox",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
         "label": "YouTube-tempo",
         "help": "Hoe zwaar HCLoader YouTube mag belasten. Geldt alleen voor YouTube; de andere platforms houden hun eigen waarden. Verzoeken lopen altijd na elkaar, en HTTP 429 / een botcontrole start altijd de backoff."
       },
-      "resolve_missing_details": {
-        "label": "Ontbrekende details ophalen",
-        "help": "Bij ‘Meer resultaten & details’ of ‘Zonder rekening te houden’: resultaten zonder lengte of uploaddatum worden één voor één opgehaald (tot 10 / 25 per zoekopdracht). Elk telt als een verzoek."
+      "resolve_missing_per_search": {
+        "label": "Ontbrekende details per zoekopdracht laden",
+        "help": "Na een zoekopdracht worden YouTube-resultaten zonder lengte één voor één op de achtergrond geladen (elk telt als een zoekopdracht). Bij ‘Zuinig’ hoogstens zoveel per zoekopdracht; ‘Meer resultaten & details’ en ‘Zonder rekening te houden’ laden ze allemaal. 0 = uit."
       }
     },
     "backoff": {

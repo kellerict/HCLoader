@@ -319,7 +319,18 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "ignored": "Ignored",
       "duplicate": "Duplicate",
       "genre": "Genre not selected"
-    }
+    },
+    "details_loading": "Loading details … {i} of {n}",
+    "details_title": "Results without a length are completed one by one in the background – through the throttle, each one counts as a search. More results may appear.",
+    "details_stopped": "Loading details stopped: {why}. Not loaded: {n} (duration unknown).",
+    "details_why": {
+      "backoff": "backoff active",
+      "limit": "hourly search limit reached",
+      "rate_limited": "YouTube is blocking (429 / bot check)",
+      "busy": "another search or an update is running",
+      "error": "error"
+    },
+    "details_dismiss": "Dismiss"
   },
   "inbox": {
     "title": "Inbox",
@@ -1036,9 +1047,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
         "label": "YouTube pace",
         "help": "How hard HCLoader may use YouTube. Applies to YouTube only; the other platforms keep their own values. Requests always run one after another, and HTTP 429 / a bot check always starts the backoff."
       },
-      "resolve_missing_details": {
-        "label": "Load missing details",
-        "help": "With “More results & details” or “No consideration”: results without length or upload date are loaded one by one (up to 10 / 25 per search). Each one is a request."
+      "resolve_missing_per_search": {
+        "label": "Load missing details per search",
+        "help": "After a search, YouTube results without a length are loaded one by one in the background (each one counts as a search). With “Gentle” at most this many per search, “More results & details” and “No consideration” load all of them. 0 = off."
       }
     },
     "backoff": {

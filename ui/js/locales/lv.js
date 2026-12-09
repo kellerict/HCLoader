@@ -322,7 +322,18 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "ignored": "Ignorēts",
       "duplicate": "Dublikāts",
       "genre": "Žanrs nav izvēlēts"
-    }
+    },
+    "details_loading": "Ielādē informāciju … {i} no {n}",
+    "details_title": "Rezultāti bez ilguma tiek papildināti pa vienam fonā – caur ierobežošanu, katrs skaitās kā meklēšana. Var parādīties vēl rezultāti.",
+    "details_stopped": "Informācijas ielāde apturēta: {why}. Nav ielādēti: {n} (ilgums nezināms).",
+    "details_why": {
+      "backoff": "backoff aktīvs",
+      "limit": "sasniegts meklēšanu limits stundā",
+      "rate_limited": "YouTube bloķē (429 / robotu pārbaude)",
+      "busy": "notiek cita meklēšana vai atjaunināšana",
+      "error": "kļūda"
+    },
+    "details_dismiss": "Paslēpt"
   },
   "inbox": {
     "title": "Ienākošie",
@@ -1057,9 +1068,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
         "label": "YouTube temps",
         "help": "Cik stipri HCLoader drīkst noslogot YouTube. Attiecas tikai uz YouTube; pārējās platformas saglabā savas vērtības. Pieprasījumi vienmēr notiek pa vienam, un HTTP 429 / robotu pārbaude vienmēr ieslēdz pauzi."
       },
-      "resolve_missing_details": {
-        "label": "Ielādēt trūkstošās detaļas",
-        "help": "Ar “Vairāk rezultātu un detaļu” vai “Bez apdomas”: rezultāti bez garuma vai augšupielādes datuma tiek ielādēti pa vienam (līdz 10 / 25 uz meklējumu). Katrs ir viens pieprasījums."
+      "resolve_missing_per_search": {
+        "label": "Ielādēt trūkstošo informāciju uz meklēšanu",
+        "help": "Pēc meklēšanas YouTube rezultāti bez ilguma fonā tiek ielādēti pa vienam (katrs skaitās kā meklēšana). Līmenī “Saudzīgs” ne vairāk kā tik daudz uz meklēšanu; “Vairāk rezultātu un detaļu” un “Bez apdomas” ielādē visus. 0 = izslēgts."
       }
     },
     "backoff": {

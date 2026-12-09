@@ -155,7 +155,8 @@
       /* v0.12.0: YouTube-Tempo – ausdrückliche Wahl des Users, Standard «schonend» (docs/decisions.md) */
       { h: 'set.h.pace' },
       { k: 'throttle.pace', type: 'pace', options: ['gentle', 'more', 'unlimited'] },
-      { k: 'throttle.resolve_missing_details', type: 'bool', enabled: (w) => w.throttle.pace !== 'gentle' },
+      /* v0.12.0: Treffer ohne Dauer nach der Suche einzeln nachladen – bei «schonend» höchstens so viele, sonst alle; 0 = aus */
+      { k: 'throttle.resolve_missing_per_search', type: 'int', min: 0, max: 30 },
       { h: 'set.h.pauses' },
       { k: 'throttle.sleep_requests', type: 'float', min: 0, max: 60, unit: 'unit.s' },
       { k: 'throttle.sleep_interval', type: 'int', min: 0, max: 3600, unit: 'unit.s' },
