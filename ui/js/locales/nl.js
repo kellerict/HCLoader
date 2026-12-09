@@ -616,7 +616,25 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "export": "M3U",
     "export_title": "Wat je ziet als M3U8-playlist exporteren",
     "export_continue": "“Verder luisteren” als playlist exporteren",
-    "sections": "Onderdelen van de bibliotheek"
+    "sections": "Onderdelen van de bibliotheek",
+    "bpm_none": "Nog niet geanalyseerd (BPM en toonsoort worden na de download offline gemeten)",
+    "bpm_range": "{bpm} BPM (mediaan, {min}–{max} over de mix)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Toonsoort {key} ({camelot})",
+    "bpm_unsure": "Onzekere meting",
+    "genre_hint_title": "{bpm} BPM wijst op {genre} – klik om dit genre in te stellen",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (mediaan-BPM) en toonsoort (Camelot)",
+    "all_keys": "Alle toonsoorten",
+    "f_key": "Toonsoort",
+    "f_bpm": "BPM-bereik",
+    "f_bpm_title": "Alleen mixen waarvan het mediane tempo in dit bereik ligt",
+    "bpm_from": "van",
+    "bpm_to": "tot",
+    "bpm_min": "Minimale BPM",
+    "bpm_max": "Maximale BPM",
+    "sort_bpm": "BPM oplopend",
+    "sort_bpm_desc": "BPM aflopend"
   },
   "player": {
     "label": "Miniplayer",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "pace": "YouTube-tempo",
       "backup": "Back-up en herstel",
       "care": "Importeren en controleren",
-      "diagnostics": "Diagnose"
+      "diagnostics": "Diagnose",
+      "tempo": "BPM & toonsoort (offline)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "create": "Diagnosepakket maken",
       "creating": "Verzamelen …",
       "note": "Wachtwoorden, tokens en cookies worden verwijderd; je gebruikersnaam in paden wordt vervangen. Geen muziek en geen database."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Na elke download analyseren",
+        "help": "Meet tempo en toonsoort offline met ffmpeg op lage prioriteit. Geen netwerktoegang."
+      },
+      "write_tags": {
+        "label": "BPM-/toonsoort-tags schrijven",
+        "help": "TBPM en TKEY in het bestand. „Eigen bestanden” raakt alleen bestanden die HCLoader zelf heeft gedownload, nooit geïmporteerde."
+      },
+      "genre_hint": {
+        "label": "Genresuggestie op basis van BPM",
+        "help": "Ongesorteerde mixen krijgen een suggestie (bijv. 200 BPM → Uptempo). Alleen een hint, wordt nooit automatisch toegepast."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} van {total} bestanden gemeten",
+      "counts": "{tagged} getagd · {failed} mislukt",
+      "help": "Loopt offline door de bibliotheek, één bestand tegelijk op lage prioriteit. Altijd te annuleren en gaat later verder waar hij stopte.",
+      "button": "Nieuwe bestanden meten",
+      "button_n": "{n} nieuwe meten",
+      "all": "Alles opnieuw meten",
+      "all_title": "Elk bestand opnieuw meten (bijv. na het vervangen van bestanden buiten de app)",
+      "running": "Meten … {done} / {total}",
+      "no_numpy_title": "numpy ontbreekt",
+      "no_numpy": "BPM- en toonsoortherkenning heeft het Python-pakket numpy nodig. Voer setup.ps1 opnieuw uit of werk de app bij.",
+      "no_ffmpeg": "BPM- en toonsoortherkenning heeft ffmpeg nodig (bin\\ffmpeg.exe, geïnstalleerd door setup.ps1). Instellingen › Onderhoud toont de status."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
         "gentle": "Zuinig",
         "more": "Meer resultaten & details",
         "unlimited": "Zonder rekening te houden"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Uit",
+        "own": "Eigen bestanden",
+        "all": "Alle bestanden"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "backup_file_done": "Back-up opgeslagen: {path}",
     "restored": "Back-up hersteld",
     "restored_reload": "Back-up hersteld – herladen …",
-    "diag_done": "Diagnosepakket opgeslagen: {path}"
+    "diag_done": "Diagnosepakket opgeslagen: {path}",
+    "tempo_done": "BPM en toonsoort gemeten: {n} bestanden ({failed} mislukt)",
+    "tempo_cancelled": "BPM-meting geannuleerd na {n} bestanden"
   },
   "upd": {
     "available": "Versie {v} beschikbaar",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "festivals": "Festivals toewijzen",
       "tracklists": "Tracklists inlezen",
       "analysis": "Luidheid analyseren",
-      "fingerprints": "Vingerafdrukken"
+      "fingerprints": "Vingerafdrukken",
+      "tempo": "BPM en toonsoort meten"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     },
     "foreign": "niet van HCLoader – één voor één opnieuw taggen",
     "fix_safe_rename": "Alleen bestanden met een HCLoader-id-tag worden opnieuw getagd; ze kunnen volgens je mapsjabloon hernoemd of verplaatst worden."
+  },
+  "smart": {
+    "title": "Slimme playlists",
+    "sub": "Regels in plaats van lijsten – ze werken zichzelf bij",
+    "sub_n": {
+      "one": "{n} slimme playlist",
+      "other": "{n} slimme playlists"
+    },
+    "new": "Nieuwe slimme playlist",
+    "nav": "Playlists",
+    "open_title": "Slimme playlists en synchronisatie met telefoon of USB-stick",
+    "empty_title": "Nog geen slimme playlists",
+    "empty_text": "Combineer genre, BPM, toonsoort, dj, festival of beluisterd – de lijst houdt zichzelf actueel.",
+    "no_rules": "Alle mixen",
+    "no_rules_help": "Zonder regels bevat de lijst de hele bibliotheek.",
+    "or": "of",
+    "max_n": "max. {n}",
+    "sort": {
+      "newest": "Nieuwste eerst",
+      "oldest": "Oudste eerst",
+      "title": "Titel",
+      "bpm": "BPM oplopend",
+      "bpm_desc": "BPM aflopend",
+      "duration": "Langste eerst",
+      "played": "Recent beluisterd",
+      "upload": "Uploaddatum"
+    },
+    "field": {
+      "genre": "Genre",
+      "series": "Festival/reeks",
+      "dj": "Dj",
+      "year": "Jaar",
+      "uploaded": "Geüpload",
+      "duration": "Lengte",
+      "bpm": "BPM",
+      "key": "Toonsoort",
+      "platform": "Platform",
+      "played": "Beluisterd",
+      "added": "Toegevoegd",
+      "title": "Titel"
+    },
+    "op": {
+      "in": "is",
+      "not_in": "is niet",
+      "between": "tussen",
+      "within": "in de laatste",
+      "not_within": "niet in de laatste",
+      "is": "ja",
+      "is_not": "nee",
+      "contains": "bevat",
+      "not_contains": "bevat niet",
+      "compatible": "past harmonisch bij"
+    },
+    "days": {
+      "one": "{n} dag",
+      "other": "{n} dagen"
+    },
+    "days_label": "Aantal dagen",
+    "days_unit": "dagen",
+    "from": "van",
+    "to": "tot",
+    "dj_hint": "Dj-namen, gescheiden door komma's",
+    "field_label": "Veld",
+    "op_label": "Voorwaarde",
+    "remove_rule": "Regel verwijderen",
+    "name": "Naam",
+    "match": "Mixen moeten voldoen aan",
+    "match_all": "alle regels",
+    "match_any": "één regel",
+    "add_rule": "Regel toevoegen",
+    "sort_label": "Volgorde",
+    "max": "Limiet",
+    "max_none": "geen limiet",
+    "edit_title": "„{name}” bewerken",
+    "new_title": "Nieuwe slimme playlist",
+    "saved": "„{name}” opgeslagen",
+    "delete": "Slimme playlist verwijderen",
+    "delete_title": "Slimme playlist verwijderen?",
+    "delete_text": "„{name}” wordt verwijderd. De mixen zelf blijven in de bibliotheek.",
+    "deleted": "„{name}” verwijderd",
+    "export_title": "„{name}” als M3U exporteren"
+  },
+  "sync": {
+    "title": "Synchroniseren met telefoon of USB-stick",
+    "button": "Synchroniseren",
+    "button_long": "Naar apparaat synchroniseren",
+    "from_library_title": "De huidige weergave (of playlists) naar een telefoon of USB-stick kopiëren",
+    "src_view": "Huidige bibliotheekweergave",
+    "n_files": {
+      "one": "{n} bestand",
+      "other": "{n} bestanden"
+    },
+    "group_preset": "Uit de bibliotheek",
+    "group_smart": "Slimme playlists",
+    "group_saved": "Playlists",
+    "group_genre": "Genres",
+    "target": "Doelmap of -station",
+    "target_hint": "bijv. E:\\Muziek",
+    "sources": "Wat kopiëren",
+    "limit": "Groottelimiet",
+    "limit_none": "geen limiet",
+    "strategy": "Als niet alles past, voorrang aan",
+    "strategy_newest": "Nieuwste",
+    "strategy_newest_title": "Meest recent gedownloade mixen eerst",
+    "strategy_random": "Willekeurig",
+    "strategy_random_title": "Een willekeurige selectie die gelijk blijft zolang de bronnen niet veranderen",
+    "strategy_played": "Recent beluisterd",
+    "strategy_played_title": "Meest recent beluisterde mixen eerst (HCLoader kent geen beoordelingen)",
+    "remove": "Gedeselecteerde bestanden verwijderen",
+    "remove_help": "Alleen bestanden die HCLoader daar zelf heeft gekopieerd (lijst op het doel). Je andere bestanden blijven onaangeroerd. Vraagt eerst.",
+    "m3u": "M3U-playlist schrijven",
+    "m3u_help": "Een playlist met relatieve paden naast de bestanden op het doel.",
+    "will_copy": "Te kopiëren",
+    "already": "Al aanwezig",
+    "will_delete": "Te verwijderen",
+    "left_out": "Weggelaten (limiet)",
+    "free": "{size} vrij",
+    "limit_is": "limiet {size}",
+    "too_large": "{n} bestanden zijn groter dan 4 GB en passen niet op FAT32.",
+    "kept": "{n} op het doel gewijzigde bestanden blijven behouden.",
+    "need_target": "Kies een doelmap of -station.",
+    "need_source": "Kies minstens één playlist of genre.",
+    "close": "Sluiten",
+    "start": "Synchroniseren",
+    "start_delete": "Synchroniseren en {n} verwijderen",
+    "confirm_delete": "{n} bestanden ({size}) die HCLoader eerder kopieerde, worden van het doel verwijderd. Klik nogmaals om te bevestigen.",
+    "nothing": "Alles is al actueel.",
+    "running": "{done} / {total} gekopieerd · {size} van {all}",
+    "stop": "Annuleren",
+    "done_errors": "Synchronisatie klaar met {failed} fouten – zie het logboek.",
+    "toast_done": "Synchronisatie klaar: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd",
+    "toast_cancelled": "Synchronisatie geannuleerd: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd"
   }
 });

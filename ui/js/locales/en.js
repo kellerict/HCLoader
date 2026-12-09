@@ -2840,7 +2840,7 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "other": "{n} smart playlists"
     },
     "new": "New smart playlist",
-    "nav": "Smart playlists",
+    "nav": "Playlists",
     "open_title": "Smart playlists and sync to phone or USB drive",
     "empty_title": "No smart playlists yet",
     "empty_text": "Combine genre, BPM, key, DJ, festival or played status – the list keeps itself up to date.",

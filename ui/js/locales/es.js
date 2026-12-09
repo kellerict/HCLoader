@@ -616,7 +616,25 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "export": "M3U",
     "export_title": "Exportar lo que se muestra como playlist M3U8",
     "export_continue": "Exportar «Seguir escuchando» como playlist",
-    "sections": "Secciones de la biblioteca"
+    "sections": "Secciones de la biblioteca",
+    "bpm_none": "Aún no analizado (BPM y tonalidad se miden sin conexión tras la descarga)",
+    "bpm_range": "{bpm} BPM (mediana, {min}–{max} en el mix)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Tonalidad {key} ({camelot})",
+    "bpm_unsure": "Medición incierta",
+    "genre_hint_title": "{bpm} BPM sugiere {genre} – haz clic para asignar este género",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (BPM mediano) y tonalidad (Camelot)",
+    "all_keys": "Todas las tonalidades",
+    "f_key": "Tonalidad",
+    "f_bpm": "Rango de BPM",
+    "f_bpm_title": "Solo mixes cuyo tempo mediano está en este rango",
+    "bpm_from": "de",
+    "bpm_to": "a",
+    "bpm_min": "BPM mínimo",
+    "bpm_max": "BPM máximo",
+    "sort_bpm": "BPM ascendente",
+    "sort_bpm_desc": "BPM descendente"
   },
   "player": {
     "label": "Minirreproductor",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "pace": "Ritmo de YouTube",
       "backup": "Copia de seguridad y restauración",
       "care": "Importar y revisar",
-      "diagnostics": "Diagnóstico"
+      "diagnostics": "Diagnóstico",
+      "tempo": "BPM y tonalidad (sin conexión)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "create": "Crear paquete de diagnóstico",
       "creating": "Recopilando …",
       "note": "Se eliminan contraseñas, tokens y cookies; tu nombre de usuario en las rutas se reemplaza. Sin música ni base de datos."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analizar tras cada descarga",
+        "help": "Mide tempo y tonalidad sin conexión con ffmpeg, con baja prioridad. Sin acceso a la red."
+      },
+      "write_tags": {
+        "label": "Escribir etiquetas BPM/tonalidad",
+        "help": "TBPM y TKEY en el archivo. «Archivos propios» solo toca archivos que HCLoader descargó, nunca los importados."
+      },
+      "genre_hint": {
+        "label": "Sugerencia de género por BPM",
+        "help": "Los mixes sin clasificar reciben una sugerencia (p. ej. 200 BPM → Uptempo). Solo una pista, nunca se aplica automáticamente."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} de {total} archivos medidos",
+      "counts": "{tagged} etiquetados · {failed} fallidos",
+      "help": "Recorre la biblioteca sin conexión, un archivo cada vez con baja prioridad. Se puede cancelar en cualquier momento y continúa donde se quedó.",
+      "button": "Medir archivos nuevos",
+      "button_n": "Medir {n} nuevos",
+      "all": "Medir todo de nuevo",
+      "all_title": "Volver a medir cada archivo (p. ej. tras reemplazar archivos fuera de la app)",
+      "running": "Midiendo … {done} / {total}",
+      "no_numpy_title": "Falta numpy",
+      "no_numpy": "La detección de BPM y tonalidad necesita el paquete de Python numpy. Ejecuta setup.ps1 de nuevo o actualiza la app.",
+      "no_ffmpeg": "La detección de BPM y tonalidad necesita ffmpeg (bin\\ffmpeg.exe, instalado por setup.ps1). Ajustes › Mantenimiento muestra su estado."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
         "gentle": "Suave",
         "more": "Más resultados y detalles",
         "unlimited": "Sin consideración"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Desactivado",
+        "own": "Archivos propios",
+        "all": "Todos los archivos"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "backup_file_done": "Copia guardada: {path}",
     "restored": "Copia restaurada",
     "restored_reload": "Copia restaurada – recargando …",
-    "diag_done": "Paquete de diagnóstico guardado: {path}"
+    "diag_done": "Paquete de diagnóstico guardado: {path}",
+    "tempo_done": "BPM y tonalidad medidos: {n} archivos ({failed} fallidos)",
+    "tempo_cancelled": "Medición de BPM cancelada tras {n} archivos"
   },
   "upd": {
     "available": "Versión {v} disponible",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "festivals": "Asignando festivales",
       "tracklists": "Leyendo tracklists",
       "analysis": "Analizando volumen",
-      "fingerprints": "Huellas"
+      "fingerprints": "Huellas",
+      "tempo": "Midiendo BPM y tonalidad"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     },
     "foreign": "no viene de HCLoader – reetiquetar uno por uno",
     "fix_safe_rename": "Solo se reetiquetan archivos con etiqueta de id de HCLoader; pueden renombrarse o moverse según tu plantilla de carpetas."
+  },
+  "smart": {
+    "title": "Listas inteligentes",
+    "sub": "Reglas en lugar de listas – se actualizan solas",
+    "sub_n": {
+      "one": "{n} lista inteligente",
+      "other": "{n} listas inteligentes"
+    },
+    "new": "Nueva lista inteligente",
+    "nav": "Listas",
+    "open_title": "Listas inteligentes y sincronización con móvil o unidad USB",
+    "empty_title": "Aún no hay listas inteligentes",
+    "empty_text": "Combina género, BPM, tonalidad, DJ, festival o estado de escucha – la lista se mantiene al día sola.",
+    "no_rules": "Todos los mixes",
+    "no_rules_help": "Sin reglas, la lista contiene toda la biblioteca.",
+    "or": "o",
+    "max_n": "máx. {n}",
+    "sort": {
+      "newest": "Más recientes primero",
+      "oldest": "Más antiguos primero",
+      "title": "Título",
+      "bpm": "BPM ascendente",
+      "bpm_desc": "BPM descendente",
+      "duration": "Más largos primero",
+      "played": "Escuchados recientemente",
+      "upload": "Fecha de subida"
+    },
+    "field": {
+      "genre": "Género",
+      "series": "Festival/serie",
+      "dj": "DJ",
+      "year": "Año",
+      "uploaded": "Subido",
+      "duration": "Duración",
+      "bpm": "BPM",
+      "key": "Tonalidad",
+      "platform": "Plataforma",
+      "played": "Escuchado",
+      "added": "Añadido",
+      "title": "Título"
+    },
+    "op": {
+      "in": "es",
+      "not_in": "no es",
+      "between": "entre",
+      "within": "en los últimos",
+      "not_within": "no en los últimos",
+      "is": "sí",
+      "is_not": "no",
+      "contains": "contiene",
+      "not_contains": "no contiene",
+      "compatible": "encaja armónicamente con"
+    },
+    "days": {
+      "one": "{n} día",
+      "other": "{n} días"
+    },
+    "days_label": "Número de días",
+    "days_unit": "días",
+    "from": "de",
+    "to": "a",
+    "dj_hint": "Nombres de DJ, separados por comas",
+    "field_label": "Campo",
+    "op_label": "Condición",
+    "remove_rule": "Quitar regla",
+    "name": "Nombre",
+    "match": "Los mixes deben cumplir",
+    "match_all": "todas las reglas",
+    "match_any": "una regla",
+    "add_rule": "Añadir regla",
+    "sort_label": "Orden",
+    "max": "Límite",
+    "max_none": "sin límite",
+    "edit_title": "Editar «{name}»",
+    "new_title": "Nueva lista inteligente",
+    "saved": "«{name}» guardada",
+    "delete": "Eliminar lista inteligente",
+    "delete_title": "¿Eliminar la lista inteligente?",
+    "delete_text": "Se elimina «{name}». Los mixes permanecen en la biblioteca.",
+    "deleted": "«{name}» eliminada",
+    "export_title": "Exportar «{name}» como M3U"
+  },
+  "sync": {
+    "title": "Sincronizar con móvil o unidad USB",
+    "button": "Sincronizar",
+    "button_long": "Sincronizar con dispositivo",
+    "from_library_title": "Copiar la vista actual (o listas) a un móvil o unidad USB",
+    "src_view": "Vista actual de la biblioteca",
+    "n_files": {
+      "one": "{n} archivo",
+      "other": "{n} archivos"
+    },
+    "group_preset": "Desde la biblioteca",
+    "group_smart": "Listas inteligentes",
+    "group_saved": "Listas",
+    "group_genre": "Géneros",
+    "target": "Carpeta o unidad de destino",
+    "target_hint": "p. ej. E:\\Musica",
+    "sources": "Qué copiar",
+    "limit": "Límite de tamaño",
+    "limit_none": "sin límite",
+    "strategy": "Si no cabe todo, preferir",
+    "strategy_newest": "Más recientes",
+    "strategy_newest_title": "Primero los mixes descargados más recientemente",
+    "strategy_random": "Aleatorio",
+    "strategy_random_title": "Una selección aleatoria que se mantiene mientras las fuentes no cambien",
+    "strategy_played": "Escuchados recientemente",
+    "strategy_played_title": "Primero los mixes escuchados más recientemente (HCLoader no tiene valoraciones)",
+    "remove": "Quitar archivos deseleccionados",
+    "remove_help": "Solo archivos que HCLoader copió allí (lista en el destino). Tus demás archivos no se tocan. Pregunta antes.",
+    "m3u": "Escribir lista M3U",
+    "m3u_help": "Una lista con rutas relativas junto a los archivos en el destino.",
+    "will_copy": "Por copiar",
+    "already": "Ya presentes",
+    "will_delete": "Por quitar",
+    "left_out": "Omitidos (límite)",
+    "free": "{size} libres",
+    "limit_is": "límite {size}",
+    "too_large": "{n} archivos superan 4 GB y no caben en FAT32.",
+    "kept": "Se conservan {n} archivos modificados en el destino.",
+    "need_target": "Elige una carpeta o unidad de destino.",
+    "need_source": "Elige al menos una lista o un género.",
+    "close": "Cerrar",
+    "start": "Sincronizar",
+    "start_delete": "Sincronizar y quitar {n}",
+    "confirm_delete": "Se quitarán del destino {n} archivos ({size}) que HCLoader copió antes. Haz clic otra vez para confirmar.",
+    "nothing": "Todo está ya al día.",
+    "running": "{done} / {total} copiados · {size} de {all}",
+    "stop": "Cancelar",
+    "done_errors": "Sincronización terminada con {failed} errores – ver el registro.",
+    "toast_done": "Sincronización lista: {copied} copiados, {skipped} ya presentes, {deleted} quitados",
+    "toast_cancelled": "Sincronización cancelada: {copied} copiados, {skipped} ya presentes, {deleted} quitados"
   }
 });

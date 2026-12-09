@@ -601,7 +601,25 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "export": "M3U",
     "export_title": "Ekspor yang ditampilkan sebagai playlist M3U8",
     "export_continue": "Ekspor “Lanjutkan mendengarkan” sebagai playlist",
-    "sections": "Bagian pustaka"
+    "sections": "Bagian pustaka",
+    "bpm_none": "Belum dianalisis (BPM dan kunci diukur secara offline setelah unduhan)",
+    "bpm_range": "{bpm} BPM (median, {min}–{max} sepanjang mix)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Kunci {key} ({camelot})",
+    "bpm_unsure": "Pengukuran tidak pasti",
+    "genre_hint_title": "{bpm} BPM mengarah ke {genre} – klik untuk menetapkan genre ini",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (BPM median) dan kunci (Camelot)",
+    "all_keys": "Semua kunci",
+    "f_key": "Kunci",
+    "f_bpm": "Rentang BPM",
+    "f_bpm_title": "Hanya mix dengan tempo median dalam rentang ini",
+    "bpm_from": "dari",
+    "bpm_to": "sampai",
+    "bpm_min": "BPM minimum",
+    "bpm_max": "BPM maksimum",
+    "sort_bpm": "BPM naik",
+    "sort_bpm_desc": "BPM turun"
   },
   "player": {
     "label": "Pemutar mini",
@@ -802,7 +820,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "pace": "Tempo YouTube",
       "backup": "Cadangan & pemulihan",
       "care": "Impor & periksa",
-      "diagnostics": "Diagnostik"
+      "diagnostics": "Diagnostik",
+      "tempo": "BPM & kunci (offline)"
     },
     "general": {
       "language": {
@@ -1647,6 +1666,33 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "create": "Buat paket diagnostik",
       "creating": "Mengumpulkan …",
       "note": "Kata sandi, token, dan cookie dihapus; nama pengguna di jalur diganti. Tanpa musik dan tanpa database."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analisis setelah setiap unduhan",
+        "help": "Mengukur tempo dan kunci secara offline dengan ffmpeg pada prioritas rendah. Tanpa akses jaringan."
+      },
+      "write_tags": {
+        "label": "Tulis tag BPM/kunci",
+        "help": "TBPM dan TKEY di dalam file. „File sendiri” hanya menyentuh file yang diunduh HCLoader sendiri, tidak pernah file impor."
+      },
+      "genre_hint": {
+        "label": "Saran genre dari BPM",
+        "help": "Mix yang belum diurutkan mendapat saran (mis. 200 BPM → Uptempo). Hanya petunjuk, tidak pernah diterapkan otomatis."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} dari {total} file diukur",
+      "counts": "{tagged} diberi tag · {failed} gagal",
+      "help": "Berjalan offline di seluruh pustaka, satu file sekaligus dengan prioritas rendah. Dapat dibatalkan kapan saja dan melanjutkan dari titik berhenti.",
+      "button": "Ukur file baru",
+      "button_n": "Ukur {n} baru",
+      "all": "Ukur ulang semua",
+      "all_title": "Ukur ulang setiap file (mis. setelah mengganti file di luar aplikasi)",
+      "running": "Mengukur … {done} / {total}",
+      "no_numpy_title": "numpy tidak ada",
+      "no_numpy": "Deteksi BPM dan kunci memerlukan paket Python numpy. Jalankan setup.ps1 lagi atau perbarui aplikasi.",
+      "no_ffmpeg": "Deteksi BPM dan kunci memerlukan ffmpeg (bin\\ffmpeg.exe, dipasang oleh setup.ps1). Pengaturan › Pemeliharaan menampilkan statusnya."
     }
   },
   "opt": {
@@ -1703,6 +1749,13 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
         "gentle": "Lembut",
         "more": "Lebih banyak hasil & detail",
         "unlimited": "Tanpa pertimbangan"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Mati",
+        "own": "File sendiri",
+        "all": "Semua file"
       }
     }
   },
@@ -1877,7 +1930,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "backup_file_done": "Cadangan disimpan: {path}",
     "restored": "Cadangan dipulihkan",
     "restored_reload": "Cadangan dipulihkan – memuat ulang …",
-    "diag_done": "Paket diagnostik disimpan: {path}"
+    "diag_done": "Paket diagnostik disimpan: {path}",
+    "tempo_done": "BPM dan kunci diukur: {n} file ({failed} gagal)",
+    "tempo_cancelled": "Pengukuran BPM dibatalkan setelah {n} file"
   },
   "upd": {
     "available": "Versi {v} tersedia",
@@ -2541,7 +2596,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "festivals": "Menetapkan festival",
       "tracklists": "Membaca tracklist",
       "analysis": "Menganalisis kenyaringan",
-      "fingerprints": "Sidik jari"
+      "fingerprints": "Sidik jari",
+      "tempo": "Mengukur BPM dan kunci"
     }
   },
   "care": {
@@ -2719,5 +2775,134 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     },
     "foreign": "bukan dari HCLoader – tag ulang satu per satu",
     "fix_safe_rename": "Hanya file dengan tag id HCLoader yang ditag ulang; file itu bisa diganti nama atau dipindahkan sesuai templat folder."
+  },
+  "smart": {
+    "title": "Playlist pintar",
+    "sub": "Aturan, bukan daftar – diperbarui sendiri",
+    "sub_n": {
+      "other": "{n} playlist pintar"
+    },
+    "new": "Playlist pintar baru",
+    "nav": "Playlist",
+    "open_title": "Playlist pintar dan sinkronisasi ke ponsel atau drive USB",
+    "empty_title": "Belum ada playlist pintar",
+    "empty_text": "Gabungkan genre, BPM, kunci, DJ, festival, atau status diputar – daftar selalu memperbarui dirinya sendiri.",
+    "no_rules": "Semua mix",
+    "no_rules_help": "Tanpa aturan, daftar berisi seluruh pustaka.",
+    "or": "atau",
+    "max_n": "maks. {n}",
+    "sort": {
+      "newest": "Terbaru dulu",
+      "oldest": "Terlama dulu",
+      "title": "Judul",
+      "bpm": "BPM naik",
+      "bpm_desc": "BPM turun",
+      "duration": "Terpanjang dulu",
+      "played": "Baru diputar",
+      "upload": "Tanggal unggah"
+    },
+    "field": {
+      "genre": "Genre",
+      "series": "Festival/seri",
+      "dj": "DJ",
+      "year": "Tahun",
+      "uploaded": "Diunggah",
+      "duration": "Durasi",
+      "bpm": "BPM",
+      "key": "Kunci",
+      "platform": "Platform",
+      "played": "Diputar",
+      "added": "Ditambahkan",
+      "title": "Judul"
+    },
+    "op": {
+      "in": "adalah",
+      "not_in": "bukan",
+      "between": "antara",
+      "within": "dalam",
+      "not_within": "tidak dalam",
+      "is": "ya",
+      "is_not": "tidak",
+      "contains": "berisi",
+      "not_contains": "tidak berisi",
+      "compatible": "cocok secara harmonis dengan"
+    },
+    "days": {
+      "other": "{n} hari terakhir"
+    },
+    "days_label": "Jumlah hari",
+    "days_unit": "hari",
+    "from": "dari",
+    "to": "sampai",
+    "dj_hint": "Nama DJ, dipisahkan koma",
+    "field_label": "Kolom",
+    "op_label": "Kondisi",
+    "remove_rule": "Hapus aturan",
+    "name": "Nama",
+    "match": "Mix harus memenuhi",
+    "match_all": "semua aturan",
+    "match_any": "salah satu aturan",
+    "add_rule": "Tambah aturan",
+    "sort_label": "Urutan",
+    "max": "Batas",
+    "max_none": "tanpa batas",
+    "edit_title": "Edit „{name}”",
+    "new_title": "Playlist pintar baru",
+    "saved": "„{name}” disimpan",
+    "delete": "Hapus playlist pintar",
+    "delete_title": "Hapus playlist pintar?",
+    "delete_text": "„{name}” akan dihapus. Mix-nya tetap ada di pustaka.",
+    "deleted": "„{name}” dihapus",
+    "export_title": "Ekspor „{name}” sebagai M3U"
+  },
+  "sync": {
+    "title": "Sinkronkan ke ponsel atau drive USB",
+    "button": "Sinkronkan",
+    "button_long": "Sinkronkan ke perangkat",
+    "from_library_title": "Salin tampilan saat ini (atau playlist) ke ponsel atau drive USB",
+    "src_view": "Tampilan pustaka saat ini",
+    "n_files": {
+      "other": "{n} file"
+    },
+    "group_preset": "Dari pustaka",
+    "group_smart": "Playlist pintar",
+    "group_saved": "Playlist",
+    "group_genre": "Genre",
+    "target": "Folder atau drive tujuan",
+    "target_hint": "mis. E:\\Musik",
+    "sources": "Yang disalin",
+    "limit": "Batas ukuran",
+    "limit_none": "tanpa batas",
+    "strategy": "Jika tidak muat semua, utamakan",
+    "strategy_newest": "Terbaru",
+    "strategy_newest_title": "Mix yang terakhir diunduh lebih dulu",
+    "strategy_random": "Acak",
+    "strategy_random_title": "Pilihan acak yang tetap sama selama sumbernya tidak berubah",
+    "strategy_played": "Baru diputar",
+    "strategy_played_title": "Mix yang terakhir diputar lebih dulu (HCLoader tidak punya penilaian)",
+    "remove": "Hapus file yang tidak dipilih lagi",
+    "remove_help": "Hanya file yang disalin HCLoader sendiri ke sana (daftar di tujuan). File Anda yang lain tidak disentuh. Bertanya dulu.",
+    "m3u": "Tulis playlist M3U",
+    "m3u_help": "Playlist dengan jalur relatif di samping file di tujuan.",
+    "will_copy": "Akan disalin",
+    "already": "Sudah ada",
+    "will_delete": "Akan dihapus",
+    "left_out": "Dilewati (batas)",
+    "free": "{size} kosong",
+    "limit_is": "batas {size}",
+    "too_large": "{n} file lebih besar dari 4 GB dan tidak muat di FAT32.",
+    "kept": "{n} file yang berubah di tujuan dipertahankan.",
+    "need_target": "Pilih folder atau drive tujuan.",
+    "need_source": "Pilih minimal satu playlist atau genre.",
+    "close": "Tutup",
+    "start": "Sinkronkan",
+    "start_delete": "Sinkronkan dan hapus {n}",
+    "confirm_delete": "{n} file ({size}) yang sebelumnya disalin HCLoader akan dihapus dari tujuan. Klik lagi untuk mengonfirmasi.",
+    "nothing": "Semua sudah terbaru.",
+    "running": "{done} / {total} disalin · {size} dari {all}",
+    "stop": "Batal",
+    "done_errors": "Sinkronisasi selesai dengan {failed} kesalahan – lihat log.",
+    "toast_done": "Sinkronisasi selesai: {copied} disalin, {skipped} sudah ada, {deleted} dihapus",
+    "toast_cancelled": "Sinkronisasi dibatalkan: {copied} disalin, {skipped} sudah ada, {deleted} dihapus"
   }
 });

@@ -616,7 +616,25 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "export": "M3U",
     "export_title": "Ekspordi kuvatu M3U8-esitusloendina",
     "export_continue": "Ekspordi „Jätka kuulamist“ esitusloendina",
-    "sections": "Kogu jaotised"
+    "sections": "Kogu jaotised",
+    "bpm_none": "Veel analüüsimata (BPM ja helistik mõõdetakse pärast allalaadimist võrguühenduseta)",
+    "bpm_range": "{bpm} BPM (mediaan, {min}–{max} kogu miksi ulatuses)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Helistik {key} ({camelot})",
+    "bpm_unsure": "Ebakindel mõõtmine",
+    "genre_hint_title": "{bpm} BPM viitab žanrile {genre} – klõpsa, et see žanr määrata",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (mediaan-BPM) ja helistik (Camelot)",
+    "all_keys": "Kõik helistikud",
+    "f_key": "Helistik",
+    "f_bpm": "BPM-vahemik",
+    "f_bpm_title": "Ainult miksid, mille mediaantempo on selles vahemikus",
+    "bpm_from": "alates",
+    "bpm_to": "kuni",
+    "bpm_min": "Väikseim BPM",
+    "bpm_max": "Suurim BPM",
+    "sort_bpm": "BPM kasvavalt",
+    "sort_bpm_desc": "BPM kahanevalt"
   },
   "player": {
     "label": "Minipleier",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "pace": "YouTube'i tempo",
       "backup": "Varukoopia ja taastamine",
       "care": "Import ja kontroll",
-      "diagnostics": "Diagnostika"
+      "diagnostics": "Diagnostika",
+      "tempo": "BPM ja helistik (võrguühenduseta)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "create": "Loo diagnostikapakett",
       "creating": "Kogun …",
       "note": "Paroolid, tokenid ja küpsised eemaldatakse; sinu kasutajanimi teedes asendatakse. Ei muusikat ega andmebaasi."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analüüsi pärast iga allalaadimist",
+        "help": "Mõõdab tempot ja helistikku võrguühenduseta ffmpegiga madala prioriteediga. Võrku ei kasutata."
+      },
+      "write_tags": {
+        "label": "Kirjuta BPM-/helistikusildid",
+        "help": "TBPM ja TKEY faili. „Omad failid” puudutab ainult HCLoaderi enda alla laaditud faile, mitte kunagi imporditud faile."
+      },
+      "genre_hint": {
+        "label": "Žanrisoovitus BPM-i põhjal",
+        "help": "Sortimata miksid saavad soovituse (nt 200 BPM → Uptempo). Ainult vihje, ei rakendata kunagi automaatselt."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} faili {total}-st mõõdetud",
+      "counts": "{tagged} sildistatud · {failed} ebaõnnestus",
+      "help": "Läbib kogu teegi võrguühenduseta, üks fail korraga madala prioriteediga. Saab igal ajal katkestada, jätkab sealt, kus pooleli jäi.",
+      "button": "Mõõda uued failid",
+      "button_n": "Mõõda {n} uut",
+      "all": "Mõõda kõik uuesti",
+      "all_title": "Mõõda iga fail uuesti (nt pärast failide asendamist väljaspool rakendust)",
+      "running": "Mõõdan … {done} / {total}",
+      "no_numpy_title": "numpy puudub",
+      "no_numpy": "BPM-i ja helistiku tuvastus vajab Pythoni paketti numpy. Käivita setup.ps1 uuesti või uuenda rakendust.",
+      "no_ffmpeg": "BPM-i ja helistiku tuvastus vajab ffmpegi (bin\\ffmpeg.exe, paigaldab setup.ps1). Seaded › Hooldus näitab olekut."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
         "gentle": "Säästlik",
         "more": "Rohkem tulemusi ja üksikasju",
         "unlimited": "Ilma arvestamata"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Väljas",
+        "own": "Omad failid",
+        "all": "Kõik failid"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "backup_file_done": "Varukoopia salvestatud: {path}",
     "restored": "Varukoopia taastatud",
     "restored_reload": "Varukoopia taastatud – laadin uuesti …",
-    "diag_done": "Diagnostikapakett salvestatud: {path}"
+    "diag_done": "Diagnostikapakett salvestatud: {path}",
+    "tempo_done": "BPM ja helistik mõõdetud: {n} faili ({failed} ebaõnnestus)",
+    "tempo_cancelled": "BPM-i mõõtmine katkestati pärast {n} faili"
   },
   "upd": {
     "available": "Saadaval on versioon {v}",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "festivals": "Festivalide määramine",
       "tracklists": "Lugude loendite lugemine",
       "analysis": "Valjuse analüüs",
-      "fingerprints": "Sõrmejäljed"
+      "fingerprints": "Sõrmejäljed",
+      "tempo": "BPM-i ja helistiku mõõtmine"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     },
     "foreign": "pole HCLoaderist – sildista ükshaaval uuesti",
     "fix_safe_rename": "Uuesti sildistatakse ainult HCLoaderi id-sildiga faile; neid võidakse kaustamalli järgi ümber nimetada või teisaldada."
+  },
+  "smart": {
+    "title": "Nutikad esitusloendid",
+    "sub": "Reeglid loendite asemel – uuenevad ise",
+    "sub_n": {
+      "one": "{n} nutikas esitusloend",
+      "other": "{n} nutikat esitusloendit"
+    },
+    "new": "Uus nutikas esitusloend",
+    "nav": "Esitusloendid",
+    "open_title": "Nutikad esitusloendid ja sünkroonimine telefoni või USB-kettaga",
+    "empty_title": "Nutikaid esitusloendeid veel pole",
+    "empty_text": "Kombineeri žanrit, BPM-i, helistikku, DJ-d, festivali või kuulamise olekut – loend hoiab end ise ajakohasena.",
+    "no_rules": "Kõik miksid",
+    "no_rules_help": "Ilma reegliteta sisaldab loend kogu teeki.",
+    "or": "või",
+    "max_n": "max {n}",
+    "sort": {
+      "newest": "Uuemad eespool",
+      "oldest": "Vanemad eespool",
+      "title": "Pealkiri",
+      "bpm": "BPM kasvavalt",
+      "bpm_desc": "BPM kahanevalt",
+      "duration": "Pikemad eespool",
+      "played": "Hiljuti kuulatud",
+      "upload": "Üleslaadimise kuupäev"
+    },
+    "field": {
+      "genre": "Žanr",
+      "series": "Festival/sari",
+      "dj": "DJ",
+      "year": "Aasta",
+      "uploaded": "Üles laaditud",
+      "duration": "Pikkus",
+      "bpm": "BPM",
+      "key": "Helistik",
+      "platform": "Platvorm",
+      "played": "Kuulatud",
+      "added": "Lisatud",
+      "title": "Pealkiri"
+    },
+    "op": {
+      "in": "on",
+      "not_in": "ei ole",
+      "between": "vahemikus",
+      "within": "viimase",
+      "not_within": "mitte viimase",
+      "is": "jah",
+      "is_not": "ei",
+      "contains": "sisaldab",
+      "not_contains": "ei sisalda",
+      "compatible": "sobib harmooniliselt kokku"
+    },
+    "days": {
+      "one": "{n} päeva jooksul",
+      "other": "{n} päeva jooksul"
+    },
+    "days_label": "Päevade arv",
+    "days_unit": "päeva",
+    "from": "alates",
+    "to": "kuni",
+    "dj_hint": "DJ-de nimed komadega eraldatult",
+    "field_label": "Väli",
+    "op_label": "Tingimus",
+    "remove_rule": "Eemalda reegel",
+    "name": "Nimi",
+    "match": "Miksid peavad vastama",
+    "match_all": "kõigile reeglitele",
+    "match_any": "ühele reeglile",
+    "add_rule": "Lisa reegel",
+    "sort_label": "Järjekord",
+    "max": "Piirang",
+    "max_none": "piiranguta",
+    "edit_title": "Muuda „{name}”",
+    "new_title": "Uus nutikas esitusloend",
+    "saved": "„{name}” salvestatud",
+    "delete": "Kustuta nutikas esitusloend",
+    "delete_title": "Kas kustutada nutikas esitusloend?",
+    "delete_text": "„{name}” eemaldatakse. Miksid ise jäävad teeki.",
+    "deleted": "„{name}” kustutatud",
+    "export_title": "Ekspordi „{name}” M3U-na"
+  },
+  "sync": {
+    "title": "Sünkrooni telefoni või USB-kettaga",
+    "button": "Sünkrooni",
+    "button_long": "Sünkrooni seadmesse",
+    "from_library_title": "Kopeeri praegune vaade (või esitusloendid) telefoni või USB-kettale",
+    "src_view": "Teegi praegune vaade",
+    "n_files": {
+      "one": "{n} fail",
+      "other": "{n} faili"
+    },
+    "group_preset": "Teegist",
+    "group_smart": "Nutikad esitusloendid",
+    "group_saved": "Esitusloendid",
+    "group_genre": "Žanrid",
+    "target": "Sihtkaust või -ketas",
+    "target_hint": "nt E:\\Muusika",
+    "sources": "Mida kopeerida",
+    "limit": "Mahupiirang",
+    "limit_none": "piiranguta",
+    "strategy": "Kui kõik ei mahu, eelista",
+    "strategy_newest": "Uuemad",
+    "strategy_newest_title": "Viimati alla laaditud miksid eespool",
+    "strategy_random": "Juhuslik",
+    "strategy_random_title": "Juhuslik valik, mis jääb samaks, kuni allikad ei muutu",
+    "strategy_played": "Hiljuti kuulatud",
+    "strategy_played_title": "Viimati kuulatud miksid eespool (HCLoaderis pole hinnanguid)",
+    "remove": "Eemalda valikust välja jäänud failid",
+    "remove_help": "Ainult failid, mille HCLoader ise sinna kopeeris (loend sihtkohas). Sinu teised failid jäävad puutumata. Küsib enne.",
+    "m3u": "Kirjuta M3U-esitusloend",
+    "m3u_help": "Suhteliste radadega esitusloend failide kõrvale sihtkohas.",
+    "will_copy": "Kopeerida",
+    "already": "Juba olemas",
+    "will_delete": "Eemaldada",
+    "left_out": "Välja jäetud (piirang)",
+    "free": "{size} vaba",
+    "limit_is": "piirang {size}",
+    "too_large": "{n} faili on suuremad kui 4 GB ega mahu FAT32-le.",
+    "kept": "{n} sihtkohas muudetud faili jäetakse alles.",
+    "need_target": "Vali sihtkaust või -ketas.",
+    "need_source": "Vali vähemalt üks esitusloend või žanr.",
+    "close": "Sulge",
+    "start": "Sünkrooni",
+    "start_delete": "Sünkrooni ja eemalda {n}",
+    "confirm_delete": "{n} faili ({size}), mille HCLoader varem kopeeris, eemaldatakse sihtkohast. Kinnitamiseks klõpsa uuesti.",
+    "nothing": "Kõik on juba ajakohane.",
+    "running": "{done} / {total} kopeeritud · {size} / {all}",
+    "stop": "Katkesta",
+    "done_errors": "Sünkroonimine lõpetati {failed} veaga – vaata logi.",
+    "toast_done": "Sünkroonimine valmis: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud",
+    "toast_cancelled": "Sünkroonimine katkestati: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud"
   }
 });

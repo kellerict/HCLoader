@@ -616,7 +616,25 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "export": "M3U",
     "export_title": "Vie näkyvät M3U8-soittolistaksi",
     "export_continue": "Vie ”Jatka kuuntelua” soittolistaksi",
-    "sections": "Kirjaston osiot"
+    "sections": "Kirjaston osiot",
+    "bpm_none": "Ei vielä analysoitu (BPM ja sävellaji mitataan offline latauksen jälkeen)",
+    "bpm_range": "{bpm} BPM (mediaani, {min}–{max} miksin aikana)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Sävellaji {key} ({camelot})",
+    "bpm_unsure": "Epävarma mittaus",
+    "genre_hint_title": "{bpm} BPM viittaa tyyliin {genre} – aseta tyylilaji napsauttamalla",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (mediaani-BPM) ja sävellaji (Camelot)",
+    "all_keys": "Kaikki sävellajit",
+    "f_key": "Sävellaji",
+    "f_bpm": "BPM-alue",
+    "f_bpm_title": "Vain miksit, joiden mediaanitempo on tällä alueella",
+    "bpm_from": "alk.",
+    "bpm_to": "asti",
+    "bpm_min": "Pienin BPM",
+    "bpm_max": "Suurin BPM",
+    "sort_bpm": "BPM nousevasti",
+    "sort_bpm_desc": "BPM laskevasti"
   },
   "player": {
     "label": "Minisoitin",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "pace": "YouTube-tahti",
       "backup": "Varmuuskopio ja palautus",
       "care": "Tuonti ja tarkistus",
-      "diagnostics": "Diagnostiikka"
+      "diagnostics": "Diagnostiikka",
+      "tempo": "BPM ja sävellaji (offline)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "create": "Luo diagnostiikkapaketti",
       "creating": "Kerätään …",
       "note": "Salasanat, tunnukset ja evästeet poistetaan; käyttäjänimesi poluissa korvataan. Ei musiikkia eikä tietokantaa."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analysoi jokaisen latauksen jälkeen",
+        "help": "Mittaa tempon ja sävellajin offline ffmpegillä matalalla prioriteetilla. Ei verkkoyhteyttä."
+      },
+      "write_tags": {
+        "label": "Kirjoita BPM-/sävellajitagit",
+        "help": "TBPM ja TKEY tiedostoon. ”Omat tiedostot” koskee vain HCLoaderin itse lataamia tiedostoja, ei koskaan tuotuja."
+      },
+      "genre_hint": {
+        "label": "Tyylilajiehdotus BPM:stä",
+        "help": "Lajittelemattomat miksit saavat ehdotuksen (esim. 200 BPM → Uptempo). Vain vihje, ei koskaan käytetä automaattisesti."
+      }
+    },
+    "tempo_status": {
+      "title": "{done}/{total} tiedostoa mitattu",
+      "counts": "{tagged} tagattu · {failed} epäonnistui",
+      "help": "Käy kirjaston läpi offline, tiedosto kerrallaan matalalla prioriteetilla. Voidaan perua milloin tahansa, jatkuu siitä mihin jäi.",
+      "button": "Mittaa uudet tiedostot",
+      "button_n": "Mittaa {n} uutta",
+      "all": "Mittaa kaikki uudelleen",
+      "all_title": "Mittaa jokainen tiedosto uudelleen (esim. kun tiedostoja on vaihdettu sovelluksen ulkopuolella)",
+      "running": "Mitataan … {done} / {total}",
+      "no_numpy_title": "numpy puuttuu",
+      "no_numpy": "BPM:n ja sävellajin tunnistus tarvitsee Python-paketin numpy. Suorita setup.ps1 uudelleen tai päivitä sovellus.",
+      "no_ffmpeg": "BPM:n ja sävellajin tunnistus tarvitsee ffmpegin (bin\\ffmpeg.exe, asentaa setup.ps1). Asetukset › Ylläpito näyttää tilan."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
         "gentle": "Hellävarainen",
         "more": "Enemmän tuloksia ja tietoja",
         "unlimited": "Ilman varovaisuutta"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Pois",
+        "own": "Omat tiedostot",
+        "all": "Kaikki tiedostot"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "backup_file_done": "Varmuuskopio tallennettu: {path}",
     "restored": "Varmuuskopio palautettu",
     "restored_reload": "Varmuuskopio palautettu – ladataan uudelleen …",
-    "diag_done": "Diagnostiikkapaketti tallennettu: {path}"
+    "diag_done": "Diagnostiikkapaketti tallennettu: {path}",
+    "tempo_done": "BPM ja sävellaji mitattu: {n} tiedostoa ({failed} epäonnistui)",
+    "tempo_cancelled": "BPM-mittaus peruttu {n} tiedoston jälkeen"
   },
   "upd": {
     "available": "Versio {v} saatavilla",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "festivals": "Festivaalien määritys",
       "tracklists": "Kappalelistojen luku",
       "analysis": "Äänenvoimakkuuden analyysi",
-      "fingerprints": "Sormenjäljet"
+      "fingerprints": "Sormenjäljet",
+      "tempo": "Mitataan BPM ja sävellaji"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     },
     "foreign": "ei HCLoaderista – tagaa uudelleen yksi kerrallaan",
     "fix_safe_rename": "Uudelleen tagataan vain tiedostot, joissa on HCLoaderin id-tagi; ne voidaan nimetä uudelleen tai siirtää kansiomallin mukaan."
+  },
+  "smart": {
+    "title": "Älykkäät soittolistat",
+    "sub": "Sääntöjä listojen sijaan – päivittyvät itsestään",
+    "sub_n": {
+      "one": "{n} älykäs soittolista",
+      "other": "{n} älykästä soittolistaa"
+    },
+    "new": "Uusi älykäs soittolista",
+    "nav": "Soittolistat",
+    "open_title": "Älykkäät soittolistat ja synkronointi puhelimeen tai USB-asemaan",
+    "empty_title": "Ei vielä älykkäitä soittolistoja",
+    "empty_text": "Yhdistä tyylilaji, BPM, sävellaji, DJ, festivaali tai kuuntelutila – lista pitää itsensä ajan tasalla.",
+    "no_rules": "Kaikki miksit",
+    "no_rules_help": "Ilman sääntöjä lista sisältää koko kirjaston.",
+    "or": "tai",
+    "max_n": "enint. {n}",
+    "sort": {
+      "newest": "Uusimmat ensin",
+      "oldest": "Vanhimmat ensin",
+      "title": "Nimi",
+      "bpm": "BPM nousevasti",
+      "bpm_desc": "BPM laskevasti",
+      "duration": "Pisimmät ensin",
+      "played": "Viimeksi kuunnellut",
+      "upload": "Latauspäivä"
+    },
+    "field": {
+      "genre": "Tyylilaji",
+      "series": "Festivaali/sarja",
+      "dj": "DJ",
+      "year": "Vuosi",
+      "uploaded": "Julkaistu",
+      "duration": "Kesto",
+      "bpm": "BPM",
+      "key": "Sävellaji",
+      "platform": "Alusta",
+      "played": "Kuunneltu",
+      "added": "Lisätty",
+      "title": "Nimi"
+    },
+    "op": {
+      "in": "on",
+      "not_in": "ei ole",
+      "between": "välillä",
+      "within": "viimeisten",
+      "not_within": "ei viimeisten",
+      "is": "kyllä",
+      "is_not": "ei",
+      "contains": "sisältää",
+      "not_contains": "ei sisällä",
+      "compatible": "sopii harmonisesti yhteen"
+    },
+    "days": {
+      "one": "{n} päivän aikana",
+      "other": "{n} päivän aikana"
+    },
+    "days_label": "Päivien määrä",
+    "days_unit": "päivää",
+    "from": "alk.",
+    "to": "asti",
+    "dj_hint": "DJ-nimet pilkuilla erotettuina",
+    "field_label": "Kenttä",
+    "op_label": "Ehto",
+    "remove_rule": "Poista sääntö",
+    "name": "Nimi",
+    "match": "Miksien on täytettävä",
+    "match_all": "kaikki säännöt",
+    "match_any": "jokin sääntö",
+    "add_rule": "Lisää sääntö",
+    "sort_label": "Järjestys",
+    "max": "Raja",
+    "max_none": "ei rajaa",
+    "edit_title": "Muokkaa: ”{name}”",
+    "new_title": "Uusi älykäs soittolista",
+    "saved": "”{name}” tallennettu",
+    "delete": "Poista älykäs soittolista",
+    "delete_title": "Poistetaanko älykäs soittolista?",
+    "delete_text": "”{name}” poistetaan. Miksit itse jäävät kirjastoon.",
+    "deleted": "”{name}” poistettu",
+    "export_title": "Vie ”{name}” M3U-muodossa"
+  },
+  "sync": {
+    "title": "Synkronoi puhelimeen tai USB-asemaan",
+    "button": "Synkronoi",
+    "button_long": "Synkronoi laitteeseen",
+    "from_library_title": "Kopioi nykyinen näkymä (tai soittolistat) puhelimeen tai USB-asemaan",
+    "src_view": "Kirjaston nykyinen näkymä",
+    "n_files": {
+      "one": "{n} tiedosto",
+      "other": "{n} tiedostoa"
+    },
+    "group_preset": "Kirjastosta",
+    "group_smart": "Älykkäät soittolistat",
+    "group_saved": "Soittolistat",
+    "group_genre": "Tyylilajit",
+    "target": "Kohdekansio tai -asema",
+    "target_hint": "esim. E:\\Musiikki",
+    "sources": "Mitä kopioidaan",
+    "limit": "Kokoraja",
+    "limit_none": "ei rajaa",
+    "strategy": "Jos kaikki ei mahdu, suosi",
+    "strategy_newest": "Uusimmat",
+    "strategy_newest_title": "Viimeksi ladatut miksit ensin",
+    "strategy_random": "Satunnainen",
+    "strategy_random_title": "Satunnainen valinta, joka pysyy samana niin kauan kuin lähteet eivät muutu",
+    "strategy_played": "Viimeksi kuunnellut",
+    "strategy_played_title": "Viimeksi kuunnellut miksit ensin (HCLoaderissa ei ole arvosteluja)",
+    "remove": "Poista valinnasta poistetut tiedostot",
+    "remove_help": "Vain tiedostot, jotka HCLoader on itse kopioinut sinne (lista kohteessa). Muut tiedostosi jäävät koskematta. Kysyy ensin.",
+    "m3u": "Kirjoita M3U-soittolista",
+    "m3u_help": "Soittolista suhteellisin polkuin tiedostojen viereen kohteessa.",
+    "will_copy": "Kopioitavat",
+    "already": "Jo olemassa",
+    "will_delete": "Poistettavat",
+    "left_out": "Jätetty pois (raja)",
+    "free": "{size} vapaana",
+    "limit_is": "raja {size}",
+    "too_large": "{n} tiedostoa on yli 4 Gt eikä mahdu FAT32-asemalle.",
+    "kept": "{n} kohteessa muutettua tiedostoa säilytetään.",
+    "need_target": "Valitse kohdekansio tai -asema.",
+    "need_source": "Valitse vähintään yksi soittolista tai tyylilaji.",
+    "close": "Sulje",
+    "start": "Synkronoi",
+    "start_delete": "Synkronoi ja poista {n}",
+    "confirm_delete": "{n} tiedostoa ({size}), jotka HCLoader kopioi aiemmin, poistetaan kohteesta. Vahvista napsauttamalla uudelleen.",
+    "nothing": "Kaikki on jo ajan tasalla.",
+    "running": "{done} / {total} kopioitu · {size} / {all}",
+    "stop": "Peruuta",
+    "done_errors": "Synkronointi valmis, {failed} virhettä – katso loki.",
+    "toast_done": "Synkronointi valmis: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu",
+    "toast_cancelled": "Synkronointi peruttu: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu"
   }
 });

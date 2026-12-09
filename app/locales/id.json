@@ -697,7 +697,8 @@
       "festivals": "menetapkan festival",
       "tracklists": "membaca tracklist",
       "analysis": "kenyaringan dan bentuk gelombang",
-      "fingerprints": "sidik jari"
+      "fingerprints": "sidik jari",
+      "tempo": "BPM dan kunci"
     }
   },
   "import": {
@@ -758,5 +759,37 @@
   "diag": {
     "created": "Paket diagnostik disimpan: {path}",
     "failed": "Paket diagnostik gagal: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy tidak ada – BPM dan kunci tidak dapat dianalisis. Perbarui HCLoader atau jalankan scripts\\setup.ps1 lagi.",
+    "no_ffmpeg": "ffmpeg tidak ada – BPM dan kunci tidak dapat dianalisis (Pengaturan › Pemeliharaan)",
+    "item_failed": "Analisis BPM/kunci {id} gagal: {error}",
+    "pass_started": "Menganalisis BPM dan kunci (offline, satu file sekaligus) …",
+    "pass_done": "BPM dan kunci dianalisis: {n} file, {analysed} selesai, {failed} gagal",
+    "pass_cancelled": "Analisis BPM/kunci dibatalkan: {n} file, {analysed} selesai, {failed} gagal",
+    "pass_failed": "Analisis BPM/kunci gagal: {error}"
+  },
+  "smart": {
+    "invalid": "Playlist pintar tidak valid",
+    "rule_invalid": "Aturan „{field}” tidak lengkap atau tidak valid",
+    "too_many_rules": "Paling banyak {max} aturan per playlist pintar",
+    "name_missing": "Masukkan nama",
+    "name_taken": "Playlist pintar bernama „{name}” sudah ada",
+    "unknown": "Playlist pintar tidak ditemukan"
+  },
+  "sync": {
+    "no_target": "Pilih folder atau drive tujuan",
+    "no_sources": "Pilih minimal satu playlist atau filter",
+    "target_relative": "Tujuan harus berupa jalur lengkap (mis. E:\\Musik)",
+    "target_is_library": "Tujuan tidak boleh folder musik, folder di dalamnya, atau folder yang memuatnya",
+    "target_missing": "Tujuan tidak ditemukan: {path} – apakah drive terhubung?",
+    "path_too_long": "Jalur terlalu panjang untuk tujuan (maks. {max} karakter)",
+    "changed_kept": "Sinkronisasi: {path} berubah di tujuan – dibiarkan",
+    "copy_failed": "Sinkronisasi: gagal menyalin {path}: {error}",
+    "busy": "Sinkronisasi sudah berjalan",
+    "started": "Sinkronisasi ke {target} dimulai: {n} file akan disalin",
+    "done": "Sinkronisasi selesai: {copied} disalin, {skipped} sudah ada, {deleted} dihapus, {failed} gagal",
+    "cancelled": "Sinkronisasi dibatalkan: {copied} disalin, {skipped} sudah ada, {deleted} dihapus, {failed} gagal – mulai lagi untuk melanjutkan",
+    "failed": "Sinkronisasi gagal: {error}"
   }
 }

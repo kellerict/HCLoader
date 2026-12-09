@@ -708,7 +708,8 @@
       "festivals": "festivalide määramine",
       "tracklists": "lugude loendite lugemine",
       "analysis": "valjus ja lainekujud",
-      "fingerprints": "sõrmejäljed"
+      "fingerprints": "sõrmejäljed",
+      "tempo": "BPM ja helistik"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnostikapakett salvestatud: {path}",
     "failed": "Diagnostikapakett ebaõnnestus: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy puudub – BPM-i ja helistikku ei saa analüüsida. Uuenda HCLoaderit või käivita scripts\\setup.ps1 uuesti.",
+    "no_ffmpeg": "ffmpeg puudub – BPM-i ja helistikku ei saa analüüsida (Seaded › Hooldus)",
+    "item_failed": "{id} BPM-i/helistiku analüüs ebaõnnestus: {error}",
+    "pass_started": "BPM-i ja helistiku analüüs (võrguühenduseta, üks fail korraga) …",
+    "pass_done": "BPM ja helistik analüüsitud: {n} faili, {analysed} valmis, {failed} ebaõnnestus",
+    "pass_cancelled": "BPM-i/helistiku analüüs katkestati: {n} faili, {analysed} valmis, {failed} ebaõnnestus",
+    "pass_failed": "BPM-i/helistiku analüüs ebaõnnestus: {error}"
+  },
+  "smart": {
+    "invalid": "Nutikas esitusloend ei ole kehtiv",
+    "rule_invalid": "Reegel „{field}” on puudulik või vigane",
+    "too_many_rules": "Kõige rohkem {max} reeglit nutika esitusloendi kohta",
+    "name_missing": "Sisesta nimi",
+    "name_taken": "Nutikas esitusloend nimega „{name}” on juba olemas",
+    "unknown": "Nutikat esitusloendit ei leitud"
+  },
+  "sync": {
+    "no_target": "Vali sihtkaust või -ketas",
+    "no_sources": "Vali vähemalt üks esitusloend või filter",
+    "target_relative": "Sihtkoht peab olema täielik rada (nt E:\\Muusika)",
+    "target_is_library": "Sihtkoht ei tohi olla muusikakaust, selle alamkaust ega kaust, mis seda sisaldab",
+    "target_missing": "Sihtkohta ei leitud: {path} – kas ketas on ühendatud?",
+    "path_too_long": "Rada on sihtkoha jaoks liiga pikk (max {max} märki)",
+    "changed_kept": "Sünkroonimine: {path} on sihtkohas muutunud – jäetakse alles",
+    "copy_failed": "Sünkroonimine: {path} kopeerimine ebaõnnestus: {error}",
+    "busy": "Sünkroonimine juba käib",
+    "started": "Sünkroonimine sihtkohta {target} alustatud: {n} faili kopeerida",
+    "done": "Sünkroonimine valmis: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud, {failed} ebaõnnestus",
+    "cancelled": "Sünkroonimine katkestati: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud, {failed} ebaõnnestus – jätkamiseks alusta uuesti",
+    "failed": "Sünkroonimine ebaõnnestus: {error}"
   }
 }

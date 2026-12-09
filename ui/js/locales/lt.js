@@ -646,7 +646,25 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "export": "M3U",
     "export_title": "Eksportuoti rodomą turinį kaip M3U8 grojaraštį",
     "export_continue": "Eksportuoti „Klausyti toliau“ kaip grojaraštį",
-    "sections": "Bibliotekos skyriai"
+    "sections": "Bibliotekos skyriai",
+    "bpm_none": "Dar neanalizuota (BPM ir tonacija matuojami neprisijungus po atsisiuntimo)",
+    "bpm_range": "{bpm} BPM (mediana, {min}–{max} per visą miksą)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Tonacija {key} ({camelot})",
+    "bpm_unsure": "Nepatikimas matavimas",
+    "genre_hint_title": "{bpm} BPM rodo {genre} – spustelėkite, kad nustatytumėte šį žanrą",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempas (BPM mediana) ir tonacija (Camelot)",
+    "all_keys": "Visos tonacijos",
+    "f_key": "Tonacija",
+    "f_bpm": "BPM intervalas",
+    "f_bpm_title": "Tik miksai, kurių tempo mediana yra šiame intervale",
+    "bpm_from": "nuo",
+    "bpm_to": "iki",
+    "bpm_min": "Mažiausias BPM",
+    "bpm_max": "Didžiausias BPM",
+    "sort_bpm": "BPM didėjančiai",
+    "sort_bpm_desc": "BPM mažėjančiai"
   },
   "player": {
     "label": "Mini grotuvas",
@@ -865,7 +883,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "pace": "YouTube tempas",
       "backup": "Atsarginė kopija ir atkūrimas",
       "care": "Importas ir patikra",
-      "diagnostics": "Diagnostika"
+      "diagnostics": "Diagnostika",
+      "tempo": "BPM ir tonacija (neprisijungus)"
     },
     "general": {
       "language": {
@@ -1713,6 +1732,33 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "create": "Kurti diagnostikos paketą",
       "creating": "Renkama …",
       "note": "Slaptažodžiai, žetonai ir slapukai pašalinami; jūsų naudotojo vardas keliuose pakeičiamas. Be muzikos ir be duomenų bazės."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analizuoti po kiekvieno atsisiuntimo",
+        "help": "Matuoja tempą ir tonaciją neprisijungus su ffmpeg, žemu prioritetu. Be prieigos prie tinklo."
+      },
+      "write_tags": {
+        "label": "Rašyti BPM / tonacijos žymes",
+        "help": "TBPM ir TKEY faile. „Savi failai“ liečia tik HCLoader atsisiųstus failus, niekada importuotų."
+      },
+      "genre_hint": {
+        "label": "Žanro pasiūlymas pagal BPM",
+        "help": "Nerūšiuoti miksai gauna pasiūlymą (pvz., 200 BPM → Uptempo). Tik užuomina, niekada netaikoma automatiškai."
+      }
+    },
+    "tempo_status": {
+      "title": "Išmatuota {done} iš {total} failų",
+      "counts": "{tagged} su žymėmis · {failed} nepavyko",
+      "help": "Peržiūri biblioteką neprisijungus, po vieną failą žemu prioritetu. Galima bet kada atšaukti, tęsia nuo ten, kur sustojo.",
+      "button": "Matuoti naujus failus",
+      "button_n": "Matuoti {n} naujus",
+      "all": "Matuoti viską iš naujo",
+      "all_title": "Iš naujo išmatuoti kiekvieną failą (pvz., pakeitus failus už programos ribų)",
+      "running": "Matuojama … {done} / {total}",
+      "no_numpy_title": "Trūksta numpy",
+      "no_numpy": "BPM ir tonacijos atpažinimui reikia Python paketo numpy. Paleiskite setup.ps1 dar kartą arba atnaujinkite programą.",
+      "no_ffmpeg": "BPM ir tonacijos atpažinimui reikia ffmpeg (bin\\ffmpeg.exe, įdiegia setup.ps1). Nustatymai › Priežiūra rodo būseną."
     }
   },
   "opt": {
@@ -1769,6 +1815,13 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
         "gentle": "Tausojantis",
         "more": "Daugiau rezultatų ir detalių",
         "unlimited": "Be atodairos"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Išjungta",
+        "own": "Savi failai",
+        "all": "Visi failai"
       }
     }
   },
@@ -1976,7 +2029,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "backup_file_done": "Atsarginė kopija įrašyta: {path}",
     "restored": "Atsarginė kopija atkurta",
     "restored_reload": "Atsarginė kopija atkurta – perkraunama …",
-    "diag_done": "Diagnostikos paketas įrašytas: {path}"
+    "diag_done": "Diagnostikos paketas įrašytas: {path}",
+    "tempo_done": "BPM ir tonacija išmatuoti: {n} failai ({failed} nepavyko)",
+    "tempo_cancelled": "BPM matavimas atšauktas po {n} failų"
   },
   "upd": {
     "available": "Yra versija {v}",
@@ -2679,7 +2734,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "festivals": "Priskiriami festivaliai",
       "tracklists": "Skaitomi takelių sąrašai",
       "analysis": "Analizuojamas garsumas",
-      "fingerprints": "Piršto atspaudai"
+      "fingerprints": "Piršto atspaudai",
+      "tempo": "Matuojami BPM ir tonacija"
     }
   },
   "care": {
@@ -2887,5 +2943,143 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     },
     "foreign": "ne iš HCLoader – žymėkite iš naujo po vieną",
     "fix_safe_rename": "Iš naujo žymimi tik failai su HCLoader id žyme; jie gali būti pervadinti ar perkelti pagal aplankų šabloną."
+  },
+  "smart": {
+    "title": "Išmanieji grojaraščiai",
+    "sub": "Taisyklės vietoj sąrašų – atsinaujina patys",
+    "sub_n": {
+      "one": "{n} išmanusis grojaraštis",
+      "few": "{n} išmanieji grojaraščiai",
+      "many": "{n} išmaniojo grojaraščio",
+      "other": "{n} išmaniųjų grojaraščių"
+    },
+    "new": "Naujas išmanusis grojaraštis",
+    "nav": "Grojaraščiai",
+    "open_title": "Išmanieji grojaraščiai ir sinchronizavimas su telefonu ar USB disku",
+    "empty_title": "Išmaniųjų grojaraščių dar nėra",
+    "empty_text": "Derinkite žanrą, BPM, tonaciją, DJ, festivalį ar klausymo būseną – sąrašas pats išlieka aktualus.",
+    "no_rules": "Visi miksai",
+    "no_rules_help": "Be taisyklių sąraše yra visa biblioteka.",
+    "or": "arba",
+    "max_n": "daugiausia {n}",
+    "sort": {
+      "newest": "Naujausi pirmiau",
+      "oldest": "Seniausi pirmiau",
+      "title": "Pavadinimas",
+      "bpm": "BPM didėjančiai",
+      "bpm_desc": "BPM mažėjančiai",
+      "duration": "Ilgiausi pirmiau",
+      "played": "Neseniai klausyti",
+      "upload": "Įkėlimo data"
+    },
+    "field": {
+      "genre": "Žanras",
+      "series": "Festivalis / serija",
+      "dj": "DJ",
+      "year": "Metai",
+      "uploaded": "Įkelta",
+      "duration": "Trukmė",
+      "bpm": "BPM",
+      "key": "Tonacija",
+      "platform": "Platforma",
+      "played": "Klausyta",
+      "added": "Pridėta",
+      "title": "Pavadinimas"
+    },
+    "op": {
+      "in": "yra",
+      "not_in": "nėra",
+      "between": "tarp",
+      "within": "per paskutines",
+      "not_within": "ne per paskutines",
+      "is": "taip",
+      "is_not": "ne",
+      "contains": "turi",
+      "not_contains": "neturi",
+      "compatible": "harmoningai dera su"
+    },
+    "days": {
+      "one": "{n} dieną",
+      "few": "{n} dienas",
+      "many": "{n} dienos",
+      "other": "{n} dienų"
+    },
+    "days_label": "Dienų skaičius",
+    "days_unit": "d.",
+    "from": "nuo",
+    "to": "iki",
+    "dj_hint": "DJ vardai, atskirti kableliais",
+    "field_label": "Laukas",
+    "op_label": "Sąlyga",
+    "remove_rule": "Pašalinti taisyklę",
+    "name": "Pavadinimas",
+    "match": "Miksai turi atitikti",
+    "match_all": "visas taisykles",
+    "match_any": "bet kurią taisyklę",
+    "add_rule": "Pridėti taisyklę",
+    "sort_label": "Tvarka",
+    "max": "Riba",
+    "max_none": "be ribos",
+    "edit_title": "Redaguoti „{name}“",
+    "new_title": "Naujas išmanusis grojaraštis",
+    "saved": "„{name}“ išsaugotas",
+    "delete": "Ištrinti išmanųjį grojaraštį",
+    "delete_title": "Ištrinti išmanųjį grojaraštį?",
+    "delete_text": "„{name}“ bus pašalintas. Patys miksai lieka bibliotekoje.",
+    "deleted": "„{name}“ ištrintas",
+    "export_title": "Eksportuoti „{name}“ kaip M3U"
+  },
+  "sync": {
+    "title": "Sinchronizuoti su telefonu ar USB disku",
+    "button": "Sinchronizuoti",
+    "button_long": "Sinchronizuoti su įrenginiu",
+    "from_library_title": "Kopijuoti dabartinį rodinį (ar grojaraščius) į telefoną ar USB diską",
+    "src_view": "Dabartinis bibliotekos rodinys",
+    "n_files": {
+      "one": "{n} failas",
+      "few": "{n} failai",
+      "many": "{n} failo",
+      "other": "{n} failų"
+    },
+    "group_preset": "Iš bibliotekos",
+    "group_smart": "Išmanieji grojaraščiai",
+    "group_saved": "Grojaraščiai",
+    "group_genre": "Žanrai",
+    "target": "Paskirties aplankas ar diskas",
+    "target_hint": "pvz., E:\\Muzika",
+    "sources": "Ką kopijuoti",
+    "limit": "Dydžio riba",
+    "limit_none": "be ribos",
+    "strategy": "Jei viskas netelpa, pirmenybė",
+    "strategy_newest": "Naujausi",
+    "strategy_newest_title": "Pirmiau naujausiai atsisiųsti miksai",
+    "strategy_random": "Atsitiktinai",
+    "strategy_random_title": "Atsitiktinė atranka, kuri nesikeičia, kol nesikeičia šaltiniai",
+    "strategy_played": "Neseniai klausyti",
+    "strategy_played_title": "Pirmiau neseniai klausyti miksai (HCLoader neturi įvertinimų)",
+    "remove": "Pašalinti nebepasirinktus failus",
+    "remove_help": "Tik failus, kuriuos ten nukopijavo pati HCLoader (sąrašas paskirtyje). Kiti jūsų failai lieka nepaliesti. Pirmiau paklausia.",
+    "m3u": "Rašyti M3U grojaraštį",
+    "m3u_help": "Grojaraštis su santykiniais keliais šalia failų paskirtyje.",
+    "will_copy": "Bus nukopijuota",
+    "already": "Jau yra",
+    "will_delete": "Bus pašalinta",
+    "left_out": "Praleista (riba)",
+    "free": "{size} laisva",
+    "limit_is": "riba {size}",
+    "too_large": "Failų, didesnių nei 4 GB ir netelpančių į FAT32: {n}.",
+    "kept": "Paskirtyje pakeistų failų paliekama: {n}.",
+    "need_target": "Pasirinkite paskirties aplanką ar diską.",
+    "need_source": "Pasirinkite bent vieną grojaraštį ar žanrą.",
+    "close": "Uždaryti",
+    "start": "Sinchronizuoti",
+    "start_delete": "Sinchronizuoti ir pašalinti {n}",
+    "confirm_delete": "Iš paskirties bus pašalinta failų, kuriuos anksčiau nukopijavo HCLoader: {n} ({size}). Spustelėkite dar kartą, kad patvirtintumėte.",
+    "nothing": "Viskas jau atnaujinta.",
+    "running": "Nukopijuota {done} / {total} · {size} iš {all}",
+    "stop": "Atšaukti",
+    "done_errors": "Sinchronizavimas baigtas su klaidomis ({failed}) – žr. žurnalą.",
+    "toast_done": "Sinchronizavimas baigtas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}",
+    "toast_cancelled": "Sinchronizavimas atšauktas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}"
   }
 });

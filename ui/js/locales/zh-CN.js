@@ -601,7 +601,25 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "export": "M3U",
     "export_title": "将当前显示内容导出为 M3U8 播放列表",
     "export_continue": "将“继续收听”导出为播放列表",
-    "sections": "媒体库分区"
+    "sections": "媒体库分区",
+    "bpm_none": "尚未分析（下载后离线测量 BPM 和调性）",
+    "bpm_range": "{bpm} BPM（中位数，整个混音 {min}–{max}）",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "调性 {key}（{camelot}）",
+    "bpm_unsure": "测量不确定",
+    "genre_hint_title": "{bpm} BPM 提示为 {genre} – 点击设为该流派",
+    "col_bpm": "BPM",
+    "col_bpm_title": "速度（BPM 中位数）和调性（Camelot）",
+    "all_keys": "所有调性",
+    "f_key": "调性",
+    "f_bpm": "BPM 范围",
+    "f_bpm_title": "仅显示中位速度在此范围内的混音",
+    "bpm_from": "从",
+    "bpm_to": "到",
+    "bpm_min": "最低 BPM",
+    "bpm_max": "最高 BPM",
+    "sort_bpm": "BPM 升序",
+    "sort_bpm_desc": "BPM 降序"
   },
   "player": {
     "label": "迷你播放器",
@@ -802,7 +820,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "pace": "YouTube 速度",
       "backup": "备份与恢复",
       "care": "导入与检查",
-      "diagnostics": "诊断"
+      "diagnostics": "诊断",
+      "tempo": "BPM 与调性（离线）"
     },
     "general": {
       "language": {
@@ -1647,6 +1666,33 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "create": "创建诊断包",
       "creating": "正在收集 …",
       "note": "密码、令牌和 cookie 会被移除；路径中的用户名会被替换。不含音乐和数据库。"
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "每次下载后分析",
+        "help": "使用 ffmpeg 以低优先级离线测量速度和调性。不访问网络。"
+      },
+      "write_tags": {
+        "label": "写入 BPM/调性标签",
+        "help": "在文件中写入 TBPM 和 TKEY。“自己的文件”只处理 HCLoader 自己下载的文件，从不处理导入的文件。"
+      },
+      "genre_hint": {
+        "label": "根据 BPM 提示流派",
+        "help": "未分类的混音会得到建议（如 200 BPM → Uptempo）。仅为提示，从不自动应用。"
+      }
+    },
+    "tempo_status": {
+      "title": "已测量 {done} / {total} 个文件",
+      "counts": "{tagged} 个已写标签 · {failed} 个失败",
+      "help": "离线遍历曲库，以低优先级逐个处理文件。可随时取消，下次从中断处继续。",
+      "button": "测量新文件",
+      "button_n": "测量 {n} 个新文件",
+      "all": "全部重新测量",
+      "all_title": "重新测量每个文件（例如在应用外替换文件后）",
+      "running": "正在测量 … {done} / {total}",
+      "no_numpy_title": "缺少 numpy",
+      "no_numpy": "BPM 和调性检测需要 Python 包 numpy。请重新运行 setup.ps1 或更新应用。",
+      "no_ffmpeg": "BPM 和调性检测需要 ffmpeg（bin\\ffmpeg.exe，由 setup.ps1 安装）。状态见 设置 › 维护。"
     }
   },
   "opt": {
@@ -1703,6 +1749,13 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
         "gentle": "温和",
         "more": "更多结果和详情",
         "unlimited": "不加顾虑"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "关闭",
+        "own": "自己的文件",
+        "all": "所有文件"
       }
     }
   },
@@ -1877,7 +1930,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "backup_file_done": "备份已保存：{path}",
     "restored": "备份已恢复",
     "restored_reload": "备份已恢复——正在重新加载 …",
-    "diag_done": "诊断包已保存：{path}"
+    "diag_done": "诊断包已保存：{path}",
+    "tempo_done": "BPM 和调性已测量：{n} 个文件（{failed} 个失败）",
+    "tempo_cancelled": "BPM 测量在 {n} 个文件后取消"
   },
   "upd": {
     "available": "有新版本 {v}",
@@ -2541,7 +2596,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "festivals": "正在分配音乐节",
       "tracklists": "正在读取曲目列表",
       "analysis": "正在分析响度",
-      "fingerprints": "音频指纹"
+      "fingerprints": "音频指纹",
+      "tempo": "测量 BPM 和调性"
     }
   },
   "care": {
@@ -2719,5 +2775,134 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     },
     "foreign": "不是来自 HCLoader——只能逐个重新写标签",
     "fix_safe_rename": "只为带有 HCLoader id 标签的文件重新写标签；它们可能会按文件夹模板被重命名或移动。"
+  },
+  "smart": {
+    "title": "智能播放列表",
+    "sub": "用规则代替列表 – 自动更新",
+    "sub_n": {
+      "other": "{n} 个智能播放列表"
+    },
+    "new": "新建智能播放列表",
+    "nav": "播放列表",
+    "open_title": "智能播放列表及同步到手机或 U 盘",
+    "empty_title": "还没有智能播放列表",
+    "empty_text": "组合流派、BPM、调性、DJ、音乐节或收听状态 – 列表会自动保持最新。",
+    "no_rules": "所有混音",
+    "no_rules_help": "没有规则时，列表包含整个曲库。",
+    "or": "或",
+    "max_n": "最多 {n}",
+    "sort": {
+      "newest": "最新优先",
+      "oldest": "最旧优先",
+      "title": "标题",
+      "bpm": "BPM 升序",
+      "bpm_desc": "BPM 降序",
+      "duration": "最长优先",
+      "played": "最近收听",
+      "upload": "上传日期"
+    },
+    "field": {
+      "genre": "流派",
+      "series": "音乐节/系列",
+      "dj": "DJ",
+      "year": "年份",
+      "uploaded": "上传时间",
+      "duration": "时长",
+      "bpm": "BPM",
+      "key": "调性",
+      "platform": "平台",
+      "played": "已收听",
+      "added": "添加时间",
+      "title": "标题"
+    },
+    "op": {
+      "in": "是",
+      "not_in": "不是",
+      "between": "介于",
+      "within": "在最近",
+      "not_within": "不在最近",
+      "is": "是",
+      "is_not": "否",
+      "contains": "包含",
+      "not_contains": "不包含",
+      "compatible": "和声上匹配"
+    },
+    "days": {
+      "other": "{n} 天内"
+    },
+    "days_label": "天数",
+    "days_unit": "天",
+    "from": "从",
+    "to": "到",
+    "dj_hint": "DJ 名称，用逗号分隔",
+    "field_label": "字段",
+    "op_label": "条件",
+    "remove_rule": "删除规则",
+    "name": "名称",
+    "match": "混音必须符合",
+    "match_all": "全部规则",
+    "match_any": "任一规则",
+    "add_rule": "添加规则",
+    "sort_label": "排序",
+    "max": "上限",
+    "max_none": "无上限",
+    "edit_title": "编辑“{name}”",
+    "new_title": "新建智能播放列表",
+    "saved": "已保存“{name}”",
+    "delete": "删除智能播放列表",
+    "delete_title": "删除智能播放列表？",
+    "delete_text": "将删除“{name}”。混音本身仍保留在曲库中。",
+    "deleted": "已删除“{name}”",
+    "export_title": "将“{name}”导出为 M3U"
+  },
+  "sync": {
+    "title": "同步到手机或 U 盘",
+    "button": "同步",
+    "button_long": "同步到设备",
+    "from_library_title": "将当前视图（或播放列表）复制到手机或 U 盘",
+    "src_view": "当前曲库视图",
+    "n_files": {
+      "other": "{n} 个文件"
+    },
+    "group_preset": "来自曲库",
+    "group_smart": "智能播放列表",
+    "group_saved": "播放列表",
+    "group_genre": "流派",
+    "target": "目标文件夹或驱动器",
+    "target_hint": "例如 E:\\Music",
+    "sources": "复制内容",
+    "limit": "大小上限",
+    "limit_none": "无上限",
+    "strategy": "空间不足时优先",
+    "strategy_newest": "最新",
+    "strategy_newest_title": "最近下载的混音优先",
+    "strategy_random": "随机",
+    "strategy_random_title": "随机选择，只要来源不变就保持不变",
+    "strategy_played": "最近收听",
+    "strategy_played_title": "最近收听的混音优先（HCLoader 没有评分）",
+    "remove": "删除取消选择的文件",
+    "remove_help": "仅限 HCLoader 自己复制过去的文件（目标上的清单）。你的其他文件不受影响。会先询问。",
+    "m3u": "写入 M3U 播放列表",
+    "m3u_help": "在目标上的文件旁写入使用相对路径的播放列表。",
+    "will_copy": "待复制",
+    "already": "已存在",
+    "will_delete": "待删除",
+    "left_out": "已略过（上限）",
+    "free": "可用 {size}",
+    "limit_is": "上限 {size}",
+    "too_large": "{n} 个文件大于 4 GB，无法存放在 FAT32 上。",
+    "kept": "保留目标上已更改的 {n} 个文件。",
+    "need_target": "请选择目标文件夹或驱动器。",
+    "need_source": "请至少选择一个播放列表或流派。",
+    "close": "关闭",
+    "start": "同步",
+    "start_delete": "同步并删除 {n} 个",
+    "confirm_delete": "将从目标删除 HCLoader 之前复制的 {n} 个文件（{size}）。再次点击以确认。",
+    "nothing": "一切已是最新。",
+    "running": "已复制 {done} / {total} · {size} / {all}",
+    "stop": "取消",
+    "done_errors": "同步完成，出现 {failed} 个错误 – 请查看日志。",
+    "toast_done": "同步完成：已复制 {copied}，已存在 {skipped}，已删除 {deleted}",
+    "toast_cancelled": "同步已取消：已复制 {copied}，已存在 {skipped}，已删除 {deleted}"
   }
 });

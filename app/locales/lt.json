@@ -730,7 +730,8 @@
       "festivals": "festivalių priskyrimas",
       "tracklists": "takelių sąrašų skaitymas",
       "analysis": "garsumas ir bangų formos",
-      "fingerprints": "piršto atspaudai"
+      "fingerprints": "piršto atspaudai",
+      "tempo": "BPM ir tonacija"
     }
   },
   "import": {
@@ -791,5 +792,37 @@
   "diag": {
     "created": "Diagnostikos paketas įrašytas: {path}",
     "failed": "Diagnostikos paketas nepavyko: {error}"
+  },
+  "tempo": {
+    "no_numpy": "Trūksta numpy – BPM ir tonacijos analizuoti negalima. Atnaujinkite HCLoader arba dar kartą paleiskite scripts\\setup.ps1.",
+    "no_ffmpeg": "Trūksta ffmpeg – BPM ir tonacijos analizuoti negalima (Nustatymai › Priežiūra)",
+    "item_failed": "{id} BPM / tonacijos analizė nepavyko: {error}",
+    "pass_started": "Analizuojami BPM ir tonacija (neprisijungus, po vieną failą) …",
+    "pass_done": "BPM ir tonacija išanalizuoti: failų {n}, atlikta {analysed}, nepavyko {failed}",
+    "pass_cancelled": "BPM / tonacijos analizė atšaukta: failų {n}, atlikta {analysed}, nepavyko {failed}",
+    "pass_failed": "BPM / tonacijos analizė nepavyko: {error}"
+  },
+  "smart": {
+    "invalid": "Išmanusis grojaraštis netinkamas",
+    "rule_invalid": "Taisyklė „{field}“ neužbaigta arba netinkama",
+    "too_many_rules": "Vienam išmaniajam grojaraščiui daugiausia {max} taisyklių",
+    "name_missing": "Įveskite pavadinimą",
+    "name_taken": "Išmanusis grojaraštis pavadinimu „{name}“ jau yra",
+    "unknown": "Išmanusis grojaraštis nerastas"
+  },
+  "sync": {
+    "no_target": "Pasirinkite paskirties aplanką ar diską",
+    "no_sources": "Pasirinkite bent vieną grojaraštį ar filtrą",
+    "target_relative": "Paskirtis turi būti visas kelias (pvz., E:\\Muzika)",
+    "target_is_library": "Paskirtis negali būti muzikos aplankas, aplankas jame ar aplankas, kuriame jis yra",
+    "target_missing": "Paskirtis nerasta: {path} – ar diskas prijungtas?",
+    "path_too_long": "Kelias paskirčiai per ilgas (daugiausia {max} simbolių)",
+    "changed_kept": "Sinchronizavimas: {path} paskirtyje pakeistas – paliekamas",
+    "copy_failed": "Sinchronizavimas: nepavyko nukopijuoti {path}: {error}",
+    "busy": "Sinchronizavimas jau vyksta",
+    "started": "Sinchronizavimas į {target} pradėtas: kopijuotinų failų {n}",
+    "done": "Sinchronizavimas baigtas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}, nepavyko {failed}",
+    "cancelled": "Sinchronizavimas atšauktas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}, nepavyko {failed} – pradėkite dar kartą, kad tęstumėte",
+    "failed": "Sinchronizavimas nepavyko: {error}"
   }
 }

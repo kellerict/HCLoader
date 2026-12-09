@@ -631,7 +631,25 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "export": "M3U",
     "export_title": "Eksportēt redzamo kā M3U8 sarakstu",
     "export_continue": "Eksportēt “Turpināt klausīties” kā sarakstu",
-    "sections": "Bibliotēkas sadaļas"
+    "sections": "Bibliotēkas sadaļas",
+    "bpm_none": "Vēl nav analizēts (BPM un tonalitāti mēra bezsaistē pēc lejupielādes)",
+    "bpm_range": "{bpm} BPM (mediāna, {min}–{max} visā miksā)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Tonalitāte {key} ({camelot})",
+    "bpm_unsure": "Nedrošs mērījums",
+    "genre_hint_title": "{bpm} BPM norāda uz {genre} – noklikšķiniet, lai iestatītu šo žanru",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Temps (BPM mediāna) un tonalitāte (Camelot)",
+    "all_keys": "Visas tonalitātes",
+    "f_key": "Tonalitāte",
+    "f_bpm": "BPM diapazons",
+    "f_bpm_title": "Tikai miksi, kuru mediānais temps ir šajā diapazonā",
+    "bpm_from": "no",
+    "bpm_to": "līdz",
+    "bpm_min": "Mazākais BPM",
+    "bpm_max": "Lielākais BPM",
+    "sort_bpm": "BPM augoši",
+    "sort_bpm_desc": "BPM dilstoši"
   },
   "player": {
     "label": "Mini atskaņotājs",
@@ -844,7 +862,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "pace": "YouTube temps",
       "backup": "Rezerves kopija un atjaunošana",
       "care": "Imports un pārbaude",
-      "diagnostics": "Diagnostika"
+      "diagnostics": "Diagnostika",
+      "tempo": "BPM un tonalitāte (bezsaistē)"
     },
     "general": {
       "language": {
@@ -1691,6 +1710,33 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "create": "Izveidot diagnostikas paketi",
       "creating": "Vāc …",
       "note": "Paroles, žetoni un sīkdatnes tiek noņemti; jūsu lietotājvārds ceļos tiek aizstāts. Bez mūzikas un bez datubāzes."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analizēt pēc katras lejupielādes",
+        "help": "Mēra tempu un tonalitāti bezsaistē ar ffmpeg zemā prioritātē. Bez tīkla piekļuves."
+      },
+      "write_tags": {
+        "label": "Rakstīt BPM/tonalitātes birkas",
+        "help": "TBPM un TKEY failā. “Savi faili” skar tikai failus, ko HCLoader lejupielādēja pats, nekad importētos."
+      },
+      "genre_hint": {
+        "label": "Žanra ieteikums no BPM",
+        "help": "Nešķirotie miksi saņem ieteikumu (piem., 200 BPM → Uptempo). Tikai norāde, nekad netiek piemērota automātiski."
+      }
+    },
+    "tempo_status": {
+      "title": "Izmērīti {done} no {total} failiem",
+      "counts": "{tagged} ar birkām · {failed} neizdevās",
+      "help": "Iet cauri bibliotēkai bezsaistē, pa vienam failam zemā prioritātē. Var atcelt jebkurā brīdī, turpina no vietas, kur apstājās.",
+      "button": "Izmērīt jaunos failus",
+      "button_n": "Izmērīt {n} jaunus",
+      "all": "Izmērīt visu no jauna",
+      "all_title": "Izmērīt katru failu vēlreiz (piem., pēc failu aizstāšanas ārpus lietotnes)",
+      "running": "Mēra … {done} / {total}",
+      "no_numpy_title": "Trūkst numpy",
+      "no_numpy": "BPM un tonalitātes noteikšanai vajag Python pakotni numpy. Palaidiet setup.ps1 vēlreiz vai atjauniniet lietotni.",
+      "no_ffmpeg": "BPM un tonalitātes noteikšanai vajag ffmpeg (bin\\ffmpeg.exe, instalē setup.ps1). Iestatījumi › Apkope rāda stāvokli."
     }
   },
   "opt": {
@@ -1747,6 +1793,13 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
         "gentle": "Saudzīgs",
         "more": "Vairāk rezultātu un detaļu",
         "unlimited": "Bez apdomas"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Izslēgts",
+        "own": "Savi faili",
+        "all": "Visi faili"
       }
     }
   },
@@ -1943,7 +1996,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "backup_file_done": "Rezerves kopija saglabāta: {path}",
     "restored": "Rezerves kopija atjaunota",
     "restored_reload": "Rezerves kopija atjaunota – pārlādē …",
-    "diag_done": "Diagnostikas pakete saglabāta: {path}"
+    "diag_done": "Diagnostikas pakete saglabāta: {path}",
+    "tempo_done": "BPM un tonalitāte izmērīta: {n} faili ({failed} neizdevās)",
+    "tempo_cancelled": "BPM mērīšana atcelta pēc {n} failiem"
   },
   "upd": {
     "available": "Pieejama versija {v}",
@@ -2633,7 +2688,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "festivals": "Piešķir festivālus",
       "tracklists": "Nolasa celiņu sarakstus",
       "analysis": "Analizē skaļumu",
-      "fingerprints": "Pirkstu nospiedumi"
+      "fingerprints": "Pirkstu nospiedumi",
+      "tempo": "Mēra BPM un tonalitāti"
     }
   },
   "care": {
@@ -2831,5 +2887,140 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     },
     "foreign": "nav no HCLoader – pārmarķēt pa vienam",
     "fix_safe_rename": "Pārmarķē tikai failus ar HCLoader id tagu; tos var pārdēvēt vai pārvietot atbilstoši mapju veidnei."
+  },
+  "smart": {
+    "title": "Viedie atskaņošanas saraksti",
+    "sub": "Noteikumi sarakstu vietā – tie atjaunojas paši",
+    "sub_n": {
+      "zero": "{n} viedo sarakstu",
+      "one": "{n} viedais saraksts",
+      "other": "{n} viedie saraksti"
+    },
+    "new": "Jauns viedais saraksts",
+    "nav": "Saraksti",
+    "open_title": "Viedie saraksti un sinhronizācija ar tālruni vai USB disku",
+    "empty_title": "Vēl nav viedo sarakstu",
+    "empty_text": "Apvienojiet žanru, BPM, tonalitāti, DJ, festivālu vai noklausīšanās statusu – saraksts pats paliek aktuāls.",
+    "no_rules": "Visi miksi",
+    "no_rules_help": "Bez noteikumiem saraksts satur visu bibliotēku.",
+    "or": "vai",
+    "max_n": "maks. {n}",
+    "sort": {
+      "newest": "Jaunākie vispirms",
+      "oldest": "Vecākie vispirms",
+      "title": "Nosaukums",
+      "bpm": "BPM augoši",
+      "bpm_desc": "BPM dilstoši",
+      "duration": "Garākie vispirms",
+      "played": "Nesen klausītie",
+      "upload": "Augšupielādes datums"
+    },
+    "field": {
+      "genre": "Žanrs",
+      "series": "Festivāls/sērija",
+      "dj": "DJ",
+      "year": "Gads",
+      "uploaded": "Augšupielādēts",
+      "duration": "Garums",
+      "bpm": "BPM",
+      "key": "Tonalitāte",
+      "platform": "Platforma",
+      "played": "Klausīts",
+      "added": "Pievienots",
+      "title": "Nosaukums"
+    },
+    "op": {
+      "in": "ir",
+      "not_in": "nav",
+      "between": "starp",
+      "within": "pēdējo",
+      "not_within": "ne pēdējo",
+      "is": "jā",
+      "is_not": "nē",
+      "contains": "satur",
+      "not_contains": "nesatur",
+      "compatible": "harmoniski der kopā ar"
+    },
+    "days": {
+      "zero": "{n} dienu laikā",
+      "one": "{n} dienas laikā",
+      "other": "{n} dienu laikā"
+    },
+    "days_label": "Dienu skaits",
+    "days_unit": "dienas",
+    "from": "no",
+    "to": "līdz",
+    "dj_hint": "DJ vārdi, atdalīti ar komatiem",
+    "field_label": "Lauks",
+    "op_label": "Nosacījums",
+    "remove_rule": "Noņemt noteikumu",
+    "name": "Nosaukums",
+    "match": "Miksiem jāatbilst",
+    "match_all": "visiem noteikumiem",
+    "match_any": "vienam noteikumam",
+    "add_rule": "Pievienot noteikumu",
+    "sort_label": "Secība",
+    "max": "Ierobežojums",
+    "max_none": "bez ierobežojuma",
+    "edit_title": "Rediģēt “{name}”",
+    "new_title": "Jauns viedais saraksts",
+    "saved": "“{name}” saglabāts",
+    "delete": "Dzēst viedo sarakstu",
+    "delete_title": "Dzēst viedo sarakstu?",
+    "delete_text": "“{name}” tiks noņemts. Paši miksi paliek bibliotēkā.",
+    "deleted": "“{name}” dzēsts",
+    "export_title": "Eksportēt “{name}” kā M3U"
+  },
+  "sync": {
+    "title": "Sinhronizēt ar tālruni vai USB disku",
+    "button": "Sinhronizēt",
+    "button_long": "Sinhronizēt ar ierīci",
+    "from_library_title": "Kopēt pašreizējo skatu (vai sarakstus) uz tālruni vai USB disku",
+    "src_view": "Pašreizējais bibliotēkas skats",
+    "n_files": {
+      "zero": "{n} failu",
+      "one": "{n} fails",
+      "other": "{n} faili"
+    },
+    "group_preset": "No bibliotēkas",
+    "group_smart": "Viedie saraksti",
+    "group_saved": "Saraksti",
+    "group_genre": "Žanri",
+    "target": "Mērķa mape vai disks",
+    "target_hint": "piem., E:\\Muzika",
+    "sources": "Ko kopēt",
+    "limit": "Izmēra ierobežojums",
+    "limit_none": "bez ierobežojuma",
+    "strategy": "Ja viss neietilpst, dot priekšroku",
+    "strategy_newest": "Jaunākie",
+    "strategy_newest_title": "Pēdējie lejupielādētie miksi vispirms",
+    "strategy_random": "Nejauši",
+    "strategy_random_title": "Nejauša izlase, kas nemainās, kamēr nemainās avoti",
+    "strategy_played": "Nesen klausītie",
+    "strategy_played_title": "Pēdējie klausītie miksi vispirms (HCLoader nav vērtējumu)",
+    "remove": "Noņemt neatlasītos failus",
+    "remove_help": "Tikai failus, ko HCLoader tur nokopēja pats (saraksts mērķī). Citi jūsu faili paliek neskarti. Vispirms jautā.",
+    "m3u": "Rakstīt M3U sarakstu",
+    "m3u_help": "Saraksts ar relatīviem ceļiem blakus failiem mērķī.",
+    "will_copy": "Kopējami",
+    "already": "Jau ir",
+    "will_delete": "Noņemami",
+    "left_out": "Izlaisti (ierobežojums)",
+    "free": "{size} brīvs",
+    "limit_is": "ierobežojums {size}",
+    "too_large": "{n} faili ir lielāki par 4 GB un neietilpst FAT32.",
+    "kept": "{n} mērķī mainīti faili tiek saglabāti.",
+    "need_target": "Izvēlieties mērķa mapi vai disku.",
+    "need_source": "Izvēlieties vismaz vienu sarakstu vai žanru.",
+    "close": "Aizvērt",
+    "start": "Sinhronizēt",
+    "start_delete": "Sinhronizēt un noņemt {n}",
+    "confirm_delete": "{n} faili ({size}), ko HCLoader iepriekš nokopēja, tiks noņemti no mērķa. Noklikšķiniet vēlreiz, lai apstiprinātu.",
+    "nothing": "Viss jau ir aktuāls.",
+    "running": "Nokopēti {done} / {total} · {size} no {all}",
+    "stop": "Atcelt",
+    "done_errors": "Sinhronizācija pabeigta ar {failed} kļūdām – skatiet žurnālu.",
+    "toast_done": "Sinhronizācija pabeigta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}",
+    "toast_cancelled": "Sinhronizācija atcelta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}"
   }
 });

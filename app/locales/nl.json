@@ -708,7 +708,8 @@
       "festivals": "festivals toewijzen",
       "tracklists": "tracklists inlezen",
       "analysis": "luidheid en golfvormen",
-      "fingerprints": "vingerafdrukken"
+      "fingerprints": "vingerafdrukken",
+      "tempo": "BPM en toonsoort"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnosepakket opgeslagen: {path}",
     "failed": "Diagnosepakket mislukt: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy ontbreekt – BPM en toonsoort kunnen niet worden geanalyseerd. Werk HCLoader bij of voer scripts\\setup.ps1 opnieuw uit.",
+    "no_ffmpeg": "ffmpeg ontbreekt – BPM en toonsoort kunnen niet worden geanalyseerd (Instellingen › Onderhoud)",
+    "item_failed": "BPM-/toonsoortanalyse van {id} mislukt: {error}",
+    "pass_started": "BPM en toonsoort analyseren (offline, één bestand tegelijk) …",
+    "pass_done": "BPM en toonsoort geanalyseerd: {n} bestanden, {analysed} klaar, {failed} mislukt",
+    "pass_cancelled": "BPM-/toonsoortanalyse geannuleerd: {n} bestanden, {analysed} klaar, {failed} mislukt",
+    "pass_failed": "BPM-/toonsoortanalyse mislukt: {error}"
+  },
+  "smart": {
+    "invalid": "De slimme playlist is ongeldig",
+    "rule_invalid": "Regel „{field}” is onvolledig of ongeldig",
+    "too_many_rules": "Hoogstens {max} regels per slimme playlist",
+    "name_missing": "Voer een naam in",
+    "name_taken": "Er bestaat al een slimme playlist met de naam „{name}”",
+    "unknown": "Slimme playlist niet gevonden"
+  },
+  "sync": {
+    "no_target": "Kies een doelmap of -station",
+    "no_sources": "Kies minstens één playlist of filter",
+    "target_relative": "Het doel moet een volledig pad zijn (bijv. E:\\Muziek)",
+    "target_is_library": "Het doel mag niet de muziekmap zijn, geen map daarin en geen map die haar bevat",
+    "target_missing": "Doel niet gevonden: {path} – is het station aangesloten?",
+    "path_too_long": "Pad te lang voor het doel (max. {max} tekens)",
+    "changed_kept": "Synchronisatie: {path} is op het doel gewijzigd – blijft staan",
+    "copy_failed": "Synchronisatie: kopiëren van {path} mislukt: {error}",
+    "busy": "Er loopt al een synchronisatie",
+    "started": "Synchronisatie naar {target} gestart: {n} bestanden te kopiëren",
+    "done": "Synchronisatie klaar: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd, {failed} mislukt",
+    "cancelled": "Synchronisatie geannuleerd: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd, {failed} mislukt – start opnieuw om verder te gaan",
+    "failed": "Synchronisatie mislukt: {error}"
   }
 }

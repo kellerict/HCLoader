@@ -707,7 +707,8 @@
       "festivals": "asignar festivales",
       "tracklists": "leer tracklists",
       "analysis": "volumen y formas de onda",
-      "fingerprints": "huellas"
+      "fingerprints": "huellas",
+      "tempo": "BPM y tonalidad"
     }
   },
   "import": {
@@ -768,5 +769,37 @@
   "diag": {
     "created": "Paquete de diagnóstico guardado: {path}",
     "failed": "Paquete de diagnóstico fallido: {error}"
+  },
+  "tempo": {
+    "no_numpy": "Falta numpy – no se pueden analizar BPM y tonalidad. Actualiza HCLoader o ejecuta de nuevo scripts\\setup.ps1.",
+    "no_ffmpeg": "Falta ffmpeg – no se pueden analizar BPM y tonalidad (Ajustes › Mantenimiento)",
+    "item_failed": "Falló el análisis BPM/tonalidad de {id}: {error}",
+    "pass_started": "Analizando BPM y tonalidad (sin conexión, un archivo cada vez) …",
+    "pass_done": "BPM y tonalidad analizados: {n} archivos, {analysed} hechos, {failed} fallidos",
+    "pass_cancelled": "Análisis BPM/tonalidad cancelado: {n} archivos, {analysed} hechos, {failed} fallidos",
+    "pass_failed": "Falló el análisis BPM/tonalidad: {error}"
+  },
+  "smart": {
+    "invalid": "La lista inteligente no es válida",
+    "rule_invalid": "La regla «{field}» está incompleta o no es válida",
+    "too_many_rules": "Como máximo {max} reglas por lista inteligente",
+    "name_missing": "Introduce un nombre",
+    "name_taken": "Ya existe una lista inteligente llamada «{name}»",
+    "unknown": "Lista inteligente no encontrada"
+  },
+  "sync": {
+    "no_target": "Elige una carpeta o unidad de destino",
+    "no_sources": "Elige al menos una lista o un filtro",
+    "target_relative": "El destino debe ser una ruta completa (p. ej. E:\\Musica)",
+    "target_is_library": "El destino no puede ser la carpeta de música, una carpeta dentro de ella ni una que la contenga",
+    "target_missing": "Destino no encontrado: {path} – ¿está conectada la unidad?",
+    "path_too_long": "Ruta demasiado larga para el destino (máx. {max} caracteres)",
+    "changed_kept": "Sincronización: {path} se modificó en el destino – se deja en su sitio",
+    "copy_failed": "Sincronización: falló la copia de {path}: {error}",
+    "busy": "Ya hay una sincronización en curso",
+    "started": "Sincronización con {target} iniciada: {n} archivos por copiar",
+    "done": "Sincronización terminada: {copied} copiados, {skipped} ya presentes, {deleted} quitados, {failed} fallidos",
+    "cancelled": "Sincronización cancelada: {copied} copiados, {skipped} ya presentes, {deleted} quitados, {failed} fallidos – vuelve a iniciarla para continuar",
+    "failed": "Falló la sincronización: {error}"
   }
 }

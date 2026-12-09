@@ -708,7 +708,8 @@
       "festivals": "festivaalien määritys",
       "tracklists": "kappalelistojen luku",
       "analysis": "äänenvoimakkuus ja aaltomuodot",
-      "fingerprints": "sormenjäljet"
+      "fingerprints": "sormenjäljet",
+      "tempo": "BPM ja sävellaji"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnostiikkapaketti tallennettu: {path}",
     "failed": "Diagnostiikkapaketti epäonnistui: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy puuttuu – BPM:ää ja sävellajia ei voi analysoida. Päivitä HCLoader tai suorita scripts\\setup.ps1 uudelleen.",
+    "no_ffmpeg": "ffmpeg puuttuu – BPM:ää ja sävellajia ei voi analysoida (Asetukset › Ylläpito)",
+    "item_failed": "Kohteen {id} BPM-/sävellajianalyysi epäonnistui: {error}",
+    "pass_started": "Analysoidaan BPM ja sävellaji (offline, tiedosto kerrallaan) …",
+    "pass_done": "BPM ja sävellaji analysoitu: {n} tiedostoa, {analysed} valmis, {failed} epäonnistui",
+    "pass_cancelled": "BPM-/sävellajianalyysi peruttu: {n} tiedostoa, {analysed} valmis, {failed} epäonnistui",
+    "pass_failed": "BPM-/sävellajianalyysi epäonnistui: {error}"
+  },
+  "smart": {
+    "invalid": "Älykäs soittolista ei ole kelvollinen",
+    "rule_invalid": "Sääntö ”{field}” on puutteellinen tai virheellinen",
+    "too_many_rules": "Enintään {max} sääntöä älykästä soittolistaa kohden",
+    "name_missing": "Anna nimi",
+    "name_taken": "Älykäs soittolista nimeltä ”{name}” on jo olemassa",
+    "unknown": "Älykästä soittolistaa ei löytynyt"
+  },
+  "sync": {
+    "no_target": "Valitse kohdekansio tai -asema",
+    "no_sources": "Valitse vähintään yksi soittolista tai suodatin",
+    "target_relative": "Kohteen on oltava täydellinen polku (esim. E:\\Musiikki)",
+    "target_is_library": "Kohde ei voi olla musiikkikansio, sen alikansio eikä kansio, joka sisältää sen",
+    "target_missing": "Kohdetta ei löydy: {path} – onko asema kytketty?",
+    "path_too_long": "Polku on liian pitkä kohteelle (enint. {max} merkkiä)",
+    "changed_kept": "Synkronointi: {path} on muuttunut kohteessa – jätetään paikalleen",
+    "copy_failed": "Synkronointi: tiedoston {path} kopiointi epäonnistui: {error}",
+    "busy": "Synkronointi on jo käynnissä",
+    "started": "Synkronointi kohteeseen {target} aloitettu: {n} tiedostoa kopioitavana",
+    "done": "Synkronointi valmis: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu, {failed} epäonnistui",
+    "cancelled": "Synkronointi peruttu: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu, {failed} epäonnistui – jatka aloittamalla uudelleen",
+    "failed": "Synkronointi epäonnistui: {error}"
   }
 }

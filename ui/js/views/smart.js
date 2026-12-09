@@ -39,7 +39,12 @@
   function valueText(r) {
     const v = r.value;
     if (r.op === 'is' || r.op === 'is_not') return '';
-    if (r.op === 'between') return `${v && v[0] != null && v[0] !== '' ? v[0] : '…'}–${v && v[1] != null && v[1] !== '' ? v[1] : '…'}${r.field === 'duration' ? ` ${t('library.unit_min')}` : ''}`;
+    if (r.op === 'between') {
+      const has = (x) => x != null && x !== '';
+      const a = v && has(v[0]) ? v[0] : null, b = v && has(v[1]) ? v[1] : null;
+      const unit = r.field === 'duration' ? ` ${t('library.unit_min')}` : '';
+      return `${a != null && b != null ? `${a}–${b}` : a != null ? `≥ ${a}` : `≤ ${b}`}${unit}`;
+    }
     if (r.op === 'within' || r.op === 'not_within') return t('smart.days', { n: util.fmtNum(+v || 0), count: +v || 0 });
     if (r.field === 'platform') return (v || []).map((p) => HC.platform.label(p)).join(', ');
     if (r.field === 'series') return (v || []).map((id) => { const s = (series || []).find((x) => x.id === +id); return s ? s.name : `#${id}`; }).join(', ');

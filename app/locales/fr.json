@@ -707,7 +707,8 @@
       "festivals": "attribution des festivals",
       "tracklists": "lecture des tracklists",
       "analysis": "volume et formes d’onde",
-      "fingerprints": "empreintes"
+      "fingerprints": "empreintes",
+      "tempo": "BPM et tonalité"
     }
   },
   "import": {
@@ -768,5 +769,37 @@
   "diag": {
     "created": "Paquet de diagnostic enregistré : {path}",
     "failed": "Échec du paquet de diagnostic : {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy manque – impossible d’analyser BPM et tonalité. Mettez HCLoader à jour ou relancez scripts\\setup.ps1.",
+    "no_ffmpeg": "ffmpeg manque – impossible d’analyser BPM et tonalité (Paramètres › Maintenance)",
+    "item_failed": "Échec de l’analyse BPM/tonalité de {id} : {error}",
+    "pass_started": "Analyse BPM et tonalité (hors ligne, un fichier à la fois) …",
+    "pass_done": "BPM et tonalité analysés : {n} fichiers, {analysed} faits, {failed} en échec",
+    "pass_cancelled": "Analyse BPM/tonalité annulée : {n} fichiers, {analysed} faits, {failed} en échec",
+    "pass_failed": "Échec de l’analyse BPM/tonalité : {error}"
+  },
+  "smart": {
+    "invalid": "La playlist intelligente n’est pas valide",
+    "rule_invalid": "La règle « {field} » est incomplète ou invalide",
+    "too_many_rules": "Au plus {max} règles par playlist intelligente",
+    "name_missing": "Veuillez saisir un nom",
+    "name_taken": "Une playlist intelligente nommée « {name} » existe déjà",
+    "unknown": "Playlist intelligente introuvable"
+  },
+  "sync": {
+    "no_target": "Veuillez choisir un dossier ou lecteur cible",
+    "no_sources": "Veuillez choisir au moins une playlist ou un filtre",
+    "target_relative": "La cible doit être un chemin complet (p. ex. E:\\Musique)",
+    "target_is_library": "La cible ne doit pas être le dossier musique, un dossier qu’il contient ni un dossier qui le contient",
+    "target_missing": "Cible introuvable : {path} – le lecteur est-il branché ?",
+    "path_too_long": "Chemin trop long pour la cible (max. {max} caractères)",
+    "changed_kept": "Synchronisation : {path} a été modifié sur la cible – laissé en place",
+    "copy_failed": "Synchronisation : échec de la copie de {path} : {error}",
+    "busy": "Une synchronisation est déjà en cours",
+    "started": "Synchronisation vers {target} lancée : {n} fichiers à copier",
+    "done": "Synchronisation terminée : {copied} copiés, {skipped} déjà présents, {deleted} retirés, {failed} en échec",
+    "cancelled": "Synchronisation annulée : {copied} copiés, {skipped} déjà présents, {deleted} retirés, {failed} en échec – relancez pour continuer",
+    "failed": "Échec de la synchronisation : {error}"
   }
 }

@@ -708,7 +708,8 @@
       "festivals": "tildele festivaler",
       "tracklists": "lese sporlister",
       "analysis": "lydstyrke og bølgeformer",
-      "fingerprints": "fingeravtrykk"
+      "fingerprints": "fingeravtrykk",
+      "tempo": "BPM og toneart"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnosepakke lagret: {path}",
     "failed": "Diagnosepakken mislyktes: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy mangler – BPM og toneart kan ikke analyseres. Oppdater HCLoader eller kjør scripts\\setup.ps1 på nytt.",
+    "no_ffmpeg": "ffmpeg mangler – BPM og toneart kan ikke analyseres (Innstillinger › Vedlikehold)",
+    "item_failed": "BPM-/toneartanalyse av {id} mislyktes: {error}",
+    "pass_started": "Analyserer BPM og toneart (offline, én fil om gangen) …",
+    "pass_done": "BPM og toneart analysert: {n} filer, {analysed} ferdige, {failed} mislyktes",
+    "pass_cancelled": "BPM-/toneartanalyse avbrutt: {n} filer, {analysed} ferdige, {failed} mislyktes",
+    "pass_failed": "BPM-/toneartanalyse mislyktes: {error}"
+  },
+  "smart": {
+    "invalid": "Den smarte spillelisten er ugyldig",
+    "rule_invalid": "Regelen «{field}» er ufullstendig eller ugyldig",
+    "too_many_rules": "Høyst {max} regler per smart spilleliste",
+    "name_missing": "Skriv inn et navn",
+    "name_taken": "Det finnes allerede en smart spilleliste som heter «{name}»",
+    "unknown": "Fant ikke smart spilleliste"
+  },
+  "sync": {
+    "no_target": "Velg en målmappe eller stasjon",
+    "no_sources": "Velg minst én spilleliste eller ett filter",
+    "target_relative": "Målet må være en fullstendig sti (f.eks. E:\\Musikk)",
+    "target_is_library": "Målet kan ikke være musikkmappen, en mappe i den eller en mappe som inneholder den",
+    "target_missing": "Fant ikke målet: {path} – er stasjonen tilkoblet?",
+    "path_too_long": "Stien er for lang for målet (maks. {max} tegn)",
+    "changed_kept": "Synk: {path} er endret på målet – blir liggende",
+    "copy_failed": "Synk: kopiering av {path} mislyktes: {error}",
+    "busy": "En synk kjører allerede",
+    "started": "Synk til {target} startet: {n} filer skal kopieres",
+    "done": "Synk ferdig: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet, {failed} mislyktes",
+    "cancelled": "Synk avbrutt: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet, {failed} mislyktes – start på nytt for å fortsette",
+    "failed": "Synk mislyktes: {error}"
   }
 }

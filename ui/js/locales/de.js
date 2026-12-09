@@ -2840,7 +2840,7 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "other": "{n} intelligente Playlists"
     },
     "new": "Neue intelligente Playlist",
-    "nav": "Intelligente Playlists",
+    "nav": "Playlists",
     "open_title": "Intelligente Playlists und Abgleich mit Handy oder USB-Laufwerk",
     "empty_title": "Noch keine intelligenten Playlists",
     "empty_text": "Kombiniere Genre, BPM, Tonart, DJ, Festival oder Gehört-Status – die Liste hält sich selbst aktuell.",

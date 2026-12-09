@@ -708,7 +708,8 @@
       "festivals": "tilldela festivaler",
       "tracklists": "läsa låtlistor",
       "analysis": "ljudstyrka och vågformer",
-      "fingerprints": "fingeravtryck"
+      "fingerprints": "fingeravtryck",
+      "tempo": "BPM och tonart"
     }
   },
   "import": {
@@ -769,5 +770,37 @@
   "diag": {
     "created": "Diagnostikpaket sparat: {path}",
     "failed": "Diagnostikpaketet misslyckades: {error}"
+  },
+  "tempo": {
+    "no_numpy": "numpy saknas – BPM och tonart kan inte analyseras. Uppdatera HCLoader eller kör scripts\\setup.ps1 igen.",
+    "no_ffmpeg": "ffmpeg saknas – BPM och tonart kan inte analyseras (Inställningar › Underhåll)",
+    "item_failed": "BPM-/tonartsanalys av {id} misslyckades: {error}",
+    "pass_started": "Analyserar BPM och tonart (offline, en fil i taget) …",
+    "pass_done": "BPM och tonart analyserade: {n} filer, {analysed} klara, {failed} misslyckade",
+    "pass_cancelled": "BPM-/tonartsanalys avbruten: {n} filer, {analysed} klara, {failed} misslyckade",
+    "pass_failed": "BPM-/tonartsanalys misslyckades: {error}"
+  },
+  "smart": {
+    "invalid": "Den smarta spellistan är ogiltig",
+    "rule_invalid": "Regeln ”{field}” är ofullständig eller ogiltig",
+    "too_many_rules": "Högst {max} regler per smart spellista",
+    "name_missing": "Ange ett namn",
+    "name_taken": "Det finns redan en smart spellista som heter ”{name}”",
+    "unknown": "Smart spellista hittades inte"
+  },
+  "sync": {
+    "no_target": "Välj en målmapp eller enhet",
+    "no_sources": "Välj minst en spellista eller ett filter",
+    "target_relative": "Målet måste vara en fullständig sökväg (t.ex. E:\\Musik)",
+    "target_is_library": "Målet får inte vara musikmappen, en mapp i den eller en mapp som innehåller den",
+    "target_missing": "Målet hittades inte: {path} – är enheten ansluten?",
+    "path_too_long": "Sökvägen är för lång för målet (max {max} tecken)",
+    "changed_kept": "Synk: {path} har ändrats på målet – lämnas kvar",
+    "copy_failed": "Synk: kopiering av {path} misslyckades: {error}",
+    "busy": "En synk pågår redan",
+    "started": "Synk till {target} startad: {n} filer att kopiera",
+    "done": "Synk klar: {copied} kopierade, {skipped} fanns redan, {deleted} borttagna, {failed} misslyckade",
+    "cancelled": "Synk avbruten: {copied} kopierade, {skipped} fanns redan, {deleted} borttagna, {failed} misslyckade – starta igen för att fortsätta",
+    "failed": "Synken misslyckades: {error}"
   }
 }

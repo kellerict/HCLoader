@@ -719,7 +719,8 @@
       "festivals": "festivālu piešķiršana",
       "tracklists": "celiņu sarakstu nolasīšana",
       "analysis": "skaļums un viļņu formas",
-      "fingerprints": "pirkstu nospiedumi"
+      "fingerprints": "pirkstu nospiedumi",
+      "tempo": "BPM un tonalitāte"
     }
   },
   "import": {
@@ -780,5 +781,37 @@
   "diag": {
     "created": "Diagnostikas pakete saglabāta: {path}",
     "failed": "Diagnostikas pakete neizdevās: {error}"
+  },
+  "tempo": {
+    "no_numpy": "Trūkst numpy – BPM un tonalitāti nevar analizēt. Atjauniniet HCLoader vai vēlreiz palaidiet scripts\\setup.ps1.",
+    "no_ffmpeg": "Trūkst ffmpeg – BPM un tonalitāti nevar analizēt (Iestatījumi › Apkope)",
+    "item_failed": "{id} BPM/tonalitātes analīze neizdevās: {error}",
+    "pass_started": "Analizē BPM un tonalitāti (bezsaistē, pa vienam failam) …",
+    "pass_done": "BPM un tonalitāte analizēta: {n} faili, {analysed} gatavi, {failed} neizdevās",
+    "pass_cancelled": "BPM/tonalitātes analīze atcelta: {n} faili, {analysed} gatavi, {failed} neizdevās",
+    "pass_failed": "BPM/tonalitātes analīze neizdevās: {error}"
+  },
+  "smart": {
+    "invalid": "Viedais saraksts nav derīgs",
+    "rule_invalid": "Noteikums “{field}” ir nepilnīgs vai nederīgs",
+    "too_many_rules": "Ne vairāk kā {max} noteikumi vienā viedajā sarakstā",
+    "name_missing": "Ievadiet nosaukumu",
+    "name_taken": "Viedais saraksts ar nosaukumu “{name}” jau pastāv",
+    "unknown": "Viedais saraksts nav atrasts"
+  },
+  "sync": {
+    "no_target": "Izvēlieties mērķa mapi vai disku",
+    "no_sources": "Izvēlieties vismaz vienu sarakstu vai filtru",
+    "target_relative": "Mērķim jābūt pilnam ceļam (piem., E:\\Muzika)",
+    "target_is_library": "Mērķis nedrīkst būt mūzikas mape, mape tajā vai mape, kas to satur",
+    "target_missing": "Mērķis nav atrasts: {path} – vai disks ir pievienots?",
+    "path_too_long": "Ceļš mērķim ir pārāk garš (maks. {max} rakstzīmes)",
+    "changed_kept": "Sinhronizācija: {path} mērķī ir mainīts – atstāts vietā",
+    "copy_failed": "Sinhronizācija: {path} kopēšana neizdevās: {error}",
+    "busy": "Sinhronizācija jau notiek",
+    "started": "Sinhronizācija uz {target} sākta: kopējami {n} faili",
+    "done": "Sinhronizācija pabeigta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}, neizdevās {failed}",
+    "cancelled": "Sinhronizācija atcelta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}, neizdevās {failed} – sāciet vēlreiz, lai turpinātu",
+    "failed": "Sinhronizācija neizdevās: {error}"
   }
 }

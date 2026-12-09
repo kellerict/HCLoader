@@ -697,7 +697,8 @@
       "festivals": "分配音乐节",
       "tracklists": "读取曲目列表",
       "analysis": "响度和波形",
-      "fingerprints": "音频指纹"
+      "fingerprints": "音频指纹",
+      "tempo": "BPM 和调性"
     }
   },
   "import": {
@@ -758,5 +759,37 @@
   "diag": {
     "created": "诊断包已保存：{path}",
     "failed": "诊断包失败：{error}"
+  },
+  "tempo": {
+    "no_numpy": "缺少 numpy – 无法分析 BPM 和调性。请更新 HCLoader 或重新运行 scripts\\setup.ps1。",
+    "no_ffmpeg": "缺少 ffmpeg – 无法分析 BPM 和调性（设置 › 维护）",
+    "item_failed": "{id} 的 BPM/调性分析失败：{error}",
+    "pass_started": "正在分析 BPM 和调性（离线，逐个文件）…",
+    "pass_done": "BPM 和调性已分析：{n} 个文件，完成 {analysed}，失败 {failed}",
+    "pass_cancelled": "BPM/调性分析已取消：{n} 个文件，完成 {analysed}，失败 {failed}",
+    "pass_failed": "BPM/调性分析失败：{error}"
+  },
+  "smart": {
+    "invalid": "智能播放列表无效",
+    "rule_invalid": "规则“{field}”不完整或无效",
+    "too_many_rules": "每个智能播放列表最多 {max} 条规则",
+    "name_missing": "请输入名称",
+    "name_taken": "已存在名为“{name}”的智能播放列表",
+    "unknown": "未找到智能播放列表"
+  },
+  "sync": {
+    "no_target": "请选择目标文件夹或驱动器",
+    "no_sources": "请至少选择一个播放列表或筛选条件",
+    "target_relative": "目标必须是完整路径（例如 E:\\Music）",
+    "target_is_library": "目标不能是音乐文件夹、其中的文件夹或包含它的文件夹",
+    "target_missing": "未找到目标：{path} – 驱动器已连接吗？",
+    "path_too_long": "路径对目标而言过长（最多 {max} 个字符）",
+    "changed_kept": "同步：{path} 在目标上已更改 – 保留不动",
+    "copy_failed": "同步：复制 {path} 失败：{error}",
+    "busy": "同步已在进行中",
+    "started": "已开始同步到 {target}：待复制 {n} 个文件",
+    "done": "同步完成：已复制 {copied}，已存在 {skipped}，已删除 {deleted}，失败 {failed}",
+    "cancelled": "同步已取消：已复制 {copied}，已存在 {skipped}，已删除 {deleted}，失败 {failed} – 再次开始即可继续",
+    "failed": "同步失败：{error}"
   }
 }

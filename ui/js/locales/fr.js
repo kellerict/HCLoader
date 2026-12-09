@@ -616,7 +616,25 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     "export": "M3U",
     "export_title": "Exporter ce qui est affiché en playlist M3U8",
     "export_continue": "Exporter « Reprendre l’écoute » en playlist",
-    "sections": "Sections de la bibliothèque"
+    "sections": "Sections de la bibliothèque",
+    "bpm_none": "Pas encore analysé (BPM et tonalité sont mesurés hors ligne après le téléchargement)",
+    "bpm_range": "{bpm} BPM (médiane, {min}–{max} sur le mix)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Tonalité {key} ({camelot})",
+    "bpm_unsure": "Mesure incertaine",
+    "genre_hint_title": "{bpm} BPM évoque {genre} – cliquer pour attribuer ce genre",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (BPM médian) et tonalité (Camelot)",
+    "all_keys": "Toutes les tonalités",
+    "f_key": "Tonalité",
+    "f_bpm": "Plage de BPM",
+    "f_bpm_title": "Seulement les mixes dont le tempo médian est dans cette plage",
+    "bpm_from": "de",
+    "bpm_to": "à",
+    "bpm_min": "BPM minimum",
+    "bpm_max": "BPM maximum",
+    "sort_bpm": "BPM croissant",
+    "sort_bpm_desc": "BPM décroissant"
   },
   "player": {
     "label": "Mini-lecteur",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "pace": "Rythme YouTube",
       "backup": "Sauvegarde et restauration",
       "care": "Importer et vérifier",
-      "diagnostics": "Diagnostic"
+      "diagnostics": "Diagnostic",
+      "tempo": "BPM et tonalité (hors ligne)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "create": "Créer un paquet de diagnostic",
       "creating": "Collecte …",
       "note": "Mots de passe, jetons et cookies sont retirés ; votre nom d’utilisateur dans les chemins est remplacé. Ni musique ni base de données."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analyser après chaque téléchargement",
+        "help": "Mesure tempo et tonalité hors ligne avec ffmpeg, en basse priorité. Aucun accès réseau."
+      },
+      "write_tags": {
+        "label": "Écrire les tags BPM/tonalité",
+        "help": "TBPM et TKEY dans le fichier. « Fichiers propres » ne touche que les fichiers téléchargés par HCLoader, jamais les importés."
+      },
+      "genre_hint": {
+        "label": "Suggestion de genre d’après le BPM",
+        "help": "Les mixes non triés reçoivent une suggestion (p. ex. 200 BPM → Uptempo). Simple indication, jamais appliquée automatiquement."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} fichiers sur {total} mesurés",
+      "counts": "{tagged} taggés · {failed} en échec",
+      "help": "Parcourt la bibliothèque hors ligne, un fichier à la fois en basse priorité. Annulable à tout moment, reprend là où il s’est arrêté.",
+      "button": "Mesurer les nouveaux fichiers",
+      "button_n": "Mesurer {n} nouveaux",
+      "all": "Tout remesurer",
+      "all_title": "Mesurer à nouveau chaque fichier (p. ex. après avoir remplacé des fichiers hors de l’application)",
+      "running": "Mesure … {done} / {total}",
+      "no_numpy_title": "numpy manquant",
+      "no_numpy": "La détection BPM et tonalité nécessite le paquet Python numpy. Relancez setup.ps1 ou mettez l’application à jour.",
+      "no_ffmpeg": "La détection BPM et tonalité nécessite ffmpeg (bin\\ffmpeg.exe, installé par setup.ps1). Paramètres › Maintenance indique son état."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
         "gentle": "Doux",
         "more": "Plus de résultats et de détails",
         "unlimited": "Sans ménagement"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Désactivé",
+        "own": "Fichiers propres",
+        "all": "Tous les fichiers"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     "backup_file_done": "Sauvegarde enregistrée : {path}",
     "restored": "Sauvegarde restaurée",
     "restored_reload": "Sauvegarde restaurée – rechargement …",
-    "diag_done": "Paquet de diagnostic enregistré : {path}"
+    "diag_done": "Paquet de diagnostic enregistré : {path}",
+    "tempo_done": "BPM et tonalité mesurés : {n} fichiers ({failed} en échec)",
+    "tempo_cancelled": "Mesure des BPM annulée après {n} fichiers"
   },
   "upd": {
     "available": "Version {v} disponible",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
       "festivals": "Attribution des festivals",
       "tracklists": "Lecture des tracklists",
       "analysis": "Analyse du volume",
-      "fingerprints": "Empreintes"
+      "fingerprints": "Empreintes",
+      "tempo": "Mesure des BPM et tonalités"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     },
     "foreign": "ne vient pas de HCLoader – re-taguer un par un",
     "fix_safe_rename": "Seuls les fichiers avec un tag d’id HCLoader sont re-tagués ; ils peuvent être renommés ou déplacés selon votre modèle de dossiers."
+  },
+  "smart": {
+    "title": "Playlists intelligentes",
+    "sub": "Des règles plutôt que des listes – elles se mettent à jour seules",
+    "sub_n": {
+      "one": "{n} playlist intelligente",
+      "other": "{n} playlists intelligentes"
+    },
+    "new": "Nouvelle playlist intelligente",
+    "nav": "Playlists",
+    "open_title": "Playlists intelligentes et synchronisation vers téléphone ou clé USB",
+    "empty_title": "Pas encore de playlist intelligente",
+    "empty_text": "Combinez genre, BPM, tonalité, DJ, festival ou statut d’écoute – la liste se tient à jour toute seule.",
+    "no_rules": "Tous les mixes",
+    "no_rules_help": "Sans règle, la liste contient toute la bibliothèque.",
+    "or": "ou",
+    "max_n": "max. {n}",
+    "sort": {
+      "newest": "Plus récents d’abord",
+      "oldest": "Plus anciens d’abord",
+      "title": "Titre",
+      "bpm": "BPM croissant",
+      "bpm_desc": "BPM décroissant",
+      "duration": "Plus longs d’abord",
+      "played": "Écoutés récemment",
+      "upload": "Date de mise en ligne"
+    },
+    "field": {
+      "genre": "Genre",
+      "series": "Festival/série",
+      "dj": "DJ",
+      "year": "Année",
+      "uploaded": "Mis en ligne",
+      "duration": "Durée",
+      "bpm": "BPM",
+      "key": "Tonalité",
+      "platform": "Plateforme",
+      "played": "Écouté",
+      "added": "Ajouté",
+      "title": "Titre"
+    },
+    "op": {
+      "in": "est",
+      "not_in": "n’est pas",
+      "between": "entre",
+      "within": "dans les derniers",
+      "not_within": "pas dans les derniers",
+      "is": "oui",
+      "is_not": "non",
+      "contains": "contient",
+      "not_contains": "ne contient pas",
+      "compatible": "s’accorde harmoniquement avec"
+    },
+    "days": {
+      "one": "{n} jour",
+      "other": "{n} jours"
+    },
+    "days_label": "Nombre de jours",
+    "days_unit": "jours",
+    "from": "de",
+    "to": "à",
+    "dj_hint": "Noms de DJ, séparés par des virgules",
+    "field_label": "Champ",
+    "op_label": "Condition",
+    "remove_rule": "Supprimer la règle",
+    "name": "Nom",
+    "match": "Les mixes doivent remplir",
+    "match_all": "toutes les règles",
+    "match_any": "une règle",
+    "add_rule": "Ajouter une règle",
+    "sort_label": "Ordre",
+    "max": "Limite",
+    "max_none": "sans limite",
+    "edit_title": "Modifier « {name} »",
+    "new_title": "Nouvelle playlist intelligente",
+    "saved": "« {name} » enregistrée",
+    "delete": "Supprimer la playlist intelligente",
+    "delete_title": "Supprimer la playlist intelligente ?",
+    "delete_text": "« {name} » sera supprimée. Les mixes restent dans la bibliothèque.",
+    "deleted": "« {name} » supprimée",
+    "export_title": "Exporter « {name} » en M3U"
+  },
+  "sync": {
+    "title": "Synchroniser vers téléphone ou clé USB",
+    "button": "Synchroniser",
+    "button_long": "Synchroniser vers l’appareil",
+    "from_library_title": "Copier la vue actuelle (ou des playlists) sur un téléphone ou une clé USB",
+    "src_view": "Vue actuelle de la bibliothèque",
+    "n_files": {
+      "one": "{n} fichier",
+      "other": "{n} fichiers"
+    },
+    "group_preset": "Depuis la bibliothèque",
+    "group_smart": "Playlists intelligentes",
+    "group_saved": "Playlists",
+    "group_genre": "Genres",
+    "target": "Dossier ou lecteur cible",
+    "target_hint": "p. ex. E:\\Musique",
+    "sources": "Que copier",
+    "limit": "Limite de taille",
+    "limit_none": "sans limite",
+    "strategy": "Si tout ne tient pas, privilégier",
+    "strategy_newest": "Plus récents",
+    "strategy_newest_title": "Les mixes téléchargés en dernier d’abord",
+    "strategy_random": "Aléatoire",
+    "strategy_random_title": "Une sélection aléatoire qui reste la même tant que les sources ne changent pas",
+    "strategy_played": "Écoutés récemment",
+    "strategy_played_title": "Les mixes écoutés le plus récemment d’abord (HCLoader n’a pas de notes)",
+    "remove": "Retirer les fichiers désélectionnés",
+    "remove_help": "Uniquement les fichiers que HCLoader y a copiés lui-même (liste sur la cible). Vos autres fichiers restent intacts. Demande confirmation.",
+    "m3u": "Écrire une playlist M3U",
+    "m3u_help": "Une playlist avec chemins relatifs à côté des fichiers sur la cible.",
+    "will_copy": "À copier",
+    "already": "Déjà présents",
+    "will_delete": "À retirer",
+    "left_out": "Laissés de côté (limite)",
+    "free": "{size} libres",
+    "limit_is": "limite {size}",
+    "too_large": "{n} fichiers dépassent 4 Go et ne peuvent pas être stockés en FAT32.",
+    "kept": "{n} fichiers modifiés sur la cible sont conservés.",
+    "need_target": "Choisissez un dossier ou lecteur cible.",
+    "need_source": "Choisissez au moins une playlist ou un genre.",
+    "close": "Fermer",
+    "start": "Synchroniser",
+    "start_delete": "Synchroniser et retirer {n}",
+    "confirm_delete": "{n} fichiers ({size}) copiés auparavant par HCLoader seront retirés de la cible. Cliquez à nouveau pour confirmer.",
+    "nothing": "Tout est déjà à jour.",
+    "running": "{done} / {total} copiés · {size} sur {all}",
+    "stop": "Annuler",
+    "done_errors": "Synchronisation terminée avec {failed} erreurs – voir le journal.",
+    "toast_done": "Synchronisation terminée : {copied} copiés, {skipped} déjà présents, {deleted} retirés",
+    "toast_cancelled": "Synchronisation annulée : {copied} copiés, {skipped} déjà présents, {deleted} retirés"
   }
 });

@@ -616,7 +616,25 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "export": "M3U",
     "export_title": "Eksporter det som vises som M3U8-spilleliste",
     "export_continue": "Eksporter «Fortsett å lytte» som spilleliste",
-    "sections": "Deler av biblioteket"
+    "sections": "Deler av biblioteket",
+    "bpm_none": "Ikke analysert ennå (BPM og toneart måles offline etter nedlastingen)",
+    "bpm_range": "{bpm} BPM (median, {min}–{max} over miksen)",
+    "bpm_one": "{bpm} BPM",
+    "key_title": "Toneart {key} ({camelot})",
+    "bpm_unsure": "Usikker måling",
+    "genre_hint_title": "{bpm} BPM tyder på {genre} – klikk for å sette sjangeren",
+    "col_bpm": "BPM",
+    "col_bpm_title": "Tempo (median-BPM) og toneart (Camelot)",
+    "all_keys": "Alle tonearter",
+    "f_key": "Toneart",
+    "f_bpm": "BPM-område",
+    "f_bpm_title": "Bare mikser der mediantempoet ligger i området",
+    "bpm_from": "fra",
+    "bpm_to": "til",
+    "bpm_min": "Laveste BPM",
+    "bpm_max": "Høyeste BPM",
+    "sort_bpm": "BPM stigende",
+    "sort_bpm_desc": "BPM synkende"
   },
   "player": {
     "label": "Minispiller",
@@ -823,7 +841,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "pace": "YouTube-tempo",
       "backup": "Sikkerhetskopi og gjenoppretting",
       "care": "Importer og kontroller",
-      "diagnostics": "Diagnostikk"
+      "diagnostics": "Diagnostikk",
+      "tempo": "BPM og toneart (offline)"
     },
     "general": {
       "language": {
@@ -1669,6 +1688,33 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "create": "Lag diagnosepakke",
       "creating": "Samler inn …",
       "note": "Passord, tokens og informasjonskapsler fjernes; brukernavnet ditt i stier erstattes. Ingen musikk og ingen database."
+    },
+    "tempo": {
+      "analyse_after_download": {
+        "label": "Analyser etter hver nedlasting",
+        "help": "Måler tempo og toneart offline med ffmpeg på lav prioritet. Ingen nettverkstilgang."
+      },
+      "write_tags": {
+        "label": "Skriv BPM-/tonearttagger",
+        "help": "TBPM og TKEY i filen. «Egne filer» rører bare filer HCLoader har lastet ned selv, aldri importerte."
+      },
+      "genre_hint": {
+        "label": "Sjangerforslag fra BPM",
+        "help": "Usorterte mikser får et forslag (f.eks. 200 BPM → Uptempo). Bare et hint, brukes aldri automatisk."
+      }
+    },
+    "tempo_status": {
+      "title": "{done} av {total} filer målt",
+      "counts": "{tagged} tagget · {failed} mislyktes",
+      "help": "Går offline gjennom biblioteket, én fil om gangen på lav prioritet. Kan avbrytes når som helst og fortsetter der den stoppet.",
+      "button": "Mål nye filer",
+      "button_n": "Mål {n} nye",
+      "all": "Mål alle på nytt",
+      "all_title": "Mål hver fil på nytt (f.eks. etter at filer er byttet ut utenfor appen)",
+      "running": "Måler … {done} / {total}",
+      "no_numpy_title": "numpy mangler",
+      "no_numpy": "BPM- og toneartgjenkjenning trenger Python-pakken numpy. Kjør setup.ps1 på nytt eller oppdater appen.",
+      "no_ffmpeg": "BPM- og toneartgjenkjenning trenger ffmpeg (bin\\ffmpeg.exe, installert av setup.ps1). Innstillinger › Vedlikehold viser status."
     }
   },
   "opt": {
@@ -1725,6 +1771,13 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
         "gentle": "Skånsomt",
         "more": "Flere treff og detaljer",
         "unlimited": "Uten hensyn"
+      }
+    },
+    "tempo": {
+      "write_tags": {
+        "off": "Av",
+        "own": "Egne filer",
+        "all": "Alle filer"
       }
     }
   },
@@ -1910,7 +1963,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "backup_file_done": "Sikkerhetskopi lagret: {path}",
     "restored": "Sikkerhetskopi gjenopprettet",
     "restored_reload": "Sikkerhetskopi gjenopprettet – laster på nytt …",
-    "diag_done": "Diagnosepakke lagret: {path}"
+    "diag_done": "Diagnosepakke lagret: {path}",
+    "tempo_done": "BPM og toneart målt: {n} filer ({failed} mislyktes)",
+    "tempo_cancelled": "BPM-måling avbrutt etter {n} filer"
   },
   "upd": {
     "available": "Versjon {v} er tilgjengelig",
@@ -2587,7 +2642,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "festivals": "Tildeler festivaler",
       "tracklists": "Leser sporlister",
       "analysis": "Analyserer lydstyrke",
-      "fingerprints": "Fingeravtrykk"
+      "fingerprints": "Fingeravtrykk",
+      "tempo": "Måler BPM og toneart"
     }
   },
   "care": {
@@ -2775,5 +2831,137 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     },
     "foreign": "ikke fra HCLoader – tagg på nytt én og én",
     "fix_safe_rename": "Bare filer med HCLoader-id-tagg tagges på nytt; de kan få nytt navn eller flyttes etter mappemalen din."
+  },
+  "smart": {
+    "title": "Smarte spillelister",
+    "sub": "Regler i stedet for lister – de oppdaterer seg selv",
+    "sub_n": {
+      "one": "{n} smart spilleliste",
+      "other": "{n} smarte spillelister"
+    },
+    "new": "Ny smart spilleliste",
+    "nav": "Spillelister",
+    "open_title": "Smarte spillelister og synk til telefon eller USB-stasjon",
+    "empty_title": "Ingen smarte spillelister ennå",
+    "empty_text": "Kombiner sjanger, BPM, toneart, DJ, festival eller avspilt-status – listen holder seg selv oppdatert.",
+    "no_rules": "Alle mikser",
+    "no_rules_help": "Uten regler inneholder listen hele biblioteket.",
+    "or": "eller",
+    "max_n": "maks. {n}",
+    "sort": {
+      "newest": "Nyeste først",
+      "oldest": "Eldste først",
+      "title": "Tittel",
+      "bpm": "BPM stigende",
+      "bpm_desc": "BPM synkende",
+      "duration": "Lengste først",
+      "played": "Nylig avspilt",
+      "upload": "Opplastingsdato"
+    },
+    "field": {
+      "genre": "Sjanger",
+      "series": "Festival/serie",
+      "dj": "DJ",
+      "year": "År",
+      "uploaded": "Lastet opp",
+      "duration": "Lengde",
+      "bpm": "BPM",
+      "key": "Toneart",
+      "platform": "Plattform",
+      "played": "Avspilt",
+      "added": "Lagt til",
+      "title": "Tittel"
+    },
+    "op": {
+      "in": "er",
+      "not_in": "er ikke",
+      "between": "mellom",
+      "within": "de siste",
+      "not_within": "ikke de siste",
+      "is": "ja",
+      "is_not": "nei",
+      "contains": "inneholder",
+      "not_contains": "inneholder ikke",
+      "compatible": "passer harmonisk med"
+    },
+    "days": {
+      "one": "{n} dag",
+      "other": "{n} dager"
+    },
+    "days_label": "Antall dager",
+    "days_unit": "dager",
+    "from": "fra",
+    "to": "til",
+    "dj_hint": "DJ-navn, skilt med komma",
+    "field_label": "Felt",
+    "op_label": "Betingelse",
+    "remove_rule": "Fjern regel",
+    "name": "Navn",
+    "match": "Mikser må oppfylle",
+    "match_all": "alle regler",
+    "match_any": "én regel",
+    "add_rule": "Legg til regel",
+    "sort_label": "Rekkefølge",
+    "max": "Grense",
+    "max_none": "ingen grense",
+    "edit_title": "Rediger «{name}»",
+    "new_title": "Ny smart spilleliste",
+    "saved": "«{name}» lagret",
+    "delete": "Slett smart spilleliste",
+    "delete_title": "Slette smart spilleliste?",
+    "delete_text": "«{name}» fjernes. Selve miksene blir i biblioteket.",
+    "deleted": "«{name}» slettet",
+    "export_title": "Eksporter «{name}» som M3U"
+  },
+  "sync": {
+    "title": "Synk til telefon eller USB-stasjon",
+    "button": "Synk",
+    "button_long": "Synk til enhet",
+    "from_library_title": "Kopier gjeldende visning (eller spillelister) til en telefon eller USB-stasjon",
+    "src_view": "Gjeldende bibliotekvisning",
+    "n_files": {
+      "one": "{n} fil",
+      "other": "{n} filer"
+    },
+    "group_preset": "Fra biblioteket",
+    "group_smart": "Smarte spillelister",
+    "group_saved": "Spillelister",
+    "group_genre": "Sjangre",
+    "target": "Målmappe eller stasjon",
+    "target_hint": "f.eks. E:\\Musikk",
+    "sources": "Hva skal kopieres",
+    "limit": "Størrelsesgrense",
+    "limit_none": "ingen grense",
+    "strategy": "Hvis alt ikke får plass, foretrekk",
+    "strategy_newest": "Nyeste",
+    "strategy_newest_title": "Sist nedlastede mikser først",
+    "strategy_random": "Tilfeldig",
+    "strategy_random_title": "Et tilfeldig utvalg som holder seg likt så lenge kildene ikke endres",
+    "strategy_played": "Nylig avspilt",
+    "strategy_played_title": "Sist avspilte mikser først (HCLoader har ingen vurderinger)",
+    "remove": "Fjern fravalgte filer",
+    "remove_help": "Bare filer HCLoader selv har kopiert dit (liste på målet). Dine andre filer forblir urørt. Spør først.",
+    "m3u": "Skriv M3U-spilleliste",
+    "m3u_help": "En spilleliste med relative stier ved siden av filene på målet.",
+    "will_copy": "Skal kopieres",
+    "already": "Finnes allerede",
+    "will_delete": "Skal fjernes",
+    "left_out": "Utelatt (grense)",
+    "free": "{size} ledig",
+    "limit_is": "grense {size}",
+    "too_large": "{n} filer er større enn 4 GB og får ikke plass på FAT32.",
+    "kept": "{n} filer som er endret på målet beholdes.",
+    "need_target": "Velg en målmappe eller stasjon.",
+    "need_source": "Velg minst én spilleliste eller sjanger.",
+    "close": "Lukk",
+    "start": "Synk",
+    "start_delete": "Synk og fjern {n}",
+    "confirm_delete": "{n} filer ({size}) som HCLoader kopierte tidligere fjernes fra målet. Klikk igjen for å bekrefte.",
+    "nothing": "Alt er allerede oppdatert.",
+    "running": "{done} / {total} kopiert · {size} av {all}",
+    "stop": "Avbryt",
+    "done_errors": "Synk ferdig med {failed} feil – se loggen.",
+    "toast_done": "Synk ferdig: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet",
+    "toast_cancelled": "Synk avbrutt: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet"
   }
 });
