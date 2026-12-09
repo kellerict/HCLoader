@@ -82,10 +82,10 @@ def test_import_preview_categories_toggles_and_commit(page):
     }
     assert list(chips) == ["all", "new", "match", "duplicate", "unknown"]
     assert chips["all"].endswith("11")
-    assert chips["new"].endswith("4") and chips["unknown"].endswith("2")
+    assert chips["new"].endswith("5") and chips["unknown"].endswith("1")
     # pre-selected: the four rows the backend marks include=true
-    assert page.locator(".care-table tbody tr.on").count() == 4
-    assert "4 files chosen" in page.inner_text(".care-count")
+    assert page.locator(".care-table tbody tr.on").count() == 5
+    assert "5 files chosen" in page.inner_text(".care-count")
 
     # duplicates and unknown files are shown but can not be ticked
     page.click(".care-chip[data-filter=duplicate]")
@@ -94,7 +94,14 @@ def test_import_preview_categories_toggles_and_commit(page):
     assert page.locator(".care-table tbody input[data-pick]:not([disabled])").count() == 0
     page.click(".care-chip[data-filter=unknown]")
     page.wait_for_selector(".care-chip[data-filter=unknown][aria-pressed=true]")
-    assert "cannot be added" in page.inner_text(".care-table")
+    assert "Not a readable audio file" in page.inner_text(".care-table")
+
+    # v0.13.0: a file without platform id and without match is added as a local file
+    page.click(".care-chip[data-filter=new]")
+    page.wait_for_selector(".care-chip[data-filter=new][aria-pressed=true]")
+    assert "added as a local file" in page.inner_text(".care-table")
+    badge = page.evaluate("HC.ui.pbadge({platform: 'local'})")
+    assert 'class="pbadge lc"' in badge and "Local file" in badge
 
     # per-row toggle on a medium match (title/artist/length) updates count and button
     page.click(".care-chip[data-filter=match]")
@@ -102,8 +109,8 @@ def test_import_preview_categories_toggles_and_commit(page):
     medium = page.locator(".care-table tbody tr", has=page.locator(".care-conf.medium"))
     assert medium.count() == 1
     medium.locator("input[data-pick]").check()
-    page.wait_for_function("document.querySelector('.care-count').textContent.includes('5')")
-    assert page.inner_text("[data-c=commit]").strip() == "Add 5 files"
+    page.wait_for_function("document.querySelector('.care-count').textContent.includes('6')")
+    assert page.inner_text("[data-c=commit]").strip() == "Add 6 files"
 
     # search narrows the list
     page.click(".care-chip[data-filter=all]")
@@ -123,7 +130,7 @@ def test_import_preview_categories_toggles_and_commit(page):
     )
     # back to the start card with the last import line
     page.wait_for_selector(".care-last", timeout=15000)
-    assert "3 added, 2 relinked" in page.inner_text(".care-last")
+    assert "4 added, 2 relinked" in page.inner_text(".care-last")
 
 
 def test_import_pause_and_discard(page):

@@ -122,9 +122,10 @@ def test_preview_categories(setup, tmp_path):
     make_mp3(src / "dupe of lib [AAAAAAAAAAA].mp3")
     make_mp3(src / "known [DDDDDDDDDDD].mp3")
     _tag(make_mp3(src / "untitled.mp3"), title="Something else entirely")
+    (src / "broken.mp3").write_bytes(b"not audio at all")
     (src / "notes.txt").write_text("x")
     res = _scan(d, s, src)
-    assert res["ok"] and res["total"] == 7 and res["scanned"] == 7
+    assert res["ok"] and res["total"] == 8 and res["scanned"] == 8
     pv = importer.preview(d, s)
     rows = _rows(pv)
     assert rows["new one [EEEEEEEEEEE].mp3"]["category"] == "new"
@@ -138,8 +139,12 @@ def test_preview_categories(setup, tmp_path):
     dl = rows["dupe of lib [AAAAAAAAAAA].mp3"]
     assert dl["category"] == "duplicate" and dl["reason"] == "in_library"
     assert rows["known [DDDDDDDDDDD].mp3"]["category"] == "new"
-    assert rows["untitled.mp3"]["category"] == "unknown"
-    assert pv["counts"] == {"new": 3, "match": 1, "duplicate": 2, "unknown": 1}
+    local = rows["untitled.mp3"]  # v0.13.0: no platform id, no match -> local file
+    assert local["category"] == "new" and local["reason"] == "local" and local["include"]
+    assert local["platform"] == "local" and platforms.is_local(local["id"])
+    assert rows["broken.mp3"]["category"] == "unknown"
+    assert rows["broken.mp3"]["reason"] == "unreadable"
+    assert pv["counts"] == {"new": 4, "match": 1, "duplicate": 2, "unknown": 1}
 
 
 def test_medium_match_by_title_and_length(setup, tmp_path):
@@ -189,7 +194,7 @@ def test_fingerprint_matches_library_and_folder_copies(setup, tmp_path):
     assert m["category"] == "match" and m["via"] == "fingerprint" and m["confidence"] == "strong"
     assert m["id"] == YT and m["include"] is True
     a, b = rows["other.mp3"], rows["other again.mp3"]
-    assert {a["category"], b["category"]} == {"unknown", "duplicate"}
+    assert {a["category"], b["category"]} == {"new", "duplicate"}  # new = local file
     dup = a if a["category"] == "duplicate" else b
     assert dup["reason"] == "same_audio_in_folder"
 
@@ -290,7 +295,8 @@ def test_commit_skips_rows_that_cannot_be_included(setup, tmp_path):
     present = make_mp3(tmp_path / "music" / "k.mp3")
     _lib(d, present, "AAAAAAAAAAA", "Kept")
     dupe = make_mp3(src / "d [AAAAAAAAAAA].mp3")
-    unknown = make_mp3(src / "u.mp3")
+    unknown = src / "u.mp3"
+    unknown.write_bytes(b"not audio")
     _scan(d, s, src)
     res = importer.commit(d, s, [str(dupe), str(unknown)], archive=tmp_path / "a.txt")
     assert res["added"] == res["relinked"] == 0
