@@ -47,6 +47,19 @@
   };
 
   /* ---------- Dialog ---------- */
+  /* QA v0.13.0: Fokusfalle für modale Dialoge – Tab/Umschalt+Tab bleiben im Dialog (vom letzten zum ersten
+     Element und umgekehrt), auch wenn der Fokus irgendwie ausserhalb gelandet ist. true = Taste behandelt. */
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])';
+  ui.trapFocus = function (box, e) {
+    if (e.key !== 'Tab' || !box || !box.isConnected) return false;
+    const list = [...box.querySelectorAll(FOCUSABLE)].filter((n) => n.getClientRects().length && !n.closest('[hidden],[inert]'));
+    if (!list.length) { e.preventDefault(); return true; }
+    const first = list[0], last = list[list.length - 1], cur = document.activeElement;
+    const inside = box.contains(cur);
+    if (e.shiftKey && (cur === first || !inside)) { e.preventDefault(); last.focus(); return true; }
+    if (!e.shiftKey && (cur === last || !inside)) { e.preventDefault(); first.focus(); return true; }
+    return false;
+  };
   /**
    * ui.modal({title, body (HTML), kind, okLabel, cancelLabel, danger, onOpen(el), onOk(el) -> false = offen lassen})
    * -> Promise<boolean>
@@ -74,6 +87,7 @@
         done(true);
       };
       const onKey = (e) => {
+        if (!back.nextElementSibling && ui.trapFocus(back.querySelector('.modal'), e)) return; // nur der oberste Dialog
         if (e.key === 'Escape') { e.stopPropagation(); done(false); }
         if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && !e.target.closest('.tags,.modal-body a,.modal-body button,.modal-body [data-own-enter]')) { e.preventDefault(); ok(); }
       };

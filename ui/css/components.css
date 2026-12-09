@@ -2172,6 +2172,8 @@ footer .sb-sys:focus-visible{outline:none;box-shadow:0 0 0 1px var(--accent),0 0
 .care-item+.care-item{border-top:1px solid var(--hair)}
 .care-item .care-file{flex:1}
 .care-item-acts{display:flex;gap:6px;flex:none}
+.care-changes{margin:8px 0 10px 18px;padding:0;display:grid;gap:5px;font-size:13px;line-height:1.45}
+.care-changes li::marker{color:var(--warn)}
 .care-sec>.btn,.care-sec>.fhint{margin:4px 16px 12px}
 .fatal-box .fatal-diag{margin-left:8px}
 .maint-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}

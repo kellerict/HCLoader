@@ -346,8 +346,9 @@
      get_library_check()                -> {ok, running, report: CheckReport|null}
      cancel_library_check()             -> {ok}
      repair_library(opts)               -> {ok, done, failed, errors, fixed} | {ok:false, error}
-                                           opts {safe:true} («alle sicheren beheben») | {actions:[{kind, action, id?, path?}]}
-                                           action: relink | forget | retag | archive_add | archive_remove (löscht nie Dateien)
+                                           opts {safe:true} («alle sicheren beheben») | {actions:[{kind, action, id?, path?, confirmed?}]}
+                                           action: relink | forget | retag | archive_add | archive_remove (löscht nie Dateien);
+                                           retag einer Datei ohne unseren ID-Tag (Item ours:false) nur mit confirmed:true
      pick_backup_file()                 -> {path} | null      nativer Dialog «Datei öffnen» (*.zip)
      create_backup(opts?)               -> {ok, path, manifest} | {ok:false, error}   opts {folder?}
      inspect_backup(path)               -> {ok, path, name, manifest, supported_schema, migrate, too_new} | {ok:false, error}

@@ -113,7 +113,10 @@
       <div class="modal-foot"><button type="button" class="btn ghost" data-tl="close">${esc(t('tracks.close'))}</button></div></div>`;
     const prev = document.activeElement;
     const close = () => { document.removeEventListener('keydown', onKey, true); back.remove(); if (prev && prev.focus && prev.isConnected) prev.focus(); };
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    const onKey = (e) => {
+      if (!back.nextElementSibling && ui.trapFocus(back.querySelector('.modal'), e)) return; // Fokusfalle (QA v0.13.0)
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    };
     back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
     back.addEventListener('click', (e) => {
       if (e.target.closest('[data-tl=close]')) { close(); return; }

@@ -220,12 +220,13 @@
     const acts = (e.actions || []).map((a) => {
       const label = t(`care.act.${a}`);
       const cls = a === 'forget' || a === 'archive_remove' ? 'ghost' : a === 'relink' || a === 'retag' || a === 'archive_add' ? '' : 'ghost';
-      return `<button type="button" class="btn sm ${cls}" data-act="${a}" data-kind="${kind}" data-id="${esc(e.id || '')}" data-path="${esc(e.path || e.candidate || '')}">${esc(label)}</button>`;
+      const foreign = a === 'retag' && !e.ours ? ` data-foreign="1" data-moves="${e.moves ? 1 : 0}" data-title="${esc(e.title || e.id || '')}"` : '';
+      return `<button type="button" class="btn sm ${cls}" data-act="${a}" data-kind="${kind}" data-id="${esc(e.id || '')}" data-path="${esc(e.path || e.candidate || '')}"${foreign}>${esc(label)}</button>`;
     }).join('');
     let main = '', sub = '';
     if (kind === 'missing') { main = e.title || e.id; sub = e.candidate ? t('care.found_at', { path: e.candidate }) : e.file_path || ''; }
     else if (kind === 'orphans') { main = e.name; sub = e.path; }
-    else if (kind === 'tags') { main = e.title || e.id; sub = `${t(`care.problem.${e.problem}`)} · ${e.file_path}`; }
+    else if (kind === 'tags') { main = e.title || e.id; sub = `${t(`care.problem.${e.problem}`)}${e.ours ? '' : ` · ${t('care.foreign')}`} · ${e.file_path}`; }
     else if (kind === 'archive_only') { main = e.line; sub = t(e.status ? 'care.archive_status' : 'care.archive_no_row', { status: e.status ? t(`status.${e.status}`) : '' }); }
     else { main = e.title || e.id; sub = e.id; }
     return `<li class="care-item"><div class="care-file"><b title="${esc(main)}">${esc(main)}</b><small title="${esc(sub)}">${esc(sub)}</small></div><div class="care-item-acts">${acts}</div></li>`;
@@ -304,7 +305,19 @@
       const yes = await ui.confirm(t(`care.confirm.${a}_title`), t(`care.confirm.${a}`), { okLabel: t(`care.act.${a}`), danger: true, kind: 'warn' });
       if (!yes) return;
     }
-    repair({ actions: [{ kind, action: a, id, path }] }, b);
+    /* Review v0.13.0 M1: eine Datei ohne unseren ID-Tag (z.B. importiert) wird nur einzeln und nach einer
+       Bestätigung neu getaggt, die aufzählt, was sich ändert (Tags, Cover/Kapitel, Umbenennen/Verschieben). */
+    let confirmed = false;
+    if (a === 'retag' && b.dataset.foreign) {
+      const li = (k) => `<li>${esc(t(`care.confirm.${k}`))}</li>`;
+      const body = `<p>${esc(t('care.confirm.retag_intro', { title: b.dataset.title || id }))}</p>
+        <ul class="care-changes">${li('retag_tags')}${li('retag_cover')}${b.dataset.moves === '1' ? li('retag_move') : ''}</ul>
+        <p class="fhint">${esc(t('care.confirm.retag_keep'))}</p>`;
+      const yes = await ui.modal({ title: t('care.confirm.retag_title'), body, okLabel: t('care.confirm.retag_ok'), kind: 'warn' });
+      if (!yes) return;
+      confirmed = true;
+    }
+    repair({ actions: [{ kind, action: a, id, path, ...(confirmed ? { confirmed: true } : {}) }] }, b);
   }
   async function importOrphans() {
     const items = (report && report.items && report.items.orphans) || [];
@@ -346,7 +359,7 @@
     else if (c === 'cancel-check') { HC.bridge.safe('cancel_library_check'); b.disabled = true; }
     else if (c === 'safe') {
       const n = report ? report.safe : 0;
-      const yes = await ui.confirm(t('care.fix_safe_title'), t('care.fix_safe_text', { n: util.fmtNum(n), count: n }), { okLabel: t('care.fix_safe', { n: util.fmtNum(n), count: n }) });
+      const yes = await ui.confirm(t('care.fix_safe_title'), t('care.fix_safe_text', { n: util.fmtNum(n), count: n }), { okLabel: t('care.fix_safe', { n: util.fmtNum(n), count: n }), warning: esc(t('care.fix_safe_rename')) });
       if (yes) repair({ safe: true }, b);
     } else if (c === 'import-orphans') importOrphans();
   }

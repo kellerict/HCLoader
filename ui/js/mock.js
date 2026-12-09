@@ -2006,7 +2006,7 @@
   function checkReport() {
     return {
       ok: true, checked_at: new Date(Date.now() - 4 * 60000).toISOString(), root: 'D:\\Musik\\HCLoader', root_ok: true, cancelled: false,
-      counts: { missing: 2, orphans: 3, tags: 1, archive_only: 1, archive_missing: 2 },
+      counts: { missing: 2, orphans: 3, tags: 2, archive_only: 1, archive_missing: 2 },
       safe: 4,
       items: {
         missing: [
@@ -2018,7 +2018,10 @@
           { path: 'D:\\Musik\\HCLoader\\Hardcore\\Sefa\\Sefa - Freedom [sc-772211].mp3', name: 'Sefa - Freedom [sc-772211].mp3', size_mb: 120.4, id: 'sc:772211', actions: ['import'] },
           { path: 'D:\\Musik\\HCLoader\\Uptempo\\Barber\\Barber live.mp3', name: 'Barber live.mp3', size_mb: 133.0, id: null, actions: ['import'] },
         ],
-        tags: [{ id: 'Hw6Pd2Lk8Sa', title: 'Warface @ Thunderdome 2019', file_path: 'D:\\Musik\\HCLoader\\Hardcore\\Warface\\2019\\Thunderdome 2019 [Hw6Pd2Lk8Sa].mp3', problem: 'no_id', actions: ['retag'] }],
+        tags: [
+          { id: 'Ve8Ul4Yt0Rq', title: 'Sub Zero Project @ Defqon.1 2019', file_path: 'D:\\Musik\\HCLoader\\Hardstyle\\Sub Zero Project\\2019\\Defqon.1 2019 [Ve8Ul4Yt0Rq].mp3', problem: 'no_title', ours: true, moves: true, actions: ['retag'] },
+          { id: 'Hw6Pd2Lk8Sa', title: 'Warface @ Thunderdome 2019', file_path: 'D:\\Musik\\HCLoader\\Hardcore\\Warface\\2019\\Thunderdome 2019 [Hw6Pd2Lk8Sa].mp3', problem: 'no_id', ours: false, moves: true, actions: ['retag'] },
+        ],
         archive_only: [{ id: 'Pp3Oo2Ii1Uu', line: 'youtube Pp3Oo2Ii1Uu', status: 'inbox', actions: ['archive_remove'] }],
         archive_missing: [
           { id: 'Dk2Sf5Rv9Zq', title: 'D-Block & S-te-Fan @ Reverze 2019 (Full Liveset)', actions: ['archive_add'] },
@@ -2225,14 +2228,14 @@
         if (!rep) return { ok: false, error: 'Run the check first' };
         const acts = opts && opts.safe ? [].concat(
           rep.items.missing.filter((e) => e.candidate).map((e) => ({ kind: 'missing', action: 'relink', id: e.id })),
-          rep.items.tags.map((e) => ({ kind: 'tags', action: 'retag', id: e.id })),
+          rep.items.tags.filter((e) => e.ours).map((e) => ({ kind: 'tags', action: 'retag', id: e.id })),
           rep.items.archive_missing.map((e) => ({ kind: 'archive_missing', action: 'archive_add', id: e.id }))) : ((opts && opts.actions) || []);
         acts.forEach((a) => {
           const list = rep.items[a.kind] || [];
           const i = list.findIndex((e) => (e.id || e.path) === (a.id || a.path));
           if (i >= 0) { list.splice(i, 1); rep.counts[a.kind] -= 1; }
         });
-        rep.safe = rep.items.missing.filter((e) => e.candidate).length + rep.items.tags.length + rep.items.archive_missing.length;
+        rep.safe = rep.items.missing.filter((e) => e.candidate).length + rep.items.tags.filter((e) => e.ours).length + rep.items.archive_missing.length;
         pushLog('ok', `Library repair: ${acts.length} fixed, 0 failed`);
         return { ok: true, done: acts.length, failed: 0, errors: [], fixed: acts };
       });
