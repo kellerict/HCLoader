@@ -51,16 +51,17 @@ def save(
     """Remember or clear the position. -> {ok, stored}. v0.14.0: from 30 s on the set also
     counts as played (`plays`, smart playlists / sync), also with `player.resume` «off»."""
     row = db.get_video(video_id)
-    if not row or row.get("status") != "done":
-        return {"ok": False, "stored": False}
+    known = bool(row) and row.get("status") == "done"
     try:
         pos = float(position)
     except (TypeError, ValueError):
-        return {"ok": False, "stored": False}
-    if pos == pos and pos >= MARGIN_S:
+        pos = None
+    if known and pos is not None and pos == pos and pos >= MARGIN_S:
         mark_played(db, video_id)
-    if settings.player.resume == "off":
+    if settings.player.resume == "off":  # nothing to remember (unchanged since v0.7.0)
         return {"ok": True, "stored": False}
+    if not known or pos is None:
+        return {"ok": False, "stored": False}
     dur: float | None
     try:
         dur = float(duration) if duration not in (None, "") else None
