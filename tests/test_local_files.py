@@ -126,7 +126,7 @@ def test_platform_copy_with_the_same_audio_is_linked_to_the_local_row(setup, tmp
     dec = fake_decoder(
         {
             "own recording.mp3": {"seed": 3},
-            f"youtube rip [{YT}].mp3": {"seed": 3, "shift": 1.0, "deg": True},
+            f"youtube rip [yt-{YT}].mp3": {"seed": 3, "shift": 1.0, "deg": True},
         }
     )
     reader = lambda p: {**importer.read_file(p), "duration": 600.0}  # noqa: E731
@@ -138,7 +138,7 @@ def test_platform_copy_with_the_same_audio_is_linked_to_the_local_row(setup, tmp
     lid = row["id"]
     assert fingerprint.get(d, lid) is not None  # stored for re-upload detection
 
-    rip = make_mp3(src / "second" / f"youtube rip [{YT}].mp3")
+    rip = make_mp3(src / "second" / f"youtube rip [yt-{YT}].mp3")
     # with a fingerprinted local row, files WITH an id are fingerprinted as well
     _scan(d, s, src / "second", use_fingerprint=True, decoder=dec, reader=reader)
     pv = _only_row(d, s)

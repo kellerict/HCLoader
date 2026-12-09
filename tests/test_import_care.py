@@ -115,12 +115,12 @@ def test_preview_categories(setup, tmp_path):
     _lib(d, tmp_path / "music" / "gone.mp3", "BBBBBBBBBBB", "Gone set")
     _lib(d, None, "CCCCCCCCCCC", "Defqon.1 2025 Closing Ceremony", duration=None)
     d.upsert_video({"id": "DDDDDDDDDDD", "title": "inbox one"})  # status new
-    make_mp3(src / "a" / "new one [EEEEEEEEEEE].mp3")
-    make_mp3(src / "b" / "copy1 [FFFFFFFFFFF].mp3", frames=10)
-    make_mp3(src / "c" / "copy2 [FFFFFFFFFFF].mp3", frames=30)  # bigger: this one is kept
-    make_mp3(src / "relink [BBBBBBBBBBB].mp3")
-    make_mp3(src / "dupe of lib [AAAAAAAAAAA].mp3")
-    make_mp3(src / "known [DDDDDDDDDDD].mp3")
+    make_mp3(src / "a" / "new one [yt-EEEEEEEEEEE].mp3")
+    make_mp3(src / "b" / "copy1 [yt-FFFFFFFFFFF].mp3", frames=10)
+    make_mp3(src / "c" / "copy2 [yt-FFFFFFFFFFF].mp3", frames=30)  # bigger: this one is kept
+    make_mp3(src / "relink [yt-BBBBBBBBBBB].mp3")
+    make_mp3(src / "dupe of lib [yt-AAAAAAAAAAA].mp3")
+    make_mp3(src / "known [yt-DDDDDDDDDDD].mp3")
     _tag(make_mp3(src / "untitled.mp3"), title="Something else entirely")
     (src / "broken.mp3").write_bytes(b"not audio at all")
     (src / "notes.txt").write_text("x")
@@ -128,17 +128,19 @@ def test_preview_categories(setup, tmp_path):
     assert res["ok"] and res["total"] == 8 and res["scanned"] == 8
     pv = importer.preview(d, s)
     rows = _rows(pv)
-    assert rows["new one [EEEEEEEEEEE].mp3"]["category"] == "new"
-    assert rows["new one [EEEEEEEEEEE].mp3"]["include"] is True
-    assert rows["copy2 [FFFFFFFFFFF].mp3"]["category"] == "new"
-    dup = rows["copy1 [FFFFFFFFFFF].mp3"]
+    assert rows["new one [yt-EEEEEEEEEEE].mp3"]["category"] == "new"
+    assert rows["new one [yt-EEEEEEEEEEE].mp3"]["include"] is True
+    assert rows["copy2 [yt-FFFFFFFFFFF].mp3"]["category"] == "new"
+    dup = rows["copy1 [yt-FFFFFFFFFFF].mp3"]
     assert dup["category"] == "duplicate" and dup["reason"] == "same_id_in_folder"
-    assert dup["can_include"] is False and dup["match"]["path"].endswith("copy2 [FFFFFFFFFFF].mp3")
-    rl = rows["relink [BBBBBBBBBBB].mp3"]
+    assert dup["can_include"] is False and dup["match"]["path"].endswith(
+        "copy2 [yt-FFFFFFFFFFF].mp3"
+    )
+    rl = rows["relink [yt-BBBBBBBBBBB].mp3"]
     assert rl["category"] == "match" and rl["action"] == "relink" and rl["include"]
-    dl = rows["dupe of lib [AAAAAAAAAAA].mp3"]
+    dl = rows["dupe of lib [yt-AAAAAAAAAAA].mp3"]
     assert dl["category"] == "duplicate" and dl["reason"] == "in_library"
-    assert rows["known [DDDDDDDDDDD].mp3"]["category"] == "new"
+    assert rows["known [yt-DDDDDDDDDDD].mp3"]["category"] == "new"
     local = rows["untitled.mp3"]  # v0.13.0: no platform id, no match -> local file
     assert local["category"] == "new" and local["reason"] == "local" and local["include"]
     assert local["platform"] == "local" and platforms.is_local(local["id"])
@@ -225,7 +227,7 @@ def test_scan_is_resumable_and_cancellable(setup):
     assert st["has_result"] and not st["resumable"] and st["scanned"] == 5
     # another folder starts afresh
     other = src.parent / "other"
-    make_mp3(other / "z [ZZZZZZZZZZZ].mp3")
+    make_mp3(other / "z [yt-ZZZZZZZZZZZ].mp3")
     _scan(d, s, other)
     assert importer.status(d)["scanned"] == 1
 
@@ -239,12 +241,12 @@ def test_commit_adds_relinks_archives_and_detects(setup, tmp_path):
     archive.write_text("youtube AAAAAAAAAAA\n")
     _lib(d, tmp_path / "music" / "gone.mp3", "BBBBBBBBBBB", "Gone set")
     new = _tag(
-        make_mp3(src / "Uptempo set [EEEEEEEEEEE].mp3"),
+        make_mp3(src / "Uptempo set [yt-EEEEEEEEEEE].mp3"),
         title="Uptempo Terror Mix 2026",
         artist="DJ Q",
     )
     sc = make_mp3(src / "cloud [sc-777].mp3")
-    rl = make_mp3(src / "relink [BBBBBBBBBBB].mp3")
+    rl = make_mp3(src / "relink [yt-BBBBBBBBBBB].mp3")
     before = {p: p.read_bytes() for p in (new, sc, rl)}
     _scan(d, s, src)
     res = importer.commit(d, s, [str(new), str(sc), str(rl)], archive=archive)
@@ -294,7 +296,7 @@ def test_commit_skips_rows_that_cannot_be_included(setup, tmp_path):
     d, s, src = setup
     present = make_mp3(tmp_path / "music" / "k.mp3")
     _lib(d, present, "AAAAAAAAAAA", "Kept")
-    dupe = make_mp3(src / "d [AAAAAAAAAAA].mp3")
+    dupe = make_mp3(src / "d [yt-AAAAAAAAAAA].mp3")
     unknown = src / "u.mp3"
     unknown.write_bytes(b"not audio")
     _scan(d, s, src)
@@ -330,7 +332,9 @@ def test_library_check_and_safe_repairs(setup, tmp_path):
     assert miss["CCCCCCCCCCC"]["candidate"] is None
     assert rep["items"]["orphans"][0]["path"] == str(orphan)
     assert rep["items"]["tags"][0]["problem"] in ("no_tags", "unreadable")
-    assert rep["safe"] == 1 + 1 + 3
+    # review v0.13.0 M1: a file without our id tag is no safe re-tag (relink + 3 archive lines)
+    assert rep["items"]["tags"][0]["ours"] is False
+    assert rep["safe"] == 1 + 3
     retagged = []
     res = librarycheck.repair(
         d,
@@ -339,9 +343,9 @@ def test_library_check_and_safe_repairs(setup, tmp_path):
         archive=archive,
         retag=lambda vid: retagged.append(vid) or {"ok": True},
     )
-    assert res["failed"] == 0 and res["done"] == 5
+    assert res["failed"] == 0 and res["done"] == 4
     assert d.get_video("BBBBBBBBBBB")["file_path"] == str(moved)
-    assert retagged == ["DDDDDDDDDDD"]
+    assert retagged == []
     after = librarycheck.check(d, s, archive=archive, check_tags=False)
     assert after["counts"]["archive_missing"] == 0 and after["counts"]["missing"] == 1
     assert orphan.is_file()  # never deleted
@@ -603,7 +607,7 @@ def test_api_import_check_backup_restore_flow(tmp_path):
         s["maintenance"]["import_fingerprint"] = False
         assert a.save_settings(s)["ok"]
         src = tmp_path / "collection"
-        f = _tag(make_mp3(src / f"Hardcore Set [{YT}].mp3"), title="Hardcore Set", artist="DJ")
+        f = _tag(make_mp3(src / f"Hardcore Set [yt-{YT}].mp3"), title="Hardcore Set", artist="DJ")
         assert a.start_import({"folder": str(src)})["ok"]
         assert _wait(lambda: not a.get_import_status()["running"])
         assert a._bus.flush(5)

@@ -175,6 +175,71 @@ def test_library_check_report_and_fix_safe(page):
     _idle(page)
     page.wait_for_selector("[data-c=safe][disabled]")
     assert page.inner_text(".care-sec[data-kind=missing] .care-n") == "1"
+    # review v0.13.0 M1: the file without our id tag was left alone; re-tag it only after a
+    # confirmation that lists what changes
+    assert page.inner_text(".care-sec[data-kind=tags] .care-n") == "1"
+    assert "not from HCLoader" in page.inner_text(".care-sec[data-kind=tags]")
+    page.click(".care-sec[data-kind=tags] [data-act=retag]")
+    page.wait_for_selector(".modal .care-changes")
+    text = page.inner_text(".modal")
+    assert "Warface @ Thunderdome 2019" in text and "renamed and moved" in text
+    assert "Nothing is deleted" in text
+    page.click(".modal [data-act=cancel]")
+    page.wait_for_selector(".modal", state="detached")
+    page.evaluate(
+        "window.__repairs = []; const r = HC.mock.api.repair_library; "
+        "HC.mock.api.repair_library = (o) => { window.__repairs.push(o); return r(o); }"
+    )
+    page.click(".care-sec[data-kind=tags] [data-act=retag]")
+    page.click(".modal [data-act=ok]")
+    page.wait_for_selector(".care-sec[data-kind=tags]", state="detached", timeout=15000)
+    sent = [o for o in page.evaluate("window.__repairs") if o]  # skip argument-less calls
+    assert sent and sent[0]["actions"][0]["confirmed"] is True
+
+
+def test_fix_safe_confirm_mentions_renaming(page):
+    _open_care(page, "check")
+    page.click("[data-c=check]")
+    page.wait_for_selector(".care-sum", timeout=15000)
+    _idle(page)
+    page.click("[data-c=safe]")
+    page.wait_for_selector(".modal [data-act=ok]")
+    assert "renamed or moved" in page.inner_text(".modal")
+    page.click(".modal [data-act=cancel]")
+
+
+def _tab_stays_inside(page, presses=12):
+    for _ in range(presses):
+        page.keyboard.press("Tab")
+        assert page.evaluate("!!document.activeElement.closest('.modal')")
+    for _ in range(presses):
+        page.keyboard.press("Shift+Tab")
+        assert page.evaluate("!!document.activeElement.closest('.modal')")
+
+
+def test_dialogs_trap_the_focus(page):
+    """QA v0.13.0: Tab/Shift+Tab never leave the restore dialog (nor the care confirmations)."""
+    _open_maintenance(page)
+    page.click("[data-bk=restore]")
+    page.wait_for_selector(".modal .bk-preview", timeout=10000)
+    _tab_stays_inside(page)
+    # wraps: from the last button forward to the first, and back
+    page.focus(".modal [data-act=ok]")
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.dataset.act") == "cancel"
+    page.keyboard.press("Shift+Tab")
+    assert page.evaluate("document.activeElement.dataset.act") == "ok"
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".modal", state="detached")
+    _open_care(page, "check")
+    page.click("[data-c=check]")
+    page.wait_for_selector(".care-sum", timeout=15000)
+    _idle(page)
+    page.click(".care-sec[data-kind=missing] [data-act=forget] >> nth=0")
+    page.wait_for_selector(".modal [data-act=cancel]")
+    _tab_stays_inside(page)
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".modal", state="detached")
 
 
 def test_care_tabs_keyboard(page):

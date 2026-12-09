@@ -291,15 +291,28 @@ def test_jump_from_tracklist_skips_the_prompt(page):
 
 
 def test_position_saved_on_pause_and_close(page):
+    """QA v0.13.0: explicit state waits only (metadata loaded, seek landed, paused, the save
+    call recorded) - no timing assumptions, so it holds under full-suite load."""
     _library(page)
-    _play(page, "eEuph0ric26", freeze=False)
+    _play(page, "eEuph0ric26")  # playing, metadata loaded, playbackRate 0 (position stands)
+    before = len(_calls(page, "save_position"))
     page.evaluate("HC.player.seek(6.5)")
+    page.wait_for_function("Math.abs(HC.player.audio.currentTime - 6.5) < 0.05")
     page.evaluate("HC.player.pause()")
-    page.wait_for_function("window.__calls.some(c => c[0] === 'save_position')")
-    vid, at, dur = _calls(page, "save_position")[-1]
-    assert vid == "eEuph0ric26" and abs(at - 6.5) < 0.5 and dur == pytest.approx(12, abs=0.1)
+    page.wait_for_function("HC.player.audio.paused && !HC.player.state().playing")
+    page.wait_for_function(
+        "([n]) => window.__calls.filter(c => c[0] === 'save_position').slice(n)"
+        ".some(c => Math.abs(c[2] - 6.5) < 0.5)",
+        arg=[before],
+    )
+    saved = [c for c in _calls(page, "save_position")[before:] if abs(c[1] - 6.5) < 0.5]
+    vid, at, dur = saved[-1]
+    assert vid == "eEuph0ric26" and dur == pytest.approx(12, abs=0.1)
+    n = len(_calls(page, "save_position"))
     page.evaluate("HC.player.close()")
-    assert len(_calls(page, "save_position")) >= 2
+    page.wait_for_function(
+        "([n]) => window.__calls.filter(c => c[0] === 'save_position').length > n", arg=[n]
+    )
 
 
 # --------------------------------------------------------------------------- continue listening
