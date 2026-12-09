@@ -683,7 +683,8 @@
     "off": "{platform} está desativado",
     "off_in_settings": "{platform} está desativado nas configurações",
     "off_settings": "{platform} está desativado (Configurações › {platform})",
-    "off_settings_dot": "{platform} está desativado (Configurações › {platform})."
+    "off_settings_dot": "{platform} está desativado (Configurações › {platform}).",
+    "local": "Arquivo local"
   },
   "reupload": {
     "off": "A detecção de reenvios está desativada (Configurações › Reenvios)",

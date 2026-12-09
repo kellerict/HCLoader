@@ -684,7 +684,8 @@
     "off": "{platform} बंद है",
     "off_in_settings": "{platform} सेटिंग्स में बंद है",
     "off_settings": "{platform} बंद है (सेटिंग्स › {platform})",
-    "off_settings_dot": "{platform} बंद है (सेटिंग्स › {platform})।"
+    "off_settings_dot": "{platform} बंद है (सेटिंग्स › {platform})।",
+    "local": "लोकल फ़ाइल"
   },
   "reupload": {
     "off": "री-अपलोड पहचान बंद है (सेटिंग्स › री-अपलोड)",

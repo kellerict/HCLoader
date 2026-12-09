@@ -684,7 +684,8 @@
     "off": "{platform} বন্ধ আছে",
     "off_in_settings": "{platform} সেটিংসে বন্ধ আছে",
     "off_settings": "{platform} বন্ধ আছে (সেটিংস › {platform})",
-    "off_settings_dot": "{platform} বন্ধ আছে (সেটিংস › {platform})।"
+    "off_settings_dot": "{platform} বন্ধ আছে (সেটিংস › {platform})।",
+    "local": "লোকাল ফাইল"
   },
   "reupload": {
     "off": "রি-আপলোড শনাক্তকরণ বন্ধ আছে (সেটিংস › রি-আপলোড)",

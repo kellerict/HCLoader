@@ -684,7 +684,8 @@
     "off": "{platform} ist ausgeschaltet",
     "off_in_settings": "{platform} ist in den Einstellungen ausgeschaltet",
     "off_settings": "{platform} ist ausgeschaltet (Einstellungen › {platform})",
-    "off_settings_dot": "{platform} ist ausgeschaltet (Einstellungen › {platform})."
+    "off_settings_dot": "{platform} ist ausgeschaltet (Einstellungen › {platform}).",
+    "local": "Lokale Datei"
   },
   "reupload": {
     "off": "Re-Upload-Erkennung ist ausgeschaltet (Einstellungen › Re-Uploads)",

@@ -673,7 +673,8 @@
     "off": "{platform} dinonaktifkan",
     "off_in_settings": "{platform} dinonaktifkan di pengaturan",
     "off_settings": "{platform} dinonaktifkan (Pengaturan › {platform})",
-    "off_settings_dot": "{platform} dinonaktifkan (Pengaturan › {platform})."
+    "off_settings_dot": "{platform} dinonaktifkan (Pengaturan › {platform}).",
+    "local": "File lokal"
   },
   "reupload": {
     "off": "Deteksi unggahan ulang dinonaktifkan (Pengaturan › Unggahan ulang)",

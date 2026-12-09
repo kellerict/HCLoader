@@ -98,7 +98,9 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} está desativado – ative em Configurações › Mais fontes.",
-    "all": "Todas"
+    "all": "Todas",
+    "local": "Arquivo local",
+    "local_short": "Local"
   },
   "genre": {
     "change": "Alterar gênero",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "url": "Encontrado pelo link no comentário",
       "title": "Encontrado por título, artista e duração",
       "fingerprint": "Encontrado pela impressão digital de áudio",
-      "none": "Sem correspondência"
+      "none": "Sem correspondência",
+      "local": "Arquivo local (sem plataforma)"
     },
     "reason": {
       "new": "Ainda não está na biblioteca – será adicionado",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "same_id_in_folder": "Mesmo set que {path}",
       "same_audio_in_folder": "Mesmo áudio que {path}",
       "no_id": "Sem id, sem correspondência – não pode ser adicionado",
-      "unreadable": "Não é um arquivo de áudio legível"
+      "unreadable": "Não é um arquivo de áudio legível",
+      "local": "Sem id de plataforma – adicionado como arquivo local",
+      "local_match": "Mesmo áudio que o arquivo local {title} – adicionado e vinculado a ele"
     },
     "empty_h": "Nada aqui",
     "empty_filter": "Nenhum arquivo corresponde a este filtro.",

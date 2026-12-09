@@ -100,7 +100,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} išjungta – įjunkite skiltyje Nustatymai › Daugiau šaltinių.",
-    "all": "Visos"
+    "all": "Visos",
+    "local": "Vietinis failas",
+    "local_short": "Vietinis"
   },
   "genre": {
     "change": "Keisti žanrą",
@@ -2738,7 +2740,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "url": "Rasta pagal nuorodą komentare",
       "title": "Rasta pagal pavadinimą, atlikėją ir trukmę",
       "fingerprint": "Rasta pagal garso piršto atspaudą",
-      "none": "Atitikmens nėra"
+      "none": "Atitikmens nėra",
+      "local": "Vietinis failas (be platformos)"
     },
     "reason": {
       "new": "Dar nėra bibliotekoje – bus pridėtas",
@@ -2751,7 +2754,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "same_id_in_folder": "Tas pats setas kaip {path}",
       "same_audio_in_folder": "Tas pats garsas kaip {path}",
       "no_id": "Nėra id ir atitikmens – pridėti negalima",
-      "unreadable": "Neperskaitomas garso failas"
+      "unreadable": "Neperskaitomas garso failas",
+      "local": "Nėra platformos id – bus pridėtas kaip vietinis failas",
+      "local_match": "Tas pats garsas kaip vietinio failo {title} – bus pridėtas ir susietas su juo"
     },
     "empty_h": "Čia nieko nėra",
     "empty_filter": "Joks failas neatitinka šio filtro.",

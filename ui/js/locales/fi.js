@@ -98,7 +98,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} on pois päältä – ota käyttöön kohdassa Asetukset › Lisää lähteitä.",
-    "all": "Kaikki"
+    "all": "Kaikki",
+    "local": "Paikallinen tiedosto",
+    "local_short": "Paikall."
   },
   "genre": {
     "change": "Vaihda tyylilaji",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "url": "Löytyi kommentin linkin perusteella",
       "title": "Löytyi nimen, artistin ja keston perusteella",
       "fingerprint": "Löytyi äänisormenjäljen perusteella",
-      "none": "Ei vastaavuutta"
+      "none": "Ei vastaavuutta",
+      "local": "Paikallinen tiedosto (ei alustaa)"
     },
     "reason": {
       "new": "Ei vielä kirjastossa – lisätään",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "same_id_in_folder": "Sama setti kuin {path}",
       "same_audio_in_folder": "Sama ääni kuin {path}",
       "no_id": "Ei id:tä, ei vastaavuutta – ei voi lisätä",
-      "unreadable": "Ei luettava äänitiedosto"
+      "unreadable": "Ei luettava äänitiedosto",
+      "local": "Ei alustan id:tä – lisätään paikallisena tiedostona",
+      "local_match": "Sama ääni kuin paikallisessa tiedostossa {title} – lisätään ja linkitetään siihen"
     },
     "empty_h": "Ei mitään",
     "empty_filter": "Mikään tiedosto ei vastaa suodatinta.",

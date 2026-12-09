@@ -683,7 +683,8 @@
     "off": "{platform} está desactivado",
     "off_in_settings": "{platform} está desactivado en los ajustes",
     "off_settings": "{platform} está desactivado (Ajustes › {platform})",
-    "off_settings_dot": "{platform} está desactivado (Ajustes › {platform})."
+    "off_settings_dot": "{platform} está desactivado (Ajustes › {platform}).",
+    "local": "Archivo local"
   },
   "reupload": {
     "off": "La detección de resubidas está desactivada (Ajustes › Resubidas)",

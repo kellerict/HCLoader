@@ -706,7 +706,8 @@
     "off": "{platform} išjungta",
     "off_in_settings": "{platform} išjungta nustatymuose",
     "off_settings": "{platform} išjungta (Nustatymai › {platform})",
-    "off_settings_dot": "{platform} išjungta (Nustatymai › {platform})."
+    "off_settings_dot": "{platform} išjungta (Nustatymai › {platform}).",
+    "local": "Vietinis failas"
   },
   "reupload": {
     "off": "Pakartotinių įkėlimų atpažinimas išjungtas (Nustatymai › Pakartotiniai įkėlimai)",

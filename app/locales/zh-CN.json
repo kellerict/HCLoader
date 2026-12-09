@@ -673,7 +673,8 @@
     "off": "{platform} 已关闭",
     "off_in_settings": "{platform} 已在设置中关闭",
     "off_settings": "{platform} 已关闭（设置 › {platform}）",
-    "off_settings_dot": "{platform} 已关闭（设置 › {platform}）。"
+    "off_settings_dot": "{platform} 已关闭（设置 › {platform}）。",
+    "local": "本地文件"
   },
   "reupload": {
     "off": "重复上传检测已关闭（设置 › 重复上传）",

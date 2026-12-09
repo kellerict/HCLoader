@@ -684,7 +684,8 @@
     "off": "{platform} on välja lülitatud",
     "off_in_settings": "{platform} on seadetes välja lülitatud",
     "off_settings": "{platform} on välja lülitatud (Seaded › {platform})",
-    "off_settings_dot": "{platform} on välja lülitatud (Seaded › {platform})."
+    "off_settings_dot": "{platform} on välja lülitatud (Seaded › {platform}).",
+    "local": "Kohalik fail"
   },
   "reupload": {
     "off": "Uuesti üleslaadimiste tuvastus on välja lülitatud (Seaded › Uuesti üleslaadimised)",

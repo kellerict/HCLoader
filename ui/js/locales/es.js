@@ -98,7 +98,9 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} está desactivado – actívalo en Ajustes › Más fuentes.",
-    "all": "Todas"
+    "all": "Todas",
+    "local": "Archivo local",
+    "local_short": "Local"
   },
   "genre": {
     "change": "Cambiar género",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "url": "Encontrado por el enlace en el comentario",
       "title": "Encontrado por título, artista y duración",
       "fingerprint": "Encontrado por la huella de audio",
-      "none": "Sin coincidencia"
+      "none": "Sin coincidencia",
+      "local": "Archivo local (sin plataforma)"
     },
     "reason": {
       "new": "Aún no está en la biblioteca – se añadirá",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "same_id_in_folder": "Mismo set que {path}",
       "same_audio_in_folder": "Mismo audio que {path}",
       "no_id": "Sin id ni coincidencia – no se puede añadir",
-      "unreadable": "No es un archivo de audio legible"
+      "unreadable": "No es un archivo de audio legible",
+      "local": "Sin id de plataforma – se añade como archivo local",
+      "local_match": "Mismo audio que el archivo local {title} – se añade y se vincula con él"
     },
     "empty_h": "Nada por aquí",
     "empty_filter": "Ningún archivo coincide con este filtro.",

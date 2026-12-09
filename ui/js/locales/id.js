@@ -97,7 +97,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} dinonaktifkan – aktifkan di Pengaturan › Sumber lain.",
-    "all": "Semua"
+    "all": "Semua",
+    "local": "File lokal",
+    "local_short": "Lokal"
   },
   "genre": {
     "change": "Ubah genre",
@@ -2600,7 +2602,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "url": "Ditemukan lewat tautan di komentar",
       "title": "Ditemukan lewat judul, artis, dan durasi",
       "fingerprint": "Ditemukan lewat sidik jari audio",
-      "none": "Tidak ada kecocokan"
+      "none": "Tidak ada kecocokan",
+      "local": "File lokal (tanpa platform)"
     },
     "reason": {
       "new": "Belum ada di pustaka – akan ditambahkan",
@@ -2613,7 +2616,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "same_id_in_folder": "Set yang sama dengan {path}",
       "same_audio_in_folder": "Audio yang sama dengan {path}",
       "no_id": "Tanpa id, tanpa kecocokan – tidak bisa ditambahkan",
-      "unreadable": "Bukan file audio yang bisa dibaca"
+      "unreadable": "Bukan file audio yang bisa dibaca",
+      "local": "Tanpa id platform – ditambahkan sebagai file lokal",
+      "local_match": "Audio sama dengan file lokal {title} – ditambahkan dan ditautkan dengannya"
     },
     "empty_h": "Tidak ada apa-apa",
     "empty_filter": "Tidak ada file yang cocok dengan saringan ini.",

@@ -684,7 +684,8 @@
     "off": "{platform} on pois päältä",
     "off_in_settings": "{platform} on pois päältä asetuksissa",
     "off_settings": "{platform} on pois päältä (Asetukset › {platform})",
-    "off_settings_dot": "{platform} on pois päältä (Asetukset › {platform})."
+    "off_settings_dot": "{platform} on pois päältä (Asetukset › {platform}).",
+    "local": "Paikallinen tiedosto"
   },
   "reupload": {
     "off": "Uudelleenlatausten tunnistus on pois päältä (Asetukset › Uudelleenlataukset)",

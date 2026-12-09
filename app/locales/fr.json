@@ -683,7 +683,8 @@
     "off": "{platform} est désactivé",
     "off_in_settings": "{platform} est désactivé dans les paramètres",
     "off_settings": "{platform} est désactivé (Paramètres › {platform})",
-    "off_settings_dot": "{platform} est désactivé (Paramètres › {platform})."
+    "off_settings_dot": "{platform} est désactivé (Paramètres › {platform}).",
+    "local": "Fichier local"
   },
   "reupload": {
     "off": "La détection des re-uploads est désactivée (Paramètres › Re-uploads)",

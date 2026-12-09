@@ -98,7 +98,9 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} ist ausgeschaltet – einschalten unter Einstellungen › Weitere Quellen.",
-    "all": "Alle"
+    "all": "Alle",
+    "local": "Lokale Datei",
+    "local_short": "Lokal"
   },
   "genre": {
     "change": "Genre ändern",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "url": "Gefunden über den Link im Kommentar",
       "title": "Gefunden über Titel, Artist und Länge",
       "fingerprint": "Gefunden über den Audio-Fingerabdruck",
-      "none": "Keine Zuordnung"
+      "none": "Keine Zuordnung",
+      "local": "Lokale Datei (keine Plattform)"
     },
     "reason": {
       "new": "Noch nicht in der Bibliothek – wird hinzugefügt",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "same_id_in_folder": "Gleiches Set wie {path}",
       "same_audio_in_folder": "Gleiches Audio wie {path}",
       "no_id": "Keine ID, keine Zuordnung – kann nicht hinzugefügt werden",
-      "unreadable": "Keine lesbare Audiodatei"
+      "unreadable": "Keine lesbare Audiodatei",
+      "local": "Keine Plattform-ID – wird als lokale Datei hinzugefügt",
+      "local_match": "Gleiches Audio wie die lokale Datei {title} – wird hinzugefügt und damit verknüpft"
     },
     "empty_h": "Nichts da",
     "empty_filter": "Keine Datei passt zu diesem Filter.",

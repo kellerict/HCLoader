@@ -97,7 +97,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} 已关闭 – 可在 设置 › 更多来源 中开启。",
-    "all": "全部"
+    "all": "全部",
+    "local": "本地文件",
+    "local_short": "本地"
   },
   "genre": {
     "change": "更改流派",
@@ -2600,7 +2602,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "url": "通过注释中的链接找到",
       "title": "通过标题、艺术家和时长找到",
       "fingerprint": "通过音频指纹找到",
-      "none": "无匹配"
+      "none": "无匹配",
+      "local": "本地文件（无平台）"
     },
     "reason": {
       "new": "尚不在资料库中——将被添加",
@@ -2613,7 +2616,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "same_id_in_folder": "与 {path} 是同一个 Set",
       "same_audio_in_folder": "与 {path} 音频相同",
       "no_id": "没有 id，也无匹配——无法添加",
-      "unreadable": "不是可读取的音频文件"
+      "unreadable": "不是可读取的音频文件",
+      "local": "没有平台 id——将作为本地文件添加",
+      "local_match": "与本地文件 {title} 音频相同——将添加并与其关联"
     },
     "empty_h": "这里什么都没有",
     "empty_filter": "没有文件符合此筛选。",

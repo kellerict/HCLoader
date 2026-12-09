@@ -99,7 +99,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} ir izslēgta – ieslēdziet sadaļā Iestatījumi › Citi avoti.",
-    "all": "Visas"
+    "all": "Visas",
+    "local": "Lokāls fails",
+    "local_short": "Lokāls"
   },
   "genre": {
     "change": "Mainīt žanru",
@@ -2692,7 +2694,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "url": "Atrasts pēc saites komentārā",
       "title": "Atrasts pēc nosaukuma, izpildītāja un ilguma",
       "fingerprint": "Atrasts pēc audio pirkstu nospieduma",
-      "none": "Nav atbilstības"
+      "none": "Nav atbilstības",
+      "local": "Lokāls fails (bez platformas)"
     },
     "reason": {
       "new": "Vēl nav bibliotēkā – tiks pievienots",
@@ -2705,7 +2708,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "same_id_in_folder": "Tas pats sets kā {path}",
       "same_audio_in_folder": "Tā pati skaņa kā {path}",
       "no_id": "Nav id un atbilstības – nevar pievienot",
-      "unreadable": "Nav nolasāms audio fails"
+      "unreadable": "Nav nolasāms audio fails",
+      "local": "Nav platformas id – tiks pievienots kā lokāls fails",
+      "local_match": "Tā pati skaņa kā lokālajam failam {title} – tiks pievienots un sasaistīts ar to"
     },
     "empty_h": "Te nekā nav",
     "empty_filter": "Neviens fails neatbilst šim filtram.",

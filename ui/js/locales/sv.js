@@ -98,7 +98,9 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} är avstängt – slå på under Inställningar › Fler källor.",
-    "all": "Alla"
+    "all": "Alla",
+    "local": "Lokal fil",
+    "local_short": "Lokal"
   },
   "genre": {
     "change": "Ändra genre",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "url": "Hittad via länken i kommentaren",
       "title": "Hittad via titel, artist och längd",
       "fingerprint": "Hittad via ljudfingeravtrycket",
-      "none": "Ingen träff"
+      "none": "Ingen träff",
+      "local": "Lokal fil (ingen plattform)"
     },
     "reason": {
       "new": "Inte i biblioteket än – läggs till",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "same_id_in_folder": "Samma set som {path}",
       "same_audio_in_folder": "Samma ljud som {path}",
       "no_id": "Inget id, ingen träff – kan inte läggas till",
-      "unreadable": "Ingen läsbar ljudfil"
+      "unreadable": "Ingen läsbar ljudfil",
+      "local": "Inget plattforms-id – läggs till som lokal fil",
+      "local_match": "Samma ljud som den lokala filen {title} – läggs till och länkas till den"
     },
     "empty_h": "Inget här",
     "empty_filter": "Ingen fil matchar filtret.",

@@ -98,7 +98,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} staat uit – zet het aan onder Instellingen › Meer bronnen.",
-    "all": "Alle"
+    "all": "Alle",
+    "local": "Lokaal bestand",
+    "local_short": "Lokaal"
   },
   "genre": {
     "change": "Genre wijzigen",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "url": "Gevonden via de link in het commentaar",
       "title": "Gevonden via titel, artiest en duur",
       "fingerprint": "Gevonden via de audio-vingerafdruk",
-      "none": "Geen overeenkomst"
+      "none": "Geen overeenkomst",
+      "local": "Lokaal bestand (geen platform)"
     },
     "reason": {
       "new": "Nog niet in de bibliotheek – wordt toegevoegd",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "same_id_in_folder": "Zelfde set als {path}",
       "same_audio_in_folder": "Zelfde audio als {path}",
       "no_id": "Geen id, geen overeenkomst – kan niet worden toegevoegd",
-      "unreadable": "Geen leesbaar audiobestand"
+      "unreadable": "Geen leesbaar audiobestand",
+      "local": "Geen platform-id – wordt als lokaal bestand toegevoegd",
+      "local_match": "Zelfde audio als het lokale bestand {title} – wordt toegevoegd en eraan gekoppeld"
     },
     "empty_h": "Niets hier",
     "empty_filter": "Geen bestand past bij dit filter.",

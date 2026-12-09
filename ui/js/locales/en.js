@@ -98,7 +98,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} is turned off – turn it on under Settings › More sources.",
-    "all": "All"
+    "all": "All",
+    "local": "Local file",
+    "local_short": "Local"
   },
   "genre": {
     "change": "Change genre",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "url": "Found by the link in the comment",
       "title": "Found by title, artist and length",
       "fingerprint": "Found by the audio fingerprint",
-      "none": "No match"
+      "none": "No match",
+      "local": "Local file (no platform)"
     },
     "reason": {
       "new": "Not in the library yet – will be added",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "same_id_in_folder": "Same set as {path}",
       "same_audio_in_folder": "Same audio as {path}",
       "no_id": "No id, no match – cannot be added",
-      "unreadable": "Not a readable audio file"
+      "unreadable": "Not a readable audio file",
+      "local": "No platform id – added as a local file",
+      "local_match": "Same audio as the local file {title} – added and linked to it"
     },
     "empty_h": "Nothing here",
     "empty_filter": "No file matches this filter.",

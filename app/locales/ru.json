@@ -706,7 +706,8 @@
     "off": "{platform} выключен",
     "off_in_settings": "{platform} выключен в настройках",
     "off_settings": "{platform} выключен (Настройки › {platform})",
-    "off_settings_dot": "{platform} выключен (Настройки › {platform})."
+    "off_settings_dot": "{platform} выключен (Настройки › {platform}).",
+    "local": "Локальный файл"
   },
   "reupload": {
     "off": "Распознавание перезаливов выключено (Настройки › Перезаливы)",

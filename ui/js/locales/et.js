@@ -98,7 +98,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} on välja lülitatud – lülita sisse jaotises Seaded › Rohkem allikaid.",
-    "all": "Kõik"
+    "all": "Kõik",
+    "local": "Kohalik fail",
+    "local_short": "Kohalik"
   },
   "genre": {
     "change": "Muuda žanrit",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "url": "Leitud kommentaaris oleva lingi järgi",
       "title": "Leitud pealkirja, artisti ja kestuse järgi",
       "fingerprint": "Leitud helisõrmejälje järgi",
-      "none": "Vastet pole"
+      "none": "Vastet pole",
+      "local": "Kohalik fail (platvormita)"
     },
     "reason": {
       "new": "Pole veel kogus – lisatakse",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "same_id_in_folder": "Sama sett mis {path}",
       "same_audio_in_folder": "Sama heli mis {path}",
       "no_id": "Id-d ega vastet pole – ei saa lisada",
-      "unreadable": "Pole loetav helifail"
+      "unreadable": "Pole loetav helifail",
+      "local": "Platvormi id puudub – lisatakse kohaliku failina",
+      "local_match": "Sama heli mis kohalikul failil {title} – lisatakse ja seotakse sellega"
     },
     "empty_h": "Siin pole midagi",
     "empty_filter": "Ükski fail ei vasta filtrile.",

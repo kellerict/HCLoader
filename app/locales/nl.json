@@ -684,7 +684,8 @@
     "off": "{platform} staat uit",
     "off_in_settings": "{platform} staat uit in de instellingen",
     "off_settings": "{platform} staat uit (Instellingen › {platform})",
-    "off_settings_dot": "{platform} staat uit (Instellingen › {platform})."
+    "off_settings_dot": "{platform} staat uit (Instellingen › {platform}).",
+    "local": "Lokaal bestand"
   },
   "reupload": {
     "off": "Herupload-detectie staat uit (Instellingen › Heruploads)",

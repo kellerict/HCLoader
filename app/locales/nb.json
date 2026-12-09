@@ -684,7 +684,8 @@
     "off": "{platform} er slått av",
     "off_in_settings": "{platform} er slått av i innstillingene",
     "off_settings": "{platform} er slått av (Innstillinger › {platform})",
-    "off_settings_dot": "{platform} er slått av (Innstillinger › {platform})."
+    "off_settings_dot": "{platform} er slått av (Innstillinger › {platform}).",
+    "local": "Lokal fil"
   },
   "reupload": {
     "off": "Gjenkjenning av omopplastinger er slått av (Innstillinger › Omopplastinger)",

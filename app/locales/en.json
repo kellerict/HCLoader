@@ -684,7 +684,8 @@
     "off": "{platform} is turned off",
     "off_in_settings": "{platform} is turned off in the settings",
     "off_settings": "{platform} is turned off (Settings › {platform})",
-    "off_settings_dot": "{platform} is turned off (Settings › {platform})."
+    "off_settings_dot": "{platform} is turned off (Settings › {platform}).",
+    "local": "Local file"
   },
   "reupload": {
     "off": "Re-upload detection is turned off (Settings › Re-uploads)",

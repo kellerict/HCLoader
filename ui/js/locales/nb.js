@@ -98,7 +98,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "mixcloud": "Mixcloud",
     "hearthis": "hearthis.at",
     "p_off": "{p} er slått av – slå på under Innstillinger › Flere kilder.",
-    "all": "Alle"
+    "all": "Alle",
+    "local": "Lokal fil",
+    "local_short": "Lokal"
   },
   "genre": {
     "change": "Endre sjanger",
@@ -2646,7 +2648,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "url": "Funnet via lenken i kommentaren",
       "title": "Funnet via tittel, artist og lengde",
       "fingerprint": "Funnet via lydfingeravtrykket",
-      "none": "Ingen treff"
+      "none": "Ingen treff",
+      "local": "Lokal fil (ingen plattform)"
     },
     "reason": {
       "new": "Ikke i biblioteket ennå – legges til",
@@ -2659,7 +2662,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "same_id_in_folder": "Samme sett som {path}",
       "same_audio_in_folder": "Samme lyd som {path}",
       "no_id": "Ingen id, ingen treff – kan ikke legges til",
-      "unreadable": "Ikke en lesbar lydfil"
+      "unreadable": "Ikke en lesbar lydfil",
+      "local": "Ingen plattform-id – legges til som lokal fil",
+      "local_match": "Samme lyd som den lokale filen {title} – legges til og kobles til den"
     },
     "empty_h": "Ingenting her",
     "empty_filter": "Ingen fil passer til filteret.",

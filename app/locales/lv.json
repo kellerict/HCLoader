@@ -695,7 +695,8 @@
     "off": "{platform} ir izslēgta",
     "off_in_settings": "{platform} ir izslēgta iestatījumos",
     "off_settings": "{platform} ir izslēgta (Iestatījumi › {platform})",
-    "off_settings_dot": "{platform} ir izslēgta (Iestatījumi › {platform})."
+    "off_settings_dot": "{platform} ir izslēgta (Iestatījumi › {platform}).",
+    "local": "Lokāls fails"
   },
   "reupload": {
     "off": "Atkārtotu augšupielāžu atpazīšana ir izslēgta (Iestatījumi › Atkārtotas augšupielādes)",
