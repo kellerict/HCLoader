@@ -724,6 +724,15 @@ def _m18_import_files(conn: sqlite3.Connection) -> None:
 
 
 # Append new steps at the end; never edit existing ones. Step i upgrades version i -> i+1.
+def _m19_weak_ids(conn: sqlite3.Connection) -> None:
+    """v0.13.0 re-review r1/r2: `videos.id_weak` = 1 for a row imported with an unconfirmed
+    bare `[xxxxxxxxxxx]` file name id (core/importer.py). Such a row gets no archive line (also
+    not from «fix all safe ones») and a re-tag writes no platform id tag or watch link from it.
+    A later import that adds or relinks the row with a confirmed id (tag, link, prefixed name,
+    fingerprint) clears the flag."""
+    conn.execute("ALTER TABLE videos ADD COLUMN id_weak INTEGER NOT NULL DEFAULT 0")
+
+
 MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m1_initial,
     _m2_queue,
@@ -743,6 +752,7 @@ MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m16_fingerprints,
     _m17_festival_checks,
     _m18_import_files,
+    _m19_weak_ids,
 ]
 # statuses a user may put into the download queue (enqueue / retry)
 ENQUEUEABLE = ("new", "inbox", "failed")

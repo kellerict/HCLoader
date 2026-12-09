@@ -234,6 +234,8 @@ def id_from_urls(urls: Iterable[str]) -> str | None:
 
 
 WEAK_VIA = "filename_weak"
+# sources that confirm an id (a title match does not)
+_CONFIRMING = ("tag", "filename", "url", "fingerprint")
 
 
 def identify(path: Path | str, info: Mapping[str, Any]) -> tuple[str | None, str | None]:
@@ -1210,6 +1212,8 @@ def _commit_one(
         db.set_file_path(vid, str(final))
     else:
         db.set_status(vid, "done", file_path=str(final))
+    if row["action"] != "add" and not weak and row.get("via") in _CONFIRMING:
+        db.execute("UPDATE videos SET id_weak=0 WHERE id=?", (vid,))  # the id is confirmed now
     if target is None:
         return path
     try:
@@ -1277,6 +1281,12 @@ def _add(
     with db.transaction():
         db.execute(
             "UPDATE videos SET status='done', error=NULL, queue_pos=NULL, file_path=?, "
-            "file_size=?, downloaded_at=? WHERE id=?",
-            (str(path), size if size is not None else file_size_of(path), now_iso(), vid),
+            "file_size=?, downloaded_at=?, id_weak=? WHERE id=?",
+            (
+                str(path),
+                size if size is not None else file_size_of(path),
+                now_iso(),
+                1 if weak else 0,  # r1/r2: remembered, a confirmed import clears it
+                vid,
+            ),
         )

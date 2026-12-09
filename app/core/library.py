@@ -413,6 +413,10 @@ def _retag(db: Database, settings: Settings, video_id: str) -> dict[str, Any]:
         or row.get("url")
         or (f"https://www.youtube.com/watch?v={video_id}" if platform == platforms.YOUTUBE else "")
     )
+    if row.get("id_weak"):
+        # re-review r2: the id is only a guess from a bare `[…]` in the file name - no id tag and
+        # no watch link, or a later import would take the guess for a confirmed id
+        url = ""
     tag_meta = {
         "title": title,
         "artist": artist,
@@ -421,7 +425,7 @@ def _retag(db: Database, settings: Settings, video_id: str) -> dict[str, Any]:
         "genre": genre,
         "date": upload,
         "url": url,
-        "id": platforms.native_id(video_id),
+        "id": "" if row.get("id_weak") else platforms.native_id(video_id),
         "platform": platform,
         "source": (data or {}).get("source") or platforms.label(platform),
     }

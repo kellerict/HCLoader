@@ -128,7 +128,8 @@ def check(
             progress({"phase": phase, "done": done, "total": total})
 
     rows = db.query(
-        "SELECT id, title, channel_name, status, file_path FROM videos WHERE status='done' "
+        "SELECT id, title, channel_name, status, file_path, id_weak FROM videos "
+        "WHERE status='done' "
         "ORDER BY downloaded_at, id"
     )
     linked = {_norm(r["file_path"]) for r in rows if r.get("file_path")}
@@ -181,6 +182,8 @@ def check(
         elif check_tags and path is not None and not platforms.is_local(r["id"]):
             # v0.13.0: local files carry the user's own tags - never «fixed» in bulk
             problem, ours = tag_state(path, r["id"], reader)
+            if problem == "no_id" and r.get("id_weak"):
+                problem = None  # r2: a guessed id is never written as a tag - nothing to fix
             if problem:
                 if ours:
                     safe_tags += 1
@@ -228,7 +231,8 @@ def check(
             continue  # done/ignored: wanted; queued: the queue skips it with a log line
         add("archive_only", {"id": vid, "line": line, "status": st, "actions": ["archive_remove"]})
     for r in rows:
-        if r["id"] not in in_archive and not platforms.is_local(r["id"]):
+        # r1: an unconfirmed file name id never gets an archive line (importer M2)
+        if r["id"] not in in_archive and not platforms.is_local(r["id"]) and not r.get("id_weak"):
             add(
                 "archive_missing",
                 {"id": r["id"], "title": r.get("title") or "", "actions": ["archive_add"]},
@@ -366,6 +370,8 @@ def _apply(
     if action == "archive_add":
         if not row or row.get("status") != "done":
             return tr("library.not_in_library")
+        if row.get("id_weak"):
+            return tr("check.weak_id")
         return None
     if action == "archive_remove":
         if row and row.get("status") in ("done", "ignored"):
