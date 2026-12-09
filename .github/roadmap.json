@@ -142,12 +142,18 @@
         {
           "title": "New sources: Mixcloud and hearthis.at",
           "body": "Search and watchlist support with their own throttle settings."
-        },
-        {
-          "title": "New source: archive.org (optional)",
-          "body": "Hardcore/gabber archive collections from the Internet Archive."
         }
       ]
+    },
+    {
+      "title": "v0.11.0 – Calmer interface",
+      "description": "Released 2026-12-08: https://github.com/kellerict/HCLoader/releases/tag/v0.11.0",
+      "issues": []
+    },
+    {
+      "title": "v0.12.0 – Guided timetable import, filter reasons, YouTube pace",
+      "description": "Guided column mapping for pasted timetables (no longer beta), filtered-out results with reasons, progressive detail loading, opt-in YouTube pace.",
+      "issues": []
     },
     {
       "title": "Signed installer",
@@ -160,6 +166,16 @@
         {
           "title": "Sign installer and binaries in the release workflow",
           "body": "Sign `HCLoader-Setup-<version>.exe` (and the uninstaller via Inno Setup SignTool) in `portable.yml`, timestamped; verify the signature in CI; secrets only in GitHub environment secrets. Update docs (remove SmartScreen hint)."
+        }
+      ]
+    },
+    {
+      "title": "Later",
+      "description": "Postponed or optional items without a release date.",
+      "issues": [
+        {
+          "title": "New source: archive.org (optional)",
+          "body": "Hardcore/gabber archive collections from the Internet Archive."
         }
       ]
     }
