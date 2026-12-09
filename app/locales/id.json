@@ -730,7 +730,8 @@
     "repaired": "Perbaikan pustaka: {done} diperbaiki, {failed} gagal",
     "retag_failed": "Penulisan ulang tag gagal",
     "unknown_action": "Aksi tidak dikenal: {action}",
-    "retag_needs_confirm": "File ini tidak punya tag id HCLoader – tag ulang secara terpisah dan konfirmasi perubahannya"
+    "retag_needs_confirm": "File ini tidak punya tag id HCLoader – tag ulang secara terpisah dan konfirmasi perubahannya",
+    "weak_id": "Hanya id tebakan dari nama file – tanpa baris arsip"
   },
   "backup": {
     "busy_queue": "Unduhan sedang berjalan – jeda unduhan dulu",
@@ -750,7 +751,9 @@
     "unreadable": "File cadangan tidak dapat dibaca: {path}",
     "too_big": "File cadangan terlalu besar atau dikemas secara mencurigakan – tidak ada yang dipulihkan",
     "config_failed": "Pengaturan dari cadangan tidak dapat disiapkan – tidak ada yang dipulihkan: {error}",
-    "restore_busy": "Pemulihan sedang berjalan – harap tunggu"
+    "restore_busy": "Pemulihan sedang berjalan – harap tunggu",
+    "busy_watchlist": "Pemeriksaan watchlist sedang berjalan – pulihkan setelah selesai",
+    "busy_passes": "Analisis atau pemindaian sidik jari pustaka sedang berjalan – hentikan atau tunggu sampai selesai, lalu pulihkan"
   },
   "diag": {
     "created": "Paket diagnostik disimpan: {path}",

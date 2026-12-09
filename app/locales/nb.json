@@ -741,7 +741,8 @@
     "repaired": "Bibliotekreparasjon: {done} fikset, {failed} mislyktes",
     "retag_failed": "Ny tagging mislyktes",
     "unknown_action": "Ukjent handling: {action}",
-    "retag_needs_confirm": "Filen har ingen HCLoader-id-tagg – tagg den på nytt for seg og bekreft endringene"
+    "retag_needs_confirm": "Filen har ingen HCLoader-id-tagg – tagg den på nytt for seg og bekreft endringene",
+    "weak_id": "Bare en antatt id fra filnavnet – ingen arkivlinje"
   },
   "backup": {
     "busy_queue": "En nedlasting pågår – sett nedlastingene på pause først",
@@ -761,7 +762,9 @@
     "unreadable": "Sikkerhetskopien kan ikke leses: {path}",
     "too_big": "Sikkerhetskopien er for stor eller mistenkelig pakket – ingenting ble gjenopprettet",
     "config_failed": "Innstillingene fra sikkerhetskopien kunne ikke klargjøres – ingenting ble gjenopprettet: {error}",
-    "restore_busy": "En gjenoppretting pågår – vent litt"
+    "restore_busy": "En gjenoppretting pågår – vent litt",
+    "busy_watchlist": "En watchlist-sjekk pågår – gjenopprett når den er ferdig",
+    "busy_passes": "Analysen eller fingeravtrykksrunden for biblioteket pågår – stopp den eller vent til den er ferdig, og gjenopprett så"
   },
   "diag": {
     "created": "Diagnosepakke lagret: {path}",

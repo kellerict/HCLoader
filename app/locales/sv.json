@@ -741,7 +741,8 @@
     "repaired": "Biblioteksreparation: {done} åtgärdade, {failed} misslyckades",
     "retag_failed": "Omtaggningen misslyckades",
     "unknown_action": "Okänd åtgärd: {action}",
-    "retag_needs_confirm": "Filen har ingen HCLoader-id-tagg – tagga om den separat och bekräfta ändringarna"
+    "retag_needs_confirm": "Filen har ingen HCLoader-id-tagg – tagga om den separat och bekräfta ändringarna",
+    "weak_id": "Bara ett gissat id från filnamnet – ingen arkivrad"
   },
   "backup": {
     "busy_queue": "En nedladdning pågår – pausa nedladdningarna först",
@@ -761,7 +762,9 @@
     "unreadable": "Säkerhetskopian går inte att läsa: {path}",
     "too_big": "Säkerhetskopian är för stor eller misstänkt packad – inget återställdes",
     "config_failed": "Inställningarna i säkerhetskopian kunde inte förberedas – inget återställdes: {error}",
-    "restore_busy": "En återställning pågår – vänta"
+    "restore_busy": "En återställning pågår – vänta",
+    "busy_watchlist": "En watchlist-kontroll pågår – återställ när den är klar",
+    "busy_passes": "Biblioteksanalysen eller fingeravtrycksgenomgången pågår – stoppa den eller vänta tills den är klar och återställ sedan"
   },
   "diag": {
     "created": "Diagnostikpaket sparat: {path}",

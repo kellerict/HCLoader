@@ -741,7 +741,8 @@
     "repaired": "Bibliotheekherstel: {done} opgelost, {failed} mislukt",
     "retag_failed": "Opnieuw taggen mislukt",
     "unknown_action": "Onbekende actie: {action}",
-    "retag_needs_confirm": "Dit bestand heeft geen HCLoader-id-tag – tag het apart opnieuw en bevestig de wijzigingen"
+    "retag_needs_confirm": "Dit bestand heeft geen HCLoader-id-tag – tag het apart opnieuw en bevestig de wijzigingen",
+    "weak_id": "Alleen een vermoed id uit de bestandsnaam – geen archiefregel"
   },
   "backup": {
     "busy_queue": "Er loopt een download – pauzeer eerst de downloads",
@@ -761,7 +762,9 @@
     "unreadable": "Back-upbestand niet leesbaar: {path}",
     "too_big": "Het back-upbestand is te groot of verdacht ingepakt – er is niets hersteld",
     "config_failed": "De instellingen uit de back-up konden niet worden voorbereid – er is niets hersteld: {error}",
-    "restore_busy": "Er loopt een herstel – even geduld"
+    "restore_busy": "Er loopt een herstel – even geduld",
+    "busy_watchlist": "Er loopt een watchlist-controle – herstel als die klaar is",
+    "busy_passes": "De analyse of vingerafdrukronde van de bibliotheek loopt – stop die of wacht tot hij klaar is en herstel dan"
   },
   "diag": {
     "created": "Diagnosepakket opgeslagen: {path}",

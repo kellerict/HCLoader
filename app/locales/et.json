@@ -741,7 +741,8 @@
     "repaired": "Kogu parandamine: {done} parandatud, {failed} ebaõnnestus",
     "retag_failed": "Uuesti sildistamine ebaõnnestus",
     "unknown_action": "Tundmatu toiming: {action}",
-    "retag_needs_confirm": "Failil pole HCLoaderi id-silti – sildista see eraldi uuesti ja kinnita muudatused"
+    "retag_needs_confirm": "Failil pole HCLoaderi id-silti – sildista see eraldi uuesti ja kinnita muudatused",
+    "weak_id": "Ainult failinimest oletatud id – arhiivirida pole"
   },
   "backup": {
     "busy_queue": "Allalaadimine käib – peata esmalt allalaadimised",
@@ -761,7 +762,9 @@
     "unreadable": "Varukoopiafail pole loetav: {path}",
     "too_big": "Varukoopiafail on liiga suur või kahtlaselt pakitud – midagi ei taastatud",
     "config_failed": "Varukoopia seadeid ei õnnestunud ette valmistada – midagi ei taastatud: {error}",
-    "restore_busy": "Taastamine käib – palun oota"
+    "restore_busy": "Taastamine käib – palun oota",
+    "busy_watchlist": "Watchlisti kontroll käib – taasta, kui see on lõppenud",
+    "busy_passes": "Kogu analüüs või sõrmejäljekäik käib – peata see või oota lõppu, siis taasta"
   },
   "diag": {
     "created": "Diagnostikapakett salvestatud: {path}",

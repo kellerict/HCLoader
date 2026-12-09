@@ -730,7 +730,8 @@
     "repaired": "资料库修复：已修复 {done}，失败 {failed}",
     "retag_failed": "重写标签失败",
     "unknown_action": "未知操作：{action}",
-    "retag_needs_confirm": "此文件没有 HCLoader id 标签——请单独为它重新写标签并确认更改"
+    "retag_needs_confirm": "此文件没有 HCLoader id 标签——请单独为它重新写标签并确认更改",
+    "weak_id": "只是从文件名推测的 id——不写入存档行"
   },
   "backup": {
     "busy_queue": "正在下载——请先暂停下载",
@@ -750,7 +751,9 @@
     "unreadable": "备份文件无法读取：{path}",
     "too_big": "备份文件过大或压缩方式可疑——未恢复任何内容",
     "config_failed": "无法准备备份中的设置——未恢复任何内容：{error}",
-    "restore_busy": "正在恢复——请稍候"
+    "restore_busy": "正在恢复——请稍候",
+    "busy_watchlist": "正在检查 watchlist——结束后再恢复",
+    "busy_passes": "正在进行媒体库分析或指纹扫描——请停止或等待其结束后再恢复"
   },
   "diag": {
     "created": "诊断包已保存：{path}",

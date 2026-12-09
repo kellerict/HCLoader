@@ -740,7 +740,8 @@
     "repaired": "Réparation de la bibliothèque : {done} réglés, {failed} échecs",
     "retag_failed": "Échec de la réécriture des tags",
     "unknown_action": "Action inconnue : {action}",
-    "retag_needs_confirm": "Ce fichier n’a pas de tag d’id HCLoader – re-taguez-le seul et confirmez les changements"
+    "retag_needs_confirm": "Ce fichier n’a pas de tag d’id HCLoader – re-taguez-le seul et confirmez les changements",
+    "weak_id": "Seulement un id supposé tiré du nom de fichier – pas de ligne d’archive"
   },
   "backup": {
     "busy_queue": "Un téléchargement est en cours – mettez d’abord les téléchargements en pause",
@@ -760,7 +761,9 @@
     "unreadable": "Fichier de sauvegarde illisible : {path}",
     "too_big": "Le fichier de sauvegarde est trop gros ou compressé de façon suspecte – rien n’a été restauré",
     "config_failed": "Les réglages de la sauvegarde n’ont pas pu être préparés – rien n’a été restauré : {error}",
-    "restore_busy": "Une restauration est en cours – veuillez patienter"
+    "restore_busy": "Une restauration est en cours – veuillez patienter",
+    "busy_watchlist": "Une vérification de la watchlist est en cours – restaurez quand elle est terminée",
+    "busy_passes": "L’analyse ou le passage d’empreintes de la bibliothèque est en cours – arrêtez-le ou attendez la fin, puis restaurez"
   },
   "diag": {
     "created": "Paquet de diagnostic enregistré : {path}",

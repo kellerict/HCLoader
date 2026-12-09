@@ -741,7 +741,8 @@
     "repaired": "Kirjaston korjaus: {done} korjattu, {failed} epäonnistui",
     "retag_failed": "Uudelleentagitus epäonnistui",
     "unknown_action": "Tuntematon toiminto: {action}",
-    "retag_needs_confirm": "Tiedostolla ei ole HCLoaderin id-tagia – tagaa se erikseen ja vahvista muutokset"
+    "retag_needs_confirm": "Tiedostolla ei ole HCLoaderin id-tagia – tagaa se erikseen ja vahvista muutokset",
+    "weak_id": "Vain arvattu id tiedostonimestä – ei arkistoriviä"
   },
   "backup": {
     "busy_queue": "Lataus on käynnissä – keskeytä lataukset ensin",
@@ -761,7 +762,9 @@
     "unreadable": "Varmuuskopiotiedostoa ei voi lukea: {path}",
     "too_big": "Varmuuskopio on liian suuri tai epäilyttävästi pakattu – mitään ei palautettu",
     "config_failed": "Varmuuskopion asetuksia ei voitu valmistella – mitään ei palautettu: {error}",
-    "restore_busy": "Palautus on käynnissä – odota"
+    "restore_busy": "Palautus on käynnissä – odota",
+    "busy_watchlist": "Watchlist-tarkistus on käynnissä – palauta, kun se on valmis",
+    "busy_passes": "Kirjaston analyysi tai sormenjälkiajo on käynnissä – pysäytä se tai odota sen loppumista ja palauta sitten"
   },
   "diag": {
     "created": "Diagnostiikkapaketti tallennettu: {path}",

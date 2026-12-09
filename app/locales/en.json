@@ -741,7 +741,8 @@
     "repaired": "Library repair: {done} fixed, {failed} failed",
     "retag_failed": "Re-tagging failed",
     "unknown_action": "Unknown action: {action}",
-    "retag_needs_confirm": "This file has no HCLoader id tag – re-tag it on its own and confirm the changes"
+    "retag_needs_confirm": "This file has no HCLoader id tag – re-tag it on its own and confirm the changes",
+    "weak_id": "Only a guessed id from the file name – no archive line"
   },
   "backup": {
     "busy_queue": "A download is running – pause the downloads first",
@@ -761,7 +762,9 @@
     "unreadable": "Backup file not readable: {path}",
     "too_big": "The backup file is too large or suspiciously packed – nothing was restored",
     "config_failed": "The settings from the backup could not be prepared – nothing was restored: {error}",
-    "restore_busy": "A restore is running – please wait"
+    "restore_busy": "A restore is running – please wait",
+    "busy_watchlist": "A watchlist check is running – restore when it has finished",
+    "busy_passes": "The library analysis or fingerprint pass is running – stop it or wait until it has finished, then restore"
   },
   "diag": {
     "created": "Diagnostics bundle saved: {path}",

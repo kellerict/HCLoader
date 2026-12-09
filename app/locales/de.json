@@ -741,7 +741,8 @@
     "repaired": "Bibliothek repariert: {done} behoben, {failed} fehlgeschlagen",
     "retag_failed": "Neu taggen fehlgeschlagen",
     "unknown_action": "Unbekannte Aktion: {action}",
-    "retag_needs_confirm": "Diese Datei hat keinen HCLoader-ID-Tag – einzeln neu taggen und die Änderungen bestätigen"
+    "retag_needs_confirm": "Diese Datei hat keinen HCLoader-ID-Tag – einzeln neu taggen und die Änderungen bestätigen",
+    "weak_id": "Nur eine vermutete ID aus dem Dateinamen – keine Archivzeile"
   },
   "backup": {
     "busy_queue": "Ein Download läuft – zuerst die Downloads pausieren",
@@ -761,7 +762,9 @@
     "unreadable": "Backup-Datei nicht lesbar: {path}",
     "too_big": "Die Sicherungsdatei ist zu gross oder verdächtig gepackt – nichts wurde wiederhergestellt",
     "config_failed": "Die Einstellungen aus der Sicherung konnten nicht vorbereitet werden – nichts wurde wiederhergestellt: {error}",
-    "restore_busy": "Eine Wiederherstellung läuft – bitte warten"
+    "restore_busy": "Eine Wiederherstellung läuft – bitte warten",
+    "busy_watchlist": "Eine Watchlist-Prüfung läuft – nach dem Ende wiederherstellen",
+    "busy_passes": "Die Analyse oder der Fingerabdruck-Durchlauf der Bibliothek läuft – anhalten oder das Ende abwarten, dann wiederherstellen"
   },
   "diag": {
     "created": "Diagnose-Paket gespeichert: {path}",
