@@ -983,6 +983,7 @@ def test_every_method_json_serializable(env):
         "parse_timetable": ("18:00 - 19:00 Headhunterz",),
         "import_timetable": (999, "Headhunterz"),
         "import_timetable_file": ("nope/2024.json",),
+        "analyze_timetable": ("RED\n18:00 Sefa", {"times": "range"}, 999),
         # v0.6.0 «Tracklist search»
         "search_tracks": ("dragonborn",),
         "get_tracklist": ("abcdefghijk",),

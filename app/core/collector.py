@@ -1304,9 +1304,11 @@ def import_timetable(
     data: str | Sequence[Mapping[str, Any]],
     *,
     source: str = "timetable",
+    mapping: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pasted text (parsed here) or already parsed/edited rows -> checklist rows; then the free
-    offline match. Returns {added, merged, invalid, skipped, ids, matched}."""
+    offline match. Returns {added, merged, invalid, skipped, ids, matched}. `mapping` (guided
+    column mapping of the paste dialog): remembered for the series of the edition."""
     ed = require_edition(db, edition_id)
     eid = int(ed["id"])
     skipped: list[str] = []
@@ -1319,6 +1321,8 @@ def import_timetable(
     else:
         raise CollectorError({"rows": tr("collector.row_invalid")})
     res = add_rows(db, eid, rows, source)
+    if isinstance(mapping, Mapping):
+        save_mapping(db, ed["key"], mapping)
     matched = match_offline(db, settings, eid, res["ids"]) if res["ids"] else []
     return {**res, "skipped": skipped, "matched": len(matched)}
 
@@ -1326,6 +1330,48 @@ def import_timetable(
 def parse_text(db: Database, settings: Settings, text: str) -> dict[str, Any]:
     cat = series.catalog(db, settings)
     return tt.parse(text, cat.stages, cat.set_types)
+
+
+# guided column mapping (v0.12.0, docs/decisions.md): remembered per series in DB `state`
+# (key `timetable_mapping:<series key>`, JSON of timetable.remembered) - no migration, the
+# value travels with the DB backup and disappears with nothing else
+MAPPING_STATE = "timetable_mapping:"
+
+
+def load_mapping(db: Database, series_key: str) -> dict[str, Any] | None:
+    raw = db.get_state(MAPPING_STATE + str(series_key))
+    if not raw:
+        return None
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        return None
+    return tt.remembered(data) if isinstance(data, dict) else None
+
+
+def save_mapping(db: Database, series_key: str, mapping: Mapping[str, Any]) -> dict[str, Any]:
+    kept = tt.remembered(mapping)
+    db.set_state(MAPPING_STATE + str(series_key), json.dumps(kept, ensure_ascii=False))
+    return kept
+
+
+def analyze_text(
+    db: Database,
+    settings: Settings,
+    text: str,
+    mapping: Mapping[str, Any] | None = None,
+    edition_id: Any = None,
+) -> dict[str, Any]:
+    """Guided preview of a pasted timetable (nothing stored). Without `mapping` the mapping
+    remembered for the series of `edition_id` is used (`remembered: true`)."""
+    saved = None
+    if mapping is None and edition_id is not None:
+        ed = _edition_row(db, edition_id)
+        if ed is not None:
+            saved = load_mapping(db, ed["key"])
+    cat = series.catalog(db, settings)
+    res = tt.analyze(text, mapping if mapping is not None else saved, cat.stages, cat.set_types)
+    return {**res, "remembered": saved is not None}
 
 
 def _series_by_key(db: Database) -> dict[str, dict[str, Any]]:

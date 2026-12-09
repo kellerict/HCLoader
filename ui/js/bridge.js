@@ -299,8 +299,11 @@
      delete_checklist(edition_id)       -> {ok, deleted} | {ok:false, errors, error}   Videos/Dateien bleiben
      get_checklist(edition_id)          -> {ok, edition: CollectorEdition, rows:[ChecklistRow]} | {ok:false, error}
      parse_timetable(text)              -> {ok, rows:[TimetableRow], skipped:[Zeile], days, stages, csv}  Vorschau
-     import_timetable(edition_id, data) -> {ok, added, merged, invalid, skipped, ids, matched} | {ok:false, errors, error}
-                                           data = Text oder [TimetableRow] (bearbeitete Vorschau)
+     analyze_timetable(text, mapping?, edition_id?) -> {ok, mode, mapping, remembered, table, lines:[TimetableLine],
+                                           rows:[TimetableRow+{line, part}], skipped, days, stages, csv}
+                                           geführte Zuordnung (v0.12.0); mapping null = für die Serie gemerkte
+     import_timetable(edition_id, data, mapping?) -> {ok, added, merged, invalid, skipped, ids, matched} | {ok:false, errors, error}
+                                           data = Text oder [TimetableRow] (bearbeitete Vorschau); mapping wird pro Serie gemerkt
      get_timetable_files()              -> [TimetableFile]   mitgelieferte Dateien (app/data/timetables)
      import_timetable_file(file)        -> {ok, edition_id, added, merged, invalid, ids, matched} | {ok:false, errors, error}
      import_checklist_playlist(edition_id, url) -> {ok, started, url} | {ok, started:false, running:true}

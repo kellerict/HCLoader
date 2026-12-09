@@ -37,7 +37,7 @@ import csv
 import json
 import re
 import unicodedata
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -481,8 +481,11 @@ _TITLE_RE = re.compile(
 _BULLET = re.compile(r"^\s*(?:[-*•·>]+\s*|\d{1,3}[.)]\s+|#+\s*)")
 
 
+_EMPTY_GROUP = re.compile(r"\(\s*\)|\[\s*\]")
+
+
 def _clean_artist(text: str) -> str:
-    text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", _EMPTY_GROUP.sub(" ", text)).strip()
     text = text.strip(" \t-–—|:,;/@•*").strip()
     return text[:MAX_ARTIST]
 
@@ -560,43 +563,59 @@ def _headerless_layout(
         rows = [row for row in table if len(row) == width]
         if len(rows) < max(1, (len(lines) * 3 + 4) // 5):
             continue
-        keys: list[str | None] = [None] * width
-        texts: list[int] = []
-        for j in range(width):
-            col = [row[j] for row in rows if row[j]]
-            if not col:
-                continue
-            kinds = {_time_cell(c) for c in col}
-            if kinds == {"time"}:
-                keys[j] = "time"
-            elif kinds == {"single"}:
-                keys[j] = "end" if "start" in keys else "start"
-            elif all(_day_heading(c) for c in col):
-                keys[j] = "day"
-            elif all(c in fx.SET_TYPES or _set_type(c, set_types) for c in col):
-                keys[j] = "set_type"
-            elif any(_has_letter(c) for c in col):
-                texts.append(j)
-        if not any(k in ("time", "start") for k in keys) or not texts:
-            continue
-
-        def stageness(j: int, rows: list[list[str]] = rows) -> tuple[float, float, int]:
-            col = [row[j] for row in rows if row[j]]
-            hits = sum(
-                1
-                for c in col
-                if _known_stage(c, names)
-                or _caps_label(c)
-                or any(w in _STAGE_WORDS for w in fx.norm(c).split())
-            )
-            return hits / len(col), -len({fx.norm(c) for c in col}) / len(col), -j
-
-        ordered = sorted(texts, key=stageness)
-        keys[ordered[0]] = "artist"
-        if len(ordered) > 1:
-            keys[ordered[-1]] = "stage"
-        return delim, keys
+        keys = _column_keys(rows, width, names, set_types, need_time=True)
+        if keys is not None:
+            return delim, keys
     return None
+
+
+def _column_keys(
+    rows: Sequence[Sequence[str]],
+    width: int,
+    names: dict[str, str],
+    set_types: Sequence[fx.SetTypeDef],
+    *,
+    need_time: bool,
+) -> list[str | None] | None:
+    """Column keys told apart by content (times, weekdays, set types, stage-like text, the
+    artist = the least stage-like text column). None without a text column (or, with
+    `need_time`, without a time column)."""
+    keys: list[str | None] = [None] * width
+    texts: list[int] = []
+    for j in range(width):
+        col = [row[j] for row in rows if j < len(row) and row[j]]
+        if not col:
+            continue
+        kinds = {_time_cell(c) for c in col}
+        if kinds == {"time"}:
+            keys[j] = "time"
+        elif kinds == {"single"}:
+            keys[j] = "end" if "start" in keys else "start"
+        elif all(_day_heading(c) for c in col):
+            keys[j] = "day"
+        elif all(c in fx.SET_TYPES or _set_type(c, set_types) for c in col):
+            keys[j] = "set_type"
+        elif any(_has_letter(c) for c in col):
+            texts.append(j)
+    if (need_time and not any(k in ("time", "start") for k in keys)) or not texts:
+        return None
+
+    def stageness(j: int) -> tuple[float, float, int]:
+        col = [row[j] for row in rows if j < len(row) and row[j]]
+        hits = sum(
+            1
+            for c in col
+            if _known_stage(c, names)
+            or _caps_label(c)
+            or any(w in _STAGE_WORDS for w in fx.norm(c).split())
+        )
+        return hits / len(col), -len({fx.norm(c) for c in col}) / len(col), -j
+
+    ordered = sorted(texts, key=stageness)
+    keys[ordered[0]] = "artist"
+    if len(ordered) > 1:
+        keys[ordered[-1]] = "stage"
+    return keys
 
 
 # --------------------------------------------------------------------------- parse
@@ -650,37 +669,49 @@ def _parse_csv(
             else:
                 skipped.append(ln.strip())  # a title or note between the rows
             continue
-        values: dict[str, str] = {}
-        for k, c in zip(keys, cells, strict=False):
-            if k and c.strip() and k not in values:
-                values[k] = c.strip()
-        raw_artist = values.get("artist", "")
-        artist, stage2, st2 = _split_artist(raw_artist, names, set_types)
-        if not artist:
+        row = _table_row(cells, keys, names, set_types, day)
+        if row is None:
             skipped.append(ln.strip())
             continue
-        start = norm_time(values.get("start"))
-        end = norm_time(values.get("end"))
-        if values.get("time") and not start:
-            s, e, _ = _find_times(values["time"])
-            start, end = s, end or e
-        stage_raw = values.get("stage")
-        stage = (_known_stage(stage_raw, names) or _clean_stage(stage_raw)) if stage_raw else None
-        set_type = None
-        if values.get("set_type"):
-            v = values["set_type"].strip()
-            set_type = v if v in fx.SET_TYPES else _set_type(v, set_types)
-        rows.append(
-            _row(
-                artist,
-                stage=stage or stage2,
-                day=values.get("day") or day,
-                start=start,
-                end=end,
-                set_type=set_type or st2,
-            )
-        )
+        rows.append(row)
     return rows, skipped
+
+
+def _table_row(
+    cells: Sequence[str],
+    keys: Sequence[str | None],
+    names: dict[str, str],
+    set_types: Sequence[fx.SetTypeDef],
+    day: str | None,
+) -> dict[str, Any] | None:
+    """One table line with its column keys -> row (None without an artist)."""
+    values: dict[str, str] = {}
+    for k, c in zip(keys, cells, strict=False):
+        if k and c.strip() and k not in values:
+            values[k] = c.strip()
+    raw_artist = values.get("artist", "")
+    artist, stage2, st2 = _split_artist(raw_artist, names, set_types)
+    if not artist:
+        return None
+    start = norm_time(values.get("start"))
+    end = norm_time(values.get("end"))
+    if values.get("time") and not start:
+        s, e, _ = _find_times(values["time"])
+        start, end = s, end or e
+    stage_raw = values.get("stage")
+    stage = (_known_stage(stage_raw, names) or _clean_stage(stage_raw)) if stage_raw else None
+    set_type = None
+    if values.get("set_type"):
+        v = values["set_type"].strip()
+        set_type = v if v in fx.SET_TYPES else _set_type(v, set_types)
+    return _row(
+        artist,
+        stage=stage or stage2,
+        day=values.get("day") or day,
+        start=start,
+        end=end,
+        set_type=set_type or st2,
+    )
 
 
 def _cells(text: str) -> list[str] | None:
@@ -878,6 +909,32 @@ def _line_prefix(text: str, names: dict[str, str]) -> tuple[str | None, str | No
         if stage:
             return None, stage, m.group("rest")
     return None
+
+
+_FORCED_PREFIX = re.compile(r"^(?P<label>[^\d:|\[\]]{1,40}?) ?(?::|\||–|—| - |→|->) ?(?P<rest>.+)$")
+
+
+def _forced_prefix(text: str, names: dict[str, str]) -> tuple[str | None, str | None, str] | None:
+    """Guided mapping «stage from the line prefix»: any short label in front of timed sets is
+    the stage (or the day, when it is a day) - «Main: 18:00 A, 19:00 B», «Hangar - 20:00 X»."""
+    m = _FORCED_PREFIX.match(text)
+    if not m or not _timed_rest(m.group("rest")):
+        return None
+    label = m.group("label").strip()
+    if not _has_letter(label):
+        return None
+    day = _day_heading(label)
+    if day:
+        return day, None, m.group("rest")
+    stage = _known_stage(label, names) or _stage_core(_clean_stage(label))
+    return (None, stage, m.group("rest")) if stage else None
+
+
+def _role_label(text: str, role: str) -> str:
+    """The heading text of a line the user marked as a stage or day heading («📍 Q-BASE ·
+    hosted by Q-dance» stays as written, only decoration and separators are trimmed)."""
+    label = _clean_stage(text) if role == "stage" else text.strip(" :-–—=*#|")
+    return re.sub(r"\s+", " ", label).strip()
 
 
 def _line(raw: str) -> str:
@@ -1135,30 +1192,53 @@ def _parse_lines(
     names: dict[str, str],
     set_types: Sequence[fx.SetTypeDef],
     blank_before: Sequence[bool] = (),
+    *,
+    roles: Mapping[int, str] | None = None,
+    prefix_mode: str = "auto",
+    heads: dict[int, tuple[str, str]] | None = None,
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Free-form timetable lines -> (rows, skipped). Every line is scored: heading-likeness
     (day, stage, day + stage), time-ness, free text (sentence, URL, hashtags, announcement
     words) and artist-likeness. Every line that is neither a row, a heading nor a blank or
-    separator line is reported in `skipped` (also title lines)."""
+    separator line is reported in `skipped` (also title lines).
+
+    Guided mapping (`analyze`): `roles` {line index: 'set' | 'stage' | 'day' | 'ignore'} are
+    the user's choice for single lines and win over every guess; `prefix_mode` 'off' never
+    splits a stage off the front of a line, 'force' takes any short «Label: 18:00 A» prefix as
+    the stage; `heads` (out) receives {line index: (kind, label)} of the heading lines. Every
+    row carries its line index in `_line` (removed by `analyze`/`parse`)."""
+    roles = roles or {}
     rows: list[dict[str, Any]] = []
     skipped: list[str] = []
     day: str | None = None
     stage: str | None = None
     # (original line, cleaned piece, framed, bullet, blank line before, (day, stage) of a line
-    # prefix) - one entry per set
-    expanded: list[tuple[str, str, bool, bool, bool, tuple[str | None, str | None] | None]] = []
+    # prefix, line index) - one entry per set
+    expanded: list[
+        tuple[str, str, bool, bool, bool, tuple[str | None, str | None] | None, int]
+    ] = []
     for n, ln in enumerate(lines):
         clean, framed, bullet = _undecorate(ln)
         blank = bool(blank_before[n]) if n < len(blank_before) else False
-        prefix = _line_prefix(_BULLET.sub("", clean).strip(), names)
+        if roles.get(n) in ("stage", "day", "ignore"):
+            expanded.append((ln.strip(), clean, framed, bullet, blank, None, n))
+            continue
+        bare = _BULLET.sub("", clean).strip()
+        prefix = None
+        if prefix_mode != "off":
+            prefix = _line_prefix(bare, names)
+            if prefix is None and prefix_mode == "force":
+                prefix = _forced_prefix(bare, names)
         over = (prefix[0], prefix[1]) if prefix else None
         for piece in _split_sets(prefix[2] if prefix else clean):
-            expanded.append((ln.strip(), piece, framed, bullet, blank, over))
+            expanded.append((ln.strip(), piece, framed, bullet, blank, over, n))
     cards = _card_stages([e[1] for e in expanded], names)
     prev_row: dict[str, Any] | None = None  # the row made from the previous entry
     prev_heading = True  # start of the paste or a heading line just above
     pending: tuple[str, str | None, int, str] | None = None  # time-only line waiting for a name
     block = 0  # index of the first row below the last heading
+
+    line_no = 0
 
     def add(artist: str, st: str | None, d: str | None, s: str | None, e: str | None, t):
         nonlocal pending
@@ -1166,16 +1246,57 @@ def _parse_lines(
             s, e = pending[0], pending[1]
             pending = None
         row = _row(artist, stage=st, day=d, start=s, end=e, set_type=t)
+        row["_line"] = line_no
         rows.append(row)
         return row
 
-    for i, (orig, raw, framed, bullet, blank, over) in enumerate(expanded):
+    def head(kind: str, label: str | None) -> None:
+        if heads is not None and label:
+            heads.setdefault(line_no, (kind, label))
+
+    for i, (orig, raw, framed, bullet, blank, over, line_no) in enumerate(expanded):
         if pending is not None and pending[2] < i - 1:
             skipped.insert(pending[3], expanded[pending[2]][0])
             pending = None
         made: dict[str, Any] | None = None
         o_day, o_stage = over or (None, None)
         line = raw.strip()
+        role = roles.get(line_no)
+        if role == "ignore":
+            prev_row, prev_heading = None, False
+            continue
+        if role in ("stage", "day"):
+            label = _role_label(_BULLET.sub("", line).strip(), role) or orig.strip()
+            if role == "day":
+                day, stage = (_day_heading(label) or label)[:MAX_DAY] if label else None, None
+                head("day", day)
+            else:
+                stage = label[:MAX_STAGE] if label else None
+                head("stage", stage)
+            prev_row, prev_heading = None, True
+            block = len(rows)
+            continue
+        if role == "set":
+            body = _BULLET.sub("", line).strip() if not _RANGE_RE.match(line) else line
+            cells = _cells(body)
+            if cells is not None:
+                a, st, d, s, e, t = _parse_cells(cells, names, set_types)
+                a = a or _clean_artist(" ".join(cells))
+                made = add(a, st or o_stage or stage, d or o_day or day, s, e, t) if a else None
+            else:
+                lead_day, timed = _day_lead(body)
+                if not (lead_day and _find_times(timed)[0] is not None):
+                    lead_day, timed = None, body
+                start, end, rest = _find_times(timed)
+                rest = _CLOCK_WORD.sub("", rest, count=1) if start else rest
+                a, st, t = _split_artist(rest, names, set_types)
+                a = a or _clean_artist(rest) or _clean_artist(body)
+                d = lead_day or o_day or day
+                made = add(a, st or o_stage or stage, d, start, end, t) if a else None
+            if made is None:
+                skipped.append(orig)
+            prev_row, prev_heading = made, False
+            continue
         if line.startswith("//"):
             continue
         if not re.search(r"[^\W_]", line):
@@ -1195,6 +1316,7 @@ def _parse_lines(
                 prev_row, prev_heading = None, False
             else:  # 'before' / 'head': the stage of the following rows
                 stage = card
+                head("stage", card)
                 prev_row, prev_heading = None, True
                 block = len(rows)
             continue
@@ -1224,6 +1346,7 @@ def _parse_lines(
         both = None if label or _CLOCK.search(body) else _combined_heading(body, names)
         if label or both:
             day, stage = (label, None) if label else both  # type: ignore[misc]
+            head("day", day) if day else head("stage", stage)
             prev_row, prev_heading = None, True
             block = len(rows)
             continue
@@ -1256,15 +1379,16 @@ def _parse_lines(
             continue
         if start is None:
             following = [e[1] for e in expanded[i + 1 : i + 3]]
-            head = _stage_heading(raw, body, names, wrapped=framed)
-            if head is None and _heading_before_times(raw, body, following, bullet, names):
-                head = _clean_stage(body)  # «RED» / «Black» above timed sets
-            if head is None and _caps_heading(
+            heading = _stage_heading(raw, body, names, wrapped=framed)
+            if heading is None and _heading_before_times(raw, body, following, bullet, names):
+                heading = _clean_stage(body)  # «RED» / «Black» above timed sets
+            if heading is None and _caps_heading(
                 body, following, bullet, blank, prev_heading, stage, len(rows) - block
             ):
-                head = _clean_stage(body)  # «THE GATHERING» above a line-up without times
-            if head:
-                stage = _stage_core(head)
+                heading = _clean_stage(body)  # «THE GATHERING» above a line-up without times
+            if heading:
+                stage = _stage_core(heading)
+                head("stage", stage)
                 prev_row, prev_heading = None, True
                 block = len(rows)
                 continue
@@ -1502,6 +1626,7 @@ def parse(
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str, str, str]] = set()
     for r in rows:
+        r.pop("_line", None)
         key = (fx.norm(r["artist"]), fx.norm(r["stage"]), fx.norm(r["day"]), r["start"] or "")
         if key in seen:
             continue
@@ -1522,6 +1647,525 @@ def _unique(values: Iterable[str | None]) -> list[str]:
         if v and v not in out:
             out.append(v)
     return out
+
+
+# --------------------------------------------------------------------------- guided mapping
+# v0.12.0 «Guided column mapping» (docs/decisions.md, docs/bridge-api.md «Festival collector»):
+# `analyze(text, mapping)` shows how the paste was read line by line and re-reads it with the
+# user's corrections. Pure and offline like `parse`.
+
+COLUMN_ROLES = ("artist", "stage", "day", "time", "start", "end", "set_type", "ignore")
+LINE_ROLES = ("set", "stage", "day", "ignore")
+STAGE_MODES = ("auto", "headings", "prefix", "none")
+TIME_MODES = ("auto", "start", "range", "none")
+DELIMITERS = ("\t", ";", ",", "|")
+MAX_COLUMNS = 20
+TZ_LIMITS = (-12 * 60, 14 * 60)  # minutes
+MAPPING_DEFAULTS: dict[str, Any] = {
+    "mode": "auto",  # auto | text | table
+    "delimiter": None,  # table: one of DELIMITERS (None = detected)
+    "header": None,  # table: first table line is a header row (None = detected)
+    "columns": None,  # table: one COLUMN_ROLES entry per column (None = detected)
+    "stage": "auto",  # text: STAGE_MODES
+    "times": "auto",  # TIME_MODES
+    "timed_only": False,  # only lines with a time are sets
+    "tz": 0,  # minutes added to every time (time-zone offset)
+    "join": True,  # text: join wrapped lines («Technoboy &» / «Tuneboy»)
+    "credits": "keep",  # keep | strip («Headhunterz ft. MC Tha Watcher» -> «Headhunterz»)
+}
+# the part of a mapping that is remembered per series; `lines`/`edits` belong to one paste
+REMEMBERED = tuple(MAPPING_DEFAULTS)
+EDIT_FIELDS = {"artist": MAX_ARTIST, "stage": MAX_STAGE, "day": MAX_DAY, "label": MAX_STAGE}
+
+_TZ_NAMES = (
+    r"(?:UTC|GMT)(?:\s?[+-]\s?\d{1,2}(?::?\d{2})?)?|CEST|CET|EEST|EET|WEST|WET|BST|EDT|EST|"
+    r"CDT|CST|MDT|MST|PDT|PST|AEST|AEDT|JST|KST|SGT|MSK"
+)
+_TZ_TIME = re.compile(
+    rf"(?P<t>(?i:{_T}))\s?\(?(?:{_TZ_NAMES})\)?(?!\w)"
+    rf"(?:\s?/\s?(?i:{_T})\s?\(?(?:{_TZ_NAMES})\)?(?!\w)){{0,3}}"
+)
+_CHAT_PREFIX = re.compile(
+    r"^\s*(?:\[\d{1,2}[./-]\d{1,2}[./-]\d{2,4},? \d{1,2}:\d{2}(?::\d{2})?(?: ?[AaPp][Mm])?\]"
+    r"|\d{1,2}[./-]\d{1,2}[./-]\d{2,4},? \d{1,2}:\d{2}(?: ?[AaPp][Mm])? -) [^:\[\]]{1,40}: "
+)
+_ARROW = re.compile(r"\s*(?:→|->|=>|⇒|➜|➡)\s*")
+_NOISE = re.compile(
+    r"^(?:forwarded (?:from|message)|weitergeleitet von|doorgestuurd van|transféré de|"
+    r"reenviado de|inoltrato da)\b",
+    re.I,
+)
+_PLACEHOLDER = re.compile(
+    r"^(?:tba|tbc|tbd|t\.b\.[acd]\.?|to be (?:announced|confirmed)|n/a|\?+)$", re.I
+)
+_WRAP_TAIL = re.compile(
+    r"(?:\s(?:x|b2b|b3b|vs\.?|feat\.?|ft\.?|w/|and|und|en|et|meets)|\s?[&+,])$", re.I
+)
+_WRAP_HEAD = re.compile(r"^(?:&|\+|b2b|b3b|vs\.?|feat\.?|ft\.?)\s", re.I)
+_MC_CREDIT = re.compile(
+    r"\s*[(\[]?\s*(?:(?:ft\.?|feat\.?|featuring|w/|with|hosted by|host(?:ed)?:?|\+|&)\s+)"
+    r"(?:mc|host)\b.*$",
+    re.I,
+)
+
+
+def clean_mapping(data: Any) -> dict[str, Any]:
+    """A user mapping from the bridge -> validated mapping with every key (defaults for missing
+    or invalid values, never raises). `lines` {line: role}, `edits` {"line:part": {field:
+    value}} with `line` = 0-based line number of the pasted text."""
+    m: dict[str, Any] = dict(MAPPING_DEFAULTS)
+    m["lines"], m["edits"] = {}, {}
+    if not isinstance(data, Mapping):
+        return m
+    if data.get("mode") in ("auto", "text", "table"):
+        m["mode"] = data["mode"]
+    if data.get("delimiter") in DELIMITERS:
+        m["delimiter"] = data["delimiter"]
+    if isinstance(data.get("header"), bool):
+        m["header"] = data["header"]
+    cols = data.get("columns")
+    if isinstance(cols, (list, tuple)) and 0 < len(cols) <= MAX_COLUMNS:
+        m["columns"] = [c if c in COLUMN_ROLES else "ignore" for c in cols]
+    if data.get("stage") in STAGE_MODES:
+        m["stage"] = data["stage"]
+    if data.get("times") in TIME_MODES:
+        m["times"] = data["times"]
+    m["timed_only"] = data.get("timed_only") is True
+    try:
+        tz = int(round(float(data.get("tz") or 0) / 15) * 15)
+    except (TypeError, ValueError, OverflowError):
+        tz = 0
+    m["tz"] = min(max(tz, TZ_LIMITS[0]), TZ_LIMITS[1])
+    m["join"] = data.get("join") is not False
+    if data.get("credits") in ("keep", "strip"):
+        m["credits"] = data["credits"]
+    lines = data.get("lines")
+    if isinstance(lines, Mapping):
+        for k, v in list(lines.items())[: MAX_LINES * 2]:
+            if str(k).isdigit() and v in LINE_ROLES:
+                m["lines"][str(int(k))] = v
+    edits = data.get("edits")
+    if isinstance(edits, Mapping):
+        for k, v in list(edits.items())[:MAX_LINES]:
+            if not re.fullmatch(r"\d{1,5}:\d{1,3}", str(k)) or not isinstance(v, Mapping):
+                continue
+            fields: dict[str, str | None] = {}
+            for f, val in v.items():
+                if f in EDIT_FIELDS:
+                    fields[f] = re.sub(r"\s+", " ", str(val or "")).strip()[: EDIT_FIELDS[f]]
+                elif f in ("start", "end"):
+                    fields[f] = norm_time(str(val)) if val not in (None, "") else None
+            if fields:
+                m["edits"][str(k)] = fields
+    return m
+
+
+def remembered(mapping: Any) -> dict[str, Any]:
+    """The part of a mapping that is stored per series (no single-line choices or edits)."""
+    m = clean_mapping(mapping)
+    return {k: m[k] for k in REMEMBERED}
+
+
+def _split_row(line: str, delim: str) -> list[str]:
+    """Cells of one table line; markdown pipes at both ends are no columns."""
+    if delim == "|":
+        return [c.strip() for c in line.strip().strip("|").split("|")]
+    try:
+        cells = next(csv.reader([line], delimiter=delim, skipinitialspace=True))
+    except (csv.Error, StopIteration):
+        cells = line.split(delim)
+    return [c.strip() for c in cells]
+
+
+def _width(table: Sequence[Sequence[str]]) -> int:
+    counts: dict[int, int] = {}
+    for row in table:
+        if len(row) >= 2:
+            counts[len(row)] = counts.get(len(row), 0) + 1
+    return max(counts, key=lambda k: (counts[k], k)) if counts else 0
+
+
+def _table_guess(
+    lines: list[str],
+    names: dict[str, str],
+    set_types: Sequence[fx.SetTypeDef],
+    delim: str | None = None,
+) -> dict[str, Any] | None:
+    """How the paste reads as a table: {delimiter, header (line index | None), keys, strict,
+    auto, delimiters}. `auto`: `parse` reads it as a table too (header row or CSV without
+    header); otherwise it is only an offer (most lines split into the same >= 2 cells)."""
+    clean = [_undecorate(ln)[0] for ln in lines]
+    offers: list[str] = []
+    for d in DELIMITERS:
+        table = [_split_row(c, d) for c in clean if d in c]
+        w = _width(table)
+        if w and sum(1 for r in table if len(r) == w) >= max(2, (len(lines) * 3 + 4) // 5):
+            offers.append(d)
+    found: dict[str, Any] | None = None
+    for k, c in enumerate(clean[:5]):
+        layout = _csv_layout(c)
+        if layout is not None and (delim is None or layout[0] == delim):
+            d = layout[0]
+            keys = [_header_key(x) for x in _split_row(c, d)]
+            found = {"delimiter": d, "header": k, "keys": keys, "strict": False, "auto": True}
+            break
+    if found is None and delim in (None, ";", ","):
+        layout = _headerless_layout(lines, names, set_types)
+        if layout is not None and (delim is None or layout[0] == delim):
+            found = {
+                "delimiter": layout[0],
+                "header": None,
+                "keys": list(layout[1]),
+                "strict": True,
+                "auto": True,
+            }
+    if found is None:
+        for d in [delim] if delim else offers:
+            table = [_split_row(c, d) for c in clean if d in c]
+            w = _width(table)
+            if not w:
+                continue
+            rows = [r for r in table if len(r) == w]
+            keys = _column_keys(rows, w, names, set_types, need_time=False) or [None] * w
+            if "artist" not in keys:
+                keys[0] = "artist"
+            found = {"delimiter": d, "header": None, "keys": keys, "strict": True, "auto": False}
+            break
+    if found is None:
+        return None
+    if found["delimiter"] not in offers:
+        offers.append(found["delimiter"])
+    found["delimiters"] = [d for d in DELIMITERS if d in offers]
+    return found
+
+
+def _prepare(text: str) -> str:
+    """Harmless clean-ups of a pasted line before it is read: chat-export prefixes
+    («[12/06/2026, 18:42] Marco: »), backticks around times, «FRI → 19:00», a time with its
+    time zone and the same time in other zones («20:00 CET / 14:00 EST» -> «20:00»)."""
+    text = _CHAT_PREFIX.sub("", text, count=1)
+    text = text.replace("`", "")
+    text = _ARROW.sub(" – ", text)
+    return _TZ_TIME.sub(lambda m: m.group("t"), text)
+
+
+def _join_wrapped(src: list[tuple[int, str]]) -> tuple[list[tuple[int, str]], dict[int, int]]:
+    """PDF/newsletter line wraps: a line ending in «&», «b2b», «vs», «feat.», «,» (or a line
+    starting with «& Name») is joined with the next one when that one has no time of its own.
+    Returns (lines, {joined raw line: raw line it was joined into})."""
+    out: list[tuple[int, str]] = []
+    joined: dict[int, int] = {}
+    prev_raw = -2
+    for n, ln in src:
+        body = _BULLET.sub("", _undecorate(ln)[0]).strip()
+        if out and n == prev_raw + 1 and body and _find_times(body)[0] is None:
+            last = _undecorate(out[-1][1])[0].rstrip()
+            tail = _WRAP_TAIL.search(last)
+            if tail and tail.group(0).strip() == "," and last.count(",") < 2:
+                tail = None  # «Hi hardcore family,» is a greeting, «A, B,» a wrapped list
+            if (tail or _WRAP_HEAD.match(body)) and not _day_heading(body):
+                if len(out[-1][1]) + len(body) < MAX_LINE:
+                    out[-1] = (out[-1][0], f"{out[-1][1].rstrip()} {body}")
+                    joined[n] = out[-1][0]
+                    prev_raw = n
+                    continue
+        out.append((n, ln))
+        prev_raw = n
+    return out, joined
+
+
+def _shift(t: str | None, minutes: int) -> str | None:
+    if not t or not minutes:
+        return t
+    h, m = (int(x) for x in t.split(":"))
+    total = (h * 60 + m + minutes) % (24 * 60)
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def _lines_of(text: str) -> tuple[list[tuple[int, str]], list[bool]]:
+    raw_lines = str(text or "")[:MAX_TEXT].replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    src: list[tuple[int, str]] = []
+    blank_before: list[bool] = []
+    blank = False
+    for n, ln in enumerate(raw_lines):
+        if not ln.strip():
+            blank = True
+            continue
+        if len(src) >= MAX_LINES:
+            break
+        src.append((n, _line(ln)))
+        blank_before.append(blank and len(src) > 1)
+        blank = False
+    return src, blank_before
+
+
+def _read_table(
+    src: list[tuple[int, str]],
+    guess: dict[str, Any],
+    m: dict[str, Any],
+    names: dict[str, str],
+    set_types: Sequence[fx.SetTypeDef],
+    roles: Mapping[int, str],
+    heads: dict[int, tuple[str, str]],
+) -> tuple[list[dict[str, Any]], list[str], dict[str, Any]]:
+    """Table mode: every line split at the delimiter, cells read by the column roles."""
+    delim = guess["delimiter"]
+    clean = [_undecorate(ln)[0] for _, ln in src]
+    table = [_split_row(c, delim) for c in clean]
+    header = guess["header"]
+    if m["header"] is True and header is None:
+        header = next((k for k, r in enumerate(table) if len(r) >= 2), None)
+    elif m["header"] is False:
+        header = None
+    width = len(table[header]) if header is not None else _width(table)
+    guessed = [k or "ignore" for k in guess["keys"]]
+    guessed = (guessed + ["ignore"] * width)[:width]
+    if header is not None and guess["header"] is None:
+        guessed = [_header_key(c) or g for c, g in zip(table[header], guessed, strict=False)]
+    cols = m["columns"] if m["columns"] and len(m["columns"]) == width else guessed
+    keys: list[str | None] = [None if c == "ignore" else c for c in cols]
+    strict = guess["strict"] and header is None
+    rows: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    day: str | None = None
+    stage: str | None = None
+    for k, cells in enumerate(table):
+        role = roles.get(k)
+        text = src[k][1].strip()
+        if k == header and role is None:
+            continue
+        if role == "ignore":
+            continue
+        if role in ("stage", "day"):
+            label = _role_label(_BULLET.sub("", clean[k]).strip(), role) or text
+            if role == "day":
+                day = ((_day_heading(label) or label)[:MAX_DAY]) if label else None
+                heads[k] = ("day", day or "")
+            else:
+                stage = label[:MAX_STAGE] if label else None
+                heads[k] = ("stage", stage or "")
+            continue
+        if not any(re.search(r"[^\W_]", c) for c in cells):
+            if not _filler_only(delim.join(cells)):
+                skipped.append(text)
+            continue
+        is_row = len(cells) >= 2 and (not strict or len(cells) == width)
+        if header is not None and k < header:
+            is_row = False
+        if not is_row and role != "set":
+            label = _day_heading(_BULLET.sub("", clean[k]).strip())
+            if label:
+                day = label
+                heads[k] = ("day", label)
+            else:
+                skipped.append(text)
+            continue
+        if len(cells) < 2:
+            cells = [clean[k]] + [""] * (width - 1)
+            ks: list[str | None] = ["artist"] + [None] * (width - 1)
+        else:
+            ks = keys
+        row = _table_row(cells, ks, names, set_types, day)
+        if row is None and role == "set":
+            a = _clean_artist(" ".join(cells))
+            row = _row(a, stage=None, day=day, start=None, end=None, set_type=None) if a else None
+        if row is None:
+            skipped.append(text)
+            continue
+        if not row["stage"] and stage:
+            row["stage"] = stage[:MAX_STAGE]
+        row["_line"] = k
+        rows.append(row)
+    view = {
+        "_header": header,
+        "delimiter": delim,
+        "delimiters": guess["delimiters"],
+        "header": header is not None,
+        "width": width,
+        "guess": guessed,
+        "columns": [
+            {
+                "role": cols[j],
+                "head": table[header][j] if header is not None and j < len(table[header]) else None,
+                "samples": [
+                    r[j]
+                    for i, r in enumerate(table)
+                    if i != header and len(r) == width and r[j].strip()
+                ][:3],
+            }
+            for j in range(width)
+        ],
+    }
+    return rows, skipped, view
+
+
+def analyze(
+    text: str,
+    mapping: Any = None,
+    stages: Sequence[fx.StageDef] = (),
+    set_types: Sequence[fx.SetTypeDef] = (),
+) -> dict[str, Any]:
+    """Pasted timetable + the user's mapping -> how every line was read:
+    {mode, mapping, table, lines:[{n, text, kind, forced, label, rows}], rows, skipped, days,
+    stages, csv}. `kind`: set | stage | day | ignore (the user's choice) | skip (not read) |
+    info (a time line or a card stage that went into a row) | header | joined (wrapped into the
+    line above). `rows` are the sets to import (duplicates removed), each with `line`/`part`.
+    Without a mapping the rows equal `parse` up to the harmless clean-ups of `_prepare`,
+    wrapped lines and placeholders («TBA»). Never raises on odd input."""
+    m = clean_mapping(mapping)
+    names = _stage_names(stages)
+    orig, blank_before = _lines_of(text)
+    original = {n: ln for n, ln in orig}
+    src = [(n, _prepare(ln)) for n, ln in orig]
+    guess = _table_guess([ln for _, ln in src], names, set_types, m["delimiter"])
+    mode = m["mode"]
+    if mode == "auto":
+        mode = "table" if guess and guess["auto"] else "text"
+    if mode == "table" and guess is None:
+        mode = "text"
+    joined: dict[int, int] = {}
+    if mode == "text" and m["join"]:
+        kept, joined = _join_wrapped(src)
+        keep = {n for n, _ in kept}
+        blank_before = [b for (n, _), b in zip(src, blank_before, strict=False) if n in keep]
+        src = kept
+    labels = {
+        int(k.split(":")[0]): v["label"]
+        for k, v in m["edits"].items()
+        if v.get("label") and m["lines"].get(k.split(":")[0]) in ("stage", "day")
+    }
+    src = [(n, labels.get(n, ln)) for n, ln in src]
+    local = {n: k for k, (n, _) in enumerate(src)}
+    roles = {local[int(n)]: r for n, r in m["lines"].items() if int(n) in local}
+    for k, (_n, ln) in enumerate(src):
+        if k not in roles and _NOISE.match(_BULLET.sub("", _undecorate(ln)[0]).strip()):
+            roles[k] = "skip"  # «Forwarded from Hard Dance Alerts»: reported, never read
+    heads: dict[int, tuple[str, str]] = {}
+    lines_in = [ln for _, ln in src]
+    noise = {k for k, r in roles.items() if r == "skip"}
+    use_roles = {k: ("ignore" if r == "skip" else r) for k, r in roles.items()}
+    table_view = None
+    header_line = None
+    if mode == "table" and guess is not None:
+        rows, skipped, table_view = _read_table(src, guess, m, names, set_types, use_roles, heads)
+        header_line = table_view.pop("_header")
+    else:
+        prefix_mode = {"headings": "off", "prefix": "force"}.get(m["stage"], "auto")
+        rows, skipped = _parse_lines(
+            lines_in,
+            names,
+            set_types,
+            blank_before,
+            roles=use_roles,
+            prefix_mode=prefix_mode,
+            heads=heads,
+        )
+    skipped = [src[k][1].strip() for k in sorted(noise)] + skipped
+    as_pasted = {}
+    for n, ln in src:
+        as_pasted.setdefault(ln.strip(), original[n].strip())
+    # --- the global choices on the rows
+    dropped: set[int] = set()
+    for r in rows:
+        forced = roles.get(r["_line"]) == "set"
+        if not forced and _PLACEHOLDER.match(r["artist"].strip()):
+            dropped.add(id(r))
+            continue
+        if m["credits"] == "strip":
+            r["artist"] = _clean_artist(_MC_CREDIT.sub("", r["artist"])) or r["artist"]
+        if mode == "text" and m["stage"] == "none":
+            r["stage"] = None
+        if m["times"] == "none":
+            r["start"] = r["end"] = None
+        elif m["times"] == "start":
+            r["end"] = None
+        if m["timed_only"] and not r["start"] and not forced:
+            dropped.add(id(r))
+            continue
+        r["start"], r["end"] = _shift(r["start"], m["tz"]), _shift(r["end"], m["tz"])
+    kept_lines = {r["_line"] for r in rows if id(r) not in dropped}
+    for r in rows:
+        if id(r) in dropped and r["_line"] not in kept_lines:
+            kept_lines.add(r["_line"])
+            skipped.append(src[r["_line"]][1].strip())  # «19:00 - 20:00 TBA»: reported
+    rows = [r for r in rows if id(r) not in dropped]
+    if m["times"] == "range":
+        for i, r in enumerate(rows):
+            if r["start"] and not r["end"]:
+                nxt = next(
+                    (
+                        x["start"]
+                        for x in rows[i + 1 :]
+                        if x["start"]
+                        and fx.norm(x["day"]) == fx.norm(r["day"])
+                        and fx.norm(x["stage"]) == fx.norm(r["stage"])
+                    ),
+                    None,
+                )
+                if nxt and nxt != r["start"]:
+                    r["end"] = nxt
+    # --- per line: parts, the user's cell edits, duplicates
+    by_line: dict[int, list[dict[str, Any]]] = {}
+    for r in rows:
+        k = r.pop("_line")
+        n = src[k][0]
+        part = len(by_line.setdefault(n, []))
+        r["line"], r["part"] = n, part
+        for f, v in m["edits"].get(f"{n}:{part}", {}).items():
+            if f != "label":
+                r[f] = v if f == "artist" else (v or None)
+        by_line[n].append(r)
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for r in rows:
+        key = (fx.norm(r["artist"]), fx.norm(r["stage"]), fx.norm(r["day"]), r["start"] or "")
+        r["dup"] = key in seen and bool(r["artist"].strip())
+        if not r["dup"]:
+            seen.add(key)
+            if r["artist"].strip():
+                out.append(r)
+    left = list(skipped)
+    in_rows = set(by_line)
+    line_views: list[dict[str, Any]] = []
+    for n, _ln in orig:
+        k = local.get(n)
+        role = roles.get(k) if k is not None else None
+        view: dict[str, Any] = {
+            "n": n,
+            "text": original[n].strip(),
+            "kind": "info",
+            "forced": role in LINE_ROLES,
+            "label": None,
+            "rows": by_line.get(n, []),
+        }
+        if k is None:
+            view["kind"], view["label"] = "joined", None
+            view["into"] = joined.get(n)
+        elif n in in_rows:
+            view["kind"] = "set"
+        elif role == "ignore":
+            view["kind"] = "ignore"
+        elif k in heads:
+            view["kind"], view["label"] = heads[k]
+        elif k == header_line:
+            view["kind"] = "header"
+        else:
+            t = src[k][1].strip()
+            if t in left:
+                left.remove(t)
+                view["kind"] = "skip"
+        line_views.append(view)
+    return {
+        "mode": mode,
+        "mapping": {k: m[k] for k in REMEMBERED},
+        "table": table_view,
+        "lines": line_views,
+        "rows": out,
+        "skipped": [as_pasted.get(x, x) for x in skipped],
+        "days": _unique(r["day"] for r in out),
+        "stages": _unique(r["stage"] for r in out),
+        "csv": mode == "table",
+    }
 
 
 # --------------------------------------------------------------------------- shipped files

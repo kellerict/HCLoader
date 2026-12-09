@@ -1509,11 +1509,23 @@ class Api:
         csv}."""
         return {"ok": True, **collector.parse_text(self._db, self._cfg, str(text or ""))}
 
-    def import_timetable(self, edition_id: int, data: Any) -> dict[str, Any]:
-        """Pasted text or the edited preview rows -> checklist rows (+ free offline match)."""
+    def analyze_timetable(
+        self, text: str, mapping: Any = None, edition_id: Any = None
+    ) -> dict[str, Any]:
+        """Guided preview: how every pasted line was read with `mapping` (null = the one
+        remembered for the series of `edition_id`, else the parser's guess). Nothing stored."""
+        m = mapping if isinstance(mapping, dict) else None
+        return self._col(
+            lambda: collector.analyze_text(self._db, self._cfg, str(text or ""), m, edition_id)
+        )
+
+    def import_timetable(self, edition_id: int, data: Any, mapping: Any = None) -> dict[str, Any]:
+        """Pasted text or the edited preview rows -> checklist rows (+ free offline match);
+        `mapping` (guided preview) is remembered for the series."""
 
         def run() -> dict[str, Any]:
-            res = collector.import_timetable(self._db, self._cfg, edition_id, data)
+            m = mapping if isinstance(mapping, dict) else None
+            res = collector.import_timetable(self._db, self._cfg, edition_id, data, mapping=m)
             self._emit_col_rows(int(edition_id), res["ids"])
             return res
 
