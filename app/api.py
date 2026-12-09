@@ -1366,6 +1366,8 @@ class Api:
 
     def _watchlist_refusal(self) -> str | None:
         """Why no check may start right now (German), else None."""
+        if self._restoring():
+            return tr("backup.restore_busy")
         if self._queue.restart_required:
             return tr("api.restart_required")
         if self._ytdlp_gate.updating:
@@ -2306,6 +2308,8 @@ class Api:
             key: str, stop: threading.Event, fn: Callable[..., Any], *args: Any
         ) -> Callable[..., Any]:
             def run(cancel: threading.Event) -> Any:
+                if self._restoring():
+                    return None
                 if self._worker.other_job(key) is not None or self._worker.busy(key):
                     return None  # the user runs a maintenance job: next start
                 if cancel.is_set():
@@ -2338,10 +2342,14 @@ class Api:
             )
 
         def analysis_run(cancel: threading.Event) -> None:
+            if self._restoring():
+                return  # next start
             if self._analysis.start_pass("new", auto=True):
                 wait_while(self._analysis.pass_running, cancel)
 
         def fingerprints_run(cancel: threading.Event) -> None:
+            if self._restoring():
+                return
             if self._fp.start_pass("new", auto=True):
                 wait_while(self._fp.pass_running, cancel)
 
@@ -2546,6 +2554,8 @@ class Api:
         scope = "all" if o.get("scope") == "all" else "new"
         if not binaries.ffmpeg_path().exists():
             return {"ok": False, "error": tr("analysis.no_ffmpeg")}
+        if self._restoring():
+            return {"ok": False, "error": tr("backup.restore_busy")}
         if not self._analysis.start_pass(scope):
             if self._after_auto_pass("analysis", self._analysis, scope):
                 return {"ok": True, "started": True, "scope": scope, "after_auto": True}
@@ -2587,6 +2597,8 @@ class Api:
             return {"ok": False, "error": tr("reupload.off")}
         if not binaries.ffmpeg_path().exists():
             return {"ok": False, "error": tr("analysis.no_ffmpeg")}
+        if self._restoring():
+            return {"ok": False, "error": tr("backup.restore_busy")}
         if not self._fp.start_pass(scope):
             if self._after_auto_pass("fingerprints", self._fp, scope):
                 return {"ok": True, "started": True, "scope": scope, "after_auto": True}
@@ -3007,6 +3019,20 @@ class Api:
             self._care_job = job
         return None
 
+    def _restoring(self) -> bool:
+        with self._care_lock:
+            return self._care_job == "restore"
+
+    def _restore_blocker(self) -> str | None:
+        """Re-review v0.13.0 r3: a restore replaces the database under every writer, so it waits
+        for (refuses during) a watchlist check (this or the headless process) and the
+        analysis/fingerprint/catch-up passes; while it runs, none of them starts."""
+        if self._wl_worker.other_job("") is not None or watchlist.running_since(self._db):
+            return tr("backup.busy_watchlist")
+        if self._catchup.running() or not self._analysis.idle() or not self._fp.idle():
+            return tr("backup.busy_passes")
+        return None
+
     def _care_release(self, job: str) -> None:
         with self._care_lock:
             if self._care_job == job:
@@ -3365,6 +3391,10 @@ class Api:
         busy = self._care_claim("restore")
         if busy:
             return {"ok": False, "error": busy}
+        blocker = self._restore_blocker()
+        if blocker:
+            self._care_release("restore")
+            return {"ok": False, "error": blocker}
         # m2: pause first, then look - no download can start between the check and the restore
         was_paused = self._queue.paused
         self._queue.set_paused(True)
