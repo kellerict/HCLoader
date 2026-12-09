@@ -194,21 +194,32 @@ def _read_tags(tags: Any, out: dict[str, Any]) -> None:
     out["tag_ids"] = ids
 
 
-def ids_from_name(name: str) -> list[str]:
-    """Valid DB ids found in `[…]` groups of a file name (last group first: our names and
-    yt-dlp's put the id at the end)."""
-    found: list[str] = []
+def name_ids(name: str) -> list[tuple[str, bool]]:
+    """[(DB id, strong)] found in `[…]` groups of a file name, last group first (our names and
+    yt-dlp's put the id at the end). `[yt-…]`, `[sc-…]` … are strong; a bare 11-character
+    `[xxxxxxxxxxx]` is only a weak hint (review v0.13.0 M2: `[Hardstyle12]` looks the same) -
+    the import neither preselects it nor writes an archive line unless a tag or the audio
+    fingerprint confirms it."""
+    found: list[tuple[str, bool]] = []
+    seen: set[str] = set()
     for m in reversed(list(_NAME_ID_RE.finditer(Path(name).stem))):
         prefix, native = (m.group(1) or "").lower(), m.group(2)
         platform = _PREFIX_TO_PLATFORM.get(prefix, platforms.YOUTUBE) if prefix else None
+        strong = platform is not None
         if platform is None:  # bare `[xxxxxxxxxxx]`: only an 11-character YouTube id counts
             if len(native) != 11:
                 continue
             platform = platforms.YOUTUBE
         vid = platforms.db_id(platform, native)
-        if platforms.is_valid_db_id(vid) and vid not in found:
-            found.append(vid)
+        if platforms.is_valid_db_id(vid) and vid not in seen:
+            seen.add(vid)
+            found.append((vid, strong))
     return found
+
+
+def ids_from_name(name: str) -> list[str]:
+    """Valid DB ids found in `[…]` groups of a file name (strong and weak, see `name_ids`)."""
+    return [vid for vid, _strong in name_ids(name)]
 
 
 def id_from_urls(urls: Iterable[str]) -> str | None:
@@ -222,18 +233,26 @@ def id_from_urls(urls: Iterable[str]) -> str | None:
     return None
 
 
+WEAK_VIA = "filename_weak"
+
+
 def identify(path: Path | str, info: Mapping[str, Any]) -> tuple[str | None, str | None]:
-    """(DB id, where it came from: "tag" | "filename" | "url") of a scanned file."""
+    """(DB id, where it came from: "tag" | "filename" | "url" | "filename_weak") of a scanned
+    file. A bare `[xxxxxxxxxxx]` (`filename_weak`) only counts when nothing stronger exists;
+    the link in the comment tag confirms it ("url")."""
     for platform, native in (info.get("tag_ids") or {}).items():
         vid = platforms.db_id(platform, str(native).strip())
         if platforms.is_valid_db_id(vid):
             return vid, "tag"
-    names = ids_from_name(Path(path).name)
-    if names:
-        return names[0], "filename"
+    names = name_ids(Path(path).name)
+    for vid, strong in names:
+        if strong:
+            return vid, "filename"
     vid = id_from_urls(info.get("urls") or [])
     if vid:
         return vid, "url"
+    if names:
+        return names[0][0], WEAK_VIA
     return None, None
 
 
@@ -301,8 +320,19 @@ def discard(db: Database) -> None:
         db.delete_state(K_JOB)
 
 
+def _files_key(files: Sequence[str] | None) -> str | None:
+    if files is None:
+        return None
+    text = "\n".join(sorted(os.path.normcase(str(f)) for f in files))
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()
+
+
 def _same_scope(old: Mapping[str, Any], root: str, files: Sequence[str] | None) -> bool:
-    return bool(old) and old.get("root") == root and bool(old.get("files")) == bool(files)
+    """Resume only the same folder, or exactly the same file list (review v0.13.0 m4: rows of an
+    earlier orphan import must not stay in the preview of the next one)."""
+    if not old or old.get("root") != root or bool(old.get("files")) != bool(files):
+        return False
+    return files is None or old.get("files_key") == _files_key(files)
 
 
 def scan(
@@ -355,6 +385,7 @@ def scan(
             **(old if _same_scope(old, root_text, files) else {}),
             "root": root_text,
             "files": bool(files),
+            "files_key": _files_key(files),
             "fingerprint": use_fp,
             "started": now_iso(),
             "finished": None,
@@ -413,8 +444,11 @@ def scan(
         info["id"], info["via"] = vid, via
         fp_blob = fp_segs = fp_err = None
         fp_dur = None
-        want_fp = vid is None or (
-            local_prints and (db.get_video(vid) or {}).get("status") != "done"
+        # weak name ids are fingerprinted too: only the print can confirm them (M2)
+        want_fp = (
+            vid is None
+            or via == WEAK_VIA
+            or (local_prints and (db.get_video(vid) or {}).get("status") != "done")
         )
         if use_fp and want_fp and info.get("readable") and decoder is not None:
             fp_blob, fp_segs, fp_dur, fp_err = _fingerprint(path, info, cfg, decoder, cancel)
@@ -661,6 +695,7 @@ def _row(r: Mapping[str, Any], info: Mapping[str, Any]) -> dict[str, Any]:
         "include": False,
         "can_include": False,
         "readable": bool(info.get("readable")),
+        "weak_id": False,
     }
 
 
@@ -765,8 +800,12 @@ def preview(db: Database, settings: Settings, *, limit: int = PREVIEW_LIMIT) -> 
                 confidence="strong",
                 match={"path": keep_of[path]},
             )
+        elif vid and info.get("via") == WEAK_VIA and not _weak_confirmed(r, vid, db, min_score):
+            _classify_weak(row, r, info, lib, db, min_score, fp_dupes, claimed, vid)
         elif vid:
             _classify_id(row, lib, vid, path, claimed)
+            if info.get("via") == WEAK_VIA:
+                row["via"] = "fingerprint"  # the print of the library row confirmed the name
             if row["reason"] == "new" and platforms.is_local(vid):
                 row["reason"] = "local"  # our own local id tag/name, not in the library
             elif row["reason"] == "new":
@@ -832,6 +871,43 @@ def _classify_id(
         include=True,
         can_include=True,
     )
+
+
+def _weak_confirmed(r: Mapping[str, Any], vid: str, db: Database, min_score: float) -> bool:
+    """A bare `[xxxxxxxxxxx]` is confirmed when the file sounds like the library row of that id
+    (its stored fingerprint)."""
+    fp = _fp_of(r)
+    if fp is None:
+        return False
+    found = _fp_library(db, fp, min_score)
+    return bool(found) and found[0] == vid
+
+
+def _classify_weak(
+    row: dict[str, Any],
+    r: Mapping[str, Any],
+    info: Mapping[str, Any],
+    lib: _Library,
+    db: Database,
+    min_score: float,
+    fp_dupes: Mapping[str, str],
+    claimed: dict[str, str],
+    vid: str,
+) -> None:
+    """Review v0.13.0 M2: a bare 11-character `[…]` without confirmation is a hint only.
+
+    A fingerprint/title match with another library row wins (as for files without an id);
+    otherwise the id is used with `medium` confidence, never preselected, and the commit writes
+    no archive line and no watch link for it (`weak_id`)."""
+    probe = dict(row)
+    _classify_unknown(probe, r, info, lib, db, min_score, fp_dupes, claimed, None)
+    if probe.get("via") in ("fingerprint", "title") and probe["category"] != "unknown":
+        row.update(probe)
+        return
+    _classify_id(row, lib, vid, row["path"], claimed)
+    row.update(via=WEAK_VIA, confidence="medium", include=False, weak_id=True)
+    if row["reason"] == "new":
+        row["reason"] = "weak_id"
 
 
 def _local_twin(
@@ -1032,6 +1108,7 @@ def commit(
         "failed": 0,
         "errors": [],
         "ids": [],
+        "weak": [],
         "cancelled": False,
     }
     root = settings.target_dir_path()
@@ -1060,38 +1137,22 @@ def commit(
             "genre": _genre(settings, title, str(info.get("genre") or "")),
             "upload_date": date,
         }
+        weak = bool(row.get("weak_id"))
         try:
             with library.FS_LOCK:
-                final = path
-                if move and not _under(path, root):
-                    target = _move_target(settings, vid, path, meta)
-                    if target.exists():
-                        raise ImportFailed(tr("library.target_exists", path=target))
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    move_fn(path, target)
-                    cue = path.with_suffix(".cue")
-                    if cue.is_file() and not target.with_suffix(".cue").exists():
-                        try:
-                            move_fn(cue, target.with_suffix(".cue"))
-                        except OSError:
-                            log.warning(tr("import.cue_not_moved", path=cue))
-                    final = target
-                    res["moved"] += 1
-                if row["action"] == "add":
-                    _add(db, vid, info, meta, final, approx)
-                    res["added"] += 1
-                else:  # relink
-                    existing = db.get_video(vid) or {}
-                    if existing.get("status") == "done":
-                        db.set_file_path(vid, str(final))
-                    else:
-                        db.set_status(vid, "done", file_path=str(final))
-                    res["relinked"] += 1
+                final = _commit_one(
+                    db, settings, row, info, meta, path, approx, weak, root, move, move_fn
+                )
         except (OSError, ImportFailed, paths.PathTooLongError, ValueError) as exc:
             res["failed"] += 1
             res["errors"].append({"path": str(path), "error": str(exc)})
             log.warning(tr("import.file_failed", path=path, error=exc))
             continue
+        if final != path:
+            res["moved"] += 1
+        res["added" if row["action"] == "add" else "relinked"] += 1
+        if weak:
+            res["weak"].append(vid)
         fp = _fp_of(r)
         if fp is not None and row["action"] == "add":
             fingerprint.store(db, vid, fp)
@@ -1104,7 +1165,8 @@ def commit(
         res["ids"].append(vid)
         if progress is not None:
             progress({"phase": "committing", "done": i, "total": total})
-    res["archived"] = archive_add(res["ids"], archive)
+    # unconfirmed bare file name ids get no archive line (M2)
+    res["archived"] = archive_add([v for v in res["ids"] if v not in set(res["weak"])], archive)
     added = [r["id"] for r in rows if r["action"] == "add" and r["id"] in res["ids"]]
     if added:
         series.detect_and_store(db, settings, added)
@@ -1115,6 +1177,71 @@ def commit(
     return res
 
 
+def _commit_one(
+    db: Database,
+    settings: Settings,
+    row: Mapping[str, Any],
+    info: Mapping[str, Any],
+    meta: Mapping[str, Any],
+    path: Path,
+    approx: bool,
+    weak: bool,
+    root: Path,
+    move: bool,
+    move_fn: Callable[[Path, Path], None],
+) -> Path:
+    """One file (caller holds FS_LOCK). Review v0.13.0 m3: the database is written first
+    (with the final path) and the file moved afterwards; a failed move restores the row as it
+    was, so there is never a moved file without a row or a row pointing nowhere."""
+    vid = row["id"]
+    before = db.get_video(vid)
+    if row["action"] == "add" and before is not None and before.get("status") == "downloading":
+        raise ImportFailed(tr("import.downloading"))
+    target: Path | None = None
+    if move and not _under(path, root):
+        target = _move_target(settings, vid, path, meta)
+        if target.exists():
+            raise ImportFailed(tr("library.target_exists", path=target))
+    final = target or path
+    size = file_size_of(path)
+    if row["action"] == "add":
+        _add(db, vid, info, meta, final, approx, size=size, weak=weak)
+    elif (before or {}).get("status") == "done":
+        db.set_file_path(vid, str(final))
+    else:
+        db.set_status(vid, "done", file_path=str(final))
+    if target is None:
+        return path
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        move_fn(path, target)
+    except BaseException:
+        _restore_row(db, vid, before)
+        raise
+    cue = path.with_suffix(".cue")
+    if cue.is_file() and not target.with_suffix(".cue").exists():
+        try:
+            move_fn(cue, target.with_suffix(".cue"))
+        except OSError:
+            log.warning(tr("import.cue_not_moved", path=cue))
+    return target
+
+
+def _restore_row(db: Database, vid: str, before: Mapping[str, Any] | None) -> None:
+    """Undo `_commit_one`'s DB write after a failed move."""
+    try:
+        if before is None:
+            db.execute("DELETE FROM videos WHERE id=?", (vid,))
+            return
+        cols = [c for c in before if c != "id"]
+        db.execute(
+            f"UPDATE videos SET {', '.join(f'{c}=?' for c in cols)} WHERE id=?",
+            [before[c] for c in cols] + [vid],
+        )
+    except Exception:
+        log.exception("Import: could not roll back %s", vid)
+
+
 def _add(
     db: Database,
     vid: str,
@@ -1122,6 +1249,9 @@ def _add(
     meta: Mapping[str, Any],
     path: Path,
     approx: bool,
+    *,
+    size: int | None = None,
+    weak: bool = False,
 ) -> None:
     existing = db.get_video(vid)
     if existing is not None and existing.get("status") == "downloading":
@@ -1135,7 +1265,7 @@ def _add(
         "date_approx": approx,
         "genre": meta["genre"],
         "platform": platforms.platform_of(vid),
-        "url": _url(vid, info) or None,
+        "url": (None if weak else _url(vid, info)) or None,  # no watch link for a mere hint
     }
     if existing is not None:
         # a row from a search or the inbox knows the platform's metadata better than the tags:
@@ -1148,5 +1278,5 @@ def _add(
         db.execute(
             "UPDATE videos SET status='done', error=NULL, queue_pos=NULL, file_path=?, "
             "file_size=?, downloaded_at=? WHERE id=?",
-            (str(path), file_size_of(path), now_iso(), vid),
+            (str(path), size if size is not None else file_size_of(path), now_iso(), vid),
         )
