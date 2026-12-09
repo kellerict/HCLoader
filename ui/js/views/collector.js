@@ -583,6 +583,7 @@
   async function pasteDialog() {
     let res = null, n = 0, result = null, all = false;
     let mapping = null; // globale Deutung (null = vom Backend: gemerkt oder geraten)
+    let touched = false; // nur eine vom User geänderte Deutung wird pro Serie gemerkt (Review v0.12.0 m2)
     let lines = {}, edits = {}; // Einzelzeilen + Zellen (gehören zu diesem Text)
     const liveRows = () => ((res && res.lines) || []).flatMap((l) => l.rows).filter((r) => !r.dup && String(r.artist || '').trim());
     const opt = (v, label, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(label)}</option>`;
@@ -616,7 +617,7 @@
             h += sel('stage', ['auto', 'headings', 'prefix', 'none'].map((v) => [v, `collector.tt_stage_${v}`]), m.stage, 'collector.tt_stage_from');
           }
           h += sel('times', ['auto', 'start', 'range', 'none'].map((v) => [v, `collector.tt_times_${v}`]), m.times, 'collector.tt_times');
-          h += `<label class="co-tt-opt"><span>${esc(t('collector.tt_tz'))}</span><input class="input sm mono" type="number" data-m="tz" min="-12" max="14" step="0.5" value="${m.tz / 60}" title="${esc(t('collector.tt_tz_hint'))}"></label>`;
+          h += `<label class="co-tt-opt"><span>${esc(t('collector.tt_tz'))}</span><input class="input sm mono" type="number" data-m="tz" min="-12" max="14" step="0.25" value="${m.tz / 60}" title="${esc(t('collector.tt_tz_hint'))}"></label>`;
           h += `<div class="co-tt-chks">${res.mode === 'table' && tb ? chk('header', tb.header, 'collector.tt_header') : chk('join', m.join, 'collector.tt_join')}${chk('timed_only', m.timed_only, 'collector.tt_timed_only')}${chk('credits', m.credits === 'strip', 'collector.tt_credits')}</div>`;
           h += `<div class="co-tt-mapfoot">${res.remembered ? `<small data-remembered>${esc(t('collector.tt_remembered', { name: ed.series || ed.edition }))}</small>` : ''}<button type="button" class="btn sm ghost" data-reset>${I.retry}${esc(t('collector.tt_reset'))}</button></div>`;
           opts.innerHTML = h;
@@ -692,6 +693,7 @@
           const el = e.target.closest('[data-m]');
           if (el) e.stopPropagation();
           if (!el || !res) return;
+          touched = true;
           mapping = Object.assign({}, res.mapping, mapping || {});
           const k = el.dataset.m;
           if (k === 'tz') mapping.tz = Math.round((parseFloat(el.value) || 0) * 4) * 15;
@@ -705,7 +707,7 @@
         });
         opts.addEventListener('click', (e) => {
           if (!e.target.closest('[data-reset]')) return;
-          mapping = {}; lines = {}; edits = {};
+          mapping = {}; lines = {}; edits = {}; touched = true;
           reparse();
         });
         prev.addEventListener('change', (e) => {
@@ -714,6 +716,7 @@
             if (role.value) lines[role.dataset.role] = role.value; else delete lines[role.dataset.role];
             reparse();
           } else if (col && res && res.table) {
+            touched = true;
             mapping = Object.assign({}, res.mapping, mapping || {}, { mode: 'table', delimiter: res.table.delimiter, header: res.table.header });
             mapping.columns = res.table.columns.map((c, j) => (j === +col.dataset.col ? col.value : c.role));
             reparse();
@@ -756,7 +759,7 @@
         if (ok.disabled || !ta.value.trim()) return false;
         const data = liveRows().map((r) => ({ artist: r.artist.trim(), stage: r.stage || null, day: r.day || null, start: r.start || null, end: r.end || null, set_type: r.set_type || null }));
         ui.busy(ok, true);
-        const r = await HC.bridge.safe('import_timetable', ed.edition_id, data, res ? res.mapping : null);
+        const r = await HC.bridge.safe('import_timetable', ed.edition_id, data, res && touched ? res.mapping : null);
         ui.busy(ok, false);
         if (!r) return false;
         if (!r.ok) { err.hidden = false; err.textContent = (r.errors && Object.values(r.errors)[0]) || r.error || t('err.generic'); return false; }

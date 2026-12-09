@@ -984,3 +984,16 @@ def test_broken_remembered_mapping_is_ignored(db):
     eid, key = _edition(db, settings)
     db.set_state(collector.MAPPING_STATE + key, "{not json")
     assert collector.analyze_text(db, settings, "18:00 Sefa", None, eid)["remembered"] is False
+
+
+def test_clean_mapping_rejects_non_ascii_digits():
+    """Review v0.12.0 m1: "²" is str.isdigit() but int() fails – must be dropped, not raise."""
+    m = tt.clean_mapping(
+        {
+            "lines": {"²": "set", "٣": "ignore", "3": "ignore"},
+            "edits": {"²:0": {"label": "x"}, "1:٠": {"label": "y"}},
+        }
+    )
+    assert m["lines"] == {"3": "ignore"}
+    assert m["edits"] == {}
+    tt.analyze("A", {"lines": {"²": "set"}})  # no exception

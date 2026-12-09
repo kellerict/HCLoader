@@ -1742,12 +1742,14 @@ def clean_mapping(data: Any) -> dict[str, Any]:
     lines = data.get("lines")
     if isinstance(lines, Mapping):
         for k, v in list(lines.items())[: MAX_LINES * 2]:
-            if str(k).isdigit() and v in LINE_ROLES:
+            if (
+                re.fullmatch(r"[0-9]{1,5}", str(k)) and v in LINE_ROLES
+            ):  # ASCII only: "²" is isdigit()
                 m["lines"][str(int(k))] = v
     edits = data.get("edits")
     if isinstance(edits, Mapping):
         for k, v in list(edits.items())[:MAX_LINES]:
-            if not re.fullmatch(r"\d{1,5}:\d{1,3}", str(k)) or not isinstance(v, Mapping):
+            if not re.fullmatch(r"[0-9]{1,5}:[0-9]{1,3}", str(k)) or not isinstance(v, Mapping):
                 continue
             fields: dict[str, str | None] = {}
             for f, val in v.items():

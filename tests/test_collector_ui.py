@@ -336,7 +336,7 @@ def test_paste_timetable_preview_and_import(page):
     page.wait_for_function("document.querySelectorAll('#co-rows tr.co-row').length === 28")
     call = _calls(page, "import_timetable")[-1]
     assert call[0] == eid and "Phuture Noize" in [r["artist"] for r in call[1]]
-    assert call[2]["mode"] == "auto"  # the interpretation is sent along (remembered)
+    assert call[2] is None  # untouched interpretation: nothing is remembered (review v0.12.0 m2)
     assert "new: 2" in page.inner_text("#toasts") and "merged: 1" in page.inner_text("#toasts")
     assert _row(page, "Phuture Noize").count() == 1
     assert page.evaluate("window.__xss") == 0
@@ -440,6 +440,21 @@ def test_guided_mapping_lines_options_and_memory(page):
         f"document.querySelector('{READY}') && "
         f"document.querySelector('{SETS} [data-k=time]').value === '18:00'"
     )
+    page.click(".co-tt [data-act=cancel]")
+
+
+def test_guided_mapping_untouched_import_remembers_nothing(page):
+    """Review v0.12.0 m2: importing without changing the interpretation does not store it."""
+    _open(page)
+    _paste(page, "18:00 Rooler\n19:00 Sickmode")
+    _sets(page, 2)
+    page.click(".co-tt [data-act=ok]")
+    page.wait_for_selector(".modal.co-tt", state="detached")
+    assert _calls(page, "import_timetable")[-1][2] is None
+    _paste(page, "20:00 Angerfist")
+    _sets(page, 1)
+    assert page.locator(".co-tt-opts [data-remembered]").count() == 0
+    assert page.get_attribute('.co-tt-opts [data-m="tz"]', "step") == "0.25"  # +5:45 possible
     page.click(".co-tt [data-act=cancel]")
 
 
