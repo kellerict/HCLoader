@@ -352,11 +352,12 @@ def test_manifest_is_not_rewritten_after_every_file(db, settings, target, monkey
 def test_unique_name_stays_within_the_path_limit(tmp_path):
     """m3: « (2)» is appended inside the limit, not after it."""
     target = tmp_path / "usb"
-    rel = ds.fit_length(target, PurePosixPath("G", "t" * 200 + ".mp3"), 120)
+    limit = len(str(target)) + 60  # Windows temp folders are long (CI: over 120 characters)
+    rel = ds.fit_length(target, PurePosixPath("G", "t" * 200 + ".mp3"), limit)
     taken = {rel.as_posix().casefold()}
-    placed = ds.place(target, rel, taken, 120)
+    placed = ds.place(target, rel, taken, limit)
     assert placed.as_posix().casefold() not in taken and placed.suffix == ".mp3"
-    assert len(str(target / placed)) + len(ds.TMP_SUFFIX) <= 120
+    assert len(str(target / placed)) + len(ds.TMP_SUFFIX) <= limit
 
 
 def test_leftover_temp_files_are_removed_at_the_start(db, settings, target):
