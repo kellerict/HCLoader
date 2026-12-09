@@ -2079,3 +2079,15 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
 - **Ablauf:** Planen (schreibt nichts) im Playlist-Worker, Kopieren im eigenen Thread `SyncJob` mit
   Event `sync`; `api.py` delegiert nur. Füllreihenfolge `newest` / `random` (stabiler Seed) /
   `played`, bis Limit bzw. freier Platz minus Reserve.
+
+## 2026-12-09 – Abgleich: bestätigte Löschliste, nur eigene Spuren, BPM nur mit Takt
+
+- **Entscheid:** `start_sync` mit `remove` verlangt `delete_key` (SHA-1 der sortierten Löschliste
+  aus der Vorschau); weicht der neue Plan ab, startet nichts und die UI zeigt den neuen Plan.
+  Gelöscht wird nur, was Grösse **und** Schnell-Hash des Manifests hat; Ordner nur, wenn HCLoader
+  sie angelegt hat; fremde M3U wird nie überschrieben. BPM wird nur gespeichert, wenn Konfidenz
+  ≥ 0.4 und Median 140–230, sonst «unbekannt»; Tempowechsel zeigen den Bereich der gestützten
+  Fenster. Fremde BPM-/Tonart-Tags bleiben bei «alle neu messen» unangetastet.
+- **Grund:** Review v0.14.0 M1–M3 / QA: zwischen Vorschau und Start kann sich das Gerät ändern;
+  der User darf nie Dateien verlieren, die er selbst abgelegt oder ersetzt hat; falsche BPM sind
+  schlimmer als keine.

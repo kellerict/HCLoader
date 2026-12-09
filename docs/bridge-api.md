@@ -1537,26 +1537,32 @@ Abgleich neu ausgewertet. Playlist-Spec für Export/Abgleich/gespeicherte Playli
 |---|---|---|
 | `get_sync_state()` | – | `{ok, running, state: letztes "sync"-Event|null, last: letzte Optionen|null}` |
 | `plan_sync(opts)` | `SyncOptions` | `{ok:true, plan:SyncPlan}` · `{ok:false, error}` – schreibt nichts |
-| `start_sync(opts)` | `SyncOptions` | `{ok:true, started:true, plan}` · `{ok:false, error}` (läuft schon, Ziel ungültig) |
+| `start_sync(opts)` | `SyncOptions` | `{ok:true, started:true, plan}` · `{ok:false, error}` (läuft schon, Ziel ungültig) · `{ok:false, error, plan}` (Löschliste weicht von `delete_key` ab → neuen Plan zeigen und erneut bestätigen) |
 | `cancel_sync()` | – | `{ok, running}` |
 
 `SyncOptions`: `{target, sources:[Playlist-Spec], limit_mb?, strategy:"newest"|"random"|"played",
-remove?, m3u?, m3u_name?}`. Ziel = absoluter Pfad, nicht der Musikordner selbst, kein Ordner darin
+remove?, m3u?, m3u_name?, delete_key?}`. `delete_key` = `plan.delete_key` der bestätigten
+Vorschau; mit `remove` startet der Abgleich nur, wenn die Löschliste noch genau dieselbe ist. Ziel = absoluter Pfad, nicht der Musikordner selbst, kein Ordner darin
 und keiner, der ihn enthält. `SyncPlan`: `{target, fs, free, limit, copy, copy_bytes, skip,
 skip_bytes, left_out, left_out_bytes, too_large, delete, delete_bytes, kept, m3u, strategy, remove,
-copy_items[≤50], delete_items[≤50], left_items[≤50]}` (Bytes).
+delete_key, space_conservative, copy_items[≤50], delete_items[≤50], left_items[≤50]}` (Bytes).
+`delete` zählt genau die Dateien, die der Lauf löscht; `kept` = abgewählte HCLoader-Kopien, die
+ohne `remove` bleiben. `space_conservative` = Ersetzungen wurden beim Platz doppelt gerechnet
+(Hinweis `sync.space_note`).
 
 Regeln: es wird **nur kopiert**, nie verschoben. Vorhanden = gleicher Name mit gleicher Grösse und
 gleichem Schnell-Hash (SHA-1 über Grösse + erste/letzte 64 KiB) oder als HCLoader-Kopie im Manifest
 `.hcloader-sync.json` auf dem Ziel. Löschen (`remove`) betrifft nur Dateien aus diesem Manifest mit
-unveränderter Grösse; leer gewordene Ordner werden entfernt; die UI fragt vorher im Dialog nach.
+unveränderter Grösse und unverändertem Schnell-Hash (vom User ersetzte Dateien bleiben und fallen aus
+dem Manifest); entfernt werden nur leere Ordner, die HCLoader angelegt hat (Manifest `dirs`); die UI fragt vorher im Dialog nach.
 Namen nach FAT32/exFAT-Regeln (verbotene Zeichen, reservierte Namen, Punkte/Leerzeichen am Ende,
 Teile ≤ 120 Zeichen, Gesamtpfad ≤ `storage.max_path_length`), Kollisionen mit fremden Dateien
 bekommen « (2)»; auf FAT32 bleiben Dateien > 4 GiB weg (`too_large`). Füllen bis zum Limit und dem
 freien Platz (minus Reserve) in der gewählten Reihenfolge (`random` ist stabil, solange die Quellen
-gleich bleiben). Kopiert wird in `*.hcltmp` und dann umbenannt; das Manifest wird nach jeder Datei
-geschrieben → ein abgebrochener Abgleich setzt beim nächsten Mal fort. Am Ende M3U (`m3u_name`,
-Default `HCLoader.m3u8`, relative Pfade mit `/`).
+gleich bleiben). Kopiert wird in `*.hcltmp` und dann umbenannt; das Manifest wird höchstens alle 25 Dateien bzw. 5 s
+und am Ende geschrieben, Reste `*.hcltmp` werden zu Beginn entfernt → ein abgebrochener Abgleich setzt beim nächsten Mal fort. Am Ende M3U (`m3u_name`,
+Default `HCLoader.m3u8`, relative Pfade mit `/`); eine fremde Datei gleichen Namens wird nie
+überschrieben, dann « (n)».
 
 | Event | Daten | Wann |
 |---|---|---|
