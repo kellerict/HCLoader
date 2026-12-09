@@ -4,7 +4,7 @@ Windows-Desktop-App zum Finden, Filtern und lokalen Speichern von Hardstyle-, Ha
 
 ## Oberste Prinzipien
 
-1. **YouTube schonen.** Jeder Netzwerkzugriff läuft über den zentralen `Throttle` (siehe SPEC §5). Keine Parallel-Downloads, keine Retry-Schleifen, bei 429/Bot-Check sofort Backoff. Neue Features dürfen diese Regeln nie umgehen.
+1. **YouTube schonen.** Jeder Netzwerkzugriff läuft über den zentralen `Throttle` (siehe SPEC §5). Keine Parallel-Downloads, keine Retry-Schleifen, bei 429/Bot-Check sofort Backoff. Neue Features dürfen diese Regeln nie umgehen. Einzige Ausnahme: die ausdrückliche User-Einstellung «YouTube-Tempo» (Default schonend; auch dort sequenziell und Backoff bei 429/Bot-Check), siehe `docs/decisions.md`.
 2. **Billig vor teuer.** Erst Metadaten flach abfragen (`extract_flat`), filtern, dann erst einzelne Videos voll auflösen und laden.
 3. **Nie doppelt.** SQLite-Status + yt-dlp `download_archive` sind die Wahrheit.
 4. **Alles Relevante ist in der GUI konfigurierbar.** Kein Wert, den der User ändern will, darf nur im Code stehen.
