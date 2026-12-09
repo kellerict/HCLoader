@@ -26,6 +26,8 @@ such as Plex or Jellyfin.
 - **Discover**: free-text search with genre chips, live filters (duration, upload period or year,
   genre, include/exclude keywords, channel blacklist, hide already downloaded or ignored) and
   sorting by relevance, date, duration or views.
+- **Filtered out, explained** (v0.12.0): a click on «N filtered out» lists every hidden result with
+  its reason. Missing lengths load one by one in the background after the search.
 - **Watchlist and Inbox**: follow channels, playlists and saved searches. New videos that pass all
   filters land in the Inbox, or are downloaded automatically per source.
 - **Download queue**: strictly sequential, one active download, live progress, pause, cancel,
@@ -38,6 +40,8 @@ such as Plex or Jellyfin.
 - **Scheduled checks** inside the app and via the Windows Task Scheduler (headless mode).
 - **Gentle by design**: central throttle, daily and per-run limits, randomized pauses,
   backoff on HTTP 429 or bot checks. See [Being nice to YouTube](#being-nice-to-youtube).
+- **YouTube pace** (v0.12.0, opt-in): a three-step setting, gentle by default. Faster steps are your
+  explicit choice; downloads stay sequential and backoff still applies.
 - **19 languages** (from v0.2.0): English (default), German, Chinese (Simplified), Hindi, Spanish,
   French, Bengali, Portuguese (Brazil), Russian, Indonesian, Dutch, Flemish (Belgium), Swedish,
   Norwegian (Bokmål), Finnish, Lithuanian, Latvian, Estonian and Fränggisch (fun dialect). «Automatic» follows the
@@ -48,6 +52,11 @@ such as Plex or Jellyfin.
   [Supported sources](https://github.com/kellerict/HCLoader/wiki/Supported-Sources).
 - **Re-upload detection**: an offline audio fingerprint marks probable re-uploads of sets you
   already have. See [Re-upload detection](https://github.com/kellerict/HCLoader/wiki/Re-upload-Detection).
+- **Festival collector with guided timetable import** (v0.12.0): paste a timetable, see how every
+  line was read, fix it in place; the column mapping is remembered per festival. See
+  [Festival collector](https://github.com/kellerict/HCLoader/wiki/Festival-Collector).
+- **Calmer interface** (v0.11.0): surfaces instead of frames, «⋯» row menus, a single «System OK»
+  status and grouped settings tabs.
 
 <p align="center">
   <img src="docs/screenshots/downloads.png" alt="Downloads view" width="48%">
@@ -237,7 +246,7 @@ decisions, in German).
 
 ## Roadmap
 
-Released so far: multilingual UI (v0.2.0), festivals & series (v0.3.0), full back-catalogue import (v0.4.0), festival collector (v0.5.0), tracklist search (v0.6.0), loudness normalisation (v0.7.0), playlist export and DJ pages (v0.8.0), statistics and notifications (v0.9.0), re-upload detection with Mixcloud and hearthis.at (v0.10.0). What comes next – see the [Roadmap](https://github.com/kellerict/HCLoader/wiki/Roadmap).
+Released so far: multilingual UI (v0.2.0), festivals & series (v0.3.0), full back-catalogue import (v0.4.0), festival collector (v0.5.0), tracklist search (v0.6.0), loudness normalisation (v0.7.0), playlist export and DJ pages (v0.8.0), statistics and notifications (v0.9.0), re-upload detection with Mixcloud and hearthis.at (v0.10.0), calmer interface (v0.11.0), guided timetable import, filtered-out results with reasons, progressive detail loading and an opt-in YouTube pace (v0.12.0). What comes next – see the [Roadmap](https://github.com/kellerict/HCLoader/wiki/Roadmap).
 
 ## Code signing
 
