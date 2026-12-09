@@ -185,3 +185,16 @@ it is kept as `_previous-<timestamp>`. Manual restore: close HCLoader, delete th
 - [ ] the setup installs on a clean Windows user (SmartScreen "More info" › "Run anyway"), starts, and
       uninstalls without touching `%APPDATA%\HCLoader`
 - [ ] an older install offers the update (Settings › Wartung › App-Update › "Jetzt prüfen")
+
+### Docs and project tracking (every release, required)
+
+The owner asked for this to be kept up to date with **every** release, not in batches:
+
+- [ ] `README.md`: feature list and «Released so far» include the new version; no stale «beta» /
+      «in development» notes; screenshots show the current look
+- [ ] wiki (`docs/wiki/`): pages for new or changed features, `Home.md` / `_Sidebar.md` link every
+      page, `Roadmap.md` table row set to released, `images/roadmap.svg` redrawn with the new version
+- [ ] `docs/ROADMAP.md`, `.github/roadmap.json` and `docs/TESTPLAN.md` (German) cover the version
+- [ ] GitHub: issues shipped in this release closed with «Shipped in vX.Y.Z» (link to the release);
+      the version's milestone closed (create it first if missing); postponed items moved to «Later»
+- [ ] `PROGRESS.md` entry (German)

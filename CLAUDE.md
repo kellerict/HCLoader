@@ -87,6 +87,7 @@ HCLoader/
 - `README.md`: Zweck, Installation (`setup.ps1`), Start, Screenshots, Hinweis privater Eigengebrauch.
 - GitHub Actions (`.github/workflows/ci.yml`): auf `windows-latest` `ruff check` + `pytest` bei Push und PR.
 - Versionierung mit Tags `v0.x.y` pro abgeschlossener Phase; Änderungen in `CHANGELOG.md`.
+- **Mit jedem Release Doku und Projektführung nachziehen** (ausdrücklicher Wunsch des Users): README, Wiki inkl. Roadmap-Grafik, `docs/ROADMAP.md`, `docs/TESTPLAN.md`, `PROGRESS.md`, GitHub-Issues schliessen und Meilenstein der Version schliessen – Checkliste in `docs/RELEASING.md` › «Docs and project tracking».
 
 ## Modellwahl & Agenten
 
