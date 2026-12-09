@@ -11,6 +11,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-10
+
 ### Highlights
 - **BPM and key** for every mix, measured offline – filter and sort the library by tempo and key
 - **Smart playlists**: rules instead of lists, with a live count, that keep themselves up to date
@@ -29,10 +31,12 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - Sync checks first what would be copied, skipped, left out or removed
 - Fill order for the size limit: newest, random or recently played
 - Sync writes an M3U with relative paths and follows FAT32/exFAT name rules
+- Mixes with tempo changes show a BPM range; mixes without a clear beat stay «unknown»
 
 ### Changed
 - The library header has a *Playlists* button for smart playlists and sync
 - numpy is a new dependency; the app update installs it automatically
+- Files or playlists you changed on the device are never overwritten or removed by sync
 
 ## [0.13.0] - 2026-12-10
 
