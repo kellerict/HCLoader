@@ -302,11 +302,16 @@ See [Watchlist and inbox](Watchlist-and-Inbox#read-everything-once).
 | `check_app_updates_on_start` | `true` | Check GitHub releases for a newer HCLoader version once per start. |
 | `apply_update_on_exit` | `true` | Apply a downloaded app update when the app is closed. |
 | `update_repo` | `kellerict/HCLoader` | `owner/repo` on GitHub used for app updates (a `https://github.com/...` URL is accepted); changeable for forks. |
+| `import_fingerprint` | `true` | v0.13.0: when importing a collection, match files without an id by their audio fingerprint (needs ffmpeg). |
+| `import_move` | `false` | v0.13.0: default for «Move files into the music folder» when importing. Off: files stay where they are. |
+| `backup_folder` | `""` | v0.13.0: where backup files are saved. Empty = `backups\` in the data folder. |
 
 The tab itself shows versions (app, yt-dlp, PO-token plugin), the update button for yt-dlp and the
 plugin (a restart is needed afterwards; search and downloads are blocked until then, the queue is
 kept), database info and backup (the 10 newest backups are kept in `backups\`), buttons to open the
-data and log folders, and the reset-all button.
+data and log folders, and the reset-all button. Since v0.13.0 it also has **Backup & restore**
+(one ZIP file to move to a new PC), **Import & check** (shortcuts to the library tools) and the
+**diagnostics bundle** for bug reports – see [Import and maintenance](Import-and-Maintenance).
 
 ## Not in the GUI
 

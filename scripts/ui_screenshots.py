@@ -1020,6 +1020,44 @@ class Shooter:
         self.shot("settings-maintenance-updated")
         self.shot_scrolled("settings-maintenance-updated", "#spane-scroll")
 
+    def care_scenes(self) -> None:
+        """v0.13.0: import an existing collection (preview), library check, backup restore."""
+        page = self.page
+        self.go("library")
+        page.click("#lib-care-btn")
+        page.wait_for_selector("#care-folder")
+        self.settle()
+        self.shot("library-import-start")
+        page.fill("#care-folder", r"D:\Musik\Alte Sets")
+        page.click("[data-c=scan]")
+        page.wait_for_selector(".care-table tbody tr", timeout=20000)
+        self.settle()
+        self.shot("library-import-preview")
+        page.click("#care-t-check")
+        page.wait_for_selector("[data-c=check]")
+        page.click("[data-c=check]")
+        page.wait_for_selector(".care-sum", timeout=20000)
+        self.clear_toasts()
+        self.settle()
+        self.shot("library-check-report")
+        page.click("[data-c=back]")
+        self.go("settings")
+        self.tab("maintenance")
+        page.evaluate(
+            "document.querySelector('[data-bk=create]').scrollIntoView({block: 'start'});"
+            "document.querySelector('#spane-scroll').scrollTop -= 72"
+        )
+        self.settle()
+        self.shot("settings-maintenance-backup")
+        page.click("[data-bk=restore]")
+        page.wait_for_selector(".modal .bk-preview")
+        self.settle()
+        self.shot("settings-backup-restore-dialog")
+        page.keyboard.press("Escape")
+        page.wait_for_selector(".modal", state="detached")
+        page.evaluate("HC.mock.api.discard_import()")
+        self.go("discover")
+
     # -- scenes ------------------------------------------------------------
     def run(self) -> None:
         page = self.page
@@ -1284,6 +1322,7 @@ class Shooter:
         page.evaluate("HC.mock.demo.taskUnknown(false)")
 
         self.maintenance_scenes()
+        self.care_scenes()
         self.soundcloud_scenes()
         self.player_scenes()
         self.playback_scenes()

@@ -18,6 +18,7 @@
 - [Statistics](Statistics)
 - [Festival collector](Festival-Collector)
 - [File naming and tags](File-Naming-and-Tags)
+- [Import and maintenance](Import-and-Maintenance)
 - [Scheduled checks](Scheduled-Checks)
 - [Notifications and media servers](Notifications-and-Media-Servers)
 - [Supported sources](Supported-Sources)
