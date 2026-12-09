@@ -273,6 +273,7 @@
     const mine = details;
     renderGrid();
     const r = await HC.bridge.safe('resolve_details', want, { year: year || null });
+    if (r && r.ok && r.job) lastJob = Math.max(lastJob, r.job); // auch wenn die Antwort verworfen wird: alte Events nie übernehmen (QA m1)
     if (details !== mine) return; // inzwischen neue Suche / abgebrochen
     if (!r || !r.ok || !r.job) {
       details = r && r.ok ? null : Object.assign(mine, { running: false, stopped: 'error', message: (r && r.error) || '', left: mine.total });

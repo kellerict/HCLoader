@@ -186,6 +186,7 @@ class Api:
         # v0.12.0 progressive search details (resolve_details): job number + cancel flag
         self._details_job = 0
         self._details_cancel = threading.Event()
+        self._details_lock = threading.Lock()  # job number + cancel event change together
         self._scheduler = task_scheduler or scheduler.TaskScheduler()
         self._watchdog = watchdog or PotWatchdog(
             lambda: self._settings, on_change=self._on_pot_change
@@ -1033,7 +1034,8 @@ class Api:
             return {"ok": False, "error": tr("api.restart_required")}
         if self._ytdlp_gate.updating:
             return {"ok": False, "error": tr(_UPDATE_BUSY)}
-        self._details_cancel.set()  # v0.12.0: a new search ends the details of the last one
+        with self._details_lock:  # v0.12.0: a new search ends the details of the last one
+            self._details_cancel.set()
         clean = opts if isinstance(opts, dict) else None
         genre, year = discover.clean_options(clean, self._cfg)
         platform = discover.clean_platform(clean)
@@ -1117,19 +1119,21 @@ class Api:
             ):
                 clean.append(vid)
         clean = clean[:budget]
-        self._details_cancel.set()
-        if not clean:
-            return {"ok": True, "job": None, "total": 0}
-        self._details_job += 1
-        job = self._details_job
-        cancel = threading.Event()
-        self._details_cancel = cancel
+        with self._details_lock:
+            self._details_cancel.set()
+            if not clean:
+                return {"ok": True, "job": None, "total": 0}
+            self._details_job += 1
+            job = self._details_job
+            cancel = threading.Event()
+            self._details_cancel = cancel
         self._search_worker.submit(f"details:{job}", self._do_details, job, clean, year, cancel)
         return {"ok": True, "job": job, "total": len(clean)}
 
     def cancel_details(self) -> dict[str, Any]:
         """v0.12.0: stop loading search details (new search, Discover left)."""
-        self._details_cancel.set()
+        with self._details_lock:
+            self._details_cancel.set()
         return {"ok": True}
 
     def _do_details(
