@@ -1,4 +1,4 @@
-# Testplan HCLoader (Windows-Abnahme bis v0.10.0)
+# Testplan HCLoader (Windows-Abnahme bis v0.11.0)
 
 Gedacht für den Test auf einem echten Windows-PC und in Windows Sandbox. Alles, was auf Linux nur simuliert
 oder gar nicht prüfbar war, steht hier. Jede Zeile: Aktion → erwartetes Ergebnis. Haken setzen mit `- [x]`.
@@ -114,8 +114,22 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 - [ ] Eigene Drosselung: Einstellungen › Weitere Quellen: Backoff einer Plattform auslösen (z.B. Limit auf 1 setzen) → andere Plattformen laufen weiter.
 - [ ] Statistik zeigt alle vier Quellen; Platform-Schalter in Entdecken und gespeicherten Suchen vorhanden.
 
+### v0.10.1 / v0.10.2 (Nachholen, Quellen-Auswahl, Keywords)
+- [ ] Ältere Bibliothek (z.B. aus v0.9.0) öffnen → Statusleiste zeigt kurz das Nachholen von Festivals, Tracklisten, Lautheit, Fingerabdrücken; danach sind z.B. «Qlimax 2024», «Defqon.1» automatisch einem Festival zugeordnet, manuelle Werte bleiben.
+- [ ] Entdecken › Quelle aufklappen → Icons je Plattform, Option «Alle» sucht nacheinander auf allen Plattformen.
+- [ ] Keywords «Alle entfernen» → «Rückgängig» stellt sie wieder her; Vorschlags-Chips fügen ein Keyword hinzu.
+
+### v0.11.0 (Ruhigere Oberfläche)
+- [ ] Gesamteindruck in jeder Ansicht: Flächen statt Rahmen, eine Hauptaktion pro Ansicht, nichts wirkt abgeschnitten (auch im kleinsten Fenster und auf Deutsch/Finnisch).
+- [ ] **Watchlist:** pro Zeile «Prüfen» und Menü «⋯» mit Alles einlesen, Bearbeiten, Löschen; zweiter Klick auf «⋯» schliesst das Menü.
+- [ ] **Bibliothek:** *Tracks*, *DJs*, *Sammler* neben dem Titel öffnen ihre Seiten, Zurück-Pfeil führt zurück; Zahlen in einer Zeile; Genre als farbiger Punkt mit Text, Klick ändert weiterhin das Genre.
+- [ ] **Statusleiste:** zeigt «System OK»; Klick öffnet yt-dlp, Deno, ffmpeg, PO-Token. Fehlt ein Werkzeug (z.B. `bin\ffmpeg.exe` kurz umbenennen) → Einzelwerte erscheinen wieder. Backoff-Eintrag nur während eines Backoffs.
+- [ ] **Einstellungen:** Tabs in fünf Gruppen, alle 17 Tabs vorhanden; «Zurücksetzen» erscheint nur bei geänderten Werten.
+- [ ] **Entdecken:** Keyword-Block eingeklappt zeigt die aktiven Keywords in einer Zeile; Filterbereich passt ohne Scrollen.
+- [ ] **Tastatur:** Menüs mit Pfeilen/Enter/Escape (Fokus kehrt zum Knopf zurück); Einstellungs-Tabs mit Pfeil hoch/runter, Pos1/Ende; Effekte reduziert (Einstellungen › Darstellung) → keine Animationen.
+
 ### Selbst-Update (Updater, Phase 7a/8) und Migration
-- [ ] **0.9.0 → 0.10.0:** alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
+- [ ] **0.10.2 → 0.11.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
 - [ ] Update-Dialog listet übersprungene Versionen mit je eigenen Highlights, Links öffnen im Standardbrowser.
 - [ ] Update, während eine Datei (z.B. `.pyd`) gesperrt ist → Rückfall auf die alte Version, App startet weiter (Rollback).
 - [ ] Portable: Update in `C:\Tools\HCLoader` funktioniert und behält `config.yaml`; Integritätsprüfung (SHA256) schlägt bei manipuliertem Download an.

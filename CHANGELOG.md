@@ -11,6 +11,9 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Fixed
+- View titles no longer get cut off in the smallest window (e.g. Finnish watchlist)
+
 ## [0.11.0] - 2026-11-20
 
 ### Highlights
