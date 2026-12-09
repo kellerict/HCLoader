@@ -3080,6 +3080,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "stop": "Atšaukti",
     "done_errors": "Sinchronizavimas baigtas su klaidomis ({failed}) – žr. žurnalą.",
     "toast_done": "Sinchronizavimas baigtas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}",
-    "toast_cancelled": "Sinchronizavimas atšauktas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}"
+    "toast_cancelled": "Sinchronizavimas atšauktas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}",
+    "space_note": "Šalinant atlaisvinta vieta neskaičiuojama – po to sinchronizuokite dar kartą, kad ją užpildytumėte.",
+    "checking": "Tikrinama paskirtis …"
   }
 });

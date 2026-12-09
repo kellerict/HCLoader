@@ -15,6 +15,7 @@ from app.core import devicesync as ds
 from app.core import playback, smartlists
 from app.core.config import Settings
 from app.worker import EventBus, SyncJob
+from tests.test_api import env  # noqa: F401  (fixture)
 
 
 @pytest.fixture
@@ -210,9 +211,11 @@ def test_removal_touches_only_manifest_files(db, settings, target):
     p, _ = ds.plan(db, settings, {**only_hs, "remove": False})
     assert not p.delete and sorted(p.kept) == ["Hardcore/drop.mp3", "Hardcore/edit.mp3"]
     p, _ = ds.plan(db, settings, {**only_hs, "remove": True})
-    assert sorted(d["rel"] for d in p.delete) == ["Hardcore/drop.mp3", "Hardcore/edit.mp3"]
+    # QA v0.14.0: the plan only counts what the run will really remove
+    assert [d["rel"] for d in p.delete] == ["Hardcore/drop.mp3"]
+    assert p.changed == ["Hardcore/edit.mp3"] and p.summary()["kept"] == 1
     res = ds.run(p)
-    assert res["deleted"] == 1
+    assert res["deleted"] == p.summary()["delete"] == 1
     assert not (target / "Hardcore" / "drop.mp3").exists()
     assert (target / "Hardcore" / "edit.mp3").exists()  # changed: left in place
     assert (target / "Hardcore" / "mine.mp3").exists()  # never ours
@@ -274,3 +277,154 @@ def test_sync_job_emits_events(db, settings, target):
     phases = [d["phase"] for t, d in events if t == "sync"]
     assert phases[0] == "start" and phases[-1] == "done"
     assert job.state["copied"] == 1 and not job.running()
+
+
+# --------------------------------------------------------------------------- review v0.14.0
+
+
+def test_user_replaced_file_at_our_path_is_never_overwritten(db, settings, target):
+    """M1: same name and size, other content (the user's file): new name, old entry dropped."""
+    src = add(db, settings, "aaa", 300)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    mine = b"M" * 300  # same size as ours
+    (target / "Hardstyle" / "aaa.mp3").write_bytes(mine)
+    src.write_bytes(b"N" * 301)  # the library file changed too -> would be a «replace»
+    p, _ = ds.plan(db, settings, opts(target))
+    assert [i.rel for i in p.copy] == ["Hardstyle/aaa (2).mp3"]
+    assert p.forget == ["Hardstyle/aaa.mp3"]
+    ds.run(p)
+    assert (target / "Hardstyle" / "aaa.mp3").read_bytes() == mine
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert set(man["files"]) == {"Hardstyle/aaa (2).mp3"}
+
+
+def test_our_older_copy_is_replaced_when_the_source_changed(db, settings, target):
+    src = add(db, settings, "aaa", 300)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    src.write_bytes(b"N" * 300)  # same size, new content
+    p, _ = ds.plan(db, settings, opts(target))
+    assert [(i.rel, i.action) for i in p.copy] == [("Hardstyle/aaa.mp3", "replace")]
+    ds.run(p)
+    assert (target / "Hardstyle" / "aaa.mp3").read_bytes() == b"N" * 300
+
+
+def test_m3u_never_overwrites_a_foreign_playlist(db, settings, target):
+    """M2: the user's own «HCLoader.m3u8» stays; ours gets another name."""
+    add(db, settings, "aaa", 300)
+    (target / "HCLoader.m3u8").write_text("#EXTM3U\nmine.mp3\n", encoding="utf-8")
+    p, _ = ds.plan(db, settings, opts(target))
+    assert p.m3u == "HCLoader (2).m3u8"
+    ds.run(p)
+    assert (target / "HCLoader.m3u8").read_text(encoding="utf-8") == "#EXTM3U\nmine.mp3\n"
+    assert "aaa.mp3" in (target / "HCLoader (2).m3u8").read_text(encoding="utf-8")
+    p2, _ = ds.plan(db, settings, opts(target))  # ours now: stays under its name
+    assert p2.m3u == "HCLoader (2).m3u8"
+
+
+def test_delete_also_checks_the_quick_hash(db, settings, target):
+    """m1: same size but other content is not ours anymore: kept, plan and run agree."""
+    add(db, settings, "keep", 300, day=1)
+    add(db, settings, "drop", 300, genre="Hardcore", folder="Hardcore", day=2)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    (target / "Hardcore" / "drop.mp3").write_bytes(b"Z" * 300)  # same size
+    only_hs = {"target": str(target), "sources": [{"kind": "genre", "genre": "Hardstyle"}]}
+    p, _ = ds.plan(db, settings, {**only_hs, "remove": True})
+    assert p.delete == [] and p.changed == ["Hardcore/drop.mp3"]
+    res = ds.run(p)
+    assert res["deleted"] == 0 and (target / "Hardcore" / "drop.mp3").exists()
+
+
+def test_manifest_is_not_rewritten_after_every_file(db, settings, target, monkeypatch):
+    """m2: thousands of files must not mean thousands of full manifest writes."""
+    for i in range(30):
+        add(db, settings, f"s{i:03d}", 50, day=1 + i % 28)
+    writes = []
+    orig = ds.write_manifest
+    monkeypatch.setattr(ds, "write_manifest", lambda t, m: writes.append(1) or orig(t, m))
+    monkeypatch.setattr(ds, "MANIFEST_EVERY_S", 3600)
+    res = ds.run(ds.plan(db, settings, opts(target))[0])
+    assert res["copied"] == 30
+    assert len(writes) <= 4  # after deletions, every 25 files, at the end
+    man = json.loads((target / ds.MANIFEST).read_text(encoding="utf-8"))
+    assert len(man["files"]) == 30
+
+
+def test_unique_name_stays_within_the_path_limit(tmp_path):
+    """m3: « (2)» is appended inside the limit, not after it."""
+    target = tmp_path / "usb"
+    rel = ds.fit_length(target, PurePosixPath("G", "t" * 200 + ".mp3"), 120)
+    taken = {rel.as_posix().casefold()}
+    placed = ds.place(target, rel, taken, 120)
+    assert placed.as_posix().casefold() not in taken and placed.suffix == ".mp3"
+    assert len(str(target / placed)) + len(ds.TMP_SUFFIX) <= 120
+
+
+def test_leftover_temp_files_are_removed_at_the_start(db, settings, target):
+    """m5: an app quit mid-copy leaves `*.hcltmp`; the next run cleans our folders."""
+    add(db, settings, "aaa", 300)
+    (target / "Hardstyle").mkdir()
+    stale = target / "Hardstyle" / ("old.mp3" + ds.TMP_SUFFIX)
+    stale.write_bytes(b"half")
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    assert not stale.exists()
+
+
+def test_only_folders_we_created_are_pruned(db, settings, target):
+    """m6: an empty folder of the user above/next to our files stays."""
+    add(db, settings, "keep", 300, day=1)
+    add(db, settings, "drop", 300, genre="Hardcore", folder="Hardcore", day=2)
+    (target / "Hardcore").mkdir()  # the user's folder (existed before the first sync)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    only_hs = {"target": str(target), "sources": [{"kind": "genre", "genre": "Hardstyle"}]}
+    ds.run(ds.plan(db, settings, {**only_hs, "remove": True})[0])
+    assert not (target / "Hardcore" / "drop.mp3").exists()
+    assert (target / "Hardcore").is_dir()  # not ours: stays although empty
+    # a folder we created is pruned
+    add(db, settings, "deep", 300, genre="Uptempo", folder="Uptempo/Deep", day=3)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    ds.run(ds.plan(db, settings, {**only_hs, "remove": True})[0])
+    assert not (target / "Uptempo").exists()
+
+
+def test_plan_flags_space_not_freed_by_deletions(db, settings, target):
+    """m7: the plan says when deletions would have made room (conservative budget)."""
+    add(db, settings, "old", 300, genre="Hardcore", folder="Hardcore", day=1)
+    ds.run(ds.plan(db, settings, opts(target))[0])
+    add(db, settings, "new", 300, day=2)
+    rows = ds.selection(db, settings, [{"kind": "genre", "genre": "Hardstyle"}])
+    p = ds.build_plan(
+        rows,
+        target,
+        music_root=settings.target_dir_path(),
+        manifest=ds.read_manifest(target),
+        limit_bytes=None,
+        free=ds.RESERVE_BYTES + 100,
+        max_path=260,
+        remove=True,
+    )
+    s = p.summary()
+    assert s["delete"] == 1 and s["left_out"] == 1 and s["space_conservative"] is True
+    assert s["delete_key"] == ds.delete_key(p.delete)
+
+
+def test_start_sync_deletes_only_the_confirmed_plan(env, tmp_path):  # noqa: F811
+    """m4: start_sync plans again; deletions need the delete list the user confirmed."""
+    a = env.make()
+    a._cfg.storage.target_dir = str(tmp_path / "music")
+    t = tmp_path / "stick"
+    t.mkdir()
+    add(a._db, a._cfg, "keep", 300, day=1)
+    add(a._db, a._cfg, "drop", 300, genre="Hardcore", folder="Hardcore", day=2)
+    first = {"target": str(t), "sources": ALL}
+    assert a.start_sync(first)["ok"]
+    a._sync.join(10)
+    only = {"target": str(t), "sources": [{"kind": "genre", "genre": "Hardstyle"}], "remove": True}
+    shown = a.plan_sync(only)["plan"]
+    assert shown["delete"] == 1
+    res = a.start_sync(only)  # no confirmation sent
+    assert res["ok"] is False and res["plan"]["delete"] == 1
+    assert (t / "Hardcore" / "drop.mp3").exists()
+    assert a.start_sync({**only, "delete_key": shown["delete_key"]})["ok"]
+    a._sync.join(10)
+    assert not (t / "Hardcore" / "drop.mp3").exists()
+    assert "delete_key" not in (a.get_sync_state()["last"] or {})

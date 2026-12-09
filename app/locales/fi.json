@@ -801,6 +801,8 @@
     "started": "Synkronointi kohteeseen {target} aloitettu: {n} tiedostoa kopioitavana",
     "done": "Synkronointi valmis: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu, {failed} epäonnistui",
     "cancelled": "Synkronointi peruttu: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu, {failed} epäonnistui – jatka aloittamalla uudelleen",
-    "failed": "Synkronointi epäonnistui: {error}"
+    "failed": "Synkronointi epäonnistui: {error}",
+    "plan_changed": "Kohde on muuttunut tarkistuksen jälkeen – tarkista uusi suunnitelma ja vahvista uudelleen",
+    "m3u_exists": "{path} on jo olemassa eikä ole HCLoaderin – jätetään ennalleen"
   }
 }

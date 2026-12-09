@@ -2954,7 +2954,17 @@ class Api:
             )
         except devicesync.SyncError as exc:
             return {"ok": False, "error": str(exc)}
-        devicesync.remember(self._db, {k: v for k, v in (opts or {}).items() if k != "seed"})
+        # review m4: delete only what the user confirmed in the dialog (the plan is built
+        # again here; if the target changed in between, the UI shows the new plan)
+        confirmed = (opts or {}).get("delete_key") if isinstance(opts, dict) else None
+        if p.delete and confirmed != devicesync.delete_key(p.delete):
+            return {
+                "ok": False,
+                "error": tr("sync.plan_changed"),
+                "plan": devicesync.plan_view(p, o),
+            }
+        keep = {k: v for k, v in (opts or {}).items() if k not in ("seed", "delete_key")}
+        devicesync.remember(self._db, keep)
         if not self._sync.start(p, labels=labels):
             return {"ok": False, "error": tr("sync.busy")}
         return {"ok": True, "started": True, "plan": devicesync.plan_view(p, o)}

@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "fr", "name": "Français", "dir": "ltr", "intl": "fr-F
     "stop": "Annuler",
     "done_errors": "Synchronisation terminée avec {failed} erreurs – voir le journal.",
     "toast_done": "Synchronisation terminée : {copied} copiés, {skipped} déjà présents, {deleted} retirés",
-    "toast_cancelled": "Synchronisation annulée : {copied} copiés, {skipped} déjà présents, {deleted} retirés"
+    "toast_cancelled": "Synchronisation annulée : {copied} copiés, {skipped} déjà présents, {deleted} retirés",
+    "space_note": "L’espace libéré par les suppressions n’est pas compté – synchronisez à nouveau ensuite pour le remplir.",
+    "checking": "Vérification de la cible …"
   }
 });

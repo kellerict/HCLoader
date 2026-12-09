@@ -823,6 +823,8 @@
     "started": "Sinchronizavimas į {target} pradėtas: kopijuotinų failų {n}",
     "done": "Sinchronizavimas baigtas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}, nepavyko {failed}",
     "cancelled": "Sinchronizavimas atšauktas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}, nepavyko {failed} – pradėkite dar kartą, kad tęstumėte",
-    "failed": "Sinchronizavimas nepavyko: {error}"
+    "failed": "Sinchronizavimas nepavyko: {error}",
+    "plan_changed": "Paskirtis pasikeitė po patikrinimo – peržiūrėkite naują planą ir patvirtinkite dar kartą",
+    "m3u_exists": "{path} jau yra ir nėra iš HCLoader – paliekamas nepaliestas"
   }
 }

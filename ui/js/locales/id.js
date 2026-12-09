@@ -2903,6 +2903,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "stop": "Batal",
     "done_errors": "Sinkronisasi selesai dengan {failed} kesalahan – lihat log.",
     "toast_done": "Sinkronisasi selesai: {copied} disalin, {skipped} sudah ada, {deleted} dihapus",
-    "toast_cancelled": "Sinkronisasi dibatalkan: {copied} disalin, {skipped} sudah ada, {deleted} dihapus"
+    "toast_cancelled": "Sinkronisasi dibatalkan: {copied} disalin, {skipped} sudah ada, {deleted} dihapus",
+    "space_note": "Ruang yang dibebaskan dengan menghapus file tidak dihitung – sinkronkan lagi setelahnya untuk mengisinya.",
+    "checking": "Memeriksa tujuan …"
   }
 });

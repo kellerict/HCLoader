@@ -2903,6 +2903,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "stop": "取消",
     "done_errors": "同步完成，出现 {failed} 个错误 – 请查看日志。",
     "toast_done": "同步完成：已复制 {copied}，已存在 {skipped}，已删除 {deleted}",
-    "toast_cancelled": "同步已取消：已复制 {copied}，已存在 {skipped}，已删除 {deleted}"
+    "toast_cancelled": "同步已取消：已复制 {copied}，已存在 {skipped}，已删除 {deleted}",
+    "space_note": "删除文件释放的空间未计入 – 之后再同步一次即可填满。",
+    "checking": "正在检查目标 …"
   }
 });

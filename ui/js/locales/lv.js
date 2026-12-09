@@ -3021,6 +3021,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "stop": "Atcelt",
     "done_errors": "Sinhronizācija pabeigta ar {failed} kļūdām – skatiet žurnālu.",
     "toast_done": "Sinhronizācija pabeigta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}",
-    "toast_cancelled": "Sinhronizācija atcelta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}"
+    "toast_cancelled": "Sinhronizācija atcelta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}",
+    "space_note": "Vieta, ko atbrīvo failu noņemšana, netiek ieskaitīta – pēc tam sinhronizējiet vēlreiz, lai to aizpildītu.",
+    "checking": "Pārbauda mērķi …"
   }
 });

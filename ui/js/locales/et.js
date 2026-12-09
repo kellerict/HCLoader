@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "stop": "Katkesta",
     "done_errors": "Sünkroonimine lõpetati {failed} veaga – vaata logi.",
     "toast_done": "Sünkroonimine valmis: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud",
-    "toast_cancelled": "Sünkroonimine katkestati: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud"
+    "toast_cancelled": "Sünkroonimine katkestati: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud",
+    "space_note": "Eemaldamisega vabanevat ruumi ei arvestata – täitmiseks sünkrooni hiljem uuesti.",
+    "checking": "Kontrollin sihtkohta …"
   }
 });

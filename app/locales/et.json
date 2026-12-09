@@ -801,6 +801,8 @@
     "started": "Sünkroonimine sihtkohta {target} alustatud: {n} faili kopeerida",
     "done": "Sünkroonimine valmis: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud, {failed} ebaõnnestus",
     "cancelled": "Sünkroonimine katkestati: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud, {failed} ebaõnnestus – jätkamiseks alusta uuesti",
-    "failed": "Sünkroonimine ebaõnnestus: {error}"
+    "failed": "Sünkroonimine ebaõnnestus: {error}",
+    "plan_changed": "Sihtkoht on pärast kontrolli muutunud – vaata uus plaan üle ja kinnita uuesti",
+    "m3u_exists": "{path} on juba olemas ega pärine HCLoaderilt – jäetakse puutumata"
   }
 }

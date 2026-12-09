@@ -790,6 +790,8 @@
     "started": "Sinkronisasi ke {target} dimulai: {n} file akan disalin",
     "done": "Sinkronisasi selesai: {copied} disalin, {skipped} sudah ada, {deleted} dihapus, {failed} gagal",
     "cancelled": "Sinkronisasi dibatalkan: {copied} disalin, {skipped} sudah ada, {deleted} dihapus, {failed} gagal – mulai lagi untuk melanjutkan",
-    "failed": "Sinkronisasi gagal: {error}"
+    "failed": "Sinkronisasi gagal: {error}",
+    "plan_changed": "Tujuan berubah sejak pemeriksaan – tinjau rencana baru dan konfirmasi lagi",
+    "m3u_exists": "{path} sudah ada dan bukan dari HCLoader – dibiarkan"
   }
 }

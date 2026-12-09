@@ -800,6 +800,8 @@
     "started": "Sincronización con {target} iniciada: {n} archivos por copiar",
     "done": "Sincronización terminada: {copied} copiados, {skipped} ya presentes, {deleted} quitados, {failed} fallidos",
     "cancelled": "Sincronización cancelada: {copied} copiados, {skipped} ya presentes, {deleted} quitados, {failed} fallidos – vuelve a iniciarla para continuar",
-    "failed": "Falló la sincronización: {error}"
+    "failed": "Falló la sincronización: {error}",
+    "plan_changed": "El destino cambió desde la comprobación – revisa el nuevo plan y confirma de nuevo",
+    "m3u_exists": "{path} ya existe y no es de HCLoader – no se toca"
   }
 }

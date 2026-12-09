@@ -801,6 +801,8 @@
     "started": "Sync to {target} started: {n} files to copy",
     "done": "Sync finished: {copied} copied, {skipped} already there, {deleted} removed, {failed} failed",
     "cancelled": "Sync cancelled: {copied} copied, {skipped} already there, {deleted} removed, {failed} failed – start again to continue",
-    "failed": "Sync failed: {error}"
+    "failed": "Sync failed: {error}",
+    "plan_changed": "The target changed since the check – please review the new plan and confirm again",
+    "m3u_exists": "{path} already exists and is not from HCLoader – left untouched"
   }
 }

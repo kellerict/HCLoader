@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "stop": "Avbryt",
     "done_errors": "Synk ferdig med {failed} feil – se loggen.",
     "toast_done": "Synk ferdig: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet",
-    "toast_cancelled": "Synk avbrutt: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet"
+    "toast_cancelled": "Synk avbrutt: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet",
+    "space_note": "Plass som frigjøres ved fjerning telles ikke – synk igjen etterpå for å fylle den.",
+    "checking": "Kontrollerer målet …"
   }
 });

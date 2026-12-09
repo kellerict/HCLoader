@@ -69,7 +69,8 @@
       ${p.left_out ? row(I.warn, t('sync.left_out'), p.left_out, p.left_out_bytes, 'left') : ''}
       <small class="sy-space">${space}</small>
       ${p.too_large ? ui.notice('warn', esc(t('sync.too_large', { n: util.fmtNum(p.too_large) }))) : ''}
-      ${p.kept ? `<small class="sy-kept">${esc(t('sync.kept', { n: util.fmtNum(p.kept) }))}</small>` : ''}</div>`;
+      ${p.kept ? `<small class="sy-kept">${esc(t('sync.kept', { n: util.fmtNum(p.kept) }))}</small>` : ''}
+      ${p.space_conservative ? `<small class="sy-kept">${esc(t('sync.space_note'))}</small>` : ''}</div>`;
   }
 
   async function open(o) {
@@ -99,6 +100,7 @@
       strategy: st.strategy,
       remove: st.remove,
       m3u: st.m3u,
+      delete_key: st.plan && st.remove ? st.plan.delete_key : null, // nur bestätigte Löschungen (Review m4)
     });
     let planSeq = 0;
     const replan = async (back) => {
@@ -109,6 +111,7 @@
       const o2 = collect(back);
       if (!o2.target || !o2.sources.length) { st.plan = null; box.innerHTML = `<small class="sy-hint">${esc(t(!o2.target ? 'sync.need_target' : 'sync.need_source'))}</small>`; return; }
       box.classList.add('busy');
+      if (!st.plan) box.innerHTML = `<small class="sy-hint">${esc(t('sync.checking'))}</small>`;
       const r = await HC.bridge.safe('plan_sync', o2);
       if (my !== planSeq || !back.isConnected) return;
       box.classList.remove('busy');
@@ -207,7 +210,11 @@
         ui.busy(okBtn, true);
         const r = await HC.bridge.safe('start_sync', o2);
         ui.busy(okBtn, false);
-        if (!r || !r.ok) { msg.innerHTML = ui.notice('warn', esc((r && r.error) || t('err.generic'))); return false; }
+        if (!r || !r.ok) {
+          if (r && r.plan) { st.plan = r.plan; st.confirmDelete = false; resetOk(back); $('#sy-plan', back).innerHTML = planHtml(r.plan); } // Ziel hat sich geändert: neuer Plan
+          msg.innerHTML = ui.notice('warn', esc((r && r.error) || t('err.generic')));
+          return false;
+        }
         st.running = true;
         st.confirmDelete = false;
         resetOk(back);

@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "hi", "name": "हिन्दी", "dir": "ltr", "int
     "stop": "रद्द करें",
     "done_errors": "सिंक {failed} त्रुटियों के साथ पूरा – लॉग देखें।",
     "toast_done": "सिंक पूरा: {copied} कॉपी, {skipped} पहले से मौजूद, {deleted} हटाई गईं",
-    "toast_cancelled": "सिंक रद्द: {copied} कॉपी, {skipped} पहले से मौजूद, {deleted} हटाई गईं"
+    "toast_cancelled": "सिंक रद्द: {copied} कॉपी, {skipped} पहले से मौजूद, {deleted} हटाई गईं",
+    "space_note": "फ़ाइलें हटाने से खाली होने वाली जगह गिनी नहीं जाती – उसे भरने के लिए बाद में फिर सिंक करें।",
+    "checking": "लक्ष्य जाँच रहे हैं …"
   }
 });

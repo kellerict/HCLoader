@@ -801,6 +801,8 @@
     "started": "Synchronisatie naar {target} gestart: {n} bestanden te kopiëren",
     "done": "Synchronisatie klaar: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd, {failed} mislukt",
     "cancelled": "Synchronisatie geannuleerd: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd, {failed} mislukt – start opnieuw om verder te gaan",
-    "failed": "Synchronisatie mislukt: {error}"
+    "failed": "Synchronisatie mislukt: {error}",
+    "plan_changed": "Het doel is sinds de controle gewijzigd – bekijk het nieuwe plan en bevestig opnieuw",
+    "m3u_exists": "{path} bestaat al en komt niet van HCLoader – blijft onaangeroerd"
   }
 }

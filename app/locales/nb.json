@@ -801,6 +801,8 @@
     "started": "Synk til {target} startet: {n} filer skal kopieres",
     "done": "Synk ferdig: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet, {failed} mislyktes",
     "cancelled": "Synk avbrutt: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet, {failed} mislyktes – start på nytt for å fortsette",
-    "failed": "Synk mislyktes: {error}"
+    "failed": "Synk mislyktes: {error}",
+    "plan_changed": "Målet er endret siden kontrollen – se over den nye planen og bekreft på nytt",
+    "m3u_exists": "{path} finnes allerede og er ikke fra HCLoader – blir urørt"
   }
 }

@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "stop": "Avbryt",
     "done_errors": "Synken klar med {failed} fel – se loggen.",
     "toast_done": "Synk klar: {copied} kopierade, {skipped} fanns redan, {deleted} borttagna",
-    "toast_cancelled": "Synk avbruten: {copied} kopierade, {skipped} fanns redan, {deleted} borttagna"
+    "toast_cancelled": "Synk avbruten: {copied} kopierade, {skipped} fanns redan, {deleted} borttagna",
+    "space_note": "Utrymme som frigörs av borttagningar räknas inte – synka igen efteråt för att fylla det.",
+    "checking": "Kontrollerar målet …"
   }
 });

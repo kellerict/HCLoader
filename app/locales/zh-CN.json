@@ -790,6 +790,8 @@
     "started": "已开始同步到 {target}：待复制 {n} 个文件",
     "done": "同步完成：已复制 {copied}，已存在 {skipped}，已删除 {deleted}，失败 {failed}",
     "cancelled": "同步已取消：已复制 {copied}，已存在 {skipped}，已删除 {deleted}，失败 {failed} – 再次开始即可继续",
-    "failed": "同步失败：{error}"
+    "failed": "同步失败：{error}",
+    "plan_changed": "检查后目标已更改 – 请查看新计划并再次确认",
+    "m3u_exists": "{path} 已存在且不是 HCLoader 的文件 – 保持不变"
   }
 }

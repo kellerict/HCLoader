@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "stop": "Peruuta",
     "done_errors": "Synkronointi valmis, {failed} virhettä – katso loki.",
     "toast_done": "Synkronointi valmis: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu",
-    "toast_cancelled": "Synkronointi peruttu: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu"
+    "toast_cancelled": "Synkronointi peruttu: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu",
+    "space_note": "Poistoilla vapautuvaa tilaa ei lasketa – synkronoi uudelleen sen jälkeen täyttääksesi sen.",
+    "checking": "Tarkistetaan kohdetta …"
   }
 });

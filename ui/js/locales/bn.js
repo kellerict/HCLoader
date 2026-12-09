@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "bn", "name": "বাংলা", "dir": "ltr", "intl":
     "stop": "বাতিল",
     "done_errors": "সিঙ্ক {failed}টি ত্রুটিসহ শেষ – লগ দেখুন।",
     "toast_done": "সিঙ্ক শেষ: {copied} কপি, {skipped} আগে থেকেই ছিল, {deleted} সরানো হয়েছে",
-    "toast_cancelled": "সিঙ্ক বাতিল: {copied} কপি, {skipped} আগে থেকেই ছিল, {deleted} সরানো হয়েছে"
+    "toast_cancelled": "সিঙ্ক বাতিল: {copied} কপি, {skipped} আগে থেকেই ছিল, {deleted} সরানো হয়েছে",
+    "space_note": "ফাইল সরিয়ে খালি হওয়া জায়গা গোনা হয় না – সেটি ভরতে পরে আবার সিঙ্ক করুন।",
+    "checking": "লক্ষ্য পরীক্ষা করা হচ্ছে …"
   }
 });

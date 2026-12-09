@@ -801,6 +801,8 @@
     "started": "Abgleich nach {target} gestartet: {n} Dateien zu kopieren",
     "done": "Abgleich fertig: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt, {failed} fehlgeschlagen",
     "cancelled": "Abgleich abgebrochen: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt, {failed} fehlgeschlagen – erneut starten, um fortzufahren",
-    "failed": "Abgleich fehlgeschlagen: {error}"
+    "failed": "Abgleich fehlgeschlagen: {error}",
+    "plan_changed": "Das Ziel hat sich seit der Prüfung geändert – bitte den neuen Plan ansehen und nochmals bestätigen",
+    "m3u_exists": "{path} existiert schon und stammt nicht von HCLoader – bleibt unverändert"
   }
 }

@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "stop": "Cancelar",
     "done_errors": "Sincronización terminada con {failed} errores – ver el registro.",
     "toast_done": "Sincronización lista: {copied} copiados, {skipped} ya presentes, {deleted} quitados",
-    "toast_cancelled": "Sincronización cancelada: {copied} copiados, {skipped} ya presentes, {deleted} quitados"
+    "toast_cancelled": "Sincronización cancelada: {copied} copiados, {skipped} ya presentes, {deleted} quitados",
+    "space_note": "El espacio liberado al quitar archivos no se cuenta – sincroniza de nuevo después para llenarlo.",
+    "checking": "Comprobando el destino …"
   }
 });

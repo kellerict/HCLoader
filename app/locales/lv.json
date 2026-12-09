@@ -812,6 +812,8 @@
     "started": "Sinhronizācija uz {target} sākta: kopējami {n} faili",
     "done": "Sinhronizācija pabeigta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}, neizdevās {failed}",
     "cancelled": "Sinhronizācija atcelta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}, neizdevās {failed} – sāciet vēlreiz, lai turpinātu",
-    "failed": "Sinhronizācija neizdevās: {error}"
+    "failed": "Sinhronizācija neizdevās: {error}",
+    "plan_changed": "Mērķis kopš pārbaudes ir mainījies – lūdzu, pārskatiet jauno plānu un apstipriniet vēlreiz",
+    "m3u_exists": "{path} jau pastāv un nav no HCLoader – atstāts neskarts"
   }
 }

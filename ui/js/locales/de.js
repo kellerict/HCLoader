@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "stop": "Abbrechen",
     "done_errors": "Abgleich mit {failed} Fehlern beendet – siehe Log.",
     "toast_done": "Abgleich fertig: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt",
-    "toast_cancelled": "Abgleich abgebrochen: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt"
+    "toast_cancelled": "Abgleich abgebrochen: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt",
+    "space_note": "Platz, den das Entfernen frei macht, wird nicht mitgezählt – danach nochmals abgleichen, um ihn zu füllen.",
+    "checking": "Ziel wird geprüft …"
   }
 });

@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "stop": "Annuleren",
     "done_errors": "Synchronisatie klaar met {failed} fouten – zie het logboek.",
     "toast_done": "Synchronisatie klaar: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd",
-    "toast_cancelled": "Synchronisatie geannuleerd: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd"
+    "toast_cancelled": "Synchronisatie geannuleerd: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd",
+    "space_note": "Ruimte die het verwijderen vrijmaakt, telt niet mee – synchroniseer daarna opnieuw om ze te vullen.",
+    "checking": "Doel controleren …"
   }
 });

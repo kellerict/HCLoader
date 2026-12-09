@@ -2962,6 +2962,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "stop": "Cancel",
     "done_errors": "Sync finished with {failed} errors – see the log.",
     "toast_done": "Sync done: {copied} copied, {skipped} already there, {deleted} removed",
-    "toast_cancelled": "Sync cancelled: {copied} copied, {skipped} already there, {deleted} removed"
+    "toast_cancelled": "Sync cancelled: {copied} copied, {skipped} already there, {deleted} removed",
+    "space_note": "Space freed by removing files is not counted – sync again afterwards to fill it.",
+    "checking": "Checking the target …"
   }
 });

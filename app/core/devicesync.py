@@ -9,10 +9,14 @@ Rules (docs/decisions.md «Sync to phone/USB drive»):
 - **Delete only our own files.** `.hcloader-sync.json` on the target lists every file
   HCLoader copied there (relative path, id, size, quick hash). «Remove files that are no
   longer selected» only touches those entries - and only if the file still has the recorded
-  size (a file the user replaced stays). The UI asks before deleting.
-- **Resumable.** The manifest is rewritten after every copied file; a cancelled run continues
-  with the next plan (copied files are skipped). A partly copied file is a `*.hcltmp` that is
-  removed, never a truncated MP3 under the real name.
+  size and quick hash (a file the user replaced stays). Only folders HCLoader created are
+  removed when they become empty. The UI asks before deleting.
+- **Resumable.** The manifest is rewritten every few seconds and at the end; a cancelled run
+  continues with the next plan (copied files are skipped, also unrecorded ones by size + quick
+  hash). A partly copied file is a `*.hcltmp` that is removed (also at the start of the next
+  run), never a truncated MP3 under the real name.
+- **Never over a file that is not ours.** A planned path whose file no longer matches the
+  manifest (size + quick hash) is the user's: it gets a new name; the same for the M3U.
 - **Names.** Every path component follows the FAT32/exFAT/NTFS rules (`paths.sanitize_filename`:
   no `<>:"/\\|?*`, control characters, trailing dots/spaces, reserved names), at most
   `COMPONENT_MAX` characters, the whole path within `storage.max_path_length`. Collisions get
@@ -35,6 +39,7 @@ import random
 import shutil
 import sys
 import threading
+import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
@@ -60,6 +65,8 @@ STRATEGIES = ("newest", "random", "played")
 RESERVE_BYTES = 16 * 1024 * 1024  # keep a little free space on the target
 K_LAST = "sync.last"
 PROGRESS_EVERY_S = 0.25
+MANIFEST_EVERY_S = 5.0  # review m2: rewrite the manifest at most this often (and at the end)
+MANIFEST_EVERY_N = 25
 
 
 class SyncError(ValueError):
@@ -124,6 +131,16 @@ def unique(rel: PurePosixPath, taken: set[str]) -> PurePosixPath:
         n += 1
 
 
+def place(target: Path, rel: PurePosixPath, taken: set[str], max_len: int) -> PurePosixPath:
+    """`unique` within the path length (review m3: « (n)» must not break the limit)."""
+    cand = unique(rel, taken)
+    if cand == rel:
+        return rel
+    extra = len(cand.name) - len(rel.name)
+    base = fit_length(target, rel, max_len - extra)
+    return fit_length(target, unique(base, taken), max_len)
+
+
 # --------------------------------------------------------------------------- hashing / fs
 
 
@@ -170,7 +187,7 @@ def read_manifest(target: Path) -> dict[str, Any]:
     try:
         data = json.loads((target / MANIFEST).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"version": MANIFEST_VERSION, "files": {}, "m3u": None}
+        return {"version": MANIFEST_VERSION, "files": {}, "m3u": None, "dirs": []}
     files = data.get("files") if isinstance(data.get("files"), dict) else {}
     clean: dict[str, Any] = {}
     for rel, meta in files.items():
@@ -178,7 +195,9 @@ def read_manifest(target: Path) -> dict[str, Any]:
             continue
         clean[rel] = meta
     m3u = data.get("m3u") if isinstance(data.get("m3u"), str) and _safe_rel(data["m3u"]) else None
-    return {"version": MANIFEST_VERSION, "files": clean, "m3u": m3u}
+    dirs = data.get("dirs") if isinstance(data.get("dirs"), list) else []
+    dirs = sorted({d for d in dirs if _safe_rel(d)})
+    return {"version": MANIFEST_VERSION, "files": clean, "m3u": m3u, "dirs": dirs}
 
 
 def _safe_rel(rel: Any) -> bool:
@@ -188,6 +207,17 @@ def _safe_rel(rel: Any) -> bool:
     return ".." not in PurePosixPath(rel.replace("\\", "/")).parts
 
 
+def matches(dest: Path, meta: Mapping[str, Any], hasher: Callable[[Path, int], str]) -> bool:
+    """The file at `dest` is still the copy the manifest recorded (size and quick hash)."""
+    try:
+        size = int(meta.get("size") or -1)
+        if not dest.is_file() or dest.stat().st_size != size:
+            return False
+        return not meta.get("hash") or hasher(dest, size) == meta.get("hash")
+    except (OSError, TypeError, ValueError):
+        return False
+
+
 def write_manifest(target: Path, manifest: Mapping[str, Any]) -> None:
     data = {
         "app": "HCLoader",
@@ -195,6 +225,7 @@ def write_manifest(target: Path, manifest: Mapping[str, Any]) -> None:
         "updated": now_iso(),
         "files": manifest.get("files") or {},
         "m3u": manifest.get("m3u"),
+        "dirs": sorted(manifest.get("dirs") or []),  # folders HCLoader created (review m6)
     }
     tmp = target / (MANIFEST + TMP_SUFFIX)
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -223,6 +254,8 @@ class Plan:
     left_out: list[dict[str, Any]] = field(default_factory=list)  # {id, title, size, reason}
     delete: list[dict[str, Any]] = field(default_factory=list)  # {rel, size}
     kept: list[str] = field(default_factory=list)  # ours, no longer selected, not removed
+    changed: list[str] = field(default_factory=list)  # ours, but changed on the target: stay
+    forget: list[str] = field(default_factory=list)  # manifest entries that are no longer ours
     fs: str | None = None
     free: int = 0
     limit: int | None = None
@@ -246,9 +279,19 @@ class Plan:
             "too_large": sum(1 for x in self.left_out if x.get("reason") == "fat32"),
             "delete": len(self.delete),
             "delete_bytes": sum(int(x.get("size") or 0) for x in self.delete),
-            "kept": len(self.kept),
+            "kept": len(self.kept) + len(self.changed),
             "m3u": self.m3u,
+            # review m7: space freed by deletions is not counted for the copies
+            "space_conservative": bool(self.delete)
+            and any(x.get("reason") == "space" for x in self.left_out),
+            "delete_key": delete_key(self.delete),
         }
+
+
+def delete_key(items: Iterable[Mapping[str, Any]]) -> str:
+    """Fingerprint of a delete list: `start_sync` only deletes what the user confirmed."""
+    rels = sorted(str(x.get("rel")) for x in items)
+    return hashlib.sha1("\n".join(rels).encode(), usedforsecurity=False).hexdigest()[:16]
 
 
 def clean_opts(opts: Any) -> dict[str, Any]:
@@ -363,6 +406,7 @@ def build_plan(
             continue
         candidates.append((row, size))
     selected_rels: set[str] = set()
+    forget: set[str] = set()
     chosen: list[PlanItem] = []
     for row, size in candidates:
         title = str(row.get("title") or row["id"])
@@ -374,37 +418,35 @@ def build_plan(
             continue
         src = Path(row["file_path"])
         rel = by_id.get(row["id"])
-        if rel is None or rel.casefold() in taken:
+        if rel is None or rel.casefold() in taken or rel in forget:
             rel = fit_length(target, target_rel(str(src), music_root), max_path).as_posix()
-            rel = unique(PurePosixPath(rel), taken).as_posix()
-        meta = files.get(rel)
+            rel = place(target, PurePosixPath(rel), taken, max_path).as_posix()
+        meta = files.get(rel) if rel not in forget else None
         dest = target / rel
         action = "copy"
-        if meta is not None and meta.get("id") == row["id"] and int(meta.get("size") or -1) == size:
-            try:
-                if (
-                    dest.is_file()
-                    and dest.stat().st_size == size
-                    and meta.get("hash") == hasher(src, size)
-                ):
-                    action = "skip"
-                else:
-                    action = "replace" if dest.exists() else "copy"
-            except OSError:
-                action = "copy"
-        elif dest.exists():
-            try:
-                same = dest.is_file() and dest.stat().st_size == size
-                if same and hasher(dest, size) == hasher(src, size):
-                    action = "skip"  # already there (not ours: stays unrecorded)
-                elif meta is not None:
+        try:
+            if dest.exists():
+                ours = meta is not None and matches(dest, meta, hasher)
+                if ours and meta.get("id") == row["id"] and int(meta.get("size") or -1) == size:
+                    action = "skip" if meta.get("hash") == hasher(src, size) else "replace"
+                elif ours:
                     action = "replace"  # our older copy of something else
-                else:  # a foreign file of the same name: pick another name
-                    taken.add(rel.casefold())
-                    rel = unique(PurePosixPath(rel), taken | _existing(target, rel)).as_posix()
-                    action = "copy"
-            except OSError:
-                action = "copy"
+                else:
+                    if meta is not None:  # review M1: replaced by the user - not ours anymore
+                        forget.add(rel)
+                        meta = None
+                    same = dest.is_file() and dest.stat().st_size == size
+                    if same and hasher(dest, size) == hasher(src, size):
+                        action = "skip"  # already there (not ours: stays unrecorded)
+                    else:  # a foreign file of the same name: pick another name
+                        taken.add(rel.casefold())
+                        rel = place(
+                            target, PurePosixPath(rel), taken | _existing(target, rel), max_path
+                        ).as_posix()
+                        meta = files.get(rel) if rel not in forget else None
+                        action = "copy"
+        except OSError:
+            action = "copy"
         need = 0 if action == "skip" else size
         if action == "replace" and meta is not None:
             need = max(0, size - int(meta.get("size") or 0))
@@ -428,15 +470,41 @@ def build_plan(
     for item in chosen:
         (plan.skip if item.action == "skip" else plan.copy).append(item)
     for rel, meta in files.items():
-        if rel in selected_rels:
+        if rel in selected_rels or rel in forget:
             continue
-        if remove:
-            plan.delete.append({"rel": rel, "size": int(meta.get("size") or 0)})
-        else:
+        if not remove:
             plan.kept.append(rel)
-    # the deletions happen first: their space is available to the copies (already counted
-    # conservatively above, so nothing is planned that would not fit without them)
+            continue
+        dest = target / rel
+        if matches(dest, meta, hasher):
+            plan.delete.append({"rel": rel, "size": int(meta.get("size") or 0)})
+        elif dest.exists():  # QA: changed on the target - stays, and the plan says so
+            plan.changed.append(rel)
+            forget.add(rel)
+        else:
+            forget.add(rel)  # already gone
+    plan.forget = sorted(forget)
+    # review M2: never write the playlist over a file that is not ours
+    if m3u:
+        own_m3u = manifest.get("m3u")
+        if m3u != own_m3u and (target / m3u).exists():
+            base = PurePosixPath(m3u)
+            if own_m3u and _numbered(PurePosixPath(own_m3u), base):
+                plan.m3u = own_m3u  # our «HCLoader (2).m3u8» from an earlier run
+            else:
+                plan.m3u = place(target, base, taken | _existing(target, m3u), max_path).as_posix()
+    # the deletions happen first, but their space is not counted for the copies
+    # (conservative; the plan reports it as `space_conservative`)
     return plan
+
+
+def _numbered(cand: PurePosixPath, base: PurePosixPath) -> bool:
+    """`cand` is `base` with a « (n)» counter (what `unique` makes of it)."""
+    if cand.parent != base.parent or cand.suffix != base.suffix:
+        return False
+    stem = cand.stem
+    head = f"{base.stem} ("
+    return stem.startswith(head) and stem.endswith(")") and stem[len(head) : -1].isdigit()
 
 
 def _existing(target: Path, rel: str) -> set[str]:
@@ -549,12 +617,11 @@ def run(
         "bytes": 0,
         "total_bytes": sum(i.size for i in p.copy),
         "total": len(p.copy),
+        "kept": 0,
     }
     last = {"t": 0.0}
 
     def tick(force: bool = False, current: str | None = None) -> None:
-        import time
-
         now = time.monotonic()
         if progress is None or (not force and now - last["t"] < PROGRESS_EVERY_S):
             return
@@ -567,7 +634,11 @@ def run(
             | {"current": current}
         )
 
-    # 1. deletions: only manifest entries, only if unchanged (same size)
+    dirs: set[str] = set(manifest.get("dirs") or [])
+    for rel in p.forget:  # entries that are no longer ours (replaced or gone)
+        files.pop(rel, None)
+    _clean_tmp(target, list(files) + [i.rel for i in p.copy])  # review m5
+    # 1. deletions: only manifest entries, only if still our copy (size and quick hash)
     for d in p.delete:
         if cancel is not None and cancel.is_set():
             res["cancelled"] = True
@@ -578,19 +649,26 @@ def run(
             continue
         dest = target / rel
         try:
-            if dest.is_file() and dest.stat().st_size == int(meta.get("size") or -1):
+            if matches(dest, meta, hasher):
                 dest.unlink()
                 res["deleted"] += 1
-                _prune_dirs(dest.parent, target)
+                _prune_dirs(dest.parent, target, dirs)
             elif dest.exists():
                 log.info(tr("sync.changed_kept", path=rel))
+                res["kept"] += 1
             files.pop(rel, None)
         except OSError as exc:
             res["failed"] += 1
             res["errors"].append({"path": rel, "error": str(exc)})
+
+    def save(m3u: str | None) -> None:
+        write_manifest(target, {"files": files, "m3u": m3u, "dirs": dirs})
+
     if not res["cancelled"]:
-        write_manifest(target, {"files": files, "m3u": manifest.get("m3u")})
-    # 2. copies
+        save(manifest.get("m3u"))
+    # 2. copies (manifest every few seconds / files - review m2; a re-run finds unrecorded
+    # copies by size + quick hash, so nothing is copied twice)
+    last_save, unsaved = time.monotonic(), 0
     for it in p.copy if not res["cancelled"] else []:
         if cancel is not None and cancel.is_set():
             res["cancelled"] = True
@@ -603,17 +681,22 @@ def run(
                 res["bytes"] += n
                 tick(False, _t)
 
+            created = _missing_dirs(dest.parent, target)
             if not _copy(src, dest, cancel, on_bytes):
                 res["cancelled"] = True
                 break
+            dirs.update(created)
             files[it.rel] = {
                 "id": it.id,
                 "size": it.size,
                 "hash": hasher(src, it.size),
                 "copied": now_iso(),
             }
-            write_manifest(target, {"files": files, "m3u": manifest.get("m3u")})
             res["copied"] += 1
+            unsaved += 1
+            if unsaved >= MANIFEST_EVERY_N or time.monotonic() - last_save >= MANIFEST_EVERY_S:
+                save(manifest.get("m3u"))
+                last_save, unsaved = time.monotonic(), 0
         except OSError as exc:
             res["failed"] += 1
             res["errors"].append({"path": it.rel, "error": str(exc)})
@@ -621,19 +704,23 @@ def run(
             if _disk_full(exc):
                 res["errors"][-1]["full"] = True
                 break
-    # 3. playlist on the target (also after a cancel: lists what is there)
+    # 3. playlist on the target (also after a cancel: lists what is there); never over a
+    # file that is not ours (review M2 - the plan picked a free name)
     m3u_rel = manifest.get("m3u")
     if p.m3u:
         present = [i for i in p.selected() if (target / i.rel).is_file()]
+        dest_m3u = target / p.m3u
         try:
-            (target / p.m3u).write_text(render_m3u(present, labels), encoding="utf-8")
+            if p.m3u != m3u_rel and dest_m3u.exists():
+                raise FileExistsError(tr("sync.m3u_exists", path=p.m3u))
+            dest_m3u.write_text(render_m3u(present, labels), encoding="utf-8")
             if m3u_rel and m3u_rel != p.m3u and _safe_rel(m3u_rel):
                 with contextlib.suppress(OSError):
                     (target / m3u_rel).unlink()
             m3u_rel = p.m3u
         except OSError as exc:
             res["errors"].append({"path": p.m3u, "error": str(exc)})
-    write_manifest(target, {"files": files, "m3u": m3u_rel})
+    save(m3u_rel)
     tick(True)
     res["ok"] = not res["failed"]
     return res
@@ -643,19 +730,57 @@ def _disk_full(exc: OSError) -> bool:
     return getattr(exc, "errno", None) == 28 or getattr(exc, "winerror", None) in (39, 112)
 
 
-def _prune_dirs(folder: Path, root: Path) -> None:
-    """Remove folders our deletions emptied (up to, not including, the target root)."""
+def _rel_dir(folder: Path, root: Path) -> str | None:
+    try:
+        rel = folder.resolve().relative_to(root.resolve())
+    except (OSError, ValueError):
+        return None
+    return rel.as_posix() if rel.parts else None
+
+
+def _missing_dirs(folder: Path, root: Path) -> set[str]:
+    """Folders below the target that do not exist yet (the copy creates them)."""
+    out: set[str] = set()
+    cur = folder
+    while not cur.exists():
+        rel = _rel_dir(cur, root)
+        if rel is None:
+            break
+        out.add(rel)
+        cur = cur.parent
+    return out
+
+
+def _prune_dirs(folder: Path, root: Path, ours: set[str]) -> None:
+    """Remove folders our deletions emptied - only those HCLoader created (review m6)."""
     try:
         root = root.resolve()
         cur = folder.resolve()
     except OSError:
         return
     while cur != root and root in cur.parents:
+        rel = _rel_dir(cur, root)
+        if rel is None or rel not in ours:
+            return
         try:
             cur.rmdir()  # only if empty
         except OSError:
             return
+        ours.discard(rel)
         cur = cur.parent
+
+
+def _clean_tmp(target: Path, rels: Iterable[str]) -> None:
+    """Leftover `*.hcltmp` of an interrupted run (app quit mid-file) in our folders."""
+    folders = {(target / r).parent for r in rels if _safe_rel(r)} | {target}
+    for folder in folders:
+        try:
+            for f in folder.glob("*" + TMP_SUFFIX):
+                if f.is_file():
+                    with contextlib.suppress(OSError):
+                        f.unlink()
+        except OSError:
+            continue
 
 
 def plan_view(p: Plan, opts: Mapping[str, Any]) -> dict[str, Any]:

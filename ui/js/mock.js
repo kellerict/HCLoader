@@ -1980,6 +1980,7 @@
     return { plan: { target, fs: 'exFAT', free: Math.round(free * 1048576), limit: limit ? Math.round(limit * 1048576) : null, copy: copy.length, copy_bytes: sum(copy), skip: skip.length, skip_bytes: sum(skip),
       left_out: left.length, left_out_bytes: sum(left), too_large: 0, delete: opts.remove ? del.length : 0, delete_bytes: opts.remove ? sum(del) : 0, kept: opts.remove ? 0 : del.length,
       m3u: opts.m3u === false ? null : `${String(opts.m3u_name || 'HCLoader').trim() || 'HCLoader'}.m3u8`, strategy: opts.strategy || 'newest', remove: !!opts.remove,
+      delete_key: opts.remove && del.length ? del.map((d) => d.rel).sort().join('|') : null, space_conservative: false,
       copy_items: copy.slice(0, 50), delete_items: opts.remove ? del.slice(0, 50) : [], left_items: left.slice(0, 50) }, copy, skip, del };
   }
   const plFolder = () => (settings.playlists && settings.playlists.folder) || `${TARGET}\\Playlists`;
@@ -3574,6 +3575,7 @@
         if (syncState.running) return { ok: false, error: 'A sync is already running' };
         const r = syncPlan(opts);
         if (r.error) return { ok: false, error: r.error };
+        if (r.plan.delete_key && (opts || {}).delete_key !== r.plan.delete_key) return { ok: false, error: 'The device changed since the preview – check the new plan and start again.', plan: r.plan };
         syncState.last = clone(opts);
         Object.assign(syncState, { running: true, cancel: false });
         const key = r.plan.target.toLowerCase(), have = syncState.onTarget.get(key) || new Map();
