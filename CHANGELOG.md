@@ -28,7 +28,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - Discover: a summary per reason above the list of hidden results
 - «More results & details» loads up to 100 results per search
 - Discover loads missing lengths in the background after a search, also in «Gentle» (at most 10, adjustable)
-- Each of these requests counts as a search; it stops at once on backoff, hourly limit or bot check
+- Detail lookups have their own hourly quota (default 30), shown next to «Searches this hour»
+- Loading stops at once on backoff, a used-up quota or bot check; the rest stays «Duration unknown»
 - A badge in Discover shows when the YouTube pace is not «Gentle»
 
 ### Changed
@@ -42,7 +43,7 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - Sorting by length no longer mixes up results without a length
 - Shown geo-blocked results are checked against the length filter like everywhere else
 - The watchlist uses a length already known from an earlier search instead of treating the video as unknown
-- The status bar tooltip shows «∞» searches per hour with «No consideration»
+- The status bar tooltip shows «∞» searches per hour with «No consideration», plus the detail lookups
 - Installer defaults can no longer raise the YouTube pace; only the app settings can
 
 ## [0.11.0] - 2026-11-20

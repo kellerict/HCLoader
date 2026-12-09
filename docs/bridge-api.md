@@ -1310,17 +1310,21 @@ Auto-Download-Quellen im Eingang, nie direkt in der Warteschlange.
 Ablauf: Das Backend säubert die IDs (gültig, YouTube, ohne Duplikate), kürzt auf das Budget, beendet
 einen laufenden Job und reiht `details:<job>` in den **Such-Worker** ein (läuft also nie parallel zu
 einer Suche und nie im pywebview-Callback-Thread). Pro ID ein `YtClient.resolve(id,
-count_as_search=True, cancel_event=…)`: geht durch den `Throttle` mit normaler Pause, zählt gegen
-`max_searches_per_hour` (Art `search`) und wartet abbrechbar. Eine neue `search` und `cancel_details`
+as_detail=True, cancel_event=…)`: geht durch den `Throttle` mit normaler Pause, zählt gegen das
+eigene Stundenkontingent `throttle.max_details_per_hour` (Art `details`, Zähler `detail_times` im
+DB-State, **nicht** gegen die Suchen) und wartet abbrechbar. Eine neue `search` und `cancel_details`
 setzen das Abbruch-Flag; die UI ruft `cancel_details` beim Verlassen von Entdecken und beim
 Plattformwechsel.
 
 | Event | Daten | Wann |
 |---|---|---|
 | `details` | `{job, video: SearchVideo, done, total}` | nach jedem Treffer (auch wenn er nichts Neues lieferte oder fehlschlug – dann bleibt `duration` `null`); `video` trägt neue `duration`/`upload_date` und `filter_code`/`filter_reason` |
-| `details_done` | `{job, done, total, resolved, stopped, message}` | Ende des Jobs. `stopped`: `""` (fertig) · `backoff` · `limit` (Stundenlimit) · `rate_limited` (429/Bot-Check) · `busy` (Metadaten-Sperre/Update) · `cancelled` · `error`; `message` = Text des Grunds (Log-tauglich, ohne Geheimnisse) |
+| `details_done` | `{job, done, total, resolved, stopped, message}` | Ende des Jobs. `stopped`: `""` (fertig) · `backoff` · `detail_limit` (Detail-Kontingent pro Stunde aufgebraucht) · `limit` · `rate_limited` (429/Bot-Check) · `busy` (Metadaten-Sperre/Update) · `cancelled` · `error`; `message` = Text des Grunds (Log-tauglich, ohne Geheimnisse) |
 
-Nach jedem Event folgt ein `status`-Push (Suchzähler). Die UI ordnet Events über `job` zu (Events können
+Nach jedem Event folgt ein `status`-Push: `Status.counters.details_hour` und
+`Status.platforms.youtube.counters.details_hour` / `.limits.details_hour` (wirksam nach Tempo;
+`unlimited` = 1 000 000, UI zeigt «∞»; andere Plattformen `0`). Die UI zeigt es in Entdecken neben
+«Suchen diese Stunde» und im Statusleisten-Tooltip. Die UI ordnet Events über `job` zu (Events können
 vor der Antwort von `resolve_details` eintreffen) und ignoriert ältere Jobs. Wartende Treffer stehen
 weder im Raster noch in «N ausgefiltert»; nach `details_done` erscheinen die nicht geladenen mit
 «Dauer unbekannt», bei `stopped` ≠ `cancelled` zeigt die Leiste den Grund.

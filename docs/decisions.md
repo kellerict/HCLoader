@@ -1885,15 +1885,14 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   löst die Treffer einzeln auf und schickt pro Treffer ein Event `details`, am Ende `details_done`.
   Gilt in jeder Tempo-Stufe, auch «Schonend» – dort gedeckelt durch
   `throttle.resolve_missing_per_search` (Default 10, max. 30, 0 = aus); «Mehr» und «Ohne Rücksicht»
-  laden alle. Jede Nachladung läuft durch den Throttle mit normaler Pause und zählt als **Suche**
-  (Stundenlimit); Stopp sofort bei Backoff, Limit, 429/Bot-Check oder belegter Metadaten-Sperre, keine
+  laden alle. Jede Nachladung läuft durch den Throttle mit normaler Pause und zählt gegen ein
+  **eigenes Stundenkontingent** (siehe Nachtrag unten); Stopp sofort bei Backoff, Limit, 429/Bot-Check oder belegter Metadaten-Sperre, keine
   Wiederholung. Neue Suche, Plattformwechsel und Verlassen von Entdecken brechen ab.
   Ersetzt das synchrone Nachladen in `run_search` (Zeitbudget 90 s) und `resolve_missing_details`.
 - **Grund:** Das synchrone Nachladen liess die Suche bei «Mehr» bis 90 s hängen und war bei «Schonend»
   gar nicht da – genau dort fehlten alte Mixe ohne Länge. Im Hintergrund sieht der User sofort etwas,
   die Liste wächst sichtbar, und die Schonung bleibt gleich (sequenziell, Throttle-Pausen, Stundenlimit,
-  Deckel). «Zählt als Suche» statt eigener Grenze, weil es für YouTube Metadaten-Anfragen wie die
-  Suche sind und so kein neues Limit nötig ist. Der Job läuft im Such-Worker (eine Warteschlange mit
+  Deckel). Der Job läuft im Such-Worker (eine Warteschlange mit
   der Suche), damit Suche und Nachladen nie gleichzeitig anfragen.
 - **Watchlist/Headless unverändert:** Treffer ohne Dauer landen weiterhin im Eingang statt
   nachgeladen zu werden – ausser die DB kennt die Dauer schon (z.B. aus einer früheren Suche; Review m3),
@@ -1901,3 +1900,12 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   kosten, ohne dass jemand zuschaut; der Eingang ist dort die billigere und sichere Wahl.
 - **Installer:** `throttle.pace` und `throttle.resolve_missing_per_search` werden aus
   `installer-defaults.json` verworfen (`config.INSTALLER_BLOCKED`) – lockern kann nur der User in der GUI.
+- **Nachtrag (Owner-Entscheid, gleicher Tag): eigenes Kontingent statt «zählt als Suche».**
+  Detail-Abfragen haben `throttle.max_details_per_hour` (Default 30, 0–200, 0 = keine automatischen
+  Abfragen), Throttle-Art `details` mit eigenem Zeitstempel-Zähler `detail_times` im DB-State (wie
+  `search_times`, prozessübergreifend), `LimitReached("details_per_hour")` → Stopp-Grund
+  `detail_limit`. Suchen behalten ihr eigenes Limit (20/h). Tempo: `more` hebt auf mind. 120,
+  `unlimited` hebt die Grenze auf; 0 bleibt in jeder Stufe aus. Ebenfalls in `INSTALLER_BLOCKED`.
+  Grund: Nachladungen sollen die Suchen nicht aufbrauchen – 10 Detail-Abfragen hätten sonst die
+  Hälfte der 20 Suchen pro Stunde gekostet; ein eigenes, sichtbares Kontingent («Details diese
+  Stunde: 5 / 30») bleibt schonend und für den User nachvollziehbar.

@@ -51,7 +51,8 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | | `backoff_initial_hours` | float | 6 | 0.5–168 |
 | | `backoff_max_hours` | float | 48 | ≥ initial |
 | | `pace` | str | `gentle` | gentle, more, unlimited (v0.12.0 YouTube-Tempo, nur YouTube; wirksame Werte über `Settings.throttle_for("youtube")`, gespeicherte Zahlen bleiben) |
-| | `resolve_missing_per_search` | int 0–30 | 10 | YouTube-Treffer ohne Dauer nach der Suche einzeln im Hintergrund nachladen (zählt als Suche): bei `gentle` höchstens so viele pro Suche, bei `more`/`unlimited` alle; 0 = aus. Nicht per `installer-defaults.json` setzbar |
+| | `resolve_missing_per_search` | int 0–30 | 10 | YouTube-Treffer ohne Dauer nach der Suche einzeln im Hintergrund nachladen (eigenes Kontingent `max_details_per_hour`): bei `gentle` höchstens so viele pro Suche, bei `more`/`unlimited` alle; 0 = aus. Nicht per `installer-defaults.json` setzbar |
+| | `max_details_per_hour` | int 0–200 | 30 | Eigenes Stundenkontingent dieser Detail-Abfragen (zählt nicht als Suche; Zähler im DB-State wie die Suchen). 0 = keine automatischen Abfragen; `more`: mind. 120, `unlimited`: ohne Grenze (0 bleibt aus). Nicht per `installer-defaults.json` setzbar |
 | `network` (Netzwerk & PO-Token) | `po_token_mode` | str | `script` | off, script, http |
 | | `po_token_port` | int | 4416 | 1024–65535 |
 | | `po_token_ttl_hours` | float | 6 | 0.5–48 |
