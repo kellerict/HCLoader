@@ -11,6 +11,10 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Fixed
+
+- Setup assistant: chosen genres and festivals are now clearly marked, with a check mark and a count per group.
+
 ## [0.16.0] - 2026-12-10
 
 ### Highlights

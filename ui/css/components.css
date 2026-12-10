@@ -2397,7 +2397,12 @@ body.reduced .sy-plan{transition:none}
 .su-grp{display:flex;flex-direction:column;gap:6px}
 .su-grp>b{font:10.5px var(--f-mono);color:var(--dim);text-transform:uppercase;letter-spacing:calc(1px * var(--ls));font-weight:400}
 .su-chips{display:flex;flex-wrap:wrap;gap:6px}
-.su-chip[aria-pressed=true]{border-color:var(--accent);color:var(--text);background:var(--accent-soft)}
+.su-chip{display:inline-flex;align-items:center;gap:6px}
+.su-chip::before{content:"";width:0;height:12px;overflow:hidden;transition:width .12s ease}
+.su-chip[aria-pressed=true]{border-color:var(--accent);color:#fff;background:var(--accent);box-shadow:0 0 12px color-mix(in srgb,var(--accent) 45%,transparent)}
+.su-chip[aria-pressed=true]::before{width:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.su-grp b .su-count{margin-left:8px;color:var(--accent);font-weight:600}
+@media (prefers-reduced-motion:reduce){.su-chip::before{transition:none}}
 .su-chip:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .su-foot{align-items:center}
 .su-foot .spacer{flex:1}

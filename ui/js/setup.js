@@ -17,6 +17,13 @@
   const I = HC.icons;
   const STEPS = ['language', 'tools', 'folder', 'pace', 'interests', 'watchlist', 'analysis'];
   const PACES = ['gentle', 'more'];
+  /* Gewählte Interessen zählen (Anzeige neben der Gruppenüberschrift) */
+  const countSel = (root) => {
+    root.querySelectorAll('.su-count').forEach((c) => {
+      const n = root.querySelectorAll(`.su-chip[data-${c.dataset.count}][aria-pressed="true"]`).length;
+      c.textContent = n ? `✓ ${n}` : '';
+    });
+  };
 
   let box = null;
 
@@ -56,8 +63,8 @@
       const chip = (kind, v, label) => `<button type="button" class="chip su-chip" data-${kind}="${esc(v)}" aria-pressed="${st[kind === 'g' ? 'genres' : 'fests'].has(v)}">${esc(label)}</button>`;
       const genres = HC.genres.names().filter((g) => g !== (d.unsorted || 'Unsortiert'));
       return `<p class="su-lead">${esc(t('setup.interests_lead'))}</p>
-        <div class="su-grp" role="group" aria-labelledby="su-g-l"><b id="su-g-l">${esc(t('setup.genres'))}</b><div class="su-chips">${genres.map((g) => chip('g', g, g)).join('')}</div></div>
-        <div class="su-grp" role="group" aria-labelledby="su-f-l"><b id="su-f-l">${esc(t('setup.festivals'))}</b><div class="su-chips">${(d.festivals || []).map((f) => chip('f', f.key, f.name)).join('')}</div></div>`;
+        <div class="su-grp" role="group" aria-labelledby="su-g-l"><b id="su-g-l">${esc(t('setup.genres'))}<span class="su-count" data-count="g"></span></b><div class="su-chips">${genres.map((g) => chip('g', g, g)).join('')}</div></div>
+        <div class="su-grp" role="group" aria-labelledby="su-f-l"><b id="su-f-l">${esc(t('setup.festivals'))}<span class="su-count" data-count="f"></span></b><div class="su-chips">${(d.festivals || []).map((f) => chip('f', f.key, f.name)).join('')}</div></div>`;
     }
     if (s === 'watchlist') {
       const list = suggestions(st);
@@ -150,6 +157,7 @@
         $(`[data-v="${v}"]`, g).focus();
       });
     } else if (s === 'interests') {
+      countSel(body);
       body.addEventListener('click', (e) => {
         const b = e.target.closest('.su-chip');
         if (!b) return;
@@ -157,6 +165,7 @@
         const v = b.dataset.g != null ? b.dataset.g : b.dataset.f;
         if (set.has(v)) set.delete(v); else set.add(v);
         b.setAttribute('aria-pressed', set.has(v));
+        countSel(body);
         st.autoPick = true;
       });
     } else if (s === 'watchlist') {

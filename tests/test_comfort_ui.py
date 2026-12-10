@@ -339,6 +339,19 @@ def test_setup_first_start_full_flow(browser):  # noqa: F811
         p.click('.su-chip[data-g="Hardcore"]')
         p.click('.su-chip[data-f="qlimax"]')
         assert p.get_attribute('.su-chip[data-g="Hardcore"]', "aria-pressed") == "true"
+        # the choice is visible at a glance: filled chip with a check mark, count per group
+        assert (
+            p.inner_text('[data-count="g"]') == "✓ 1" and p.inner_text('[data-count="f"]') == "✓ 1"
+        )
+        p.wait_for_function(  # filled chip with a check mark (after the short transition)
+            "(() => { const on = document.querySelector('.su-chip[data-g=\"Hardcore\"]');"
+            " const off = document.querySelector('.su-chip[aria-pressed=\"false\"]');"
+            " return getComputedStyle(on, '::before').width === '12px'"
+            " && getComputedStyle(on).backgroundColor !== getComputedStyle(off).backgroundColor; })()"
+        )
+        p.click('.su-chip[data-g="Hardcore"]')
+        assert p.inner_text('[data-count="g"]') == ""
+        p.click('.su-chip[data-g="Hardcore"]')
         p.click("#su-next")
         p.wait_for_selector("#su-sugg input")
         picked = p.locator("#su-sugg input:checked").count()
