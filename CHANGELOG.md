@@ -11,6 +11,27 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Highlights
+- **DJ export** for rekordbox and Serato, plus M3U8 and CSV
+- Cue points from tracklists, BPM and key go with your mixes into rekordbox
+- **Command palette**: press *Ctrl+K* to find views, settings, actions, mixes and DJs
+- **Setup assistant** guides new users through language, folder, YouTube pace and analysis
+
+### Added
+- rekordbox XML with playlists, BPM, key and memory cues; optional hot cues and beat grid
+- Serato crates under «HCLoader»; the Serato database itself is never changed
+- One M3U8 per playlist, or one CSV table for spreadsheets
+- Export the whole library, smart or saved playlists, genres, festivals or a DJ page
+- Existing export files are only replaced after you confirm
+- The palette remembers what you used last and works fully by keyboard
+- Keyboard shortcut overview in the palette
+- Setup assistant checks Deno and ffmpeg and explains how to fix them
+- Watchlist suggestions from your genres and festivals, without any search
+- Reopen the setup assistant in *Settings › General*
+
+### Changed
+- Existing users see a short one-time hint about the setup assistant instead of the assistant
+
 ## [0.14.0] - 2026-12-10
 
 ### Highlights
