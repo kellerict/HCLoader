@@ -834,6 +834,8 @@
     "busy_mix": "Pengenalan mix ini masih diselesaikan – coba lagi sebentar lagi atau batalkan dulu",
     "restore_failed": "CUE/bab sebelumnya dari {title} tidak dipulihkan, cadangan disimpan: {error}",
     "restore_failed_ui": "File CUE/bab sebelumnya tidak dapat dipulihkan ({error}). Cadangannya disimpan – coba «Buang usulan» lagi setelah file dapat dijangkau.",
+    "orig_kept": "HCLoader tidak dapat mengembalikan CUE/bab sebelumnya ke file; disimpan di sebelahnya: {files}",
+    "orig_in_store": "HCLoader tidak dapat mengembalikan CUE/bab sebelumnya (file tidak dapat dijangkau); tetap disimpan di HCLoader.",
     "key_unreadable": "Kunci API layanan pengenalan tidak dapat dibaca",
     "key_invalid": "Tempel kunci API yang valid",
     "key_failed": "Kunci API tidak dapat disimpan di Windows Credential Manager",

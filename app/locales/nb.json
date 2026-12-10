@@ -845,6 +845,8 @@
     "busy_mix": "Gjenkjenningen av denne miksen avsluttes fortsatt – prøv igjen om litt eller avbryt den først",
     "restore_failed": "Tidligere CUE/kapitler for {title} ble ikke gjenopprettet, sikkerhetskopien beholdes: {error}",
     "restore_failed_ui": "Den tidligere CUE-filen/kapitlene kunne ikke gjenopprettes ({error}). De beholdes – prøv «Forkast forslag» igjen når filen er tilgjengelig.",
+    "orig_kept": "HCLoader kunne ikke legge tilbake tidligere CUE/kapitler i filen; de er lagret ved siden av: {files}",
+    "orig_in_store": "HCLoader kunne ikke legge tilbake tidligere CUE/kapitler (filen er utilgjengelig); de beholdes i HCLoader.",
     "key_unreadable": "API-nøkkelen til gjenkjenningstjenesten kunne ikke leses",
     "key_invalid": "Lim inn en gyldig API-nøkkel",
     "key_failed": "API-nøkkelen kunne ikke lagres i Windows Legitimasjonsbehandling",

@@ -845,6 +845,8 @@
     "busy_mix": "De herkenning van deze mix rondt nog af – probeer het zo opnieuw of annuleer eerst",
     "restore_failed": "Eerdere CUE/hoofdstukken van {title} niet hersteld, de back-up blijft bewaard: {error}",
     "restore_failed_ui": "Het eerdere CUE-bestand/de hoofdstukken konden niet worden hersteld ({error}). Ze blijven bewaard – probeer «Voorstellen verwerpen» opnieuw zodra het bestand bereikbaar is.",
+    "orig_kept": "HCLoader kon je eerdere CUE/hoofdstukken niet terugzetten in het bestand; ze staan ernaast: {files}",
+    "orig_in_store": "HCLoader kon je eerdere CUE/hoofdstukken niet terugzetten (bestand niet bereikbaar); ze blijven bewaard in HCLoader.",
     "key_unreadable": "API-sleutel van de herkenningsdienst niet leesbaar",
     "key_invalid": "Plak een geldige API-sleutel",
     "key_failed": "API-sleutel kon niet in Windows Referentiebeheer worden opgeslagen",

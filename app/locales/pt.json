@@ -844,6 +844,8 @@
     "busy_mix": "O reconhecimento deste mix ainda está a terminar – tente novamente daqui a pouco ou cancele-o primeiro",
     "restore_failed": "CUE/capítulos anteriores de {title} não restaurados, a cópia é mantida: {error}",
     "restore_failed_ui": "Não foi possível restaurar o CUE/os capítulos anteriores ({error}). Ficam guardados – tente «Descartar propostas» novamente quando o ficheiro estiver acessível.",
+    "orig_kept": "O HCLoader não conseguiu repor no ficheiro o CUE/capítulos anteriores; estão guardados ao lado: {files}",
+    "orig_in_store": "O HCLoader não conseguiu repor o CUE/capítulos anteriores (ficheiro inacessível); continuam guardados no HCLoader.",
     "key_unreadable": "Não foi possível ler a chave API do serviço de reconhecimento",
     "key_invalid": "Cole uma chave API válida",
     "key_failed": "Não foi possível guardar a chave API no Gestor de Credenciais do Windows",

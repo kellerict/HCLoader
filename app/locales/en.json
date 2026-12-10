@@ -845,6 +845,8 @@
     "busy_mix": "The recognition of this mix is still finishing – try again in a moment, or cancel it first",
     "restore_failed": "Earlier CUE/chapters of {title} not restored, the backup is kept: {error}",
     "restore_failed_ui": "Your earlier CUE file/chapters could not be restored ({error}). They are kept – try «Discard proposals» again once the file is reachable.",
+    "orig_kept": "HCLoader could not put your earlier CUE/chapters back into the file; they are saved next to it: {files}",
+    "orig_in_store": "HCLoader could not put your earlier CUE/chapters back (file not reachable); they stay saved in HCLoader.",
     "key_unreadable": "API key of the recognition service could not be read",
     "key_invalid": "Please paste a valid API key",
     "key_failed": "API key could not be saved in the Windows Credential Manager",

@@ -844,6 +844,8 @@
     "busy_mix": "La reconnaissance de ce mix se termine encore – réessayez dans un instant ou annulez-la d’abord",
     "restore_failed": "CUE/chapitres précédents de {title} non restaurés, la sauvegarde est conservée : {error}",
     "restore_failed_ui": "Le fichier CUE/les chapitres précédents n’ont pas pu être restaurés ({error}). Ils restent sauvegardés – réessayez «Ignorer les propositions» dès que le fichier est accessible.",
+    "orig_kept": "HCLoader n’a pas pu remettre vos CUE/chapitres précédents dans le fichier ; ils sont enregistrés à côté : {files}",
+    "orig_in_store": "HCLoader n’a pas pu remettre vos CUE/chapitres précédents (fichier inaccessible) ; ils restent sauvegardés dans HCLoader.",
     "key_unreadable": "Impossible de lire la clé API du service de reconnaissance",
     "key_invalid": "Collez une clé API valide",
     "key_failed": "Impossible d’enregistrer la clé API dans le Gestionnaire d’identification Windows",

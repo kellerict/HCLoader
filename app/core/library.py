@@ -646,15 +646,21 @@ def _delete_item(
                 "error": tr("library.delete_failed", error=exc),
             }
         prune_empty_dirs(path.parent, root)
+    from .recognize import release_backup  # lazy: recognize imports library lazily too
+
+    # re-review 2: a file that stays gets its original CUE/chapters back (or kept beside it)
+    recog = release_backup(
+        db, video_id, Path(fp) if fp else None, file_deleted=bool(delete_file and fp)
+    )
     sidecar.delete(video_id)
     db.mark_removed(video_id)
-    from .recognize import forget_backup  # lazy: recognize imports library lazily too
-
-    forget_backup(db, video_id)
     log.info(
         tr("library.removed", title=video_id, what=", ".join(removed) or tr("library.without_file"))
     )
-    return {"ok": True, "deleted": removed}
+    out: dict[str, Any] = {"ok": True, "deleted": removed}
+    if recog.get("note"):
+        out["note"] = recog["note"]
+    return out
 
 
 # --------------------------------------------------------------------------- re-uploads (v0.10.0)

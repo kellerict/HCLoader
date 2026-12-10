@@ -845,6 +845,8 @@
     "busy_mix": "Tämän miksauksen tunnistus on vielä päättymässä – yritä hetken päästä uudelleen tai peru se ensin",
     "restore_failed": "Kohteen {title} aiempia CUE-tietoja/lukuja ei palautettu, varmuuskopio säilyy: {error}",
     "restore_failed_ui": "Aiempaa CUE-tiedostoa/lukuja ei voitu palauttaa ({error}). Ne säilyvät – yritä «Hylkää ehdotukset» uudelleen, kun tiedosto on saatavilla.",
+    "orig_kept": "HCLoader ei voinut palauttaa aiempaa CUE-tiedostoa/lukuja tiedostoon; ne on tallennettu sen viereen: {files}",
+    "orig_in_store": "HCLoader ei voinut palauttaa aiempaa CUE-tiedostoa/lukuja (tiedosto ei saatavilla); ne säilyvät HCLoaderissa.",
     "key_unreadable": "Tunnistuspalvelun API-avainta ei voitu lukea",
     "key_invalid": "Liitä kelvollinen API-avain",
     "key_failed": "API-avainta ei voitu tallentaa Windowsin Tunnistetietojen hallintaan",

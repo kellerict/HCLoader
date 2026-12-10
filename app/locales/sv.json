@@ -845,6 +845,8 @@
     "busy_mix": "Igenkänningen av den här mixen håller på att avslutas – försök igen om en stund eller avbryt den först",
     "restore_failed": "Tidigare CUE/kapitel för {title} återställdes inte, säkerhetskopian behålls: {error}",
     "restore_failed_ui": "Den tidigare CUE-filen/kapitlen kunde inte återställas ({error}). De sparas – försök «Kasta förslag» igen när filen är nåbar.",
+    "orig_kept": "HCLoader kunde inte återställa din tidigare CUE/kapitel i filen; de sparas bredvid: {files}",
+    "orig_in_store": "HCLoader kunde inte återställa din tidigare CUE/kapitel (filen nås inte); de sparas kvar i HCLoader.",
     "key_unreadable": "API-nyckeln för igenkänningstjänsten kunde inte läsas",
     "key_invalid": "Klistra in en giltig API-nyckel",
     "key_failed": "API-nyckeln kunde inte sparas i Windows Autentiseringshanteraren",

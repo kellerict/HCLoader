@@ -186,7 +186,7 @@
                                            verschiebt die Datei, wenn das Ablage-Muster einen anderen Pfad ergibt
                                            (moved:true, path = neuer Pfad -> Toast mit dem neuen Ort). Die UI
                                            übernimmt path, genre und cue in den Eintrag. Datei fehlt -> error.
-     delete_library_item(id, delete_file?) -> {ok:true, deleted:[Dateinamen]} | {ok:false, error}
+     delete_library_item(id, delete_file?) -> {ok:true, deleted:[Dateinamen], note?} | {ok:false, error}   note: v0.16.0 frühere CUE/Kapitel
                                            delete_file fehlt/true: Datei + .cue löschen; der Eintrag wird "ignored"
                                            und nie wieder geladen (steht im Bestätigungsdialog, der den Pfad zeigt).
                                            Die UI schickt false bei Einträgen mit missing:true («Eintrag entfernen»).

@@ -744,6 +744,7 @@
     if (r && !r.ok && r.unreachable) { fail(r); refresh(); return; }
     if (!r || !r.ok) return fail(r);
     dropItem(l, l.missing ? 'toast.removed' : 'toast.deleted');
+    if (r.note) ui.toast(r.note, 'warn', 9000); /* v0.16.0: frühere CUE/Kapitel neben der Datei bzw. gesichert */
   }
   /** Datei liegt ausserhalb des (geänderten) Zielordners: Löschen verweigert, Eintrag lässt sich trotzdem entfernen. */
   async function removeEntryOnly(l, refused) {
@@ -755,6 +756,7 @@
     const r = await HC.bridge.safe('delete_library_item', l.id, false);
     if (!r || !r.ok) return fail(r);
     dropItem(l, 'toast.removed');
+    if (r.note) ui.toast(r.note, 'warn', 9000);
   }
 
   function init(root) {

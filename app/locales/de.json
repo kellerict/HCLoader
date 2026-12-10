@@ -845,6 +845,8 @@
     "busy_mix": "Die Erkennung dieses Mixes läuft noch – gleich nochmals versuchen oder zuerst abbrechen",
     "restore_failed": "Frühere CUE/Kapitel von {title} nicht wiederhergestellt, die Sicherung bleibt: {error}",
     "restore_failed_ui": "Die frühere CUE-Datei/Kapitel konnten nicht wiederhergestellt werden ({error}). Sie bleiben gesichert – «Vorschläge verwerfen» nochmals versuchen, sobald die Datei erreichbar ist.",
+    "orig_kept": "HCLoader konnte die frühere CUE/Kapitel nicht in die Datei zurückschreiben; sie liegen daneben: {files}",
+    "orig_in_store": "HCLoader konnte die frühere CUE/Kapitel nicht zurückschreiben (Datei nicht erreichbar); sie bleiben in HCLoader gesichert.",
     "key_unreadable": "API-Schlüssel des Erkennungsdienstes nicht lesbar",
     "key_invalid": "Bitte einen gültigen API-Schlüssel einfügen",
     "key_failed": "API-Schlüssel konnte nicht in der Windows-Anmeldeinformationsverwaltung gespeichert werden",

@@ -1402,8 +1402,55 @@ def _save_backup(db: Database, video_id: str, data: dict[str, Any]) -> None:
 
 
 def forget_backup(db: Database, video_id: str) -> None:
-    """Drop the backup of a mix that left the library (re-review minor 3)."""
     db.delete_state(_backup_key(video_id))
+
+
+ORIG_CUE_SUFFIX = ".cue.orig"
+ORIG_CHAPTERS_SUFFIX = ".chapters.orig.id3"
+
+
+def release_backup(
+    db: Database, video_id: str, path: Path | None, *, file_deleted: bool
+) -> dict[str, Any]:
+    """A mix leaves the library (caller holds library.FS_LOCK). Deleted with its file: the
+    backup goes. The file stays (re-review 2): the original CUE/chapters are put back first
+    (verified). If that fails, the originals are written next to the file (`<mix>.cue.orig`,
+    `<mix>.chapters.orig.id3`, a small ID3 tag with the raw frames); if even that is not
+    possible the backup stays in the store. -> {} | {restored} | {kept_as:[names]} |
+    {backup_kept, error}; `note` is a user message when something needs attention."""
+    data = _load_backup(db, video_id)
+    if data is None:
+        return {}
+    if file_deleted:
+        forget_backup(db, video_id)
+        return {}
+    restored, error = _restore_backup(db, video_id, path)
+    if restored:
+        return {"restored": True}
+    kept: list[str] = []
+    try:
+        if path is None or not path.parent.is_dir():
+            raise OSError(error or tr("player.file_missing"))
+        if data.get("cue") is not None:
+            target = path.with_name(path.name.rsplit(".", 1)[0] + ORIG_CUE_SUFFIX)
+            tagging.atomic_write_text(target, data["cue"], encoding="utf-8-sig")
+            kept.append(target.name)
+        blob = base64.b64decode(data["id3"]) if data.get("id3") else b""
+        if blob:
+            target = path.with_name(path.name.rsplit(".", 1)[0] + ORIG_CHAPTERS_SUFFIX)
+            tmp = target.with_name(target.name + ".tmp")
+            tmp.write_bytes(blob)
+            os.replace(tmp, target)
+            kept.append(target.name)
+    except (OSError, ValueError) as exc:
+        err = str(exc)
+        log.warning(tr("recognition.restore_failed", title=video_id, error=err))
+        return {"backup_kept": True, "error": err, "note": tr("recognition.orig_in_store")}
+    forget_backup(db, video_id)
+    if not kept:  # there was no original: nothing to keep
+        return {}
+    log.warning(tr("recognition.orig_kept", files=", ".join(kept)))
+    return {"kept_as": kept, "note": tr("recognition.orig_kept", files=", ".join(kept))}
 
 
 def has_backup(db: Database, video_id: str) -> bool:
