@@ -174,6 +174,7 @@
       <div class="actions dj-acts">
         <button type="button" class="btn primary" data-dj="playall"${playable ? '' : ' disabled'}>${I.play}${esc(t('djs.play_all'))}</button>
         <button type="button" class="btn ghost" data-dj="export">${I.playlist}${esc(t('djs.export'))}</button>
+        <button type="button" class="btn ghost" data-dj="djx" title="${esc(t('dj.button_title'))}">${I.vinyl}${esc(t('dj.button'))}</button>
         <button type="button" class="btn ghost" data-dj="watch">${I.eye}${esc(t('djs.watch'))}</button>
         <button type="button" class="iconbtn" data-dj="more" title="${esc(t('card.more'))}" aria-label="${esc(t('card.more'))}" aria-haspopup="menu">${I.more}</button>
       </div>`;
@@ -332,6 +333,7 @@
     else if (act === 'discover') HC.app.go('discover');
     else if (act === 'playall') playAll();
     else if (act === 'export') HC.playlist.export({ kind: 'artist', key: page.artist.key }, { title: t('djs.export_title', { name: page.artist.name }) });
+    else if (act === 'djx') HC.djexport.open({ sources: [{ spec: { kind: 'artist', key: page.artist.key }, label: page.artist.name }] }); // v0.15.0
     else if (act === 'watch') watch();
     else if (act === 'discover-name') discover(page.artist.name);
     else if (act === 'more') more(b);

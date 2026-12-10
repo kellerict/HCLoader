@@ -989,6 +989,62 @@ class Shooter:
         page.click("[data-sm=back]")
         self.settle()
 
+    def comfort_scenes(self) -> None:
+        """v0.15.0 DJ export dialog (rekordbox preview, how-to after the export), command palette
+        and the setup assistant (first start; loads the page again with ?setup=first)."""
+        page = self.page
+        self.go("library")
+        page.click("#lib-dj")
+        page.wait_for_selector(".dx-modal #dx-plan .sy-sum")
+        page.wait_for_function("HC.bridge.pending === 0")
+        self.settle()
+        self.shot("dj-export")
+        page.click('#dx-fmt [data-f="serato"]')
+        page.wait_for_function(
+            "HC.bridge.pending === 0"
+            " && document.querySelector('#dx-plan').textContent.includes('.crate')"
+        )
+        page.click(".dx-modal [data-act=ok]")
+        page.wait_for_selector(".dx-modal #dx-msg .notice.ok")
+        self.settle()
+        self.shot("dj-export-done")
+        page.keyboard.press("Escape")
+        page.wait_for_selector(".modal", state="detached")
+        self.go("discover")
+        page.keyboard.press("Control+k")
+        page.wait_for_selector(".cp-back[data-loaded='1']")
+        page.keyboard.type("an")
+        page.wait_for_function("document.querySelector('#cp-count').textContent !== ''")
+        self.settle()
+        self.shot("palette")
+        page.keyboard.press("Escape")
+        page.wait_for_selector(".cp-back", state="detached")
+        page.goto(INDEX.as_uri() + f"?mock=1&nosim=1&lang={self.lang}&setup=first&tools=missing")
+        page.wait_for_function("document.body.classList.contains('ready')")
+        if self.reduced:
+            page.evaluate("document.body.classList.add('reduced')")
+        page.wait_for_selector(".su #su-lang")
+        self.settle()
+        self.shot("setup-welcome")
+        page.click("#su-next")
+        page.wait_for_selector(".su-tool.bad")
+        self.settle()
+        self.shot("setup-tools")
+        for _ in range(3):
+            page.click("#su-next")
+        page.wait_for_selector(".su-chip")
+        page.click('.su-chip[data-g="Hardstyle"]')
+        page.click('.su-chip[data-f="defqon1"]')
+        page.click('.su-chip[data-f="qlimax"]')
+        self.settle()
+        self.shot("setup-interests")
+        page.click("#su-next")
+        page.wait_for_selector("#su-sugg input")
+        self.settle()
+        self.shot("setup-watchlist")
+        page.click("#su-skip")
+        page.wait_for_selector(".su-back", state="detached")
+
     def log_scenes(self) -> None:
         """Phase 5: Live-Log (Filter, Suche, Pause beim Hochscrollen), Lauf-Historie als Tabelle."""
         page = self.page
@@ -1361,6 +1417,7 @@ class Shooter:
         self.sources_scenes()
         self.stats_scenes()
         self.discover_platform_scenes()
+        self.comfort_scenes()  # v0.15.0 (reloads the page at the end)
 
         # m9: in pywebview gestartet, Backend antwortet nicht -> Fehlerzustand statt Mock
         page.clock.install(time=FIXED_NOW)

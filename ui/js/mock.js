@@ -83,6 +83,7 @@
     loudness: { analyse_after_download: true, write_tags: true, waveforms: true },
     tempo: { analyse_after_download: true, write_tags: 'own', genre_hint: true },
     playlists: { folder: '', relative_paths: true, sync_after_download: false },
+    dj_export: { folder: '', serato_folder: '', memory_cues: true, hot_cues: false, beat_grid: false, csv_delimiter: 'comma' },
     notifications: { enabled: true, new_sets: true, downloads_done: true, downloads_failed: true, quiet_hours: false, quiet_from: '22:00', quiet_to: '07:00' },
     media_server: { type: 'off', url: '', library: '', library_name: '', server_root: '', delay_seconds: 120, verify_tls: true },
     festivals: { detect: true, min_confidence: 0.65, year_from_upload_date: true, match_description: true, extra_stages: [], extra_set_types: [], collector_searches_per_hour: 10, collector_results_per_search: 10, collector_auto_confirm: 0.85 },
@@ -2154,6 +2155,49 @@
     care.timer = setTimeout(tick, 120 * speed.factor);
   }
 
+
+  /* ---------- v0.15.0 DJ-Export (Mock: Dateien nur im Speicher) ---------- */
+  const DJ_DEFAULTS = { folder: '', serato_folder: '', memory_cues: true, hot_cues: false, beat_grid: false, csv_delimiter: 'comma' };
+  const DJ_FILES = new Set();
+  const djFolder = () => (settings.dj_export && settings.dj_export.folder) || `${TARGET}\\DJ export`;
+  const djSerato = () => (settings.dj_export && settings.dj_export.serato_folder) || 'D:\\_Serato_\\Subcrates';
+  const SETUP = (() => {
+    const m = /[?&]setup=(first|hint)/.exec(location.search);
+    return { mode: m ? m[1] : 'none', done: null, hintSeen: false, recheck: 0, toolsMissing: /[?&]tools=missing/.test(location.search) };
+  })();
+  function djPlan(opts) {
+    const o = opts || {};
+    const fmts = ['rekordbox', 'serato', 'm3u8', 'csv'];
+    if (!fmts.includes(o.format)) return { ok: false, error: 'Unknown export format' };
+    if (!Array.isArray(o.sources) || !o.sources.length) return { ok: false, error: 'Choose at least one source.' };
+    const fmt = o.format;
+    let folder = String(o.folder || '').trim() || (fmt === 'serato' ? djSerato() : djFolder());
+    if (!/^([a-z]:\\|\\\\)/i.test(folder)) return { ok: false, error: 'Please choose a full folder path (e.g. D:\\Music\\DJ export)' };
+    if (fmt === 'serato' && /[\\/]_serato_[\\/]?$/i.test(folder)) folder = `${folder.replace(/[\\/]+$/, '')}\\Subcrates`;
+    const items = new Map(), lists = [], used = new Set();
+    o.sources.forEach((s) => {
+      const spec = s.spec || {};
+      const rows = spec.kind === 'library' ? LIBRARY : plKinds.includes(spec.kind) ? plItems(spec) : [];
+      rows.forEach((l) => items.set(l.id, l));
+      let name = String(s.label || '').trim() || (spec.kind === 'library' ? 'Library' : plName(spec));
+      const base = name;
+      for (let k = 2; used.has(name.toLowerCase()); k++) name = `${base} (${k})`;
+      used.add(name.toLowerCase());
+      lists.push({ name, count: rows.length });
+    });
+    const all = [...items.values()], present = all.filter((l) => !l.missing);
+    const san = (x) => plSan(x) || '_';
+    const base = folder.replace(/\\+$/, '');
+    const files = fmt === 'rekordbox' ? [`${base}\\${san(o.name || 'HCLoader rekordbox').replace(/\.xml$/i, '')}.xml`]
+      : fmt === 'csv' ? [`${base}\\${san(o.name || 'HCLoader tracks').replace(/\.csv$/i, '')}.csv`]
+        : fmt === 'serato' ? [`${base}\\HCLoader.crate`, ...lists.map((x) => `${base}\\HCLoader%%${san(x.name)}.crate`)]
+          : lists.map((x) => `${base}\\${san(x.name)}.m3u8`);
+    const other = fmt === 'serato' && folder.slice(0, 2).toLowerCase() !== TARGET.slice(0, 2).toLowerCase() ? present.length : 0;
+    return { view: { ok: true, format: fmt, folder, tracks: present.length, missing: all.length - present.length, unsupported: 0, other_drive: other,
+      with_cues: present.filter((l) => TRACKLISTS[l.id]).length, with_bpm: present.filter((l) => l.bpm != null).length, with_key: present.filter((l) => l.key).length,
+      playlists: lists, files, exists: files.filter((f) => DJ_FILES.has(f)) } };
+  }
+
   const api = {
     /* Einstellungen */
     get_settings: () => later(30, () => ({ values: clone(settings), defaults: clone(DEFAULTS), language: resolvedLanguage() })),
@@ -3504,6 +3548,78 @@
         return { ok: true, path, count: ok.length, skipped: all.length - ok.length, absolute_fallback: other ? ok.length : 0, relative, sync: !!o.sync };
       });
     },
+    /* ---------- v0.15.0 Export für DJ-Software ---------- */
+    get_dj_export_options: () => later(30, () => ({ ok: true, folder: djFolder(), serato_folder: djSerato(), serato_found: true, settings: clone(settings.dj_export || DJ_DEFAULTS) })),
+    preview_dj_export(opts) { return later(80, () => djPlan(opts).view || djPlan(opts)); },
+    export_dj(opts) {
+      return later(260, () => {
+        const p = djPlan(opts);
+        if (!p.view) return p;
+        const exists = p.view.files.filter((f) => DJ_FILES.has(f));
+        if (exists.length && !(opts && opts.overwrite)) return { ok: false, exists, files: p.view.files };
+        p.view.files.forEach((f) => DJ_FILES.add(f));
+        const v = p.view;
+        return { ok: true, format: v.format, folder: v.folder, files: v.files, tracks: v.tracks - v.unsupported - v.other_drive, playlists: v.playlists.length, missing: v.missing, unsupported: v.unsupported, other_drive: v.other_drive, cues: v.with_cues };
+      });
+    },
+    /* ---------- v0.15.0 Befehlspalette ---------- */
+    get_palette_index: () => later(60, () => ({
+      ok: true,
+      mixes: LIBRARY.map((l) => ({ id: l.id, title: l.title, channel: l.artist, genre: l.genre, year: String(l.year || '') })),
+      djs: [...artIndex().A.values()].filter((a) => a.vids.size && !(a.row && a.row.hidden)).map(artSummary).sort((a, b) => b.sets - a.sets).map((a) => ({ key: a.key, name: a.name, sets: a.sets })),
+      festivals: SERIES.filter((x) => !x.hidden).map((x) => ({ id: x.id, name: x.name })),
+      smart: SMART.map((x) => ({ id: x.id, name: x.name })),
+      playlists: PLAYLISTS.map((x) => ({ id: x.id, name: x.name, spec: clone(x.spec) })),
+    })),
+    /* ---------- v0.15.0 Einrichtungsassistent (?setup=first|hint, ?tools=missing) ---------- */
+    get_setup_state(opts) {
+      return later(50, () => {
+        if (opts && opts.recheck) SETUP.recheck++;
+        const genres = settings.genres.items.map((g) => g.name).filter((g) => g !== 'Unsortiert');
+        const q = { hardstyle: ['hardstyle mix', 'rawstyle mix'], hardcore: ['hardcore mix', 'frenchcore mix'], uptempo: ['uptempo hardcore mix'] };
+        const presets = [];
+        const src = (name, genre) => ({ type: 'search', platform: 'youtube', name, url_or_query: name, default_genre: genre, enabled: true, auto_download: false, name_auto: false });
+        genres.forEach((g) => (q[g.toLowerCase()] || [`${g.toLowerCase()} mix`]).forEach((x) => presets.push({ id: `g:${x}`, kind: 'genre', ref: g, source: src(x, g) })));
+        const fests = SERIES.filter((x) => x.kind === 'festival' && !x.hidden && x.enabled !== false).map((x) => ({ key: x.key, name: x.name, genre: x.default_genre || null }));
+        fests.forEach((f) => presets.push({ id: `f:${f.key}`, kind: 'festival', ref: f.key, source: src(`${f.name} liveset`, f.genre || 'Unsortiert') }));
+        const toolsOk = !SETUP.toolsMissing || SETUP.recheck > 1;
+        return {
+          ok: true, mode: SETUP.done ? 'none' : SETUP.mode, done: !!SETUP.done, skipped: SETUP.done === 'skipped', at: null,
+          tools: { deno_ok: toolsOk, ffmpeg_ok: true, deno_path: 'D:\\HCLoader\\bin\\deno.exe', ffmpeg_path: 'D:\\HCLoader\\bin\\ffmpeg.exe', fix: 'portable' },
+          presets, festivals: fests,
+          values: { language: settings.general.language, target_dir: settings.storage.target_dir, target_path: TARGET, pace: settings.throttle.pace || 'gentle',
+            analysis: { loudness: settings.loudness.analyse_after_download, tempo: settings.tempo.analyse_after_download, fingerprint: settings.reupload.fingerprint_after_download } },
+        };
+      });
+    },
+    finish_setup(data) {
+      return later(160, () => {
+        const d = data || {};
+        if (d.skipped) { SETUP.done = 'skipped'; return { ok: true, skipped: true, added: 0 }; }
+        const c = d.choices || {};
+        const target = String(c.target_dir || '').trim();
+        if (target && !/^([a-z]:\\|\\\\|%)/i.test(target)) return { ok: false, errors: { 'storage.target_dir': 'Please choose a full folder path (e.g. D:\\Music\\HCLoader)' } };
+        if (c.language) settings.general.language = c.language;
+        if (target) settings.storage.target_dir = target;
+        if (['gentle', 'more', 'unlimited'].includes(c.pace)) settings.throttle.pace = c.pace;
+        const an = c.analysis || {};
+        if (typeof an.loudness === 'boolean') settings.loudness.analyse_after_download = an.loudness;
+        if (typeof an.tempo === 'boolean') settings.tempo.analyse_after_download = an.tempo;
+        if (typeof an.fingerprint === 'boolean') settings.reupload.fingerprint_after_download = an.fingerprint;
+        rememberLanguage();
+        let added = 0;
+        (d.presets || []).forEach((id) => {
+          const name = String(id).replace(/^g:/, '').replace(/^f:(.*)$/, (m, k) => `${(SERIES.find((x) => x.key === k) || { name: k }).name} liveset`);
+          if (SOURCES.some((x) => String(x.url_or_query).toLowerCase() === name.toLowerCase())) return;
+          SOURCES.push({ id: nextSourceId++, type: 'search', name, url_or_query: name, default_genre: null, enabled: true, auto_download: false, max_entries: null, last_checked: null, platform: 'youtube' });
+          added++;
+        });
+        SETUP.done = 'done';
+        pushStatus();
+        return { ok: true, values: clone(settings), language: resolvedLanguage(), added, source_errors: [] };
+      });
+    },
+    setup_hint_seen: () => later(20, () => { SETUP.hintSeen = true; return { ok: true }; }),
     /* ---------- v0.14.0 BPM & Tonart ---------- */
     get_tempo_status: () => later(30, () => {
       const lib = LIBRARY.filter((l) => !l.missing), done = lib.filter((l) => l.bpm != null).length;

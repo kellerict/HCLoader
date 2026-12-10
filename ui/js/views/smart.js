@@ -61,6 +61,7 @@
         <button type="button" class="iconbtn co-back" data-sm="back" title="${esc(t('djs.back_library'))}" aria-label="${esc(t('djs.back_library'))}">${I.left}</button>
         <h2 class="glitch" data-text="${esc(t('smart.title'))}">${esc(t('smart.title'))}</h2><span class="sub" id="sm-sub">${esc(t('smart.sub'))}</span>
         <div class="actions">
+          <button type="button" class="btn ghost" data-sm="dj">${I.vinyl}${esc(t('dj.button'))}</button>
           <button type="button" class="btn ghost" data-sm="sync">${I.phone}${esc(t('sync.button_long'))}</button>
           <button type="button" class="btn primary" data-sm="new">${I.plus}${esc(t('smart.new'))}</button>
         </div></div>
@@ -76,6 +77,7 @@
         <button type="button" class="btn sm ghost" data-sm="edit">${I.edit}${esc(t('common.edit'))}</button>
         <button type="button" class="btn sm ghost" data-sm="export"${p.count ? '' : ' disabled'}>${I.playlist}${esc(t('library.export'))}</button>
         <button type="button" class="btn sm ghost" data-sm="sync-one"${p.count ? '' : ' disabled'}>${I.phone}${esc(t('sync.button'))}</button>
+        <button type="button" class="btn sm ghost" data-sm="dj-one"${p.count ? '' : ' disabled'}>${I.vinyl}${esc(t('dj.button'))}</button>
         <span class="spacer"></span>
         <button type="button" class="iconbtn" data-sm="delete" title="${esc(t('smart.delete'))}" aria-label="${esc(t('smart.delete'))}">${I.trash}</button>
       </div></article>`;
@@ -273,10 +275,12 @@
     if (act === 'back') HC.app.go('library');
     else if (act === 'new') edit(null);
     else if (act === 'sync') HC.sync.open({});
+    else if (act === 'dj') HC.djexport.open({ sources: (list || []).filter((x) => x.count).map((x) => ({ spec: { kind: 'smart', id: x.id }, label: x.name })) });
     else if (!p) return;
     else if (act === 'edit') edit(p);
     else if (act === 'export') HC.playlist.export({ kind: 'smart', id: p.id }, { title: t('smart.export_title', { name: p.name }) });
     else if (act === 'sync-one') HC.sync.open({ sources: [{ spec: { kind: 'smart', id: p.id }, label: p.name }] });
+    else if (act === 'dj-one') HC.djexport.open({ sources: [{ spec: { kind: 'smart', id: p.id }, label: p.name }] });
     else if (act === 'delete') remove(p);
   }
 

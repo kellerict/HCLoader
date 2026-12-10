@@ -306,6 +306,28 @@
                                            löscht nur Dateien aus dem Manifest des Ziels (UI fragt vorher); Event "sync"
      cancel_sync()                      -> {ok, running}
 
+   DJ-Export, Befehlspalette, Einrichtungsassistent (v0.15.0, offline; Vertrag + Datenformen: docs/bridge-api.md
+   «DJ export, command palette, setup assistant»)
+     get_dj_export_options()            -> {ok, folder, serato_folder, serato_found, settings: dj_export-Abschnitt}
+     preview_dj_export(opts)            -> {ok, ...DJExportPreview} | {ok:false, error}   schreibt nichts
+                                           DJExportOpts {format:"rekordbox"|"serato"|"m3u8"|"csv", sources:[{spec, label}],
+                                           folder, name, overwrite, memory_cues, hot_cues, beat_grid, relative, csv_delimiter}
+                                           spec wie export_playlist oder {kind:"library"} (ganze Bibliothek)
+                                           DJExportPreview {format, folder, tracks, missing, unsupported, other_drive, with_cues,
+                                           with_bpm, with_key, playlists:[{name, count}], files:[Pfad], exists:[Pfad]}
+     export_dj(opts)                    -> {ok, format, folder, files, tracks, playlists, missing, unsupported, other_drive, cues}
+                                           | {ok:false, exists:[Pfad], files} (UI fragt, dann overwrite:true) | {ok:false, error}
+     get_palette_index()                -> {ok, mixes:[{id, title, channel, genre, year}], djs:[{key, name, sets}],
+                                           festivals:[{id, name}], smart:[{id, name}], playlists:[{id, name, spec}]}
+     get_setup_state(opts?)             -> {ok, mode:"first"|"hint"|"none", done, skipped, at, tools, presets, festivals, values}
+                                           opts {recheck:true} prüft Deno/ffmpeg neu; tools {deno_ok, ffmpeg_ok, deno_path,
+                                           ffmpeg_path, fix:"portable"|"installed"|"venv"}; presets [{id, kind:"genre"|"festival",
+                                           ref, source}] (lokale Vorlagen, kein Netz)
+     finish_setup(data)                 -> {ok, values, language, added, source_errors} | {ok, skipped:true, added:0} | {ok:false, errors}
+                                           data {skipped?, choices:{language, target_dir, pace, analysis:{loudness, tempo,
+                                           fingerprint}}, presets:[id]}
+     setup_hint_seen()                  -> {ok}   der einmalige Hinweis für bestehende User wurde gezeigt
+
    Re-Uploads per Audio-Fingerabdruck (v0.10.0; Vertrag: docs/bridge-api.md «Re-upload detection»)
      get_reupload_status()              -> {ok?, total, fingerprinted, failed, pending, open, kept, linked, last_pass,
                                             ffmpeg, running, enabled}

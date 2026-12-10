@@ -310,6 +310,7 @@
 
   /* ---------- Start ---------- */
   let inited = false;
+  let booted = false;
   async function load() {
     let s;
     try {
@@ -334,6 +335,8 @@
     /* v0.9.0: open_view = --open / Klick auf eine Windows-Benachrichtigung (nur beim ersten Laden) */
     go(m && VIEWS.includes(m[1]) ? m[1] : s.open_view && VIEWS.includes(s.open_view) ? s.open_view : s.values.general.start_view, m ? m[2] : undefined);
     document.body.classList.add('ready');
+    /* v0.15.0: erster Start -> Einrichtungsassistent; bestehende User nach dem Update einmal ein ruhiger Hinweis */
+    if (!booted && HC.setup) { booted = true; HC.setup.boot(); }
   }
   /* ---------- Fehlerzustand: in pywebview gestartet, Backend antwortet nicht (kein Mock!) ---------- */
   function showBackendError(on) {

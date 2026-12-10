@@ -842,7 +842,9 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "backup": "Backup & Wiederherstellen",
       "care": "Import & Prüfung",
       "diagnostics": "Diagnose",
-      "tempo": "BPM & Tonart (offline)"
+      "tempo": "BPM & Tonart (offline)",
+      "setup": "Einrichtungsassistent",
+      "dj_export": "DJ-Export"
     },
     "general": {
       "start_view": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "no_numpy_title": "numpy fehlt",
       "no_numpy": "Die BPM- und Tonart-Erkennung braucht das Python-Paket numpy. setup.ps1 nochmals ausführen oder die App aktualisieren.",
       "no_ffmpeg": "Die BPM- und Tonart-Erkennung braucht ffmpeg (bin\\ffmpeg.exe, installiert von setup.ps1). Einstellungen › Wartung zeigt den Stand."
+    },
+    "setup": {
+      "label": "Einrichtungsassistent",
+      "help": "Sprache, Werkzeuge, Musikordner, YouTube-Tempo, Interessen, Watchlist-Vorschläge und Analyse – Schritt für Schritt.",
+      "button": "Einrichtungsassistent öffnen"
+    },
+    "dj_export_open": {
+      "label": "Export für DJ-Software",
+      "help": "rekordbox-XML, Serato-Crates, M3U8 oder CSV – geschrieben nur in Dateien, die du wählst.",
+      "button": "DJ-Export öffnen"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Export-Ordner",
+        "help": "Wohin rekordbox-XML-, CSV- und M3U8-Exporte kommen. Leer = «DJ export» im Zielordner.",
+        "ph": "«DJ export» im Zielordner"
+      },
+      "serato_folder": {
+        "label": "Ordner für Serato-Crates",
+        "help": "Meist Musik\\_Serato_\\Subcrates oder _Serato_\\Subcrates auf einem externen Laufwerk. Leer = dieser Ordner, falls vorhanden, sonst «Serato» im Export-Ordner.",
+        "ph": "Musik\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory-Cues",
+        "help": "rekordbox: Trackbeginne aus den Tracklisten werden Memory-Cues."
+      },
+      "hot_cues": {
+        "label": "Hot Cues",
+        "help": "rekordbox: die ersten acht Trackbeginne werden zusätzlich Hot Cues A–H."
+      },
+      "beat_grid": {
+        "label": "Beatgrid",
+        "help": "rekordbox: ein Beatgrid aus dem gemessenen BPM ab 0:00 schreiben. Aus = rekordbox analysiert es."
+      },
+      "csv_delimiter": {
+        "label": "CSV-Trennzeichen",
+        "help": "Semikolon für Excel mit deutschen oder Schweizer Ländereinstellungen."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
         "off": "Aus",
         "own": "Eigene Dateien",
         "all": "Alle Dateien"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Komma",
+        "semicolon": "Semikolon"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "toast_cancelled": "Abgleich abgebrochen: {copied} kopiert, {skipped} schon vorhanden, {deleted} entfernt",
     "space_note": "Platz, den das Entfernen frei macht, wird nicht mitgezählt – danach nochmals abgleichen, um ihn zu füllen.",
     "checking": "Ziel wird geprüft …"
+  },
+  "dj": {
+    "title": "Export für DJ-Software",
+    "button": "DJ-Export",
+    "button_title": "Für rekordbox oder Serato, als M3U8 oder CSV exportieren",
+    "library": "Ganze Bibliothek",
+    "format": "Format",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Eine XML-Datei mit allen Tracks und Playlists, BPM, Tonart und Cue-Punkten aus den Tracklisten. Du liest sie in rekordbox ein – deine rekordbox-Bibliothek bleibt unberührt.",
+    "fmt_serato_help": "Eine Crate pro Playlist unter «HCLoader». Wähle den Ordner Subcrates in _Serato_ – die Serato-Datenbank selbst wird nie verändert.",
+    "fmt_m3u8_help": "Eine Playlist-Datei pro Quelle – funktioniert mit fast jedem Player und jeder DJ-Software.",
+    "fmt_csv_help": "Eine Tabelle mit allen Tracks, BPM, Tonart und Pfaden – für Tabellenkalkulationen.",
+    "sources": "Was exportieren",
+    "group_preset": "Aktuelle Auswahl",
+    "group_library": "Bibliothek",
+    "group_smart": "Intelligente Playlists",
+    "group_saved": "Gespeicherte Playlists",
+    "group_genre": "Genres",
+    "group_festival": "Festivals & Serien",
+    "folder": "Ordner",
+    "file_name": "Dateiname",
+    "name_ph": "Standardname",
+    "memory_cues": "Memory-Cues aus Tracklisten",
+    "memory_cues_help": "Jeder Trackbeginn mit Zeit wird ein Memory-Cue.",
+    "hot_cues": "Die ersten acht auch als Hot Cues A–H",
+    "beat_grid": "Beatgrid aus BPM",
+    "beat_grid_help": "Beginnt bei 0:00 – nur sinnvoll für Sets mit gleichbleibendem Tempo. Aus: rekordbox analysiert das Grid selbst.",
+    "delimiter": "Trennzeichen",
+    "delim_comma": "Komma",
+    "delim_semicolon": "Semikolon (Excel)",
+    "serato_note": "Serato führt Crates pro Laufwerk: Sets auf einem anderen Laufwerk als dieser Ordner werden weggelassen. Serato neu starten, damit neue Crates erscheinen.",
+    "need_source": "Mindestens eine Quelle wählen.",
+    "checking": "Prüfe …",
+    "sum_tracks": {
+      "one": "{n} Track",
+      "other": "{n} Tracks"
+    },
+    "sum_playlists": {
+      "one": "{n} Playlist",
+      "other": "{n} Playlists"
+    },
+    "sum_cues": "mit Cue-Punkten: {n}",
+    "sum_bpm": "mit BPM: {n}",
+    "sum_key": "mit Tonart: {n}",
+    "missing": "Datei fehlt: {n}",
+    "unsupported": "Format nicht unterstützt: {n}",
+    "other_drive": "auf anderem Laufwerk, weggelassen: {n}",
+    "files": "Dateien: {n}",
+    "exists": {
+      "one": "{n} Datei gibt es schon, sie wird ersetzt:",
+      "other": "{n} Dateien gibt es schon, sie werden ersetzt:"
+    },
+    "export": "Exportieren",
+    "overwrite": "Ersetzen",
+    "close": "Schliessen",
+    "done": "{tracks} in {playlists} nach {folder} exportiert.",
+    "howto_rekordbox": "In rekordbox: Einstellungen › Ansicht › Layout › «rekordbox xml» einschalten, dann Einstellungen › Erweitert › Datenbank › rekordbox xml › diese Datei wählen. Die Playlists erscheinen unter «rekordbox xml».",
+    "howto_serato": "Serato DJ neu starten – die Crates erscheinen unter «HCLoader».",
+    "howto_m3u8": "Die Dateien im Player oder in der DJ-Software öffnen oder hineinziehen.",
+    "howto_csv": "Die Datei in einer Tabellenkalkulation öffnen."
+  },
+  "cp": {
+    "title": "Befehlspalette",
+    "placeholder": "Ansichten, Einstellungen, Aktionen, Mixe suchen …",
+    "results": "Treffer",
+    "help": "↑↓ wählen · Enter ausführen · Esc schliessen",
+    "none": "Nichts gefunden.",
+    "count": {
+      "one": "{n} Treffer",
+      "other": "{n} Treffer"
+    },
+    "g": {
+      "recent": "Zuletzt",
+      "action": "Aktionen",
+      "view": "Ansichten",
+      "setting": "Einstellungen",
+      "playlist": "Playlists",
+      "dj": "DJs",
+      "festival": "Festivals",
+      "mix": "Mixe",
+      "smart": "Intelligente Playlist"
+    },
+    "a": {
+      "queue_start": "Download-Warteschlange starten",
+      "queue_pause": "Download-Warteschlange pausieren",
+      "watchlist": "Watchlist jetzt prüfen",
+      "loudness": "Lautheit & Wellenform analysieren",
+      "tempo": "BPM & Tonart analysieren",
+      "fingerprint": "Re-Uploads finden (Fingerabdrücke)",
+      "tracklists": "Tracklisten einlesen",
+      "festivals": "Festivals zuordnen",
+      "dj_export": "Export für DJ-Software",
+      "sync": "Mit Handy oder USB-Laufwerk abgleichen",
+      "import": "Bestehende Sammlung importieren",
+      "check": "Bibliothek prüfen",
+      "backup": "Datenbank sichern",
+      "update": "Nach App-Update suchen",
+      "setup": "Einrichtungsassistent öffnen",
+      "shortcuts": "Tastenkürzel"
+    },
+    "k": {
+      "queue": "downloads warteschlange starten fortsetzen pause",
+      "watchlist": "watchlist quellen prüfen neue sets",
+      "analysis": "analyse durchlauf bibliothek scannen",
+      "dj_export": "rekordbox serato crate xml m3u csv dj export",
+      "sync": "abgleich handy usb stick kopieren gerät",
+      "import": "import sammlung ordner pflege",
+      "backup": "backup sicherung datenbank",
+      "update": "update version aktualisieren",
+      "setup": "einrichtung assistent erster start willkommen",
+      "shortcuts": "tasten tastatur kürzel hotkeys hilfe"
+    },
+    "started": "Gestartet: {what}",
+    "already_running": "Läuft bereits: {what}",
+    "queue_started": "Download-Warteschlange gestartet",
+    "queue_paused": "Download-Warteschlange pausiert",
+    "backup_done": "Sicherung gespeichert: {path}",
+    "dj_export_hint": "DJ-Export",
+    "sc": {
+      "palette": "Befehlspalette öffnen (auch in Eingabefeldern)",
+      "views": "Ansicht wechseln (Entdecken … Einstellungen)",
+      "save": "Einstellungen speichern",
+      "search": "Suchfeld fokussieren (Entdecken)",
+      "space": "Leertaste",
+      "play": "Abspielen oder pausieren im Mini-Player",
+      "seek": "10 s zurück oder vor",
+      "close": "Dialoge und Menüs schliessen"
+    }
+  },
+  "setup": {
+    "title": "Einrichtungsassistent",
+    "step_of": "Schritt {n} von {total}",
+    "step_language": "Sprache",
+    "step_tools": "Werkzeuge",
+    "step_folder": "Musikordner",
+    "step_pace": "YouTube-Tempo",
+    "step_interests": "Interessen",
+    "step_watchlist": "Watchlist-Vorschläge",
+    "step_analysis": "Analyse",
+    "welcome": "Willkommen bei HCLoader! Ein paar Fragen, dann kann es losgehen. Du kannst jederzeit überspringen und alles später in den Einstellungen ändern.",
+    "language_note": "Der Assistent wechselt sofort, der Rest der App nach dem Abschluss.",
+    "tools_lead": "HCLoader braucht zwei Hilfsprogramme. Hier wird nichts heruntergeladen.",
+    "deno_what": "Löst die JavaScript-Aufgaben von YouTube – nötig für YouTube-Downloads.",
+    "ffmpeg_what": "Wandelt in MP3 um und misst Lautheit, BPM und Tonart.",
+    "tool_ok": "gefunden",
+    "tool_missing": "fehlt",
+    "tools_ok": "Alles bereit.",
+    "fix_portable": "Das Portable-ZIP neu herunterladen und über diesen Ordner entpacken – es enthält beide Programme.",
+    "fix_installed": "Das HCLoader-Setup erneut ausführen (Reparatur) – es installiert beide Programme.",
+    "fix_venv": "scripts\\fetch_binaries.ps1 in PowerShell ausführen, dann erneut prüfen.",
+    "recheck": "Erneut prüfen",
+    "folder_lead": "Wohin sollen deine Mixe? HCLoader sortiert sie dort in Genre- und Künstlerordner.",
+    "import": "Ich habe schon Mixe auf diesem Computer",
+    "import_help": "Nach dem Assistenten öffnet sich der Import: Er liest deinen Ordner einmal offline ein und ändert nichts ohne Rückfrage.",
+    "pace_lead": "HCLoader schont YouTube: eine Anfrage nach der anderen, Pausen, Tageslimits und eine lange Pause nach einer Sperre. Du kannst etwas mehr erlauben:",
+    "pace_note": "«Ohne Rücksicht» gibt es nur unter Einstellungen › Drosselung – YouTube kann deine IP-Adresse sperren.",
+    "interests_lead": "Was hörst du? Das wählt nur die Watchlist-Vorschläge aus.",
+    "genres": "Genres",
+    "festivals": "Festivals",
+    "watchlist_lead": "Watchlist-Quellen werden auf neue Sets geprüft. Jetzt wird nichts gesucht – die erste Prüfung läuft später im schonenden Tempo.",
+    "watchlist_title": "Vorschläge",
+    "watchlist_none": "Keine Vorschläge – im vorherigen Schritt Genres oder Festivals wählen oder Quellen später in der Watchlist hinzufügen.",
+    "watchlist_note": "Neue Sets landen im Eingang; nichts wird automatisch heruntergeladen.",
+    "analysis_lead": "Nach jedem Download kann HCLoader die Datei offline analysieren (niedrige Priorität, eine Datei nach der anderen):",
+    "an_loudness": "Lautheit & Wellenform",
+    "an_loudness_help": "Gleichmässige Lautstärke im Player und eine Wellenform als Zeitleiste.",
+    "an_tempo": "BPM & Tonart",
+    "an_tempo_help": "Für Filter, intelligente Playlists und den DJ-Export.",
+    "an_fingerprint": "Audio-Fingerabdruck",
+    "an_fingerprint_help": "Erkennt Re-Uploads von Sets, die du schon hast.",
+    "analysis_note": "Diese Durchläufe kannst du später in den Einstellungen für die ganze Bibliothek starten.",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Fertig",
+    "skip": "Assistent überspringen",
+    "skipped": "Einrichtungsassistent übersprungen – du findest ihn jederzeit unter Einstellungen › Allgemein.",
+    "done": "Alles bereit – viel Spass!",
+    "done_sources": {
+      "one": "Alles bereit – {n} Watchlist-Quelle hinzugefügt.",
+      "other": "Alles bereit – {n} Watchlist-Quellen hinzugefügt."
+    },
+    "hint_title": "Neu: Einrichtungsassistent",
+    "hint_text": "Werkzeuge, Ordner, YouTube-Tempo und Analyse in wenigen Schritten prüfen.",
+    "hint_open": "Öffnen",
+    "hint_later": "Nicht jetzt"
   }
 });

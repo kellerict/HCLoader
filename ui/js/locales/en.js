@@ -842,7 +842,9 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "backup": "Backup & restore",
       "care": "Import & check",
       "diagnostics": "Diagnostics",
-      "tempo": "BPM & key (offline)"
+      "tempo": "BPM & key (offline)",
+      "setup": "Setup assistant",
+      "dj_export": "DJ export"
     },
     "general": {
       "language": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "no_numpy_title": "numpy missing",
       "no_numpy": "BPM and key detection needs the Python package numpy. Run setup.ps1 again or update the app.",
       "no_ffmpeg": "BPM and key detection needs ffmpeg (bin\\ffmpeg.exe, installed by setup.ps1). Settings › Maintenance shows its status."
+    },
+    "setup": {
+      "label": "Setup assistant",
+      "help": "Language, tools, music folder, YouTube pace, interests, watchlist suggestions and analysis – step by step.",
+      "button": "Open setup assistant"
+    },
+    "dj_export_open": {
+      "label": "Export for DJ software",
+      "help": "rekordbox XML, Serato crates, M3U8 or CSV – written only into files you choose.",
+      "button": "Open DJ export"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Export folder",
+        "help": "Where rekordbox XML, CSV and M3U8 exports go. Empty = “DJ export” inside the target folder.",
+        "ph": "“DJ export” in the target folder"
+      },
+      "serato_folder": {
+        "label": "Serato crates folder",
+        "help": "Usually Music\\_Serato_\\Subcrates, or _Serato_\\Subcrates on an external drive. Empty = that folder if it exists, otherwise “Serato” in the export folder.",
+        "ph": "Music\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cues",
+        "help": "rekordbox: track starts from tracklists become memory cues."
+      },
+      "hot_cues": {
+        "label": "Hot cues",
+        "help": "rekordbox: the first eight track starts also become hot cues A–H."
+      },
+      "beat_grid": {
+        "label": "Beat grid",
+        "help": "rekordbox: write a beat grid from the measured BPM, starting at 0:00. Off = rekordbox analyses it."
+      },
+      "csv_delimiter": {
+        "label": "CSV separator",
+        "help": "Semicolon for Excel with German or Swiss regional settings."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
         "off": "Off",
         "own": "Own files",
         "all": "All files"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Comma",
+        "semicolon": "Semicolon"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "toast_cancelled": "Sync cancelled: {copied} copied, {skipped} already there, {deleted} removed",
     "space_note": "Space freed by removing files is not counted – sync again afterwards to fill it.",
     "checking": "Checking the target …"
+  },
+  "dj": {
+    "title": "Export for DJ software",
+    "button": "DJ export",
+    "button_title": "Export for rekordbox or Serato, as M3U8 or CSV",
+    "library": "Whole library",
+    "format": "Format",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "One XML file with all tracks and playlists, BPM, key and cue points from tracklists. You import it in rekordbox – your rekordbox library stays untouched.",
+    "fmt_serato_help": "One crate per playlist under “HCLoader”. Choose the Subcrates folder inside _Serato_ – the Serato database itself is never changed.",
+    "fmt_m3u8_help": "One playlist file per source – works with almost every player and DJ software.",
+    "fmt_csv_help": "One table with all tracks, BPM, key and paths – for spreadsheets.",
+    "sources": "What to export",
+    "group_preset": "Current selection",
+    "group_library": "Library",
+    "group_smart": "Smart playlists",
+    "group_saved": "Saved playlists",
+    "group_genre": "Genres",
+    "group_festival": "Festivals & series",
+    "folder": "Folder",
+    "file_name": "File name",
+    "name_ph": "Default name",
+    "memory_cues": "Memory cues from tracklists",
+    "memory_cues_help": "Every track start with a time becomes a memory cue.",
+    "hot_cues": "First eight also as hot cues A–H",
+    "beat_grid": "Beat grid from BPM",
+    "beat_grid_help": "Starts at 0:00 – only useful for sets with a steady tempo. Off: rekordbox analyses the grid itself.",
+    "delimiter": "Separator",
+    "delim_comma": "Comma",
+    "delim_semicolon": "Semicolon (Excel)",
+    "serato_note": "Serato keeps crates per drive: sets on another drive than this folder are left out. Restart Serato to see new crates.",
+    "need_source": "Choose at least one source.",
+    "checking": "Checking …",
+    "sum_tracks": {
+      "one": "{n} track",
+      "other": "{n} tracks"
+    },
+    "sum_playlists": {
+      "one": "{n} playlist",
+      "other": "{n} playlists"
+    },
+    "sum_cues": "with cue points: {n}",
+    "sum_bpm": "with BPM: {n}",
+    "sum_key": "with key: {n}",
+    "missing": "file missing: {n}",
+    "unsupported": "format not supported: {n}",
+    "other_drive": "on another drive, left out: {n}",
+    "files": "Files: {n}",
+    "exists": {
+      "one": "{n} file already exists and will be replaced:",
+      "other": "{n} files already exist and will be replaced:"
+    },
+    "export": "Export",
+    "overwrite": "Replace",
+    "close": "Close",
+    "done": "Exported {tracks} in {playlists} to {folder}.",
+    "howto_rekordbox": "In rekordbox: Preferences › View › Layout › turn on “rekordbox xml”, then Preferences › Advanced › Database › rekordbox xml › choose this file. The playlists appear under “rekordbox xml”.",
+    "howto_serato": "Restart Serato DJ – the crates appear under “HCLoader”.",
+    "howto_m3u8": "Open the files in your player or DJ software, or drag them in.",
+    "howto_csv": "Open the file in a spreadsheet program."
+  },
+  "cp": {
+    "title": "Command palette",
+    "placeholder": "Search views, settings, actions, mixes …",
+    "results": "Results",
+    "help": "↑↓ select · Enter run · Esc close",
+    "none": "Nothing found.",
+    "count": {
+      "one": "{n} result",
+      "other": "{n} results"
+    },
+    "g": {
+      "recent": "Recent",
+      "action": "Actions",
+      "view": "Views",
+      "setting": "Settings",
+      "playlist": "Playlists",
+      "dj": "DJs",
+      "festival": "Festivals",
+      "mix": "Mixes",
+      "smart": "Smart playlist"
+    },
+    "a": {
+      "queue_start": "Start download queue",
+      "queue_pause": "Pause download queue",
+      "watchlist": "Check watchlist now",
+      "loudness": "Analyse loudness & waveforms",
+      "tempo": "Analyse BPM & key",
+      "fingerprint": "Find re-uploads (fingerprints)",
+      "tracklists": "Read tracklists",
+      "festivals": "Assign festivals",
+      "dj_export": "Export for DJ software",
+      "sync": "Sync to phone or USB drive",
+      "import": "Import existing collection",
+      "check": "Check library",
+      "backup": "Back up database",
+      "update": "Check for app update",
+      "setup": "Open setup assistant",
+      "shortcuts": "Keyboard shortcuts"
+    },
+    "k": {
+      "queue": "downloads queue start resume pause",
+      "watchlist": "watchlist sources check new sets",
+      "analysis": "analysis pass scan library",
+      "dj_export": "rekordbox serato crate xml m3u csv dj export",
+      "sync": "sync phone usb stick copy device",
+      "import": "import collection folder care",
+      "backup": "backup database save",
+      "update": "update version release",
+      "setup": "setup wizard assistant first start welcome",
+      "shortcuts": "keys keyboard shortcuts hotkeys help"
+    },
+    "started": "Started: {what}",
+    "already_running": "Already running: {what}",
+    "queue_started": "Download queue started",
+    "queue_paused": "Download queue paused",
+    "backup_done": "Backup saved: {path}",
+    "dj_export_hint": "DJ export",
+    "sc": {
+      "palette": "Open the command palette (also inside text fields)",
+      "views": "Switch views (Discover … Settings)",
+      "save": "Save settings",
+      "search": "Focus the search (Discover)",
+      "space": "Space",
+      "play": "Play or pause in the mini player",
+      "seek": "Jump 10 s back or forward",
+      "close": "Close dialogs and menus"
+    }
+  },
+  "setup": {
+    "title": "Setup assistant",
+    "step_of": "Step {n} of {total}",
+    "step_language": "Language",
+    "step_tools": "Tools",
+    "step_folder": "Music folder",
+    "step_pace": "YouTube pace",
+    "step_interests": "Interests",
+    "step_watchlist": "Watchlist suggestions",
+    "step_analysis": "Analysis",
+    "welcome": "Welcome to HCLoader! A few questions and you are ready. You can skip at any time and change everything later in Settings.",
+    "language_note": "The assistant switches right away, the rest of the app after you finish.",
+    "tools_lead": "HCLoader needs two helper programs. Nothing is downloaded here.",
+    "deno_what": "Solves YouTube’s JavaScript challenges – needed for YouTube downloads.",
+    "ffmpeg_what": "Converts to MP3 and measures loudness, BPM and key.",
+    "tool_ok": "found",
+    "tool_missing": "missing",
+    "tools_ok": "All set.",
+    "fix_portable": "Download the portable ZIP again and unpack it over this folder – it contains both programs.",
+    "fix_installed": "Run the HCLoader setup again (repair) – it installs both programs.",
+    "fix_venv": "Run scripts\\fetch_binaries.ps1 in PowerShell, then check again.",
+    "recheck": "Check again",
+    "folder_lead": "Where should your mixes go? HCLoader sorts them into genre and artist folders there.",
+    "import": "I already have mixes on this computer",
+    "import_help": "After the assistant, the import opens: it reads your folder once, offline, and changes nothing without asking.",
+    "pace_lead": "HCLoader treats YouTube gently: one request at a time, pauses, daily limits and a long break after a block. You can allow a bit more:",
+    "pace_note": "“No consideration” is only available in Settings › Throttling – YouTube may block your IP address.",
+    "interests_lead": "What do you listen to? This only picks the watchlist suggestions.",
+    "genres": "Genres",
+    "festivals": "Festivals",
+    "watchlist_lead": "Watchlist sources are checked for new sets. Nothing is searched now – the first check runs later at the gentle pace.",
+    "watchlist_title": "Suggestions",
+    "watchlist_none": "No suggestions – choose genres or festivals in the previous step, or add sources later in the Watchlist.",
+    "watchlist_note": "New sets land in the Inbox; nothing is downloaded automatically.",
+    "analysis_lead": "After each download HCLoader can analyse the file offline (low priority, one file at a time):",
+    "an_loudness": "Loudness & waveform",
+    "an_loudness_help": "Even volume in the player and a waveform timeline.",
+    "an_tempo": "BPM & key",
+    "an_tempo_help": "For filters, smart playlists and the DJ export.",
+    "an_fingerprint": "Audio fingerprint",
+    "an_fingerprint_help": "Recognises re-uploads of sets you already have.",
+    "analysis_note": "You can run these passes for the whole library later in Settings.",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "skip": "Skip assistant",
+    "skipped": "Setup assistant skipped – open it any time in Settings › General.",
+    "done": "All set – have fun!",
+    "done_sources": {
+      "one": "All set – {n} watchlist source added.",
+      "other": "All set – {n} watchlist sources added."
+    },
+    "hint_title": "New: setup assistant",
+    "hint_text": "Check tools, folder, YouTube pace and analysis in a few steps.",
+    "hint_open": "Open",
+    "hint_later": "Not now"
   }
 });

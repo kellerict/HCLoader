@@ -798,6 +798,7 @@
           <span class="spacer"></span>
           <button type="button" class="btn sm ghost lib-export" id="lib-export" title="${esc(t('library.export_title'))}">${I.playlist}${esc(t('library.export'))}</button>
           <button type="button" class="btn sm ghost lib-sync" id="lib-sync" title="${esc(t('sync.from_library_title'))}">${I.phone}${esc(t('sync.button'))}</button>
+          <button type="button" class="btn sm ghost lib-dj" id="lib-dj" title="${esc(t('dj.button_title'))}">${I.vinyl}${esc(t('dj.button'))}</button>
           <button type="button" class="linkbtn" id="lib-clear" hidden>${t('library.clear')}</button>
           <button type="button" class="chip warnchip" id="lib-missing" title="${esc(t('library.missing_chip_title'))}" hidden>${I.warn}<span></span></button>
           <button type="button" class="chip ruchip" id="lib-reup" title="${esc(t('reupload.chip_title'))}" hidden>${I.copy}<span></span></button>
@@ -860,6 +861,7 @@
     });
     $('#lib-smart-btn', el).addEventListener('click', () => HC.app.go('library', 'playlists'));
     $('#lib-sync', el).addEventListener('click', () => HC.sync.open({ sources: [{ spec: exportSpec(), label: t('sync.src_view') }] }));
+    $('#lib-dj', el).addEventListener('click', () => HC.djexport.open({ sources: [{ spec: exportSpec(), label: t('sync.src_view') }] })); // v0.15.0
     /* BPM/Tonart einer Datei ist fertig analysiert -> Zeile an Ort und Stelle nachziehen */
     HC.bridge.on('tempo_analysed', (d) => {
       const l = items.find((x) => x.id === d.id);

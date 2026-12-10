@@ -59,6 +59,9 @@
       { k: 'general.start_view', type: 'select', options: ['discover', 'inbox', 'watchlist', 'downloads', 'library', 'stats', 'log'], optLabel: (v) => t('nav.' + v) },
       { k: 'general.log_level', type: 'select', options: ['DEBUG', 'INFO', 'WARNING', 'ERROR'] },
       { k: 'general.confirm_delete', type: 'bool' },
+      /* v0.15.0 Einrichtungsassistent: jederzeit wieder öffnen */
+      { h: 'set.h.setup' },
+      { custom: 'setupAssistant' },
     ] },
     /* v0.7.0: eigener Tab «Wiedergabe» (Player, Lautheit, Gedächtnis, Wellenform, Analyse) */
     { id: 'playback', fields: [
@@ -155,6 +158,15 @@
       { k: 'playlists.relative_paths', type: 'bool' },
       { k: 'playlists.sync_after_download', type: 'bool' },
       { custom: 'playlists' },
+      /* v0.15.0 Export für DJ-Software */
+      { h: 'set.h.dj_export' },
+      { custom: 'djExport' },
+      { k: 'dj_export.folder', type: 'text', mono: true, wide: true, browse: true, placeholder: 'set.dj_export.folder.ph' },
+      { k: 'dj_export.serato_folder', type: 'text', mono: true, wide: true, browse: true, placeholder: 'set.dj_export.serato_folder.ph' },
+      { k: 'dj_export.memory_cues', type: 'bool' },
+      { k: 'dj_export.hot_cues', type: 'bool' },
+      { k: 'dj_export.beat_grid', type: 'bool' },
+      { k: 'dj_export.csv_delimiter', type: 'seg', options: ['comma', 'semicolon'] },
     ] },
     { id: 'throttle', fields: [
       { custom: 'backoff', arg: 'youtube' },
@@ -1068,6 +1080,15 @@
       });
     },
     /* v0.13.0 Diagnose-Paket für Fehlermeldungen */
+    /* v0.15.0 */
+    setupAssistant(host) {
+      host.innerHTML = row('set.setup', `<button type="button" class="btn" data-setup>${I.compass}${t('set.setup.button')}</button>`);
+      host.addEventListener('click', (e) => { if (e.target.closest('[data-setup]')) HC.setup.open(); });
+    },
+    djExport(host) {
+      host.innerHTML = row('set.dj_export_open', `<button type="button" class="btn" data-djx>${I.vinyl}${t('set.dj_export_open.button')}</button>`);
+      host.addEventListener('click', (e) => { if (e.target.closest('[data-djx]')) HC.djexport.open(); });
+    },
     diagnostics(host) {
       host.innerHTML = `<div class="field plain"><div class="fl"><b>${t('set.diag.label')}</b><span class="help">${t('set.diag.help')}</span></div>
         <div class="fc"><div class="fc-main"><div class="maint-acts"><button class="btn" data-diag>${I.file_x}${t('set.diag.create')}</button></div>
@@ -1755,5 +1776,31 @@
     render();
   }
 
-  HC.views.settings = { init, show, reset() { saved = null; Object.assign(cache, { task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, tempo: null, tpRun: null, playlists: null }); } };
+  /** v0.15.0 Befehlspalette: alle Tabs und Felder mit sichtbarem Text -> [{tab, key?, label, help?}] */
+  function index() {
+    const out = [];
+    TABS.forEach((tab) => {
+      if (tab.hidden) return;
+      out.push({ tab: tab.id, label: t('tabs.' + tab.id) });
+      (tab.fields || tab.all || []).forEach((f) => {
+        if (!f.k) return;
+        const lk = f.lk || f.k, lp = f.lp && f.lp();
+        out.push({ tab: tab.id, key: f.k, label: t(`set.${lk}.label`, lp), help: String(t(`set.${lk}.help`, lp)).replace(/<[^>]*>/g, '') });
+      });
+    });
+    return out;
+  }
+  /** Feld nach dem Wechsel in den Tab zeigen und fokussieren (Palette). */
+  function focusField(key) {
+    const f = el && [...el.querySelectorAll('.field[data-k]')].find((x) => x.dataset.k === key);
+    if (!f) return false;
+    f.scrollIntoView({ block: 'center', behavior: HC.fx.reduced() ? 'auto' : 'smooth' });
+    const c = f.querySelector('input,select,button:not(.reset),[tabindex="0"]');
+    if (c) c.focus({ preventScroll: true });
+    f.classList.add('hl');
+    setTimeout(() => f.classList.remove('hl'), 1600);
+    return true;
+  }
+
+  HC.views.settings = { init, show, index, focusField, reset() { saved = null; Object.assign(cache, { task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, tempo: null, tpRun: null, playlists: null }); } };
 })();
