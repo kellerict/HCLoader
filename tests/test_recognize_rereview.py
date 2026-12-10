@@ -200,8 +200,73 @@ def test_backup_without_chapters_gets_them_before_the_first_chapter_write(env): 
 
 def test_removed_item_drops_its_backup(env):  # noqa: F811
     _scanned(env)
+    path = _path(env)
     assert _accept_all(env)["ok"]
     assert env.db.get_state(recognize._backup_key("mix1")) is not None
     res = library.delete_item(env.db, env.settings, "mix1", delete_file=False)
-    assert res["ok"]
+    assert res["ok"] and "note" not in res  # restored: no CUE before, so it is gone again
+    assert not path.with_suffix(".cue").exists()
     assert env.db.get_state(recognize._backup_key("mix1")) is None
+
+
+# --------------------------------------------------------------------------- re-review 2
+
+
+def test_removing_but_keeping_the_file_restores_the_originals(env):  # noqa: F811
+    _scanned(env)
+    path = _path(env)
+    _originals(path)
+    assert _accept_all(env, confirmed=True)["ok"]
+    res = library.delete_item(env.db, env.settings, "mix1", delete_file=False)
+    assert res["ok"] and "note" not in res
+    assert path.is_file()
+    assert path.with_suffix(".cue").read_text(encoding="utf-8-sig") == ORIGINAL_CUE
+    assert _chapters(path) == [(0, "Intro"), (60, "My ID")]
+    assert env.db.get_state(recognize._backup_key("mix1")) is None
+
+
+def test_failed_restore_on_remove_keeps_the_originals_beside_the_file(env, monkeypatch):  # noqa: F811
+    _scanned(env)
+    path = _path(env)
+    _originals(path)
+    blob = tagging.read_chapter_frames(path)
+    assert _accept_all(env, confirmed=True)["ok"]
+    monkeypatch.setattr(tagging, "put_chapter_frames", lambda *a, **k: None)  # restore fails
+    res = library.delete_item(env.db, env.settings, "mix1", delete_file=False)
+    assert res["ok"] and res["note"]
+    cue_orig = path.with_name("mix1" + recognize.ORIG_CUE_SUFFIX)
+    chap_orig = path.with_name("mix1" + recognize.ORIG_CHAPTERS_SUFFIX)
+    assert "mix1.cue.orig" in res["note"]
+    assert cue_orig.read_text(encoding="utf-8-sig") == ORIGINAL_CUE
+    saved = chap_orig.read_bytes()
+    assert tagging.chapter_frames_key(saved) == tagging.chapter_frames_key(blob)
+    assert [c.FrameID for c in ID3(chap_orig).getall("CHAP")] == ["CHAP", "CHAP"]
+    assert env.db.get_state(recognize._backup_key("mix1")) is None
+
+
+def test_remove_with_unreachable_file_keeps_the_backup_in_the_store(env):  # noqa: F811
+    _scanned(env)
+    path = _path(env)
+    _originals(path)
+    assert _accept_all(env, confirmed=True)["ok"]
+    path.unlink()
+    path.with_suffix(".cue").unlink()
+    path.parent.rename(path.parent.with_name("gone"))  # folder vanished
+    res = library.delete_item(env.db, env.settings, "mix1", delete_file=False)
+    assert res["ok"] and res["note"]
+    data = json.loads(env.db.get_state(recognize._backup_key("mix1")))
+    assert data["cue"] == ORIGINAL_CUE
+
+
+def test_deleting_the_file_drops_the_backup(env):  # noqa: F811
+    _scanned(env)
+    path = _path(env)
+    _originals(path)
+    assert _accept_all(env, confirmed=True)["ok"]
+    env.settings.storage.target_dir = str(path.parent)
+    res = library.delete_item(env.db, env.settings, "mix1", delete_file=True)
+    assert res["ok"], res
+    assert not path.exists()
+    assert env.db.get_state(recognize._backup_key("mix1")) is None
+    assert not path.with_suffix(".cue").exists()
+    assert not list(path.parent.glob("*.orig*"))
