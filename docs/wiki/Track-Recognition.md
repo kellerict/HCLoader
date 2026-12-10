@@ -100,3 +100,11 @@ How HCLoader keeps the cost and load low:
 ## Settings
 
 See [Settings reference › recognition](Settings-Reference#recognition-tab-track-recognition-v0160).
+
+## Known limitations (v0.16.0)
+
+- **AudD is a paid third-party service.** HCLoader does not know your plan: check AudD's current
+  pricing, limits and terms yourself before you turn it on, and again from time to time.
+- **Quality on real recordings is still being verified on Windows.** The tests use synthetic
+  audio; how well heavy mixing, pitch changes and live MCs are handled on real mixes is still
+  being checked. Please report tracks it misses or gets wrong.

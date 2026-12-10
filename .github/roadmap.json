@@ -229,7 +229,7 @@
     },
     {
       "title": "v0.16.0 – Recognise tracks in a mix",
-      "description": "Which track plays when: offline against your own tracks, gaps optionally via a recognition service.",
+      "description": "Released 2026-12-10: https://github.com/kellerict/HCLoader/releases/tag/v0.16.0",
       "issues": [
         {
           "title": "Recognise tracks in a mix against your own tracks (offline)",

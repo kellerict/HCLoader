@@ -20,7 +20,7 @@ automated GitHub release (see v0.2.0).
 | v0.13.0 | Import & library care – import an existing MP3 collection (tags, file name, fingerprint, duplicates, local files), library check and repair, backup/restore, diagnostics bundle (done) |
 | v0.14.0 | Offline BPM and key detection · smart playlists · sync to phone/USB drive (done) |
 | v0.15.0 | Export for DJ software (rekordbox XML, Serato crates) · command palette (Ctrl+K) · first-start setup assistant (done) |
-| v0.16.0 | Recognise tracks in a mix – offline against your own tracks, gaps optionally via a recognition service with your own API key |
+| v0.16.0 | Recognise tracks in a mix – offline against your own tracks, gaps optionally via a recognition service with your own API key (done) |
 | later | **Ratings (1–5 stars)** – candidate: stars in library and player, a rating rule for smart playlists, optional POPM tag |
 | any time | **Signed installer** – code signing certificate (e.g. SignPath Foundation for open source), signing in the release workflow, no more SmartScreen warning |
 

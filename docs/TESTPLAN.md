@@ -1,4 +1,4 @@
-# Testplan HCLoader (Windows-Abnahme bis v0.15.0)
+# Testplan HCLoader (Windows-Abnahme bis v0.16.0)
 
 Gedacht für den Test auf einem echten Windows-PC und in Windows Sandbox. Alles, was auf Linux nur simuliert
 oder gar nicht prüfbar war, steht hier. Jede Zeile: Aktion → erwartetes Ergebnis. Haken setzen mit `- [x]`.
@@ -188,10 +188,12 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 - [ ] **Verwerfen während des Scans:** Scan starten, nach einigen Sekunden *Vorschläge verwerfen* → kein Zwischenstand taucht wieder auf, *Erkennen* beginnt von vorn.
 - [ ] **Speicher:** Task-Manager: Index mit ~1000 Tracks, Erkennung läuft → Speicher steigt um etwa den im Tab genannten Wert, sinkt nach dem Job wieder. Ein 30-Min.-Track im Track-Ordner wird ohne Speicherspitze indexiert.
 - [ ] **Ordner weg:** USB-Stick mit dem Track-Ordner abziehen → *Index aktualisieren* → Hinweis «nicht erreichbar», Anzahl Tracks unverändert; Stick wieder einstecken → Hinweis weg.
+- [ ] **Erkennungsqualität mit echtem Audio (noch offen, bisher nur synthetisch getestet):** 3 echte Mixe (Hardstyle, Hardcore, Uptempo, je ≥ 45 Min.), deren Tracks zum grossen Teil im Track-Ordner liegen. Notieren: erkannte / tatsächlich gespielte Tracks, falsche Treffer, Abweichung der Startzeiten (Ziel ≤ 15 s), Laufzeit pro Mix, Spitzen-RAM. Ergebnis hier und in `docs/wiki/Track-Recognition.md` › «Known limitations» eintragen.
+- [ ] **Originale bleiben (Re-Review):** Mix mit eigener CUE und Kapiteln → übernehmen und schreiben → Mix aus der Bibliothek entfernen, *Datei behalten* → CUE und Kapitel sind wieder die eigenen. Variante: die MP3 vorher in einem Player geöffnet lassen (gesperrt) → Hinweis, daneben liegen `<mix>.cue.orig` und `<mix>.chapters.orig.id3`. Einstellung *Kapitel schreiben* zuerst aus, übernehmen, dann ein, nochmals übernehmen → Rückfrage nennt die Kapitel; *Vorschläge verwerfen* → Originalkapitel zurück.
 - [ ] **Sprachen/Effekte:** Dialog und Einstellungs-Tab in Deutsch, Englisch, Finnisch, Chinesisch ohne abgeschnittene Texte; *Effekte reduzieren* → Fortschritt ohne Animation.
 
 ### Selbst-Update (Updater, Phase 7a/8) und Migration
-- [ ] **0.14.0 → 0.15.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
+- [ ] **0.15.0 → 0.16.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
 - [ ] Update-Dialog listet übersprungene Versionen mit je eigenen Highlights, Links öffnen im Standardbrowser.
 - [ ] Update, während eine Datei (z.B. `.pyd`) gesperrt ist → Rückfall auf die alte Version, App startet weiter (Rollback).
 - [ ] Portable: Update in `C:\Tools\HCLoader` funktioniert und behält `config.yaml`; Integritätsprüfung (SHA256) schlägt bei manipuliertem Download an.

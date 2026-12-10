@@ -66,3 +66,4 @@ source platform as possible. Sources: YouTube, SoundCloud, Mixcloud and hearthis
 | [BPM, smart playlists and sync](Library-and-Player#bpm-and-key-v0140) | | |
 | [DJ export (rekordbox, Serato)](DJ-Export) | | |
 | [Command palette and setup assistant](Command-Palette-and-Setup-Assistant) | | |
+| [Track recognition](Track-Recognition) | | |
