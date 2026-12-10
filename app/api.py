@@ -54,6 +54,8 @@ from .core import (
     player,
     playlists,
     potoken,
+    recognize,
+    recogservice,
     scheduler,
     selfupdate,
     series,
@@ -84,6 +86,7 @@ from .worker import (
     MediaScanQueue,
     NotificationService,
     PotWatchdog,
+    RecognitionJob,
     SyncJob,
     TempoQueue,
     Ticker,
@@ -247,14 +250,24 @@ class Api:
             self._db,
             lambda: self._settings,
             self._bus,
-            busy=lambda: not self._analysis.idle() or self._tempo.decoding(),
+            busy=lambda: (
+                not self._analysis.idle() or self._tempo.decoding() or self._recog.decoding()
+            ),
         )
         # v0.14.0 BPM/key detection: same thread model, waits while another decoder works
         self._tempo = TempoQueue(
             self._db,
             lambda: self._settings,
             self._bus,
-            busy=lambda: not self._analysis.idle() or self._fp.decoding(),
+            busy=lambda: not self._analysis.idle() or self._fp.decoding() or self._recog.decoding(),
+        )
+        # v0.16.0 track recognition in mixes: own thread, one job at a time, waits for the others
+        self._recog = RecognitionJob(
+            self._db,
+            lambda: self._settings,
+            self._bus,
+            secret=self._recognition_key,
+            busy=lambda: not self._analysis.idle() or self._fp.decoding() or self._tempo.decoding(),
         )
         self._sync = SyncJob(self._bus)  # v0.14.0 sync to phone/USB drive
         # Watchlist checks: own thread (never blocks maintenance jobs), one check at a time
@@ -372,6 +385,7 @@ class Api:
         self._analysis.start()
         self._fp.start()
         self._tempo.start()
+        self._recog.start()
         try:
             self._update_result = self._updater.take_result()  # outcome of apply_update.ps1
             self._updater.restore()  # an update staged in an earlier session is ready again
@@ -414,6 +428,7 @@ class Api:
         self._analysis.stop()  # v0.7.0: a running ffmpeg analysis is killed (nothing written)
         self._fp.stop()  # v0.10.0: a running fingerprint decode is killed (nothing stored)
         self._tempo.stop()  # v0.14.0: a running BPM/key decode is killed (nothing stored)
+        self._recog.stop()  # v0.16.0: a running scan stops; it resumes from its last save
         self._sync.stop()  # v0.14.0: a running copy stops (its temp file is removed)
         self._pl_worker.stop()  # v0.8.0: a running playlist export finishes its file first
         self._sizes_cancel.set()  # v0.9.0: size measuring stops after the current batch
@@ -2101,6 +2116,7 @@ class Api:
         path = (self._db.get_video(video_id) or {}).get("file_path")
         self._fp.drop(video_id, path)
         self._tempo.drop(video_id, path)
+        self._recog.drop(video_id, path)  # v0.16.0
 
     def _forget_item(self, video_id: str) -> None:
         """A library item left the library: caches, fingerprint, marks; tell the UI."""
@@ -2897,6 +2913,159 @@ class Api:
         self._tempo.cancel_pass()
         return {"ok": True, "running": self._tempo.pass_running()}
 
+    # ================================================================== track recognition (v0.16.0)
+
+    def _recognition_key(self) -> str | None:
+        try:
+            return self._secrets.get(recogservice.SECRET_NAME)
+        except credentials.CredentialError:
+            log.warning(tr("recognition.key_unreadable"))
+            return None
+
+    def get_recognition_status(self) -> dict[str, Any]:
+        """Track index, running/queued jobs and the recognition service (never the key)."""
+        cfg = self._settings.recognition
+        return {
+            "ok": True,
+            "index": recognize.index_status(self._db),
+            "running": self._recog.running(),
+            "queued": self._recog.queued(),
+            "ffmpeg": binaries.ffmpeg_path().exists(),
+            "numpy": recognize.numpy_available(),
+            "service": {
+                "name": cfg.service,
+                "consent": cfg.service_consent,
+                "has_key": bool(self._recognition_key()),
+                "persistent": bool(self._secrets.persistent),
+                **self._recog.quota.status(),
+            },
+        }
+
+    def _recognition_ready(self) -> dict[str, Any] | None:
+        if not binaries.ffmpeg_path().exists():
+            return {"ok": False, "error": tr("analysis.no_ffmpeg")}
+        if not recognize.numpy_available():
+            return {"ok": False, "error": tr("recognition.no_numpy")}
+        if self._restoring():
+            return {"ok": False, "error": tr("backup.restore_busy")}
+        return None
+
+    def build_recognition_index(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Bring the index of own single tracks up to date (background, cancellable);
+        opts {scope: "new" | "all"}. Progress: event `recognition` (kind `index`)."""
+        o = opts if isinstance(opts, dict) else {}
+        scope = "all" if o.get("scope") == "all" else "new"
+        bad = self._recognition_ready()
+        if bad:
+            return bad
+        started = self._recog.submit_index(scope)
+        return {"ok": True, "started": started, "scope": scope}
+
+    def recognise_mix(self, video_id: str, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Recognise the tracks of one mix in the background: index update, offline scan
+        (resumes a stopped one), optionally the service for the gaps. opts {service?: bool,
+        restart?: bool}. Progress: event `recognition` (kind `mix`)."""
+        o = opts if isinstance(opts, dict) else {}
+        vid = str(video_id or "")
+        row = self._db.get_video(vid)
+        if not row or row.get("status") != "done":
+            return {"ok": False, "error": tr("library.not_in_library")}
+        bad = self._recognition_ready()
+        if bad:
+            return bad
+        service = bool(o.get("service"))
+        if service:
+            cfg = self._settings.recognition
+            if cfg.service == "off" or not cfg.service_consent:
+                return {"ok": False, "error": tr("recognition.service_off")}
+            if not self._recognition_key():
+                return {"ok": False, "error": tr("recognition.service_no_key")}
+        started = self._recog.submit_mix(vid, service=service, restart=bool(o.get("restart")))
+        est = recognize.estimate(self._db, self._settings, row.get("duration"))
+        return {"ok": True, "started": started, "estimate": est}
+
+    def cancel_recognition(self, video_id: str | None = None) -> dict[str, Any]:
+        """Stop the running job (of `video_id`, if given) and drop queued ones; a stopped
+        scan resumes next time."""
+        hit = self._recog.cancel(str(video_id) if video_id else None)
+        return {"ok": True, "cancelled": hit}
+
+    def get_recognition(self, video_id: str) -> dict[str, Any]:
+        """Proposals of one mix for the review: segments, existing tracklist, estimate."""
+        res = recognize.view(self._db, self._settings, str(video_id or ""))
+        if res.get("ok"):
+            run = self._recog.running()
+            res["running"] = run if run and run.get("id") == res["video_id"] else None
+            res["queued"] = any(j.get("id") == res["video_id"] for j in self._recog.queued())
+        return res
+
+    def update_recognition_segment(
+        self, video_id: str, segment_id: int, changes: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Edit artist/title/start/end or set state open|accepted|rejected of one proposal."""
+        try:
+            seg = int(segment_id)
+        except (TypeError, ValueError):
+            return {"ok": False, "error": tr("recognition.segment_unknown")}
+        ch = changes if isinstance(changes, dict) else {}
+        return recognize.update_segment(self._db, str(video_id or ""), seg, ch)
+
+    def add_recognition_segment(
+        self, video_id: str, data: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """A track the user adds by hand {start, end, artist, title} (accepted at once)."""
+        d = data if isinstance(data, dict) else {}
+        return recognize.add_segment(self._db, str(video_id or ""), d)
+
+    def accept_recognition(
+        self, video_id: str, opts: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Write the accepted tracks as CUE, ID3 chapters (MP3) and tracklist. opts
+        {accept_open?: bool} accepts all open proposals first."""
+        o = opts if isinstance(opts, dict) else {}
+        vid = str(video_id or "")
+        if self._recog.running() and (self._recog.running() or {}).get("id") == vid:
+            return {"ok": False, "error": tr("recognition.busy_mix")}
+        try:
+            res = recognize.accept(
+                self._db, self._settings, vid, accept_open=bool(o.get("accept_open"))
+            )
+        except Exception as exc:
+            log.exception("Accept recognition failed")
+            return {"ok": False, "error": tr("recognition.write_failed", error=exc)}
+        if res.get("ok"):
+            self._bus.emit("tracklist_changed", {"id": vid})
+        return res
+
+    def discard_recognition(self, video_id: str) -> dict[str, Any]:
+        """Forget the proposals of one mix (an accepted tracklist is read again from the
+        other sources; the CUE file stays)."""
+        vid = str(video_id or "")
+        self._recog.cancel(vid)
+        res = recognize.discard(self._db, vid)
+        self._bus.emit("tracklist_changed", {"id": vid})
+        return res
+
+    def set_recognition_key(self, key: str) -> dict[str, Any]:
+        """Store the service API key in the Windows Credential Manager (never in config.yaml
+        or the log)."""
+        try:
+            secret = credentials.clean_secret(key)
+        except credentials.CredentialError:
+            return {"ok": False, "error": tr("recognition.key_invalid")}
+        try:
+            self._secrets.set(recogservice.SECRET_NAME, secret)
+        except credentials.CredentialError:
+            return {"ok": False, "error": tr("recognition.key_failed")}
+        return {"ok": True, "has_key": True, "persistent": bool(self._secrets.persistent)}
+
+    def forget_recognition_key(self) -> dict[str, Any]:
+        try:
+            self._secrets.delete(recogservice.SECRET_NAME)
+        except credentials.CredentialError:
+            return {"ok": False, "error": tr("recognition.key_failed")}
+        return {"ok": True, "has_key": False}
+
     def get_smart_playlists(self) -> dict[str, Any]:
         """Saved smart playlists with their current count: {ok, playlists:[SmartPlaylist]}."""
         return {
@@ -3314,6 +3483,7 @@ class Api:
             or not self._analysis.idle()
             or not self._fp.idle()
             or not self._tempo.idle()
+            or not self._recog.idle()
         ):
             return tr("backup.busy_passes")
         return None
@@ -3425,7 +3595,10 @@ class Api:
         the scan waits between files (at most one second each time)."""
         for _ in range(4):
             if self._care_cancel.is_set() or (
-                self._analysis.idle() and self._fp.idle() and self._tempo.idle()
+                self._analysis.idle()
+                and self._fp.idle()
+                and self._tempo.idle()
+                and not self._recog.decoding()
             ):
                 return
             self._care_cancel.wait(0.25)

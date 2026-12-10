@@ -801,9 +801,9 @@ def _m21_recognition(conn: sqlite3.Connection) -> None:
       window matches so far, `index_stamp` = index state the windows were matched against,
       `service_requests` = snippets sent for this mix, `duration` = mix length.
     - `recognition_segments`: proposed and reviewed tracks of a mix. `source` own | service |
-      tracklist | manual (added by the user), `ref` = track_prints.id or the service link, `state` open | accepted |
-      rejected, `edited` = 1 when the user changed text or times (never replaced by a later
-      run).
+      tracklist | manual (added by the user), `ref` = track_prints.id or the service link,
+      `state` open | accepted | rejected, `edited` = 1 when the user changed text or times
+      (never replaced by a later run).
     - `tracklists.source` also allows `recognised` (an accepted recognition; the tracklist
       pass keeps it): the table is rebuilt for the new CHECK.
     """

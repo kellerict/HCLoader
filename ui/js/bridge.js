@@ -328,6 +328,29 @@
                                            fingerprint}}, presets:[id]}
      setup_hint_seen()                  -> {ok}   der einmalige Hinweis für bestehende User wurde gezeigt
 
+   Tracks im Mix erkennen (v0.16.0; Vertrag + Datenformen: docs/bridge-api.md «Recognise tracks in a mix»)
+     get_recognition_status()           -> {ok, index:{tracks, failed, folder, size_mb, last_build}, running: Job|null,
+                                           queued:[Job], ffmpeg, numpy, service:{name, consent, has_key, persistent,
+                                           requests_hour, max_per_hour, month, backoff_until}}   nie der Schlüssel
+                                           Job = {kind:"index"|"mix", id?, scope?, service?, step?}
+     build_recognition_index(opts?)     -> {ok, started, scope} | {ok:false, error}   opts {scope:"new"|"all"}
+     recognise_mix(id, opts?)           -> {ok, started, estimate:{offline_s, service_s}} | {ok:false, error}
+                                           opts {service?:bool, restart?:bool}; Fortschritt: Event "recognition"
+     cancel_recognition(id?)            -> {ok, cancelled}   ein gestoppter Scan macht nächstes Mal dort weiter
+     get_recognition(id)                -> {ok, video_id, title, artist, duration, state, scanned, progress, error, finished,
+                                           segments:[Segment], existing:{source, count, timed}, accepted, estimate,
+                                           service:{requests, max_per_mix}, running, queued} | {ok:false, error}
+                                           Segment = {id, start, end, artist, title, source:"own"|"service"|"tracklist"|
+                                           "manual", confidence, state:"open"|"accepted"|"rejected", edited, link, in_tracklist}
+     update_recognition_segment(id, segment_id, changes) -> {ok, segment} | {ok:false, error}
+                                           changes {artist?, title?, start?, end?, state?}
+     add_recognition_segment(id, data)  -> {ok, segment} | {ok:false, error}   data {start, end, artist, title}
+     accept_recognition(id, opts?)      -> {ok, count, cue, chapters} | {ok:false, error}   opts {accept_open?:bool}
+                                           schreibt CUE, ID3-Kapitel (MP3) und Trackliste (Quelle "recognised")
+     discard_recognition(id)            -> {ok}
+     set_recognition_key(key)           -> {ok, has_key, persistent} | {ok:false, error}   Windows-Anmeldeinformationsverwaltung
+     forget_recognition_key()           -> {ok, has_key:false} | {ok:false, error}
+
    Re-Uploads per Audio-Fingerabdruck (v0.10.0; Vertrag: docs/bridge-api.md «Re-upload detection»)
      get_reupload_status()              -> {ok?, total, fingerprinted, failed, pending, open, kept, linked, last_pass,
                                             ffmpeg, running, enabled}
@@ -585,6 +608,10 @@
      library_check   {phase, done?, total?, counts?, safe?, error?}   v0.13.0 Bibliotheksprüfung: phase "files" |
                      "library" | "done" | "cancelled" | "error" | "repair" | "repaired"
      restored        {name, counts}                    v0.13.0 Backup zurückgespielt -> die UI lädt neu
+     recognition     {kind:"index"|"mix", phase, id?, scope?, service?, step?, done?, total?, eta_s?, cancelled?,
+                     error?, …}   v0.16.0 Track-Erkennung: phase "queued"|"start"|"progress"|"done"|"error";
+                     step "index" (done/total Dateien) | "scan" (done/total Sekunden des Mixes) | "service" (Anfragen)
+     tracklist_changed {id}                            v0.16.0 Trackliste eines Sets übernommen/verworfen
      toast           {msg, kind?}                      kind: "ok"|"info"|"warn"|"err"
 
    UI-seitig abonnieren:  HC.bridge.on('progress', fn)

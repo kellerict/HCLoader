@@ -34,7 +34,18 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from .core import analysis, binaries, devicesync, fingerprint, locks, preflight, tempo, watchlist
+from .core import (
+    analysis,
+    binaries,
+    devicesync,
+    fingerprint,
+    locks,
+    preflight,
+    recognize,
+    recogservice,
+    tempo,
+    watchlist,
+)
 from .core.discover import format_until
 from .core.i18n import tr
 from .core.logging_setup import live_handler
@@ -2129,6 +2140,316 @@ class TempoQueue(FingerprintQueue):
                     "tempo", {"phase": "done", "scope": scope, "auto": self._pass_auto, **done}
                 )
             self._pass_cancel.set()
+
+
+class RecognitionJob:
+    """v0.16.0 «Recognise tracks in a mix» (core/recognize.py): one daemon thread, one job at
+    a time, ffmpeg at lowered priority; the only network use is the optional recognition
+    service (core/recogservice.py), strictly sequential through its quota.
+
+    Jobs: `index` (bring the track index up to date, scope new|all) and `mix` (index update,
+    offline scan of one mix, optionally the service for the gaps). Jobs wait while another
+    decoder (loudness, fingerprint, tempo) works; the other queues wait while this one decodes.
+    Cancel stops the running job (a mix scan resumes later where it stopped) and drops the
+    queued ones. Events `recognition` {kind: index|mix, phase: queued|start|progress|done|error,
+    id?, step?: index|scan|service, done?, total?, eta_s?, cancelled?, error?, …}.
+
+    Tests replace `decoder`, `track_decoder`, `snippet` and `client_factory`."""
+
+    def __init__(
+        self,
+        db: Any,
+        settings_provider: Callable[[], Any],
+        bus: EventBus,
+        *,
+        secret: Callable[[], str | None] = lambda: None,
+        busy: Callable[[], bool] | None = None,
+        name: str = "hcloader-recognition",
+        idle_wait: float = 1.0,
+    ) -> None:
+        self._db = db
+        self._settings = settings_provider
+        self._bus = bus
+        self._secret = secret
+        self._busy = busy or (lambda: False)
+        self._name = name
+        self._idle_wait = idle_wait
+        self._cond = threading.Condition()
+        self._jobs: deque[dict[str, Any]] = deque()
+        self._current: dict[str, Any] | None = None
+        self._cancel = threading.Event()
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._decoding: str | None = None
+        self.decoder: Callable[..., Any] = recognize.stream_pcm
+        self.track_decoder: Callable[..., Any] = recognize.decode_track
+        self.snippet: Callable[..., Any] = recognize.extract_snippet
+        self.transport: Any = None  # recogservice.urllib_transport when None
+        self.quota = recogservice.Quota(
+            db, lambda: int(self._settings().recognition.service_max_per_hour)
+        )
+
+    # ---------------------------------------------------------------- control
+
+    def start(self) -> None:
+        with self._cond:
+            if self._thread is None or not self._thread.is_alive():
+                self._stop.clear()
+                self._thread = threading.Thread(target=self._loop, name=self._name, daemon=True)
+                self._thread.start()
+
+    def stop(self, timeout: float = 5.0) -> None:
+        self._stop.set()
+        self._cancel.set()
+        with self._cond:
+            self._jobs.clear()
+            self._cond.notify_all()
+        thread = self._thread
+        if thread is not None and thread.is_alive() and thread is not threading.current_thread():
+            thread.join(timeout)
+
+    def submit_index(self, scope: str = "new") -> bool:
+        return self._submit({"kind": "index", "scope": "all" if scope == "all" else "new"})
+
+    def submit_mix(self, video_id: str, *, service: bool = False, restart: bool = False) -> bool:
+        job = {"kind": "mix", "id": video_id, "service": bool(service), "restart": bool(restart)}
+        return self._submit(job)
+
+    def _submit(self, job: dict[str, Any]) -> bool:
+        with self._cond:
+            same = lambda j: j and j["kind"] == job["kind"] and j.get("id") == job.get("id")  # noqa: E731
+            if same(self._current) or any(same(j) for j in self._jobs):
+                return False
+            self._jobs.append(job)
+            self._cond.notify_all()
+        self._bus.emit("recognition", {"phase": "queued", **self._public(job)})
+        self.start()
+        return True
+
+    def cancel(self, video_id: str | None = None) -> bool:
+        """Stop the running job (only if it is `video_id`'s, when given) and drop queued
+        ones. True if something was cancelled."""
+        hit = False
+        with self._cond:
+            keep = deque()
+            for j in self._jobs:
+                if video_id is None or j.get("id") == video_id:
+                    hit = True
+                    self._bus.emit(
+                        "recognition", {"phase": "done", "cancelled": True, **self._public(j)}
+                    )
+                else:
+                    keep.append(j)
+            self._jobs = keep
+            cur = self._current
+            if cur is not None and (video_id is None or cur.get("id") == video_id):
+                self._cancel.set()
+                hit = True
+        return hit
+
+    def drop(self, video_id: str, path: str | None = None, timeout: float = 3.0) -> None:
+        """The item is about to be deleted/moved: a job that reads its file stops first."""
+        with self._cond:
+            self._jobs = deque(j for j in self._jobs if j.get("id") != video_id)
+            reading = path and self._decoding == str(path)
+            cur = self._current
+            if (cur is not None and cur.get("id") == video_id) or reading:
+                self._cancel.set()
+                self._cond.wait_for(lambda: self._decoding is None, timeout)
+
+    def running(self) -> dict[str, Any] | None:
+        with self._cond:
+            cur = self._current
+            return self._public(cur) | {"step": cur.get("step")} if cur else None
+
+    def queued(self) -> list[dict[str, Any]]:
+        with self._cond:
+            return [self._public(j) for j in self._jobs]
+
+    def idle(self) -> bool:
+        with self._cond:
+            return not (self._jobs or self._current)
+
+    def decoding(self) -> bool:
+        with self._cond:
+            return self._decoding is not None
+
+    @staticmethod
+    def _public(job: dict[str, Any]) -> dict[str, Any]:
+        out = {"kind": job["kind"]}
+        if job.get("id"):
+            out["id"] = job["id"]
+        if job["kind"] == "index":
+            out["scope"] = job.get("scope", "new")
+        else:
+            out["service"] = bool(job.get("service"))
+        return out
+
+    # ---------------------------------------------------------------- thread
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            with self._cond:
+                while not (self._stop.is_set() or self._jobs):
+                    self._cond.wait()
+                if self._stop.is_set():
+                    return
+                job = self._jobs.popleft()
+                self._current = job
+                self._cancel.clear()
+            try:
+                self._yield()
+                if job["kind"] == "index":
+                    self._run_index(job)
+                else:
+                    self._run_mix(job)
+            except Exception as exc:
+                log.exception("Track recognition failed")
+                self._emit(job, "error", ok=False, error=tr("recognition.job_failed", error=exc))
+            finally:
+                with self._cond:
+                    self._current = None
+                    self._decoding = None
+                    self._cond.notify_all()
+
+    def _yield(self) -> None:
+        """Wait while another decoder works (at most one ffmpeg decodes at a time)."""
+        while self._busy() and not self._cancel.is_set() and not self._stop.wait(self._idle_wait):
+            pass
+
+    def _emit(self, job: dict[str, Any], phase: str, **data: Any) -> None:
+        self._bus.emit("recognition", {"phase": phase, **self._public(job), **data})
+
+    def _cancel_ev(self) -> _AnyEvent:
+        return _AnyEvent(self._cancel, self._stop)
+
+    def _tracking(self, fn: Callable[..., Any]) -> Callable[..., Any]:
+        """Wrap a decoder so `decoding()`/`drop()` know which file ffmpeg reads."""
+
+        def run(path: Any, *args: Any, **kwargs: Any) -> Any:
+            with self._cond:
+                self._decoding = str(path)
+            try:
+                return fn(path, *args, **kwargs)
+            finally:
+                with self._cond:
+                    self._decoding = None
+                    self._cond.notify_all()
+
+        return run
+
+    def _index(self, job: dict[str, Any], scope: str) -> dict[str, Any]:
+        def progress(data: dict[str, Any]) -> None:
+            with self._cond:
+                job["step"] = "index"
+            self._emit(job, "progress", step="index", **data)
+
+        return recognize.index_pass(
+            self._db,
+            self._settings,
+            scope=scope,
+            progress=progress,
+            cancel=self._cancel_ev(),
+            between=self._yield,
+            decoder=self._tracking(self.track_decoder),
+        )
+
+    def _run_index(self, job: dict[str, Any]) -> None:
+        self._emit(job, "start", step="index")
+        log.info(tr("recognition.index_started"))
+        res = self._index(job, job.get("scope", "new"))
+        if not res.get("ok"):
+            log.error(res.get("error") or "")
+            self._emit(job, "error", **res)
+            return
+        log_ok(
+            log,
+            tr(
+                "recognition.index_cancelled" if res["cancelled"] else "recognition.index_done",
+                n=res["indexed"],
+                failed=res["failed"],
+                removed=res["removed"],
+            ),
+        )
+        self._emit(job, "done", **res, **recognize.index_status(self._db))
+
+    def _run_mix(self, job: dict[str, Any]) -> None:
+        vid = job["id"]
+        self._emit(job, "start", step="index")
+        idx = self._index(job, "new")
+        if not idx.get("ok"):
+            self._emit(job, "error", **{k: idx[k] for k in ("ok", "error") if k in idx})
+            return
+        if idx.get("cancelled"):
+            self._emit(job, "done", ok=True, cancelled=True)
+            return
+        self._yield()
+        with self._cond:
+            job["step"] = "scan"
+
+        def progress(data: dict[str, Any]) -> None:
+            with self._cond:
+                job["step"] = data.get("step")
+            self._emit(job, "progress", **data)
+
+        settings = self._settings()
+        res = recognize.run_mix(
+            self._db,
+            settings,
+            vid,
+            restart=bool(job.get("restart")),
+            cancel=self._cancel_ev(),
+            progress=progress,
+            decoder=self._tracking(self.decoder),
+        )
+        if not res.get("ok"):
+            log.warning(tr("recognition.mix_failed", id=vid, error=res.get("error") or "?"))
+            self._emit(job, "error", **res)
+            return
+        if res.get("cancelled"):
+            log.info(tr("recognition.mix_cancelled"))
+            self._emit(job, "done", **res)
+            return
+        service: dict[str, Any] | None = None
+        if job.get("service"):
+            service = self._service(job, settings, progress)
+            if service.get("cancelled"):
+                self._emit(job, "done", ok=True, cancelled=True, service=service)
+                return
+        summary = recognize._summary(self._db, vid)
+        log_ok(log, tr("recognition.mix_done", n=summary["segments"], open=summary["open"]))
+        data = {**res, **summary, "ok": True}
+        if service is not None:
+            data["service"] = service
+        self._emit(job, "done", **data)
+
+    def _service(
+        self, job: dict[str, Any], settings: Any, progress: Callable[[dict[str, Any]], None]
+    ) -> dict[str, Any]:
+        cfg = settings.recognition
+        if cfg.service == "off" or not cfg.service_consent:
+            return {"ok": False, "code": "off", "error": tr("recognition.service_off")}
+        key = self._secret()
+        if not key:
+            return {"ok": False, "code": "auth", "error": tr("recognition.service_no_key")}
+        try:
+            client = recogservice.Client(key, self.quota, transport=self.transport)
+        except recogservice.ServiceError as exc:
+            return {"ok": False, "code": exc.code, "error": exc.message}
+        with self._cond:
+            job["step"] = "service"
+        res = recognize.run_service(
+            self._db,
+            settings,
+            job["id"],
+            client,
+            cancel=self._cancel_ev(),
+            progress=progress,
+            snippet=self._tracking(self.snippet),
+        )
+        if not res.get("ok"):
+            log.warning(tr("recognition.service_failed", error=res.get("error") or "?"))
+        return res
 
 
 class SyncJob:
