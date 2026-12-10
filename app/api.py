@@ -3023,7 +3023,7 @@ class Api:
 
     def get_setup_state(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
         """Setup assistant: {ok, mode: first|hint|none, done, skipped, tools, presets,
-        festivals, values}. opts {recheck: true} checks deno/ffmpeg again."""
+        festivals, unsorted, values}. opts {recheck: true} checks deno/ffmpeg again."""
         if isinstance(opts, dict) and opts.get("recheck"):
             binaries.clear_cache()
         cfg = self._cfg
@@ -3036,6 +3036,7 @@ class Api:
             "tools": firstrun.tools(binaries.status(), runtime),
             "presets": firstrun.presets(self._db, genres),
             "festivals": firstrun.festivals(self._db),
+            "unsorted": config.UNSORTED,
             "values": {
                 "language": cfg.general.language,
                 "target_dir": cfg.storage.target_dir,

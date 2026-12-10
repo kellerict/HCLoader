@@ -48,13 +48,13 @@
     }
     if (s === 'pace') {
       return `<p class="su-lead">${esc(t('setup.pace_lead'))}</p>
-        <div class="seg su-pace" id="su-pace" role="radiogroup" aria-label="${esc(t('set.throttle.pace.label'))}">${PACES.map((p) => `<button type="button" role="radio" data-v="${p}" aria-checked="${st.pace === p}" class="${st.pace === p ? 'on' : ''}" tabindex="${st.pace === p ? 0 : -1}">${esc(t('opt.throttle.pace.' + p))}</button>`).join('')}</div>
-        <p class="su-desc" id="su-pace-desc">${t('set.pace.desc_' + st.pace)}</p>
+        <div class="seg su-pace" id="su-pace" role="radiogroup" aria-label="${esc(t('set.throttle.pace.label'))}">${PACES.map((p, n) => `<button type="button" role="radio" data-v="${p}" aria-checked="${st.pace === p}" class="${st.pace === p ? 'on' : ''}" tabindex="${st.pace === p || (!PACES.includes(st.pace) && n === 0) ? 0 : -1}">${esc(t('opt.throttle.pace.' + p))}</button>`).join('')}</div>
+        <p class="su-desc" id="su-pace-desc">${PACES.includes(st.pace) ? '' : `<b>${esc(t('opt.throttle.pace.' + st.pace))}</b> – `}${t('set.pace.desc_' + st.pace)}</p>
         <small class="su-note">${esc(t('setup.pace_note'))}</small>`;
     }
     if (s === 'interests') {
       const chip = (kind, v, label) => `<button type="button" class="chip su-chip" data-${kind}="${esc(v)}" aria-pressed="${st[kind === 'g' ? 'genres' : 'fests'].has(v)}">${esc(label)}</button>`;
-      const genres = HC.genres.names().filter((g) => g !== 'Unsortiert');
+      const genres = HC.genres.names().filter((g) => g !== (d.unsorted || 'Unsortiert'));
       return `<p class="su-lead">${esc(t('setup.interests_lead'))}</p>
         <div class="su-grp" role="group" aria-labelledby="su-g-l"><b id="su-g-l">${esc(t('setup.genres'))}</b><div class="su-chips">${genres.map((g) => chip('g', g, g)).join('')}</div></div>
         <div class="su-grp" role="group" aria-labelledby="su-f-l"><b id="su-f-l">${esc(t('setup.festivals'))}</b><div class="su-chips">${(d.festivals || []).map((f) => chip('f', f.key, f.name)).join('')}</div></div>`;
@@ -71,6 +71,18 @@
       ${toggle('su-an-tempo', st.analysis.tempo, 'setup.an_tempo', 'setup.an_tempo_help')}
       ${toggle('su-an-fingerprint', st.analysis.fingerprint, 'setup.an_fingerprint', 'setup.an_fingerprint_help')}
       <small class="su-note">${esc(t('setup.analysis_note'))}</small>`;
+  }
+
+  /** Nur die gegenüber dem Start geänderten Werte (rein, testbar über HC.setup.changes). */
+  function changes(st, start) {
+    const out = {};
+    if (st.language !== start.language) out.language = st.language;
+    if (st.target_dir.trim() !== String(start.target_dir || '').trim()) out.target_dir = st.target_dir.trim();
+    if (st.pace !== start.pace && PACES.includes(st.pace)) out.pace = st.pace;
+    const an = {};
+    Object.keys(st.analysis).forEach((k) => { if (st.analysis[k] !== start.analysis[k]) an[k] = st.analysis[k]; });
+    if (Object.keys(an).length) out.analysis = an;
+    return out;
   }
 
   function suggestions(st) {
@@ -178,13 +190,16 @@
       autoLang: origLang,
       target_dir: v.target_dir || '',
       import_after: false,
-      pace: PACES.includes(v.pace) ? v.pace : 'gentle',
+      pace: v.pace || 'gentle', // «unlimited» (nur in den Einstellungen wählbar) bleibt, solange der User nichts anklickt
       genres: new Set(),
       fests: new Set(),
       picked: new Set(),
       autoPick: false,
       analysis: Object.assign({ loudness: true, tempo: true, fingerprint: true }, v.analysis || {}),
     };
+    /* Ausgangswerte: beim Abschliessen gehen nur geänderte Werte an finish_setup – ein wieder geöffneter Assistent
+       überschreibt nichts, was der User nicht selbst angefasst hat (Review v0.15.0 m1). */
+    const start = { language: st.language, target_dir: st.target_dir, pace: st.pace, analysis: Object.assign({}, st.analysis) };
     const prev = document.activeElement;
     box = document.createElement('div');
     box.className = 'modal-back su-back';
@@ -198,12 +213,17 @@
     $('#overlays').appendChild(box);
     const restoreLang = () => { if (HC.i18n.lang !== origLang) HC.i18n.set(origLang); };
     const done = () => { close(); restoreLang(); if (prev && prev.isConnected && prev.focus) prev.focus(); };
-    const skip = async () => { done(); await HC.bridge.safe('finish_setup', { skipped: true }); ui.toast(t('setup.skipped'), 'info', 4000); };
+    const skip = async () => {
+      done();
+      if (d.done) return; // schon einmal abgeschlossen/übersprungen: nur schliessen, Status bleibt (Review v0.15.0 m3)
+      await HC.bridge.safe('finish_setup', { skipped: true });
+      ui.toast(t('setup.skipped'), 'info', 4000);
+    };
     const finish = async () => {
       const btn = $('#su-next', box);
       ui.busy(btn, true);
       const r = await HC.bridge.safe('finish_setup', {
-        choices: { language: st.language, target_dir: st.target_dir.trim(), pace: st.pace, analysis: st.analysis },
+        choices: changes(st, start),
         presets: [...st.picked].filter((id) => suggestions(st).some((p) => p.id === id)),
       });
       if (!box) return;
@@ -266,5 +286,5 @@
     else if (d.mode === 'hint') showHint();
   }
 
-  HC.setup = { open, boot, isOpen: () => !!box };
+  HC.setup = { open, boot, changes, isOpen: () => !!box };
 })();
