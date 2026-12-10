@@ -149,7 +149,10 @@
       st.plan = r;
       box.innerHTML = planHtml(r);
     };
-    const debounced = util.debounce((back) => replan(back), 300);
+    /* Eigene Entprellung (statt util.debounce), damit «Exportieren» eine noch wartende Vorschau abbrechen kann:
+       sonst löscht sie nach einem schnellen Klick die Erfolgsmeldung des Exports gleich wieder. */
+    let planTimer = 0;
+    const debounced = (back) => { clearTimeout(planTimer); planTimer = setTimeout(() => { planTimer = 0; replan(back); }, 300); };
     /* Jede Änderung nimmt eine Überschreib-Bestätigung sofort zurück, nicht erst nach der Entprellung:
        sonst ersetzt ein schneller Klick Dateien an einem Ort, dessen Liste nie gezeigt wurde (Review v0.15.0 m2). */
     const schedule = (back) => {
@@ -220,6 +223,7 @@
       },
       async onOk(back) {
         if (st.result) return true; // «Schliessen» nach dem Export
+        if (planTimer) { clearTimeout(planTimer); planTimer = 0; } // die Eingabe gilt schon (collect), keine späte Vorschau
         const okBtn = okBtnOf(back);
         const msg = $('#dx-msg', back);
         const o2 = collect(back);
