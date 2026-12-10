@@ -1,4 +1,4 @@
-# Testplan HCLoader (Windows-Abnahme bis v0.14.0)
+# Testplan HCLoader (Windows-Abnahme bis v0.15.0)
 
 Gedacht für den Test auf einem echten Windows-PC und in Windows Sandbox. Alles, was auf Linux nur simuliert
 oder gar nicht prüfbar war, steht hier. Jede Zeile: Aktion → erwartetes Ergebnis. Haken setzen mit `- [x]`.
@@ -166,6 +166,7 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 - [ ] **rekordbox:** Bibliothek › *DJ-Export* → *rekordbox* (Standard), Quelle *Ganze Bibliothek* plus eine intelligente Playlist → Vorschau zählt Tracks, Playlists, «mit Cue-Punkten», «mit BPM/Tonart». *Exportieren* → `HCLoader rekordbox.xml` im Export-Ordner; Hinweis zeigt, wie man in rekordbox einliest. In rekordbox 6/7: Einstellungen › Ansicht › Layout › *rekordbox xml* an, Einstellungen › Erweitert › Datenbank › *rekordbox xml* → Datei wählen → links unter *rekordbox xml* › *HCLoader* stehen die Playlists; Tracks importieren → BPM, Tonart, Genre, Album (Festival) stimmen, ein Set mit Tracklist hat Memory-Cues an den Trackbeginnen. Dateien mit Leerzeichen, Umlauten, `&`, `#`, `%` im Pfad werden gefunden (kein «Datei fehlt»).
 - [ ] **rekordbox-Optionen:** *Hot Cues A–H* an → die ersten acht Zeitmarken als farbige Hot Cues; *Beatgrid aus BPM* an → Grid ab 0:00 (bei Sets mit gleichem Tempo brauchbar); beides aus → rekordbox analysiert selbst. Die rekordbox-Bibliothek (master.db) wird nie geändert – nur die XML-Datei.
 - [ ] **Serato:** Format *Serato* → Ordner ist `Musik\_Serato_\Subcrates` (oder `_Serato_\Subcrates` auf dem Laufwerk der Musik). Exportieren → `HCLoader.crate` und `HCLoader%%<Name>.crate`; Serato DJ neu starten → Crate *HCLoader* mit Unter-Crates und allen Tracks. `database V2` und `neworder.pref` haben dasselbe Änderungsdatum wie vorher. Musik auf D:, Crates auf C: → Vorschau meldet «auf anderem Laufwerk, weggelassen: n» mit Hinweis.
+- [ ] **Netzlaufwerk (UNC, manuell, noch nie mit echtem rekordbox geprüft):** Ein Set nach `\\NAS\Musik\…` verschieben (oder Zielordner auf eine Freigabe legen), *rekordbox* exportieren → in der XML steht `Location="file://localhost//NAS/Musik/…"`. In rekordbox einlesen → Track spielt, kein «Datei fehlt». Ergebnis (geht / geht nicht, rekordbox-Version) hier und in `docs/wiki/DJ-Export.md` nachtragen.
 - [ ] **Überschreiben:** Denselben Export zweimal → zweiter Klick zeigt rot *Ersetzen* und die Liste der vorhandenen Dateien; erst der nächste Klick ersetzt. Abbrechen lässt die alten Dateien unverändert. Kein `.hcl-*.tmp` bleibt liegen.
 - [ ] **M3U8/CSV:** *M3U8* → eine Datei pro Quelle, spielt in VLC/foobar. *CSV* mit *Semikolon* → öffnet in Excel (de-CH) korrekt in Spalten, Umlaute stimmen; ein Titel, der mit `=` beginnt, wird nicht als Formel ausgeführt.
 - [ ] **Einstiege:** DJ-Export auch aus der DJ-Seite, aus *Playlists* (alle bzw. eine intelligente Playlist), aus Einstellungen › Ablage › *DJ-Export* und aus der Befehlspalette. Pfad zu lang (sehr tiefer Ordner) → verständliche Meldung, nichts geschrieben.
@@ -176,7 +177,7 @@ Schlägt etwas fehl: Abschnitt 5 «Fehler melden».
 - [ ] **Bestehende User:** Update von v0.14.0 → **kein** Assistent, nur einmal unten rechts der ruhige Hinweis «Neu: Einrichtungsassistent» (*Öffnen* / ×); nach einem Neustart kommt der Hinweis nicht mehr.
 
 ### Selbst-Update (Updater, Phase 7a/8) und Migration
-- [ ] **0.13.0 → 0.14.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
+- [ ] **0.14.0 → 0.15.0** (bzw. ältere → neueste): alte Version installieren, Daten anlegen (Bibliothek, Watchlist), dann «Update installieren» → Fortschritt, Neustart in die neue Version, Datenbank-Migration lief (Backup `hcloader.db.bak…` im Datenordner), Bibliothek/Watchlist/Einstellungen unverändert.
 - [ ] Update-Dialog listet übersprungene Versionen mit je eigenen Highlights, Links öffnen im Standardbrowser.
 - [ ] Update, während eine Datei (z.B. `.pyd`) gesperrt ist → Rückfall auf die alte Version, App startet weiter (Rollback).
 - [ ] Portable: Update in `C:\Tools\HCLoader` funktioniert und behält `config.yaml`; Integritätsprüfung (SHA256) schlägt bei manipuliertem Download an.

@@ -69,12 +69,12 @@ such as Plex or Jellyfin.
 - **Sync to phone or USB drive** (v0.14.0): copy playlists to a target folder with a size limit,
   skip what is already there, remove only files HCLoader put there, and write an M3U. See
   [Library and player](https://github.com/kellerict/HCLoader/wiki/Library-and-Player).
-- **DJ export** (v0.15.0, unreleased): rekordbox XML with playlists, BPM, key and cue points from
+- **DJ export** (v0.15.0): rekordbox XML with playlists, BPM, key and cue points from
   tracklists; Serato crates (never touching the Serato database); M3U8 and CSV. Existing files are
   only replaced after you confirm. See [DJ export](https://github.com/kellerict/HCLoader/wiki/DJ-Export).
-- **Command palette** (v0.15.0, unreleased): *Ctrl+K* finds views, settings, actions, mixes, DJs and
+- **Command palette** (v0.15.0): *Ctrl+K* finds views, settings, actions, mixes, DJs and
   playlists – keyboard only, in every language.
-- **Setup assistant** (v0.15.0, unreleased): language, tools check, music folder, YouTube pace,
+- **Setup assistant** (v0.15.0): language, tools check, music folder, YouTube pace,
   interests, local watchlist suggestions and analysis on the first start; reopen it in Settings.
 
 <p align="center">
@@ -265,7 +265,7 @@ decisions, in German).
 
 ## Roadmap
 
-Released so far: multilingual UI (v0.2.0), festivals & series (v0.3.0), full back-catalogue import (v0.4.0), festival collector (v0.5.0), tracklist search (v0.6.0), loudness normalisation (v0.7.0), playlist export and DJ pages (v0.8.0), statistics and notifications (v0.9.0), re-upload detection with Mixcloud and hearthis.at (v0.10.0), calmer interface (v0.11.0), guided timetable import, filtered-out results with reasons, progressive detail loading and an opt-in YouTube pace (v0.12.0), collection import with library check, backup and diagnostics (v0.13.0), BPM and key detection, smart playlists and sync to phone or USB drive (v0.14.0). What comes next – see the [Roadmap](https://github.com/kellerict/HCLoader/wiki/Roadmap).
+Released so far: multilingual UI (v0.2.0), festivals & series (v0.3.0), full back-catalogue import (v0.4.0), festival collector (v0.5.0), tracklist search (v0.6.0), loudness normalisation (v0.7.0), playlist export and DJ pages (v0.8.0), statistics and notifications (v0.9.0), re-upload detection with Mixcloud and hearthis.at (v0.10.0), calmer interface (v0.11.0), guided timetable import, filtered-out results with reasons, progressive detail loading and an opt-in YouTube pace (v0.12.0), collection import with library check, backup and diagnostics (v0.13.0), BPM and key detection, smart playlists and sync to phone or USB drive (v0.14.0), export for rekordbox and Serato, a command palette and a setup assistant (v0.15.0). What comes next – see the [Roadmap](https://github.com/kellerict/HCLoader/wiki/Roadmap).
 
 ## Code signing
 
