@@ -35,7 +35,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-VERSION = 1  # algorithm/hash format: a new version re-indexes
+VERSION = 2  # algorithm/hash format: a new version re-indexes (2: chunked STFT, sliding density)
 RATE = 8000  # Hz of the decoded mono PCM
 NFFT = 1024  # 128 ms frames, 7.8 Hz bins
 HOP = 256  # 32 ms
@@ -48,7 +48,8 @@ NB_F = 10  # neighbourhood for a peak (FFT bins either side)
 NB_T = 4  # neighbourhood for a peak (frames either side)
 PEAK_DB = 6.0  # a peak must be this much above the frame mean (dB)
 BLOCK_S = 0.5
-PEAKS_PER_BLOCK = 4  # -> 8 peaks per second
+PEAKS_PER_BLOCK = 4  # within any 0.5 s -> about 8 peaks per second
+CHUNK_FRAMES = 1875  # STFT chunk: 60 s of frames (bounded memory)
 FANOUT = 3
 MAX_DT = 40  # pair a peak with later peaks up to ~1.3 s
 MAX_DF = 63  # log steps (about 2.6 octaves)
@@ -117,9 +118,11 @@ _BIN_LO = int(math.floor(F_MIN * NFFT / RATE))
 _BIN_HI = int(math.ceil(F_MAX * NFFT / RATE)) + 1
 
 
-def peaks(samples: Any, rate: int = RATE) -> Any:
+def peaks(samples: Any, rate: int = RATE, *, chunk_frames: int = CHUNK_FRAMES) -> Any:
     """Spectral peaks of a mono signal -> float array (N, 2): [frame, log frequency], sorted
-    by frame then frequency. Log frequency = LOG_STEPS * log2(f / F_MIN)."""
+    by frame then frequency. Log frequency = LOG_STEPS * log2(f / F_MIN).
+    The STFT runs in chunks of `chunk_frames` frames (with `NB_T` frames overlap), so the peak
+    memory stays bounded for a 30-minute track or a long mix (review M1)."""
     np = _np()
     x = np.asarray(samples, dtype=np.float32)
     if rate != RATE:
@@ -130,38 +133,73 @@ def peaks(samples: Any, rate: int = RATE) -> Any:
     if peak <= 0:
         return np.zeros((0, 2), dtype=np.float64)
     n_frames = 1 + (len(x) - NFFT) // HOP
-    idx = np.arange(NFFT)[None, :] + HOP * np.arange(n_frames)[:, None]
+    frames = np.lib.stride_tricks.sliding_window_view(x, NFFT)[::HOP]  # a view, no copy
     win = np.hanning(NFFT).astype(np.float32)
-    spec = np.abs(np.fft.rfft(x[idx] * win, axis=1))[:, _BIN_LO:_BIN_HI]
-    db = 20.0 * np.log10(spec + 1e-6 * peak)
-    loc = _sliding_max(_sliding_max(db, NB_F, 1), NB_T, 0)
-    mean = db.mean(axis=1, keepdims=True)
-    cand = (db >= loc) & (db > mean + PEAK_DB)
-    cand[:, 0] = False
-    cand[:, -1] = False
-    t_idx, f_idx = np.nonzero(cand)
-    if not len(t_idx):
+    chunk = max(4 * NB_T + 1, int(chunk_frames))
+    parts_t, parts_f, parts_s = [], [], []
+    for a in range(0, n_frames, chunk):
+        b = min(n_frames, a + chunk)
+        lo, hi = max(0, a - NB_T), min(n_frames, b + NB_T)
+        spec = np.abs(np.fft.rfft(frames[lo:hi] * win, axis=1))[:, _BIN_LO:_BIN_HI]
+        db = (20.0 * np.log10(spec + 1e-6 * peak)).astype(np.float32)
+        del spec
+        loc = _sliding_max(_sliding_max(db, NB_F, 1), NB_T, 0)
+        mean = db.mean(axis=1, keepdims=True)
+        cand = (db >= loc) & (db > mean + PEAK_DB)
+        del loc
+        cand[:, 0] = False
+        cand[:, -1] = False
+        cand[: a - lo] = False  # overlap frames belong to the neighbouring chunk
+        cand[b - lo :] = False
+        t_idx, f_idx = np.nonzero(cand)
+        if not len(t_idx):
+            continue
+        # parabolic interpolation between FFT bins
+        p_a, p_b, p_c = db[t_idx, f_idx - 1], db[t_idx, f_idx], db[t_idx, f_idx + 1]
+        den = p_a - 2 * p_b + p_c
+        delta = np.where(np.abs(den) > 1e-9, 0.5 * (p_a - p_c) / np.where(den == 0, 1, den), 0.0)
+        delta = np.clip(delta, -0.5, 0.5)
+        hz = (f_idx + _BIN_LO + delta) * RATE / NFFT
+        parts_t.append(t_idx + lo)
+        parts_f.append(LOG_STEPS * np.log2(np.maximum(hz, 1.0) / F_MIN))
+        parts_s.append(p_b - mean[t_idx, 0])
+    if not parts_t:
         return np.zeros((0, 2), dtype=np.float64)
-    strength = db[t_idx, f_idx] - mean[t_idx, 0]
-    # density: the strongest PEAKS_PER_BLOCK of every block
-    block = max(1, int(round(BLOCK_S / FRAME_S)))
-    blk = t_idx // block
-    order = np.lexsort((-strength, blk))
-    blk_sorted = blk[order]
-    first = np.r_[0, np.flatnonzero(np.diff(blk_sorted)) + 1]
-    rank = np.arange(len(order)) - np.repeat(first, np.diff(np.r_[first, len(order)]))
-    keep = order[rank < PEAKS_PER_BLOCK]
-    t_k, f_k = t_idx[keep], f_idx[keep]
-    # parabolic interpolation between FFT bins
-    a, b, c = db[t_k, f_k - 1], db[t_k, f_k], db[t_k, f_k + 1]
-    den = a - 2 * b + c
-    delta = np.where(np.abs(den) > 1e-9, 0.5 * (a - c) / np.where(den == 0, 1, den), 0.0)
-    delta = np.clip(delta, -0.5, 0.5)
-    hz = (f_k + _BIN_LO + delta) * RATE / NFFT
-    logf = LOG_STEPS * np.log2(np.maximum(hz, 1.0) / F_MIN)
-    out = np.stack([t_k.astype(np.float64), logf], axis=1)
+    t_all = np.concatenate(parts_t)
+    f_all = np.concatenate(parts_f)
+    s_all = np.concatenate(parts_s).astype(np.float64)
+    keep = _densest(t_all, s_all)
+    t_k, logf = t_all[keep], f_all[keep]
+    out = np.stack([t_k.astype(np.float64), logf.astype(np.float64)], axis=1)
     out = out[(logf >= 0) & (logf < N_LOG)]
     return out[np.lexsort((out[:, 1], out[:, 0]))]
+
+
+def _densest(t: Any, strength: Any) -> Any:
+    """Indices of the peaks kept for density: a peak stays if fewer than `PEAKS_PER_BLOCK`
+    stronger peaks lie within ±BLOCK_S/2 around it. A sliding neighbourhood instead of fixed
+    blocks: the query (window start) and the index (track start) select the same peaks
+    (review m7)."""
+    np = _np()
+    order = np.argsort(t, kind="stable")
+    ts, ss = t[order], strength[order]
+    half = max(1, int(round(BLOCK_S / FRAME_S / 2)))
+    lo = np.searchsorted(ts, ts - half, side="left")
+    hi = np.searchsorted(ts, ts + half, side="right")
+    width = int((hi - lo).max()) if len(ts) else 0
+    n = len(ts)
+    idx = np.arange(n)
+    stronger = np.zeros(n, dtype=np.int64)
+    for k in range(-width, width + 1):
+        if k == 0:
+            continue
+        j = idx + k
+        ok = (j >= lo) & (j < hi)
+        jj = np.clip(j, 0, n - 1)
+        # ties: the earlier peak wins (stable, deterministic)
+        beat = (ss[jj] > ss) | ((ss[jj] == ss) & (jj < idx))
+        stronger += ok & beat
+    return np.sort(order[stronger < PEAKS_PER_BLOCK])
 
 
 # --------------------------------------------------------------------------- hashes
@@ -237,31 +275,43 @@ class Index:
     track number and frame of every entry. Built once per recognition job (cached while the
     stored index does not change)."""
 
-    def __init__(self, tracks: Iterable[tuple[Any, Any, Any]]) -> None:
-        """tracks: (key, hashes uint32, frames uint16) per indexed track."""
+    def __init__(self, tracks: Iterable[tuple[Any, Any, Any]], total: int | None = None) -> None:
+        """tracks: (key, hashes uint32, frames uint16) per indexed track, consumed one by one
+        (a generator keeps only one track's BLOBs in memory). `total` = expected number of
+        entries: the arrays are allocated once and filled (about 10 bytes per entry, 18 while
+        sorting) instead of a list of parts plus a concatenated copy (review M2)."""
         np = _np()
         self.keys: list[Any] = []
-        hs: list[Any] = []
-        ts: list[Any] = []
-        ids: list[Any] = []
+        cap = int(total or 0)
+        h_all = np.zeros(cap, dtype=np.uint32)
+        t_all = np.zeros(cap, dtype=np.uint16)
+        id_all = np.zeros(cap, dtype=np.int32)
+        pos = 0
         for key, h, t in tracks:
             n = min(len(h), len(t))
             if not n:
                 continue
-            ids.append(np.full(n, len(self.keys), dtype=np.int32))
+            if pos + n > len(h_all):  # no (or a too small) hint: grow geometrically
+                grow = max(pos + n, 2 * len(h_all), 1024)
+                h_all = np.resize(h_all, grow)
+                t_all = np.resize(t_all, grow)
+                id_all = np.resize(id_all, grow)
+            h_all[pos : pos + n] = h[:n]
+            t_all[pos : pos + n] = np.minimum(np.asarray(t[:n]), 65535)
+            id_all[pos : pos + n] = len(self.keys)
             self.keys.append(key)
-            hs.append(np.asarray(h[:n], dtype=np.uint32))
-            ts.append(np.asarray(t[:n], dtype=np.int32))
-        if hs:
-            h_all = np.concatenate(hs)
-            order = np.argsort(h_all, kind="stable")
-            self.h = h_all[order]
-            self.tid = np.concatenate(ids)[order]
-            self.t = np.concatenate(ts)[order]
-        else:
-            self.h = np.zeros(0, dtype=np.uint32)
-            self.tid = np.zeros(0, dtype=np.int32)
-            self.t = np.zeros(0, dtype=np.int32)
+            pos += n
+        order = np.argsort(h_all[:pos], kind="stable")
+        self.h = h_all[:pos][order]
+        del h_all
+        self.tid = id_all[:pos][order]
+        del id_all
+        self.t = t_all[:pos][order]
+        del t_all, order
+
+    @property
+    def nbytes(self) -> int:
+        return int(self.h.nbytes + self.tid.nbytes + self.t.nbytes)
 
     def __len__(self) -> int:
         return len(self.keys)
