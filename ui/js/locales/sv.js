@@ -1816,7 +1816,10 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "cancelled": "Indexet pausat efter {n} låtar – fortsätter nästa gång.",
       "no_tools_title": "Igenkänning inte tillgänglig",
       "no_numpy": "Låtigenkänningen behöver Python-paketet numpy. Kör setup.ps1 igen eller uppdatera appen.",
-      "no_ffmpeg": "Låtigenkänningen behöver ffmpeg (bin\\ffmpeg.exe, installeras av setup.ps1). Inställningar › Underhåll visar status."
+      "no_ffmpeg": "Låtigenkänningen behöver ffmpeg (bin\\ffmpeg.exe, installeras av setup.ps1). Inställningar › Underhåll visar status.",
+      "ram": "{ram} MB minne vid igenkänning",
+      "ram_high": "Indexet behöver cirka {ram} MB minne medan en mix känns igen (frigörs efteråt). En kortare «Längsta enskilda låt» eller färre mapplåtar håller det lägre.",
+      "stale": "Låtmappen går inte att nå – dess låtar finns kvar i indexet tills den är tillbaka."
     },
     "recog_key": {
       "label": "API-nyckel",
@@ -3337,14 +3340,26 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "existing": "Befintlig låtlista: {n} låtar ({source})",
     "write_all": "Godta alla och skriv ({n})",
     "write": "Skriv låtlista ({n})",
-    "write_title": "Skriver de godtagna låtarna som CUE-fil, ID3-kapitel (MP3) och som låtlista för den här mixen",
+    "write_title": "Skriver bara de godtagna låtarna som CUE-fil, ID3-kapitel (MP3) och som låtlista för den här mixen",
     "discard": "Kasta förslag",
     "discard_q": "Kasta alla förslag?",
-    "discard_text": "Förslagen, dina ändringar och sökläget för den här mixen glöms. En skriven CUE-fil finns kvar.",
+    "discard_text": "Förslagen, dina ändringar och sökläget för den här mixen glöms. En CUE-fil och kapitel som HCLoader skrev ersätts av de tidigare.",
     "start": "Start (m:ss)",
     "end": "Slut (m:ss)",
     "bad_time": "Ange tider som m:ss eller h:mm:ss, slutet efter starten.",
     "written_toast": "Låtlista skriven ({n} låtar).",
-    "paused_toast": "Pausad – fortsätter där den slutade."
+    "paused_toast": "Pausad – fortsätter där den slutade.",
+    "write_all_title": "Godta även alla öppna förslag och skriv allt – granska dem först",
+    "replace_q": "Ersätta den befintliga låtlistan?",
+    "replace_text": "Att skriva ersätter data som HCLoader inte skrev själv:",
+    "replace_cue": "CUE-filen bredvid mixen",
+    "replace_chapters": "{n} ID3-kapitel i MP3-filen",
+    "replace_tracklist": "låtlistan med {n} låtar ({source})",
+    "replace_undo": "En kopia sparas: «Kasta förslag» återställer allt.",
+    "replace_ok": "Ersätt",
+    "restored_toast": "Den tidigare CUE-filen och kapitlen är tillbaka.",
+    "running_title": "Söker …",
+    "running_text": "Förslagen visas här när genomsökningen är klar. Du kan stänga dialogen under tiden.",
+    "index_first": "Först läggs {n} nya låtar till i indexet (~{time})."
   }
 });

@@ -1860,7 +1860,10 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "cancelled": "Indeksas pristabdytas po {n} – tęs kitą kartą.",
       "no_tools_title": "Atpažinimas nepasiekiamas",
       "no_numpy": "Kūrinių atpažinimui reikia Python paketo numpy. Paleiskite setup.ps1 dar kartą arba atnaujinkite programą.",
-      "no_ffmpeg": "Kūrinių atpažinimui reikia ffmpeg (bin\\ffmpeg.exe, įdiegia setup.ps1). Nustatymai › Priežiūra rodo būseną."
+      "no_ffmpeg": "Kūrinių atpažinimui reikia ffmpeg (bin\\ffmpeg.exe, įdiegia setup.ps1). Nustatymai › Priežiūra rodo būseną.",
+      "ram": "{ram} MB atminties atpažinimo metu",
+      "ram_high": "Atpažįstant miksą indeksui reikia apie {ram} MB atminties (paskui atlaisvinama). Trumpesnis „Ilgiausias atskiras kūrinys“ arba mažiau aplanko kūrinių ją sumažina.",
+      "stale": "Kūrinių aplankas nepasiekiamas – jo kūriniai lieka indekse, kol jis vėl bus pasiekiamas."
     },
     "recog_key": {
       "label": "API raktas",
@@ -3465,14 +3468,26 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "existing": "Esamas kūrinių sąrašas: {n} ({source})",
     "write_all": "Priimti visus ir įrašyti ({n})",
     "write": "Įrašyti kūrinių sąrašą ({n})",
-    "write_title": "Įrašo priimtus kūrinius kaip CUE failą, ID3 skyrius (MP3) ir kaip šio mikso kūrinių sąrašą",
+    "write_title": "Įrašo tik priimtus kūrinius kaip CUE failą, ID3 skyrius (MP3) ir kaip šio mikso kūrinių sąrašą",
     "discard": "Atmesti pasiūlymus",
     "discard_q": "Atmesti visus pasiūlymus?",
-    "discard_text": "Šio mikso pasiūlymai, jūsų pakeitimai ir peržiūros būsena pamirštami. Įrašytas CUE failas lieka.",
+    "discard_text": "Šio mikso pasiūlymai, jūsų pakeitimai ir peržiūros būsena pamirštami. HCLoader įrašytas CUE failas ir skyriai pakeičiami ankstesniais.",
     "start": "Pradžia (m:ss)",
     "end": "Pabaiga (m:ss)",
     "bad_time": "Įveskite laiką kaip m:ss arba h:mm:ss, pabaiga po pradžios.",
     "written_toast": "Kūrinių sąrašas įrašytas ({n}).",
-    "paused_toast": "Pristabdyta – tęs nuo ten, kur sustojo."
+    "paused_toast": "Pristabdyta – tęs nuo ten, kur sustojo.",
+    "write_all_title": "Taip pat priimti visus atvirus pasiūlymus ir viską įrašyti – pirmiausia juos patikrinkite",
+    "replace_q": "Pakeisti esamą kūrinių sąrašą?",
+    "replace_text": "Įrašymas pakeičia duomenis, kurių neįrašė HCLoader:",
+    "replace_cue": "CUE failą šalia mikso",
+    "replace_chapters": "ID3 skyrių MP3 faile: {n}",
+    "replace_tracklist": "kūrinių sąrašą ({source}), kūrinių: {n}",
+    "replace_undo": "Kopija išsaugoma: „Atmesti pasiūlymus“ viską atkuria.",
+    "replace_ok": "Pakeisti",
+    "restored_toast": "Ankstesnis CUE failas ir skyriai grąžinti.",
+    "running_title": "Peržiūrima …",
+    "running_text": "Pasiūlymai atsiras čia, kai peržiūra baigsis. Tuo metu galite uždaryti šį langą.",
+    "index_first": "Pirmiausia į indeksą pridedami nauji kūriniai: {n} (~{time})."
   }
 });

@@ -49,6 +49,7 @@
       { custom: 'ladder', arg: p },
     ];
   };
+  const RC_RAM_WARN = 500; // MB Arbeitsspeicher des Index, ab dem der Tab einen Hinweis zeigt
   const RC_SVC = (w) => !!(w.recognition && w.recognition.service !== 'off');
   const NT_ON = (w) => !!(w.notifications && w.notifications.enabled);
   const MS_ON = (w) => !!(w.media_server && w.media_server.type !== 'off');
@@ -233,7 +234,8 @@
       { k: 'recognition.pitch_range', type: 'int', min: 0, max: 10, unit: 'unit.pct' },
       { k: 'recognition.key_lock', type: 'bool' },
       { h: 'set.h.recog_service' },
-      { k: 'recognition.service', type: 'seg', options: ['off', 'audd'] },
+      { k: 'recognition.service', type: 'seg', options: ['off', 'audd'],
+        after: (w) => (w.recognition.service === 'off' && w.recognition.service_consent ? ((w.recognition.service_consent = false), ['recognition.service_consent']) : []) },
       { k: 'recognition.service_consent', type: 'bool', enabled: RC_SVC },
       { custom: 'recogKey' },
       { k: 'recognition.service_max_per_mix', type: 'int', min: 1, max: 40, enabled: RC_SVC },
@@ -1243,7 +1245,7 @@
           return;
         }
         const pct = a && a.total ? Math.round(((a.done || 0) / a.total) * 100) : 0;
-        const detail = `${esc(t('set.recog_status.detail', { size: util.showNum(idx.size_mb || 0), folder: util.fmtNum(idx.folder || 0), failed: util.fmtNum(idx.failed || 0) }))} · ${t('set.fest_status.last')}: <b>${esc(idx.last_build ? util.fmtWhen(idx.last_build) : t('fmt.never'))}</b><br>${esc(t('set.recog_status.help'))}`;
+        const detail = `${esc(t('set.recog_status.detail', { size: util.showNum(idx.size_mb || 0), folder: util.fmtNum(idx.folder || 0), failed: util.fmtNum(idx.failed || 0) }))} · ${esc(t('set.recog_status.ram', { ram: util.showNum(idx.ram_mb || 0) }))} · ${t('set.fest_status.last')}: <b>${esc(idx.last_build ? util.fmtWhen(idx.last_build) : t('fmt.never'))}</b><br>${esc(t('set.recog_status.help'))}`;
         const actions = running
           ? `<button class="btn sm danger" data-rcx="cancel"${a && a.cancelling ? ' disabled' : ''}>${I.x}${t('common.cancel')}</button>`
           : `<button class="btn sm primary" data-rcx="new">${I.wave}${esc(t('set.recog_status.button'))}</button>
@@ -1251,7 +1253,9 @@
         const res = a && a.result;
         const extra = running
           ? `<div class="fest-prog"><div class="progress${a && a.total ? '' : ' indet'}"><div class="bar kick" style="width:${pct}%;--p:${pct}"></div></div><span class="unit">${esc(t('set.recog_status.running', { done: util.fmtNum((a && a.done) || 0), total: a && a.total ? util.fmtNum(a.total) : '…' }))}</span></div>`
-          : res ? ui.notice(res.ok === false ? 'error' : res.cancelled ? 'warn' : 'ok', esc(res.ok === false ? res.error || t('err.generic') : t(res.cancelled ? 'set.recog_status.cancelled' : 'set.recog_status.done', { n: util.fmtNum(res.indexed || 0), failed: util.fmtNum(res.failed || 0) }))) : '';
+          : res ? ui.notice(res.ok === false ? 'error' : res.cancelled ? 'warn' : 'ok', esc(res.ok === false ? res.error || t('err.generic') : t(res.cancelled ? 'set.recog_status.cancelled' : 'set.recog_status.done', { n: util.fmtNum(res.indexed || 0), failed: util.fmtNum(res.failed || 0) })))
+            : idx.stale ? ui.notice('warn', esc(t('set.recog_status.stale')))
+              : (idx.ram_mb || 0) >= RC_RAM_WARN ? ui.notice('info', esc(t('set.recog_status.ram_high', { ram: util.showNum(idx.ram_mb) }))) : '';
         host.innerHTML = box(running ? 'warn' : idx.tracks ? 'ok' : 'off', esc(t('set.recog_status.title', { n: util.fmtNum(idx.tracks || 0) })), detail, actions, extra, running ? 'warn blink' : idx.tracks ? '' : 'off');
       };
       const load = async () => { const s = await HC.bridge.safe('get_recognition_status'); if (s) { cache.recog = s; if (!(s.running && s.running.kind === 'index') && cache.rcRun && cache.rcRun.running && !s.queued.length) cache.rcRun = null; if (host.isConnected) paint(); const k = $('[data-custom=recogKey]', el); if (k && k._paint) k._paint(); } };

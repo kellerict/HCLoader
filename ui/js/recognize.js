@@ -58,7 +58,8 @@
     const svcBtn = svc && d.state === 'done'
       ? `<button type="button" class="btn sm ghost" data-rc="service" ${left ? '' : 'disabled'} title="${esc(t('rc.service_title', { n: left }))}">${I.radio}${esc(t('rc.service_btn', { n: left }))}</button>` : '';
     if (d.state === 'none') {
-      const line = idx.tracks ? t('rc.none', { n: util.fmtNum(idx.tracks), time: mins(est.offline_s || 45) }) : t('rc.none_empty');
+      const line = (idx.tracks ? t('rc.none', { n: util.fmtNum(idx.tracks), time: mins((est.offline_s || 45) + (est.index_s || 0)) }) : t('rc.none_empty'))
+        + (est.index_pending ? ` ${t('rc.index_first', { n: util.fmtNum(est.index_pending), time: mins(est.index_s || 0) })}` : '');
       return `<span class="rc-line">${esc(line)}</span><span class="rc-acts">
         <button type="button" class="btn sm primary" data-rc="run">${I.wave}${esc(t('rc.run'))}</button>
         ${svc ? `<button type="button" class="btn sm ghost" data-rc="run-service" title="${esc(t('rc.with_service_title', { time: mins((est.offline_s || 45) + (est.service_s || 90)) }))}">${I.radio}${esc(t('rc.with_service'))}</button>` : ''}</span>`;
@@ -104,7 +105,8 @@
   function listHtml() {
     const d = cur.data;
     if (!d.segments.length) {
-      if (d.state === 'none' || cur.run) return `<div class="empty rc-empty">${I.wave}<h4>${esc(t('rc.empty_title'))}</h4><p>${esc(t('rc.empty_text'))}</p></div>`;
+      if (cur.run) return `<div class="empty rc-empty">${I.wave}<h4>${esc(t('rc.running_title'))}</h4><p>${esc(t('rc.running_text'))}</p></div>`;
+      if (d.state === 'none') return `<div class="empty rc-empty">${I.wave}<h4>${esc(t('rc.empty_title'))}</h4><p>${esc(t('rc.empty_text'))}</p></div>`;
       return `<div class="empty rc-empty">${I.wave}<h4>${esc(t('rc.nothing_title'))}</h4><p>${esc(t('rc.nothing_text'))}</p></div>`;
     }
     const out = [];
@@ -125,12 +127,13 @@
   function footHtml() {
     const d = cur.data;
     const acc = d.segments.filter((s) => s.state === 'accepted').length, open = d.segments.filter((s) => s.state === 'open').length;
-    const label = open ? t('rc.write_all', { n: util.fmtNum(acc + open) }) : t('rc.write', { n: util.fmtNum(acc) });
-    const can = !cur.run && (acc + open) > 0;
+    /* Review v0.16.0 B1: «Trackliste schreiben» schreibt nur Übernommenes; «Alle übernehmen und schreiben»
+       ist eine eigene, ausdrückliche Aktion. */
     return `${d.state !== 'none' ? `<button type="button" class="btn ghost danger rc-discard" data-rc="discard">${I.trash}${esc(t('rc.discard'))}</button>` : ''}
       <span class="grow"></span>
       <button type="button" class="btn ghost" data-rc="close">${esc(t('tracks.close'))}</button>
-      <button type="button" class="btn primary" data-rc="write"${can ? '' : ' disabled'} title="${esc(t('rc.write_title'))}">${I.check}${esc(label)}</button>`;
+      ${open ? `<button type="button" class="btn ghost" data-rc="write-all"${cur.run ? ' disabled' : ''} title="${esc(t('rc.write_all_title'))}">${esc(t('rc.write_all', { n: util.fmtNum(acc + open) }))}</button>` : ''}
+      <button type="button" class="btn primary" data-rc="write"${!cur.run && acc ? '' : ' disabled'} title="${esc(t('rc.write_title'))}">${I.check}${esc(t('rc.write', { n: util.fmtNum(acc) }))}</button>`;
   }
 
   function paint(keepFocus) {
@@ -225,14 +228,28 @@
     const n = cur.back.querySelector(`[data-id="${r.segment.id}"] [data-f=artist]`);
     if (n) n.focus();
   }
-  async function write() {
-    const open = cur.data.segments.some((s) => s.state === 'open');
-    const btn = cur.back.querySelector('[data-rc=write]');
+  /* Was überschrieben würde (CUE, ID3-Kapitel, Trackliste aus anderer Quelle), ausdrücklich bestätigen */
+  function replaceHtml(c) {
+    const li = [];
+    if (c.cue) li.push(t('rc.replace_cue'));
+    if (c.chapters) li.push(t('rc.replace_chapters', { n: util.fmtNum(c.chapters) }));
+    if (c.tracklist) li.push(t('rc.replace_tracklist', { n: util.fmtNum(c.tracklist.count), source: t(`tracks.source_${c.tracklist.source}`) }));
+    return `<p>${esc(t('rc.replace_text'))}</p><ul class="rc-replace">${li.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted">${esc(t('rc.replace_undo'))}</p>`;
+  }
+  async function write(all) {
+    const btn = cur.back.querySelector(all ? '[data-rc=write-all]' : '[data-rc=write]');
+    const opts = { accept_open: !!all };
     ui.busy(btn, true);
-    const r = await HC.bridge.safe('accept_recognition', cur.item.id, { accept_open: open });
+    let r = await HC.bridge.safe('accept_recognition', cur.item.id, opts);
+    if (cur && r && !r.ok && r.confirm) {
+      const ok = await ui.modal({ title: t('rc.replace_q'), body: replaceHtml(r.confirm), okLabel: t('rc.replace_ok'), danger: true });
+      if (!cur) return;
+      r = ok ? await HC.bridge.safe('accept_recognition', cur.item.id, Object.assign({ confirmed: true }, opts)) : null;
+    }
     if (!cur) return;
-    ui.busy(btn, false);
-    if (!r || !r.ok) { fail(r); return; }
+    if (btn.isConnected) ui.busy(btn, false);
+    if (!r) return;
+    if (!r.ok) { fail(r); return; }
     ui.toast(t('rc.written_toast', { n: util.fmtNum(r.count) }), 'ok');
     await load();
     paint();
@@ -245,6 +262,7 @@
     const r = await HC.bridge.safe('discard_recognition', cur.item.id);
     if (!r || !r.ok) { fail(r); return; }
     cur.run = null;
+    if (r.restored) ui.toast(t('rc.restored_toast'), 'info');
     await load();
     paint();
   }
@@ -266,7 +284,8 @@
     else if (act === 'add') addForm(b.closest('li'));
     else if (act === 'add-save') addSave(b.closest('li'));
     else if (act === 'add-cancel') { paint(); }
-    else if (act === 'write') write();
+    else if (act === 'write') write(false);
+    else if (act === 'write-all') write(true);
     else if (act === 'discard') discard();
   }
 
@@ -333,8 +352,9 @@
       }
       if (d.phase === 'queued') { cur.run = Object.assign({ queued: true }, cur.run || {}); paintStatus(); return; }
       if (d.phase === 'start' || d.phase === 'progress') {
+        const fresh = !cur.run;
         cur.run = Object.assign({}, cur.run || {}, { queued: false, step: d.step || (cur.run && cur.run.step), done: d.done, total: d.total, eta_s: d.eta_s });
-        paintStatus();
+        if (fresh) paint(true); else paintStatus();
         return;
       }
       cur.run = null;

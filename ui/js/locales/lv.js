@@ -1838,7 +1838,10 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "cancelled": "Indekss apturēts pēc {n} – turpinās nākamreiz.",
       "no_tools_title": "Atpazīšana nav pieejama",
       "no_numpy": "Dziesmu atpazīšanai vajag Python pakotni numpy. Palaid setup.ps1 vēlreiz vai atjaunini lietotni.",
-      "no_ffmpeg": "Dziesmu atpazīšanai vajag ffmpeg (bin\\ffmpeg.exe, instalē setup.ps1). Iestatījumi › Apkope rāda stāvokli."
+      "no_ffmpeg": "Dziesmu atpazīšanai vajag ffmpeg (bin\\ffmpeg.exe, instalē setup.ps1). Iestatījumi › Apkope rāda stāvokli.",
+      "ram": "{ram} MB atmiņas atpazīšanas laikā",
+      "ram_high": "Indeksam miksa atpazīšanas laikā vajag apmēram {ram} MB atmiņas (pēc tam atbrīvo). Īsāka “Garākā atsevišķā dziesma” vai mazāk mapes dziesmu to samazina.",
+      "stale": "Dziesmu mape nav pieejama – tās dziesmas paliek indeksā, līdz tā atkal būs pieejama."
     },
     "recog_key": {
       "label": "API atslēga",
@@ -3401,14 +3404,26 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "existing": "Esošais dziesmu saraksts: {n} ({source})",
     "write_all": "Pieņemt visu un ierakstīt ({n})",
     "write": "Ierakstīt dziesmu sarakstu ({n})",
-    "write_title": "Ieraksta pieņemtās dziesmas kā CUE failu, ID3 nodaļas (MP3) un kā šī miksa dziesmu sarakstu",
+    "write_title": "Ieraksta tikai pieņemtās dziesmas kā CUE failu, ID3 nodaļas (MP3) un kā šī miksa dziesmu sarakstu",
     "discard": "Atmest ieteikumus",
     "discard_q": "Atmest visus ieteikumus?",
-    "discard_text": "Šī miksa ieteikumi, tavas izmaiņas un pārlūkošanas stāvoklis tiek aizmirsti. Ierakstīts CUE fails paliek.",
+    "discard_text": "Šī miksa ieteikumi, tavas izmaiņas un pārlūkošanas stāvoklis tiek aizmirsti. HCLoader ierakstīts CUE fails un nodaļas tiek aizstāti ar iepriekšējiem.",
     "start": "Sākums (m:ss)",
     "end": "Beigas (m:ss)",
     "bad_time": "Ievadi laikus kā m:ss vai h:mm:ss, beigas pēc sākuma.",
     "written_toast": "Dziesmu saraksts ierakstīts ({n}).",
-    "paused_toast": "Apturēts – turpinās no turienes, kur apstājās."
+    "paused_toast": "Apturēts – turpinās no turienes, kur apstājās.",
+    "write_all_title": "Pieņemt arī visus atvērtos ieteikumus un ierakstīt visu – vispirms tos pārbaudi",
+    "replace_q": "Aizstāt esošo dziesmu sarakstu?",
+    "replace_text": "Ierakstīšana aizstāj datus, ko nav ierakstījis HCLoader:",
+    "replace_cue": "CUE failu blakus miksam",
+    "replace_chapters": "ID3 nodaļas MP3 failā: {n}",
+    "replace_tracklist": "dziesmu sarakstu ({source}), dziesmas: {n}",
+    "replace_undo": "Kopija tiek saglabāta: “Atmest ieteikumus” visu atjauno.",
+    "replace_ok": "Aizstāt",
+    "restored_toast": "Iepriekšējais CUE fails un nodaļas ir atpakaļ.",
+    "running_title": "Pārlūko …",
+    "running_text": "Ieteikumi parādīsies šeit, kad pārlūkošana būs pabeigta. Pa to laiku vari aizvērt logu.",
+    "index_first": "Vispirms indeksā tiek pievienotas jaunas dziesmas: {n} (~{time})."
   }
 });

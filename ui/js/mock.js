@@ -1797,7 +1797,7 @@
   let RECOG = null;
   function recogState() {
     if (RECOG) return RECOG;
-    RECOG = { index: { tracks: 184, failed: 1, folder: 62, size_mb: 7.4, last_build: new Date(Date.now() - 3 * 86400e3).toISOString() }, key: false, hour: 0, month: 5, next: 1, mixes: {}, job: null };
+    RECOG = { index: { tracks: 184, failed: 1, folder: 62, size_mb: 7.4, ram_mb: 9.3, stale: false, last_build: new Date(Date.now() - 3 * 86400e3).toISOString() }, key: false, hour: 0, month: 5, next: 1, mixes: {}, job: null };
     const l = LIBRARY.find((x) => x.id === 'eEuph0ric26' && !x.missing) || LIBRARY.find((x) => !x.missing);
     if (l) { const m = recogMix(l.id, l.duration || 3600); recogSeed(m, l.duration || 3600, true); m.state = 'done'; m.scanned = l.duration || 3600; m.finished = new Date(Date.now() - 3600e3).toISOString(); }
     return RECOG;
@@ -3776,7 +3776,7 @@
         const tl = TRACKLISTS[id];
         const ex = m && m.accepted ? { source: 'recognised', count: m.segments.filter((s) => s.state === 'accepted').length, timed: 0 } : { source: tl ? tl.source : 'none', count: tl ? tl.tracks.length : 0, timed: tl ? tl.tracks.filter((x) => x.start != null).length : 0 };
         return { ok: true, video_id: id, title: l.title, artist: l.artist, duration: dur, state: m ? m.state : 'none', scanned: m ? m.scanned : 0, progress: m ? Math.min(1, m.scanned / dur) : 0, error: null, finished: m ? m.finished : null,
-          segments: m ? clone(m.segments) : [], existing: ex, accepted: !!(m && m.accepted), estimate: { offline_s: Math.round(10 + 40 * dur / 3600), service_s: settings.recognition.service_max_per_mix * 12 },
+          segments: m ? clone(m.segments) : [], existing: ex, accepted: !!(m && m.accepted), estimate: { offline_s: Math.round(10 + 40 * dur / 3600), service_s: settings.recognition.service_max_per_mix * 12, index_s: 0, index_pending: 0 },
           service: { requests: m ? m.requests : 0, max_per_mix: settings.recognition.service_max_per_mix },
           running: r.job && r.job.id === id ? { kind: 'mix', id, step: r.job.step, done: r.job.done, total: r.job.total, eta_s: r.job.eta_s } : null, queued: false };
       });
@@ -3813,9 +3813,15 @@
         const r = recogState(), m = r.mixes[id];
         if (!m) return { ok: false, error: 'Nothing to accept.' };
         if (r.job && r.job.id === id) return { ok: false, error: 'This mix is being scanned – wait until it is done.' };
-        if (opts && opts.accept_open) m.segments.forEach((s) => { if (s.state === 'open') s.state = 'accepted'; });
-        const acc = m.segments.filter((s) => s.state === 'accepted');
+        const o = opts || {};
+        const acc = m.segments.filter((s) => s.state === 'accepted' || (o.accept_open && s.state === 'open'));
         if (!acc.length) return { ok: false, error: 'Accept at least one track first.' };
+        const tl = TRACKLISTS[id];
+        if (!m.backup && !o.confirmed && tl && tl.source !== 'recognised') {
+          return { ok: false, confirm: { cue: true, chapters: tl.source === 'chapters' ? tl.tracks.length : 0, tracklist: { source: tl.source, count: tl.tracks.length } } };
+        }
+        if (!m.backup) m.backup = { tracklist: tl ? clone(tl) : null };
+        acc.forEach((s) => { s.state = 'accepted'; });
         m.accepted = true;
         TRACKLISTS[id] = { source: 'recognised', tracks: acc.map((s, i) => ({ position: i + 1, start: s.start, artist: s.artist, title: s.title, version: '', label: '', is_id: false, raw: `${s.artist} - ${s.title}` })) };
         emit('tracklist_changed', { id });
@@ -3826,10 +3832,11 @@
       return later(30, () => {
         const r = recogState();
         if (r.job && r.job.id === id) r.job.cancel = true;
-        if (r.mixes[id] && r.mixes[id].accepted) delete TRACKLISTS[id];
+        const m = r.mixes[id], restored = !!(m && m.backup);
+        if (m && m.accepted) { if (m.backup && m.backup.tracklist) TRACKLISTS[id] = m.backup.tracklist; else delete TRACKLISTS[id]; }
         delete r.mixes[id];
         emit('tracklist_changed', { id });
-        return { ok: true };
+        return { ok: true, restored };
       });
     },
     set_recognition_key: (key) => later(40, () => {

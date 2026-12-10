@@ -1816,7 +1816,10 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "cancelled": "Index gepauzeerd na {n} tracks – gaat de volgende keer verder.",
       "no_tools_title": "Herkenning niet beschikbaar",
       "no_numpy": "Trackherkenning heeft het Python-pakket numpy nodig. Voer setup.ps1 opnieuw uit of werk de app bij.",
-      "no_ffmpeg": "Trackherkenning heeft ffmpeg nodig (bin\\ffmpeg.exe, geïnstalleerd door setup.ps1). Instellingen › Onderhoud toont de status."
+      "no_ffmpeg": "Trackherkenning heeft ffmpeg nodig (bin\\ffmpeg.exe, geïnstalleerd door setup.ps1). Instellingen › Onderhoud toont de status.",
+      "ram": "{ram} MB geheugen tijdens het herkennen",
+      "ram_high": "De index gebruikt ongeveer {ram} MB geheugen terwijl een mix wordt herkend (daarna vrij). Een kortere «Langste losse track» of minder maptracks houden het lager.",
+      "stale": "De map met tracks is niet bereikbaar – de tracks blijven in de index tot de map terug is."
     },
     "recog_key": {
       "label": "API-sleutel",
@@ -3337,14 +3340,26 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "existing": "Bestaande tracklist: {n} tracks ({source})",
     "write_all": "Alles overnemen en schrijven ({n})",
     "write": "Tracklist schrijven ({n})",
-    "write_title": "Schrijft de overgenomen tracks als CUE-bestand, ID3-hoofdstukken (MP3) en als tracklist van deze mix",
+    "write_title": "Schrijft alleen de overgenomen tracks als CUE-bestand, ID3-hoofdstukken (MP3) en als tracklist van deze mix",
     "discard": "Voorstellen verwerpen",
     "discard_q": "Alle voorstellen verwerpen?",
-    "discard_text": "De voorstellen, je wijzigingen en de zoekstand van deze mix worden vergeten. Een geschreven CUE-bestand blijft.",
+    "discard_text": "De voorstellen, je wijzigingen en de zoekstand van deze mix worden vergeten. Een door HCLoader geschreven CUE-bestand en hoofdstukken worden door de vorige vervangen.",
     "start": "Begin (m:ss)",
     "end": "Einde (m:ss)",
     "bad_time": "Geef tijden op als m:ss of h:mm:ss, het einde na het begin.",
     "written_toast": "Tracklist geschreven ({n} tracks).",
-    "paused_toast": "Gepauzeerd – gaat verder waar het stopte."
+    "paused_toast": "Gepauzeerd – gaat verder waar het stopte.",
+    "write_all_title": "Ook alle open voorstellen overnemen en alles schrijven – controleer ze eerst",
+    "replace_q": "Bestaande tracklist vervangen?",
+    "replace_text": "Schrijven vervangt gegevens die niet door HCLoader zijn geschreven:",
+    "replace_cue": "het CUE-bestand naast de mix",
+    "replace_chapters": "{n} ID3-hoofdstukken in de MP3",
+    "replace_tracklist": "de tracklist met {n} tracks ({source})",
+    "replace_undo": "Er blijft een kopie: «Voorstellen verwerpen» zet alles terug.",
+    "replace_ok": "Vervangen",
+    "restored_toast": "Het vorige CUE-bestand en de hoofdstukken zijn terug.",
+    "running_title": "Doorzoeken …",
+    "running_text": "De voorstellen verschijnen hier zodra het doorzoeken klaar is. Je kunt dit venster intussen sluiten.",
+    "index_first": "Eerst komen {n} nieuwe tracks in de index (~{time})."
   }
 });

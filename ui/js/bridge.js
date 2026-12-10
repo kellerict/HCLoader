@@ -329,12 +329,12 @@
      setup_hint_seen()                  -> {ok}   der einmalige Hinweis für bestehende User wurde gezeigt
 
    Tracks im Mix erkennen (v0.16.0; Vertrag + Datenformen: docs/bridge-api.md «Recognise tracks in a mix»)
-     get_recognition_status()           -> {ok, index:{tracks, failed, folder, size_mb, last_build}, running: Job|null,
+     get_recognition_status()           -> {ok, index:{tracks, failed, folder, size_mb, ram_mb, stale, last_build}, running: Job|null,
                                            queued:[Job], ffmpeg, numpy, service:{name, consent, has_key, persistent,
                                            requests_hour, max_per_hour, month, backoff_until}}   nie der Schlüssel
                                            Job = {kind:"index"|"mix", id?, scope?, service?, step?}
      build_recognition_index(opts?)     -> {ok, started, scope} | {ok:false, error}   opts {scope:"new"|"all"}
-     recognise_mix(id, opts?)           -> {ok, started, estimate:{offline_s, service_s}} | {ok:false, error}
+     recognise_mix(id, opts?)           -> {ok, started, estimate:{offline_s, service_s, index_s, index_pending}} | {ok:false, error}
                                            opts {service?:bool, restart?:bool}; Fortschritt: Event "recognition"
      cancel_recognition(id?)            -> {ok, cancelled}   ein gestoppter Scan macht nächstes Mal dort weiter
      get_recognition(id)                -> {ok, video_id, title, artist, duration, state, scanned, progress, error, finished,
@@ -345,9 +345,10 @@
      update_recognition_segment(id, segment_id, changes) -> {ok, segment} | {ok:false, error}
                                            changes {artist?, title?, start?, end?, state?}
      add_recognition_segment(id, data)  -> {ok, segment} | {ok:false, error}   data {start, end, artist, title}
-     accept_recognition(id, opts?)      -> {ok, count, cue, chapters} | {ok:false, error}   opts {accept_open?:bool}
-                                           schreibt CUE, ID3-Kapitel (MP3) und Trackliste (Quelle "recognised")
-     discard_recognition(id)            -> {ok}
+     accept_recognition(id, opts?)      -> {ok, count, cue, chapters} | {ok:false, confirm:{cue, chapters, tracklist}} | {ok:false, error}
+                                           opts {accept_open?:bool, confirmed?:bool}; schreibt nur Übernommenes (accept_open =
+                                           ausdrückliches «Alle übernehmen»); fremde CUE/Kapitel/Trackliste nur mit confirmed
+     discard_recognition(id)            -> {ok, restored} | {ok:false, error}   stellt CUE/Kapitel von vorher wieder her
      set_recognition_key(key)           -> {ok, has_key, persistent} | {ok:false, error}   Windows-Anmeldeinformationsverwaltung
      forget_recognition_key()           -> {ok, has_key:false} | {ok:false, error}
 

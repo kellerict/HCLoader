@@ -1816,7 +1816,10 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "cancelled": "Índice em pausa após {n} faixas – continua da próxima vez.",
       "no_tools_title": "Reconhecimento indisponível",
       "no_numpy": "O reconhecimento de faixas precisa do pacote Python numpy. Execute setup.ps1 de novo ou atualize a app.",
-      "no_ffmpeg": "O reconhecimento de faixas precisa do ffmpeg (bin\\ffmpeg.exe, instalado por setup.ps1). Definições › Manutenção mostra o estado."
+      "no_ffmpeg": "O reconhecimento de faixas precisa do ffmpeg (bin\\ffmpeg.exe, instalado por setup.ps1). Definições › Manutenção mostra o estado.",
+      "ram": "{ram} MB de memória ao reconhecer",
+      "ram_high": "O índice precisa de cerca de {ram} MB de memória enquanto um mix é reconhecido (libertados depois). Uma «Faixa mais longa» menor ou menos faixas da pasta reduzem-no.",
+      "stale": "A pasta de faixas não está acessível – as suas faixas ficam no índice até voltar."
     },
     "recog_key": {
       "label": "Chave API",
@@ -3337,14 +3340,26 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
     "existing": "Tracklist existente: {n} faixas ({source})",
     "write_all": "Aceitar tudo e escrever ({n})",
     "write": "Escrever tracklist ({n})",
-    "write_title": "Escreve as faixas aceites como ficheiro CUE, capítulos ID3 (MP3) e como tracklist deste mix",
+    "write_title": "Escreve só as faixas aceites como ficheiro CUE, capítulos ID3 (MP3) e como tracklist deste mix",
     "discard": "Descartar propostas",
     "discard_q": "Descartar todas as propostas?",
-    "discard_text": "As propostas, as suas alterações e o estado da análise deste mix são esquecidos. Um ficheiro CUE já escrito fica.",
+    "discard_text": "As propostas, as suas alterações e o estado da análise deste mix são esquecidos. Um ficheiro CUE e capítulos escritos pelo HCLoader são substituídos pelos anteriores.",
     "start": "Início (m:ss)",
     "end": "Fim (m:ss)",
     "bad_time": "Introduza os tempos como m:ss ou h:mm:ss, o fim depois do início.",
     "written_toast": "Tracklist escrita ({n} faixas).",
-    "paused_toast": "Em pausa – continua onde parou."
+    "paused_toast": "Em pausa – continua onde parou.",
+    "write_all_title": "Aceitar também todas as propostas em aberto e escrever tudo – reveja-as antes",
+    "replace_q": "Substituir a tracklist existente?",
+    "replace_text": "Escrever substitui dados que não foram escritos pelo HCLoader:",
+    "replace_cue": "o ficheiro CUE junto ao mix",
+    "replace_chapters": "{n} capítulos ID3 no MP3",
+    "replace_tracklist": "a tracklist com {n} faixas ({source})",
+    "replace_undo": "Fica uma cópia: «Descartar propostas» repõe tudo.",
+    "replace_ok": "Substituir",
+    "restored_toast": "O ficheiro CUE e os capítulos anteriores estão de volta.",
+    "running_title": "A analisar …",
+    "running_text": "As propostas aparecem aqui quando a análise terminar. Pode fechar este diálogo entretanto.",
+    "index_first": "Primeiro entram {n} faixas novas no índice (~{time})."
   }
 });

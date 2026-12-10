@@ -1816,7 +1816,10 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "cancelled": "Index nach {n} Tracks pausiert – geht nächstes Mal weiter.",
       "no_tools_title": "Erkennung nicht verfügbar",
       "no_numpy": "Die Track-Erkennung braucht das Python-Paket numpy. Führe setup.ps1 nochmals aus oder aktualisiere die App.",
-      "no_ffmpeg": "Die Track-Erkennung braucht ffmpeg (bin\\ffmpeg.exe, installiert von setup.ps1). Einstellungen › Wartung zeigt den Zustand."
+      "no_ffmpeg": "Die Track-Erkennung braucht ffmpeg (bin\\ffmpeg.exe, installiert von setup.ps1). Einstellungen › Wartung zeigt den Zustand.",
+      "ram": "{ram} MB Arbeitsspeicher beim Erkennen",
+      "ram_high": "Der Index braucht beim Erkennen eines Mixes etwa {ram} MB Arbeitsspeicher (danach wieder frei). Ein kürzerer «Längster Einzeltrack» oder weniger Ordner-Tracks halten ihn kleiner.",
+      "stale": "Der Track-Ordner ist nicht erreichbar – seine Tracks bleiben im Index, bis er wieder da ist."
     },
     "recog_key": {
       "label": "API-Schlüssel",
@@ -3337,14 +3340,26 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "existing": "Vorhandene Trackliste: {n} Tracks ({source})",
     "write_all": "Alle übernehmen und schreiben ({n})",
     "write": "Trackliste schreiben ({n})",
-    "write_title": "Schreibt die übernommenen Tracks als CUE-Datei, ID3-Kapitel (MP3) und als Trackliste dieses Mixes",
+    "write_title": "Schreibt nur die übernommenen Tracks als CUE-Datei, ID3-Kapitel (MP3) und als Trackliste dieses Mixes",
     "discard": "Vorschläge verwerfen",
     "discard_q": "Alle Vorschläge verwerfen?",
-    "discard_text": "Die Vorschläge, deine Änderungen und der Suchstand dieses Mixes werden vergessen. Eine geschriebene CUE-Datei bleibt.",
+    "discard_text": "Die Vorschläge, deine Änderungen und der Suchstand dieses Mixes werden vergessen. Eine von HCLoader geschriebene CUE-Datei und Kapitel werden durch die früheren ersetzt.",
     "start": "Start (m:ss)",
     "end": "Ende (m:ss)",
     "bad_time": "Zeiten als m:ss oder h:mm:ss eingeben, das Ende nach dem Start.",
     "written_toast": "Trackliste geschrieben ({n} Tracks).",
-    "paused_toast": "Pausiert – macht dort weiter, wo es aufgehört hat."
+    "paused_toast": "Pausiert – macht dort weiter, wo es aufgehört hat.",
+    "write_all_title": "Auch alle offenen Vorschläge übernehmen und alles schreiben – vorher prüfen",
+    "replace_q": "Vorhandene Trackliste ersetzen?",
+    "replace_text": "Das Schreiben ersetzt Daten, die nicht von HCLoader stammen:",
+    "replace_cue": "die CUE-Datei neben dem Mix",
+    "replace_chapters": "{n} ID3-Kapitel in der MP3",
+    "replace_tracklist": "die Trackliste mit {n} Tracks ({source})",
+    "replace_undo": "Eine Kopie bleibt erhalten: «Vorschläge verwerfen» stellt alles wieder her.",
+    "replace_ok": "Ersetzen",
+    "restored_toast": "Die frühere CUE-Datei und die Kapitel sind wieder da.",
+    "running_title": "Wird durchsucht …",
+    "running_text": "Die Vorschläge erscheinen hier, sobald die Suche fertig ist. Du kannst den Dialog inzwischen schliessen.",
+    "index_first": "Zuerst kommen {n} neue Tracks in den Index (~{time})."
   }
 });

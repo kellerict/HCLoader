@@ -1794,7 +1794,10 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "cancelled": "索引在 {n} 首后暂停——下次继续。",
       "no_tools_title": "识别不可用",
       "no_numpy": "曲目识别需要 Python 包 numpy。请重新运行 setup.ps1 或更新应用。",
-      "no_ffmpeg": "曲目识别需要 ffmpeg（bin\\ffmpeg.exe，由 setup.ps1 安装）。设置 › 维护中可查看状态。"
+      "no_ffmpeg": "曲目识别需要 ffmpeg（bin\\ffmpeg.exe，由 setup.ps1 安装）。设置 › 维护中可查看状态。",
+      "ram": "识别时占用 {ram} MB 内存",
+      "ram_high": "识别混音时索引约占用 {ram} MB 内存（之后释放）。缩短“单曲最长时长”或减少文件夹曲目可降低占用。",
+      "stale": "曲目文件夹无法访问——在它恢复之前，其中的曲目保留在索引中。"
     },
     "recog_key": {
       "label": "API 密钥",
@@ -3273,14 +3276,26 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "existing": "现有曲目列表：{n} 首（{source}）",
     "write_all": "全部接受并写入（{n}）",
     "write": "写入曲目列表（{n}）",
-    "write_title": "将已接受的曲目写入 CUE 文件、ID3 章节（MP3）以及此混音的曲目列表",
+    "write_title": "仅将已接受的曲目写入 CUE 文件、ID3 章节（MP3）以及此混音的曲目列表",
     "discard": "放弃建议",
     "discard_q": "放弃所有建议？",
-    "discard_text": "此混音的建议、你的修改和扫描进度都会被清除。已写入的 CUE 文件会保留。",
+    "discard_text": "此混音的建议、你的修改和扫描进度都会被清除。由 HCLoader 写入的 CUE 文件和章节会被替换回之前的版本。",
     "start": "开始（m:ss）",
     "end": "结束（m:ss）",
     "bad_time": "请按 m:ss 或 h:mm:ss 输入时间，结束时间需晚于开始时间。",
     "written_toast": "曲目列表已写入（{n} 首）。",
-    "paused_toast": "已暂停——会从停下的地方继续。"
+    "paused_toast": "已暂停——会从停下的地方继续。",
+    "write_all_title": "同时接受所有待定建议并全部写入——请先检查",
+    "replace_q": "替换现有曲目列表？",
+    "replace_text": "写入会替换并非由 HCLoader 写入的数据：",
+    "replace_cue": "混音旁边的 CUE 文件",
+    "replace_chapters": "MP3 中的 {n} 个 ID3 章节",
+    "replace_tracklist": "包含 {n} 首曲目的曲目列表（{source}）",
+    "replace_undo": "会保留一份副本：“放弃建议”可全部恢复。",
+    "replace_ok": "替换",
+    "restored_toast": "之前的 CUE 文件和章节已恢复。",
+    "running_title": "正在扫描 …",
+    "running_text": "扫描完成后建议会显示在这里。期间可以关闭此对话框。",
+    "index_first": "会先将 {n} 首新曲目加入索引（~{time}）。"
   }
 });

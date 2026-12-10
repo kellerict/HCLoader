@@ -1794,7 +1794,10 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "cancelled": "Indeks dijeda setelah {n} lagu – lanjut lain kali.",
       "no_tools_title": "Pengenalan tidak tersedia",
       "no_numpy": "Pengenalan lagu memerlukan paket Python numpy. Jalankan setup.ps1 lagi atau perbarui aplikasi.",
-      "no_ffmpeg": "Pengenalan lagu memerlukan ffmpeg (bin\\ffmpeg.exe, dipasang oleh setup.ps1). Pengaturan › Pemeliharaan menampilkan statusnya."
+      "no_ffmpeg": "Pengenalan lagu memerlukan ffmpeg (bin\\ffmpeg.exe, dipasang oleh setup.ps1). Pengaturan › Pemeliharaan menampilkan statusnya.",
+      "ram": "{ram} MB memori saat mengenali",
+      "ram_high": "Indeks memerlukan sekitar {ram} MB memori saat sebuah mix dikenali (dibebaskan sesudahnya). «Lagu tunggal terpanjang» yang lebih pendek atau lebih sedikit lagu folder membuatnya lebih kecil.",
+      "stale": "Folder lagu tidak dapat dijangkau – lagunya tetap di indeks sampai folder itu kembali."
     },
     "recog_key": {
       "label": "Kunci API",
@@ -3273,14 +3276,26 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "existing": "Tracklist yang ada: {n} lagu ({source})",
     "write_all": "Terima semua dan tulis ({n})",
     "write": "Tulis tracklist ({n})",
-    "write_title": "Menulis lagu yang diterima sebagai file CUE, bab ID3 (MP3) dan sebagai tracklist mix ini",
+    "write_title": "Hanya menulis lagu yang diterima sebagai file CUE, bab ID3 (MP3) dan sebagai tracklist mix ini",
     "discard": "Buang usulan",
     "discard_q": "Buang semua usulan?",
-    "discard_text": "Usulan, perubahanmu, dan status pemindaian mix ini dilupakan. File CUE yang sudah ditulis tetap ada.",
+    "discard_text": "Usulan, perubahanmu, dan status pemindaian mix ini dilupakan. File CUE dan bab yang ditulis HCLoader diganti dengan yang sebelumnya.",
     "start": "Mulai (m:ss)",
     "end": "Selesai (m:ss)",
     "bad_time": "Masukkan waktu sebagai m:ss atau h:mm:ss, akhir setelah awal.",
     "written_toast": "Tracklist ditulis ({n} lagu).",
-    "paused_toast": "Dijeda – lanjut dari titik berhenti."
+    "paused_toast": "Dijeda – lanjut dari titik berhenti.",
+    "write_all_title": "Terima juga semua usulan terbuka dan tulis semuanya – periksa dulu",
+    "replace_q": "Ganti tracklist yang ada?",
+    "replace_text": "Menulis akan mengganti data yang tidak ditulis oleh HCLoader:",
+    "replace_cue": "file CUE di samping mix",
+    "replace_chapters": "{n} bab ID3 di MP3",
+    "replace_tracklist": "tracklist berisi {n} lagu ({source})",
+    "replace_undo": "Salinan disimpan: «Buang usulan» mengembalikan semuanya.",
+    "replace_ok": "Ganti",
+    "restored_toast": "File CUE dan bab sebelumnya sudah kembali.",
+    "running_title": "Memindai …",
+    "running_text": "Usulan muncul di sini setelah pemindaian selesai. Kamu boleh menutup dialog ini sementara itu.",
+    "index_first": "Pertama {n} lagu baru dimasukkan ke indeks (~{time})."
   }
 });
