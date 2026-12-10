@@ -111,12 +111,6 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | `playlists` (Tab «Ablage & Tags», Abschnitt «Playlists (M3U8)», v0.8.0) | `folder` | str | `""` | Ordner für exportierte Playlists (`%USERPROFILE%` usw. wie beim Zielordner); leer = `<storage.target_dir>\\Playlists`. Der Export-Dialog schlägt ihn vor und erlaubt einen anderen (Ordnerdialog) |
 | | `relative_paths` | bool | true | Standard im Export-Dialog: Einträge relativ zum Ort der Playlist; Datei auf anderem Laufwerk/UNC → immer absolut (Hinweis) |
 | | `sync_after_download` | bool | false | Gespeicherte Playlists mit «Aktuell halten» nach jedem Download (GUI und Headless-Lauf) neu schreiben – nur lokal |
-| `dj_export` (Tab «Ablage & Tags», Abschnitt «DJ-Export», v0.15.0) | `folder` | str | `""` | Ordner für rekordbox-XML-, CSV- und M3U8-Exporte; leer = `<storage.target_dir>\\DJ export`. Der Dialog schlägt ihn vor und erlaubt einen anderen |
-| | `serato_folder` | str | `""` | Ordner für Serato-Crates; leer = `%USERPROFILE%\\Music\\_Serato_\\Subcrates`, falls vorhanden, sonst `<folder>\\Serato`. Ein Ordner `_Serato_` wird auf `_Serato_\\Subcrates` abgebildet |
-| | `memory_cues` | bool | true | rekordbox: Trackbeginne aus der Tracklist (`tracks.start`) als Memory-Cues (`POSITION_MARK Num="-1"`) |
-| | `hot_cues` | bool | false | rekordbox: die ersten acht zusätzlich als Hot Cues A–H (`Num="0"`–`"7"`) |
-| | `beat_grid` | bool | false | rekordbox: `TEMPO` ab 0 s aus dem gemessenen BPM; aus = rekordbox analysiert das Grid selbst |
-| | `csv_delimiter` | str | `comma` | comma, semicolon (Excel mit deutschen/Schweizer Ländereinstellungen) |
 | `notifications` (Tab «Benachrichtigungen», v0.9.0) | `enabled` | bool | true | Windows-Benachrichtigungen (gebündelt; Klick öffnet die App an der passenden Ansicht) |
 | | `new_sets` | bool | true | Watchlist-Prüfung (App oder geplante Aufgabe) hat neue Sets in den Eingang gelegt |
 | | `downloads_done` | bool | true | Downloads fertig – eine Benachrichtigung pro Queue-Lauf |
@@ -252,13 +246,3 @@ Bridge (`ui/js/bridge.js`): `get_settings()` → `{values, defaults}`; `save_set
   Limit, Reihenfolge, Entfernen, M3U) in `state.sync.last` – es sind Daten bzw. Dialog-Vorgaben.
 - Gehört-Status steht in der DB (`plays`), nicht in `config.yaml`.
 
-## v0.15.0 – DJ-Export, Befehlspalette, Einrichtungsassistent (Entscheid)
-- Eigener Abschnitt `dj_export` (wie `playlists`): Ordner und Vorgaben des Export-Dialogs; in der GUI im Tab
-  «Ablage & Tags» unter «DJ-Export» mit Knopf «DJ-Export öffnen». Der Dialog kann jede Vorgabe pro Export ändern.
-- Die Befehlspalette hat **keine** Einstellung; «zuletzt benutzt» ist eine Ansichts-Vorliebe
-  (`localStorage` `hc.palette.recent`).
-- Der Einrichtungsassistent hat **keine** eigene Einstellung: er setzt nur bestehende Werte
-  (`general.language`, `storage.target_dir`, `throttle.pace`, `loudness.analyse_after_download`,
-  `tempo.analyse_after_download`, `reupload.fingerprint_after_download`) über `save_settings`. Ob er
-  abgeschlossen/übersprungen wurde und ob der Hinweis gezeigt wurde, steht in der DB (`state.setup.done`,
-  `state.setup.hint_seen`), nicht in `config.yaml`. Wieder öffnen: Tab «Allgemein».

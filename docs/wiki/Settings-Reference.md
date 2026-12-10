@@ -28,8 +28,6 @@ YAML keys (`section.key`); the tab names in the app are German, shown in parenth
 | `log_level` | `INFO` | DEBUG, INFO, WARNING, ERROR | Verbosity of the log file and live log. Use DEBUG only for troubleshooting. |
 | `confirm_delete` | `true` | | Ask before deleting a mix (entry and file) from the library. |
 
-The tab also has *Open setup assistant* (v0.15.0) – see [Command palette and setup assistant](Command-Palette-and-Setup-Assistant). Whether the assistant was finished is stored in the database, not in `config.yaml`.
-
 ## player (tab Playback; tab General before v0.7.0)
 
 | Key | Default | Range / values | Description |
@@ -185,20 +183,6 @@ The tab also contains:
 The list of exported playlists (with *Keep up to date* per playlist) is stored in the database, not
 in `config.yaml`; it is shown below these settings. DJ aliases and merges are stored in the
 database as well – see [DJ pages and playlists](DJ-Pages-and-Playlists).
-
-## dj_export (tab Storage & tags, section «DJ export», v0.15.0)
-
-| Key | Default | Range / values | Description |
-|---|---|---|---|
-| `folder` | `""` | path | Where rekordbox XML, CSV and M3U8 exports go. Empty = `DJ export` inside `storage.target_dir`. |
-| `serato_folder` | `""` | path | Folder for Serato crates. Empty = `%USERPROFILE%\Music\_Serato_\Subcrates` if it exists, otherwise `Serato` in the export folder. A `_Serato_` folder means its `Subcrates`. |
-| `memory_cues` | `true` | | rekordbox: track starts from tracklists become memory cues. |
-| `hot_cues` | `false` | | rekordbox: the first eight track starts also become hot cues A–H. |
-| `beat_grid` | `false` | | rekordbox: write a beat grid from the measured BPM, starting at 0:00. Off = rekordbox analyses it. |
-| `csv_delimiter` | `comma` | comma, semicolon | CSV separator; semicolon for Excel with German or Swiss regional settings. |
-
-The export dialog can change every value per export. Nothing is written to the DJ software's own
-database – see [DJ export](DJ-Export).
 
 ## notifications (tab Notifications, v0.9.0)
 

@@ -16,8 +16,6 @@
   - [BPM, smart playlists, sync](Library-and-Player#bpm-and-key-v0140)
 - [Tracklist search](Tracklist-Search)
 - [DJ pages and playlists](DJ-Pages-and-Playlists)
-- [DJ export (rekordbox, Serato)](DJ-Export)
-- [Command palette and setup assistant](Command-Palette-and-Setup-Assistant)
 - [Statistics](Statistics)
 - [Festival collector](Festival-Collector)
 - [File naming and tags](File-Naming-and-Tags)

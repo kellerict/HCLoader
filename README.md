@@ -69,13 +69,6 @@ such as Plex or Jellyfin.
 - **Sync to phone or USB drive** (v0.14.0): copy playlists to a target folder with a size limit,
   skip what is already there, remove only files HCLoader put there, and write an M3U. See
   [Library and player](https://github.com/kellerict/HCLoader/wiki/Library-and-Player).
-- **DJ export** (v0.15.0, unreleased): rekordbox XML with playlists, BPM, key and cue points from
-  tracklists; Serato crates (never touching the Serato database); M3U8 and CSV. Existing files are
-  only replaced after you confirm. See [DJ export](https://github.com/kellerict/HCLoader/wiki/DJ-Export).
-- **Command palette** (v0.15.0, unreleased): *Ctrl+K* finds views, settings, actions, mixes, DJs and
-  playlists – keyboard only, in every language.
-- **Setup assistant** (v0.15.0, unreleased): language, tools check, music folder, YouTube pace,
-  interests, local watchlist suggestions and analysis on the first start; reopen it in Settings.
 
 <p align="center">
   <img src="docs/screenshots/downloads.png" alt="Downloads view" width="48%">
