@@ -1647,6 +1647,55 @@ button.tk-time:hover,button.tk-time:focus-visible{border-color:var(--acid);backg
 .tl-row:hover{background:var(--panel-2)}
 .tl-pos{flex:none;width:24px;font:11px var(--f-mono);color:var(--dim);text-align:right}
 .tl-empty{padding:40px 10px}
+.tl-panel .modal-foot{align-items:center}
+.modal-foot .grow{flex:1}
+
+/* ---------- v0.16.0 Tracks im Mix erkennen (recognize.js): ruhiger Prüfdialog ---------- */
+.rc-panel{width:min(980px,100%);max-height:min(90vh,940px)}
+.rc-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 22px;border-bottom:1px solid var(--line);min-height:52px;font-size:13.5px;color:var(--muted)}
+.rc-status .notice{flex:1 1 100%;margin:0}
+.rc-line{flex:1;min-width:220px}
+.rc-line .tag{margin-left:6px;vertical-align:1px}
+.rc-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rc-prog{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.rc-prog .progress{flex:1;min-width:120px}
+.rc-prog .unit{white-space:nowrap;font:12px var(--f-mono)}
+.rc-body{padding:6px 14px 6px 18px}
+.rc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rc-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:5px 6px;border-radius:var(--radius-sm);border-left:2px solid transparent}
+.rc-row:nth-child(odd){background:rgba(255,255,255,.018)}
+.rc-row:hover,.rc-row:focus-within{background:var(--panel-2)}
+.rc-row.st-accepted{border-left-color:var(--acid)}
+.rc-row.st-rejected{opacity:.5}
+.rc-row.st-rejected .rc-in{text-decoration:line-through}
+.rc-time{min-width:118px}
+.rc-names{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;min-width:0}
+.rc-in{padding:4px 8px;font-size:13.5px;background:transparent;border-color:transparent}
+.rc-in:hover{border-color:var(--hair)}
+.rc-in[data-f=artist]{font-weight:600}
+.rc-meta{display:flex;align-items:center;gap:8px;font:11px var(--f-mono);color:var(--muted)}
+.rc-src{padding:1px 6px;border:1px solid var(--line-2);border-radius:var(--radius-sm);white-space:nowrap}
+.rc-src.src-own{color:var(--acid);border-color:color-mix(in srgb,var(--acid) 45%,transparent)}
+.rc-src.src-service{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.rc-src.src-tracklist,.rc-src.src-manual{color:var(--muted)}
+.rc-conf{display:inline-flex;align-items:center;gap:5px;min-width:62px}
+.rc-conf i{display:block;width:30px;height:4px;background:var(--line);border-radius:2px;position:relative;overflow:hidden}
+.rc-conf i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--muted)}
+.rc-conf b{font-weight:400}
+.rc-conf.none{color:var(--dim)}
+.rc-tl svg,.rc-ed svg{width:13px;height:13px;stroke:var(--muted);fill:none;stroke-width:2;vertical-align:-2px}
+.rc-acts-row{display:flex;gap:2px}
+.rc-acts-row .iconbtn[aria-pressed=true].rc-ok{color:var(--acid);border-color:color-mix(in srgb,var(--acid) 50%,transparent);background:var(--acid-soft)}
+.rc-acts-row .iconbtn[aria-pressed=true].rc-no{color:var(--error);border-color:rgba(255,59,92,.5);background:var(--error-soft)}
+.rc-gap{display:flex;align-items:center;gap:12px;padding:6px 8px;margin:2px 0;border:1px dashed var(--line-2);border-radius:var(--radius-sm);font:12px var(--f-mono);color:var(--dim)}
+.rc-gap-t{flex:1}
+.rc-add{flex-wrap:wrap}
+.rc-add-f{display:grid;grid-template-columns:84px 84px minmax(0,2fr) minmax(0,3fr);gap:6px;flex:1 1 520px}
+.rc-add .input{padding:4px 8px;font-size:13px}
+.rc-empty{padding:40px 10px}
+.rc-foot{align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.rc-discard svg,.rc-foot .btn svg{width:14px;height:14px}
+@media (max-width:900px){.rc-row{grid-template-columns:auto minmax(0,1fr) auto} .rc-meta{grid-column:2/3}}
 @media (max-width:1180px){.tr-hits{padding-left:0} .tr-top-list{grid-template-columns:1fr}}
 
 /* ---------- DJ-Seiten (v0.8.0, views/djs.js) ---------- */

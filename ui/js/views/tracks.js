@@ -19,7 +19,7 @@
   const { esc } = util;
   const t = (k, v) => HC.t(k, v);
   const I = HC.icons;
-  const SOURCES = ['chapters', 'description', 'id3', 'cue'];
+  const SOURCES = ['chapters', 'description', 'id3', 'cue', 'recognised'];
 
   let el = null;
   let hooks = {};
@@ -110,7 +110,7 @@
         <div class="tl-meta"><span>${esc(item.artist || '')}</span>${r.tracks.length ? `<span>${esc(nTracks(r.tracks.length))}</span>` : ''}<span class="tl-src src-${esc(src)}">${esc(t('tracks.panel_source', { source: t(`tracks.source_${src}`) }))}</span></div></div>
         <button type="button" class="iconbtn" data-tl="close" title="${esc(t('tracks.close'))}" aria-label="${esc(t('tracks.close'))}">${I.x}</button></div>
       <div class="tl-body">${r.tracks.length ? `<ol class="tl-list">${rows}</ol>` : `<div class="empty tl-empty">${I.list}<h4>${esc(t('tracks.panel_empty'))}</h4><p>${esc(t('tracks.panel_empty_hint'))}</p></div>`}</div>
-      <div class="modal-foot"><button type="button" class="btn ghost" data-tl="close">${esc(t('tracks.close'))}</button></div></div>`;
+      <div class="modal-foot"><button type="button" class="btn ghost" data-tl="recognise" title="${esc(t('rc.open_title'))}">${I.wave}${esc(t('rc.open'))}</button><span class="grow"></span><button type="button" class="btn ghost" data-tl="close">${esc(t('tracks.close'))}</button></div></div>`;
     const prev = document.activeElement;
     const close = () => { document.removeEventListener('keydown', onKey, true); back.remove(); if (prev && prev.focus && prev.isConnected) prev.focus(); };
     const onKey = (e) => {
@@ -120,6 +120,7 @@
     back.addEventListener('mousedown', (e) => { if (e.target === back) close(); });
     back.addEventListener('click', (e) => {
       if (e.target.closest('[data-tl=close]')) { close(); return; }
+      if (e.target.closest('[data-tl=recognise]')) { close(); HC.recognize.open(item); return; } // v0.16.0
       const b = e.target.closest('[data-jump]');
       if (b) jump(item, +b.dataset.at);
     });

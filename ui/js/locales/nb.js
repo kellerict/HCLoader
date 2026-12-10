@@ -757,7 +757,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "notifications": "Varsler",
     "mediaserver": "Medieserver",
     "sources": "Flere kilder",
-    "reupload": "Omopplastinger"
+    "reupload": "Omopplastinger",
+    "recognition": "Låtgjenkjenning"
   },
   "tab_groups": {
     "app": "App",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "notifications": "Windows-varsler for nye sett i innboksen og ferdige eller mislykkede nedlastinger – samlet i én melding, aldri en flom. Et klikk åpner appen på riktig sted.",
     "mediaserver": "La Plex- eller Jellyfin-serveren din skanne biblioteket på nytt etter nedlastinger – samlet, bare i hjemmenettet. Tokenet lagres i Windows Legitimasjonsbehandling, aldri i config.yaml.",
     "sources": "Mixcloud og hearthis.at som ekstra kilder for søk, overvåkingsliste og nedlastinger – hver med egne grenser, tellere og backoff, uavhengig av YouTube og SoundCloud.",
-    "reupload": "Kjenner igjen samme miks lastet opp på nytt (annen kanal, annen plattform, ny id) med et kompakt lydfingeravtrykk – beregnet frakoblet fra filene dine, uten nettverk."
+    "reupload": "Kjenner igjen samme miks lastet opp på nytt (annen kanal, annen plattform, ny id) med et kompakt lydfingeravtrykk – beregnet frakoblet fra filene dine, uten nettverk.",
+    "recognition": "Finner låtene i en miks: offline mot dine egne låter, eventuelt med en gjenkjenningstjeneste for hullene. Du går gjennom hvert forslag før noe skrives."
   },
   "set": {
     "default": "Standard",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "diagnostics": "Diagnostikk",
       "tempo": "BPM og toneart (offline)",
       "setup": "Oppsettsveiviser",
-      "dj_export": "DJ-eksport"
+      "dj_export": "DJ-eksport",
+      "recog_index": "Låtene dine",
+      "recog_scan": "Søk",
+      "recog_service": "Gjenkjenningstjeneste (valgfri)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
         "label": "CSV-skilletegn",
         "help": "Semikolon for Excel med tyske eller sveitsiske regionale innstillinger."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Bruk låter fra biblioteket",
+        "help": "Nedlastede filer opp til lengden nedenfor regnes som enkeltlåter og havner i indeksen. Lengre filer er mikser."
+      },
+      "tracks_folder": {
+        "label": "Ekstra låtmappe",
+        "help": "En mappe med dine egne låter (MP3, FLAC, WAV …), leses offline med undermapper. Tom = ingen.",
+        "ph": "f.eks. D:\\Musikk\\Låter"
+      },
+      "max_track_minutes": {
+        "label": "Lengste enkeltlåt",
+        "help": "Filer opp til denne lengden regnes som låter; lengre behandles som mikser og hoppes over."
+      },
+      "pitch_range": {
+        "label": "Tempotoleranse",
+        "help": "Hvor mye en DJ kan ha økt eller senket tempoet på en låt (pitch ±). Mer finner mer, men søker saktere. 0 = bare originaltempo."
+      },
+      "key_lock": {
+        "label": "Også med key lock",
+        "help": "Søker også etter låter der tempoet er endret uten å endre tonehøyden (master tempo / key lock). Litt saktere."
+      },
+      "service": {
+        "label": "Gjenkjenningstjeneste",
+        "help": "Av som standard. AudD gjenkjenner låter som ikke er i indeksen din – krever din egen API-nøkkel og kan koste penger."
+      },
+      "service_consent": {
+        "label": "Tillat sending av utdrag",
+        "help": "Korte lydutdrag av hull som ikke er gjenkjent, sendes til tredjepartstjenesten. Uten dette samtykket sendes ingenting."
+      },
+      "service_max_per_mix": {
+        "label": "Forespørsler per miks",
+        "help": "Maks så mange utdrag per miks, de lengste hullene først."
+      },
+      "service_max_per_hour": {
+        "label": "Forespørsler per time",
+        "help": "Timegrense for alle mikser. Avviser tjenesten (HTTP 429 eller grense nådd), tar den en pause – ingen nye forsøk."
+      },
+      "snippet_seconds": {
+        "label": "Lengde på utdrag",
+        "help": "Lengden på hvert utdrag som sendes. 10–12 s holder som regel."
+      }
+    },
+    "recog_status": {
+      "title": "{n} egne låter i indeksen",
+      "detail": "{size} MB · {folder} fra mappen · {failed} uleselige",
+      "help": "Bygges offline med ffmpeg, én fil om gangen med lav prioritet. Nye låter legges til automatisk før hvert søk.",
+      "button": "Oppdater indeks",
+      "all": "Bygg alt på nytt",
+      "all_title": "Les alle låter på nytt (f.eks. etter at filer er byttet ut)",
+      "running": "Indekserer … {done} / {total}",
+      "done": "Indeks oppdatert: {n} låter lagt til, {failed} uleselige.",
+      "cancelled": "Indeksen pauset etter {n} låter – fortsetter neste gang.",
+      "no_tools_title": "Gjenkjenning utilgjengelig",
+      "no_numpy": "Låtgjenkjenning trenger Python-pakken numpy. Kjør setup.ps1 på nytt eller oppdater appen.",
+      "no_ffmpeg": "Låtgjenkjenning trenger ffmpeg (bin\\ffmpeg.exe, installert av setup.ps1). Innstillinger › Vedlikehold viser status."
+    },
+    "recog_key": {
+      "label": "API-nøkkel",
+      "help": "Din egen nøkkel fra tjenesten. Lagres i Windows Legitimasjonsbehandling – aldri i config.yaml eller loggen.",
+      "ph": "Lim inn API-nøkkel",
+      "kept": "Lagret – skriv for å erstatte",
+      "save": "Lagre nøkkel",
+      "stored_short": "lagret",
+      "stored_title": "Lagret i Windows Legitimasjonsbehandling",
+      "session_title": "Beholdes bare til appen lukkes (ingen Legitimasjonsbehandling tilgjengelig)",
+      "forget": "Glem",
+      "usage": "{hour} av {max} forespørsler denne timen · {month} denne måneden",
+      "backoff": "Tjenesten avviste forespørsler – pauset til {time}.",
+      "consent_needed": "Ingenting sendes før du tillater sending av utdrag ovenfor.",
+      "saved": "API-nøkkel lagret.",
+      "forgotten": "API-nøkkel glemt."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "csv_delimiter": {
         "comma": "Komma",
         "semicolon": "Semikolon"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Av",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "id_track": "Uutgitt eller ukjent spor (ID)",
     "play_set": "Spill settet fra starten",
     "toast_done": "Sporlister lest inn: {sets}, {tracks}",
-    "toast_cancelled": "Innlesing av sporlister avbrutt"
+    "toast_cancelled": "Innlesing av sporlister avbrutt",
+    "source_recognised": "gjenkjent"
   },
   "pl": {
     "title": "Eksporter spilleliste",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "hint_text": "Kontroller verktøy, mappe, YouTube-tempo og analyse i noen få trinn.",
     "hint_open": "Åpne",
     "hint_later": "Ikke nå"
+  },
+  "rc": {
+    "title": "Gjenkjenn låter",
+    "open": "Gjenkjenn låter",
+    "open_title": "Finn låtene som spilles i denne miksen – offline mot dine egne låter, eventuelt med en gjenkjenningstjeneste",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Oppdaterer indeksen over låtene dine … {done} / {total}",
+    "step_scan": "Søker gjennom miksen … {done} / {total}",
+    "step_service": "Spør gjenkjenningstjenesten … {done} / {total}",
+    "queued": "Venter – en annen analyse kjører",
+    "starting": "Starter …",
+    "left": "{time} igjen",
+    "pause": "Pause",
+    "service_btn": "Tjeneste for hull ({n} igjen)",
+    "service_title": "Send korte utdrag av hullene til gjenkjenningstjenesten – maks {n} til for denne miksen",
+    "none": "Ikke gjennomsøkt ennå. {n} egne låter i indeksen – tar omtrent {time}.",
+    "none_empty": "Ikke gjennomsøkt ennå. Indeksen over dine egne låter er tom – den bygges først.",
+    "run": "Gjenkjenn",
+    "with_service": "Med tjeneste",
+    "with_service_title": "Offline-søk, deretter gjenkjenningstjenesten for hullene – omtrent {time}",
+    "paused": "Pauset ved {done} av {total} – fortsetter der den stoppet.",
+    "resume": "Fortsett",
+    "done": "{n} forslag · {open} åpne",
+    "done_none": "Gjennomsøkt – ingen låt gjenkjent.",
+    "written": "skrevet",
+    "rerun": "Søk på nytt",
+    "rerun_title": "Søk gjennom hele miksen på nytt – endringene og valgene dine beholdes",
+    "conf_tracklist": "Fra den eksisterende låtlisten – ingen lydtreff",
+    "conf_title": "Sikkerhet {n} %",
+    "artist": "Artist",
+    "artist_at": "Artist ({time})",
+    "title_ph": "Tittel",
+    "title_at": "Tittel ({time})",
+    "src_own": "egen låt",
+    "src_service": "tjeneste",
+    "src_tracklist": "låtliste",
+    "src_manual": "for hånd",
+    "in_tracklist": "Også i den eksisterende låtlisten",
+    "edited": "Endret av deg",
+    "accept_at": "Godta {time}",
+    "reject_at": "Avvis {time}",
+    "gap": "{time} – ikke gjenkjent",
+    "add": "Legg til låt",
+    "add_at": "Legg til en låt ved {time}",
+    "empty_title": "Ingen forslag ennå",
+    "empty_text": "Start søket – du kan lukke dialogen i mellomtiden, jobben kjører i bakgrunnen.",
+    "nothing_title": "Ingenting gjenkjent",
+    "nothing_text": "Ingen av dine egne låter ble funnet i denne miksen. Legg til låter for hånd eller spør gjenkjenningstjenesten om hullene.",
+    "existing": "Eksisterende låtliste: {n} låter ({source})",
+    "write_all": "Godta alle og skriv ({n})",
+    "write": "Skriv låtliste ({n})",
+    "write_title": "Skriver de godtatte låtene som CUE-fil, ID3-kapitler (MP3) og som låtliste for denne miksen",
+    "discard": "Forkast forslag",
+    "discard_q": "Forkaste alle forslag?",
+    "discard_text": "Forslagene, endringene dine og søkestatusen for denne miksen glemmes. En skrevet CUE-fil blir værende.",
+    "start": "Start (m:ss)",
+    "end": "Slutt (m:ss)",
+    "bad_time": "Skriv tider som m:ss eller h:mm:ss, slutten etter starten.",
+    "written_toast": "Låtliste skrevet ({n} låter).",
+    "paused_toast": "Pauset – fortsetter der den stoppet."
   }
 });

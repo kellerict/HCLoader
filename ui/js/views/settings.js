@@ -49,6 +49,7 @@
       { custom: 'ladder', arg: p },
     ];
   };
+  const RC_SVC = (w) => !!(w.recognition && w.recognition.service !== 'off');
   const NT_ON = (w) => !!(w.notifications && w.notifications.enabled);
   const MS_ON = (w) => !!(w.media_server && w.media_server.type !== 'off');
   const PL_IN = (w) => !w.player || w.player.mode !== 'external';
@@ -221,6 +222,24 @@
       { k: 'reupload.windows', type: 'int', min: 0, max: 8, enabled: RU_ON },
       { k: 'reupload.min_score', type: 'int', min: 5, max: 90, unit: 'unit.pct', enabled: RU_ON },
     ] },
+    /* v0.16.0: Tracks im Mix erkennen – offline gegen eigene Tracks, optional Erkennungsdienst für Lücken */
+    { id: 'recognition', fields: [
+      { custom: 'recogStatus' },
+      { h: 'set.h.recog_index' },
+      { k: 'recognition.include_library', type: 'bool' },
+      { k: 'recognition.tracks_folder', type: 'text', mono: true, wide: true, browse: true, placeholder: 'set.recognition.tracks_folder.ph' },
+      { k: 'recognition.max_track_minutes', type: 'int', min: 3, max: 30, unit: 'unit.minutes' },
+      { h: 'set.h.recog_scan' },
+      { k: 'recognition.pitch_range', type: 'int', min: 0, max: 10, unit: 'unit.pct' },
+      { k: 'recognition.key_lock', type: 'bool' },
+      { h: 'set.h.recog_service' },
+      { k: 'recognition.service', type: 'seg', options: ['off', 'audd'] },
+      { k: 'recognition.service_consent', type: 'bool', enabled: RC_SVC },
+      { custom: 'recogKey' },
+      { k: 'recognition.service_max_per_mix', type: 'int', min: 1, max: 40, enabled: RC_SVC },
+      { k: 'recognition.service_max_per_hour', type: 'int', min: 1, max: 120, unit: 'unit.req_h', enabled: RC_SVC },
+      { k: 'recognition.snippet_seconds', type: 'int', min: 6, max: 20, unit: 'unit.s', enabled: RC_SVC },
+    ] },
     { id: 'network', fields: [
       { custom: 'poStatus' },
       { h: 'set.h.po' },
@@ -312,7 +331,7 @@
   let genreKeys = []; // stabile Schlüssel für die Genre-Zeilen (FLIP)
   let gk = 0;
   let plReload = null; // «Gespeicherte Playlists» neu laden (ein Listener aus init, Review m10)
-  const cache = { notify: null, ms: null, msTest: null, msLibs: null, task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, tempo: null, tpRun: null, playlists: null, reupload: null, fpRun: null };
+  const cache = { notify: null, ms: null, msTest: null, msLibs: null, task: null, versions: null, blacklist: null, poTest: null, update: null, before: null, restart: false, backups: [], freshBackup: '', fest: null, assign: null, series: null, seriesHidden: false, analysis: null, anRun: null, tempo: null, tpRun: null, playlists: null, reupload: null, fpRun: null, recog: null, rcRun: null };
 
   const isDirtyKey = (k) => !eq(get(work, k), get(saved, k));
   const dirtyKeys = () => [...new Set(TABS.flatMap(tabKeys))].filter(isDirtyKey); // ein Feld kann in zwei Tabs stehen
@@ -1211,6 +1230,94 @@
       load();
     },
 
+    /* ---------- Tracks im Mix erkennen (v0.16.0) ---------- */
+    /* build_recognition_index / cancel_recognition, Fortschritt: Event recognition (kind index) */
+    recogStatus(host) {
+      const paint = () => {
+        const s = cache.recog, a = cache.rcRun;
+        if (!s) { host.innerHTML = box('off', t('common.loading'), '&nbsp;', '', '', 'off'); return; }
+        const idx = s.index || {};
+        const running = a ? !!a.running : !!(s.running && s.running.kind === 'index');
+        if (!s.ffmpeg || s.numpy === false) {
+          host.innerHTML = box('warn', esc(t('set.recog_status.no_tools_title')), esc(t(s.ffmpeg ? 'set.recog_status.no_numpy' : 'set.recog_status.no_ffmpeg')), '', '', 'warn');
+          return;
+        }
+        const pct = a && a.total ? Math.round(((a.done || 0) / a.total) * 100) : 0;
+        const detail = `${esc(t('set.recog_status.detail', { size: util.showNum(idx.size_mb || 0), folder: util.fmtNum(idx.folder || 0), failed: util.fmtNum(idx.failed || 0) }))} · ${t('set.fest_status.last')}: <b>${esc(idx.last_build ? util.fmtWhen(idx.last_build) : t('fmt.never'))}</b><br>${esc(t('set.recog_status.help'))}`;
+        const actions = running
+          ? `<button class="btn sm danger" data-rcx="cancel"${a && a.cancelling ? ' disabled' : ''}>${I.x}${t('common.cancel')}</button>`
+          : `<button class="btn sm primary" data-rcx="new">${I.wave}${esc(t('set.recog_status.button'))}</button>
+             <button class="btn sm ghost" data-rcx="all" title="${esc(t('set.recog_status.all_title'))}">${esc(t('set.recog_status.all'))}</button>`;
+        const res = a && a.result;
+        const extra = running
+          ? `<div class="fest-prog"><div class="progress${a && a.total ? '' : ' indet'}"><div class="bar kick" style="width:${pct}%;--p:${pct}"></div></div><span class="unit">${esc(t('set.recog_status.running', { done: util.fmtNum((a && a.done) || 0), total: a && a.total ? util.fmtNum(a.total) : '…' }))}</span></div>`
+          : res ? ui.notice(res.ok === false ? 'error' : res.cancelled ? 'warn' : 'ok', esc(res.ok === false ? res.error || t('err.generic') : t(res.cancelled ? 'set.recog_status.cancelled' : 'set.recog_status.done', { n: util.fmtNum(res.indexed || 0), failed: util.fmtNum(res.failed || 0) }))) : '';
+        host.innerHTML = box(running ? 'warn' : idx.tracks ? 'ok' : 'off', esc(t('set.recog_status.title', { n: util.fmtNum(idx.tracks || 0) })), detail, actions, extra, running ? 'warn blink' : idx.tracks ? '' : 'off');
+      };
+      const load = async () => { const s = await HC.bridge.safe('get_recognition_status'); if (s) { cache.recog = s; if (!(s.running && s.running.kind === 'index') && cache.rcRun && cache.rcRun.running && !s.queued.length) cache.rcRun = null; if (host.isConnected) paint(); const k = $('[data-custom=recogKey]', el); if (k && k._paint) k._paint(); } };
+      host._paint = paint;
+      host._load = load;
+      host.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-rcx]');
+        if (!b || b.disabled) return;
+        if (b.dataset.rcx === 'cancel') {
+          if (cache.rcRun) cache.rcRun.cancelling = true;
+          paint();
+          await HC.bridge.safe('cancel_recognition');
+          return;
+        }
+        ui.busy(b, true);
+        const r = await HC.bridge.safe('build_recognition_index', { scope: b.dataset.rcx });
+        if (r && r.ok) { if (!cache.rcRun || !cache.rcRun.running) cache.rcRun = { running: true, done: 0, total: 0 }; }
+        else if (r) ui.toast(r.error || t('err.generic'), 'err');
+        paint();
+      });
+      paint();
+      load();
+    },
+
+    /* API-Schlüssel des Erkennungsdienstes: nur im Windows-Anmeldeinformationsspeicher, nie in config.yaml/Log */
+    recogKey(host) {
+      const paint = () => {
+        const on = work.recognition.service !== 'off';
+        host.hidden = !on;
+        if (!on) { host.innerHTML = ''; return; }
+        const sv = (cache.recog && cache.recog.service) || {};
+        const has = !!sv.has_key;
+        const typed = host._typed || '';
+        const usage = cache.recog ? `<small class="unit">${esc(t('set.recog_key.usage', { hour: util.fmtNum(sv.requests_hour || 0), max: util.fmtNum(work.recognition.service_max_per_hour), month: util.fmtNum(sv.month || 0) }))}</small>` : '';
+        const note = sv.backoff_until ? ui.notice('warn', esc(t('set.recog_key.backoff', { time: util.fmtWhen(sv.backoff_until) })))
+          : !work.recognition.service_consent ? ui.notice('info', esc(t('set.recog_key.consent_needed'))) : '';
+        host.innerHTML = row('set.recog_key', `<div class="ms-secret"><input class="input mono" id="rc-key" type="password" autocomplete="off" spellcheck="false" value="${esc(typed)}" placeholder="${esc(t(has ? 'set.recog_key.kept' : 'set.recog_key.ph'))}" aria-label="${esc(t('set.recog_key.label'))}">
+            <button type="button" class="btn sm" data-rckey="save">${I.check}${esc(t('set.recog_key.save'))}</button>
+            ${has ? `<span class="tag ok-tag mono" title="${esc(t(sv.persistent === false ? 'set.recog_key.session_title' : 'set.recog_key.stored_title'))}">${I.check}${esc(t('set.recog_key.stored_short'))}</span><button type="button" class="linkbtn" data-rckey="forget">${esc(t('set.recog_key.forget'))}</button>` : ''}</div>${usage}${note}`);
+        const inp = $('#rc-key', host);
+        inp.addEventListener('input', () => { host._typed = inp.value; });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b = $('[data-rckey=save]', host); if (b) b.click(); } });
+      };
+      host._paint = paint;
+      host._update = () => { const k = `${work.recognition.service}|${work.recognition.service_consent}`; if (host._k !== k) { host._k = k; paint(); } };
+      host._k = `${work.recognition.service}|${work.recognition.service_consent}`;
+      host.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-rckey]');
+        if (!b || b.disabled) return;
+        if (b.dataset.rckey === 'save') {
+          const v = (host._typed || '').trim();
+          if (!v) { const i = $('#rc-key', host); if (i) i.focus(); return; }
+          ui.busy(b, true);
+          const r = await HC.bridge.safe('set_recognition_key', v);
+          if (r && r.ok) { host._typed = ''; ui.toast(t('set.recog_key.saved'), 'ok'); } else if (r) ui.toast(r.error || t('err.generic'), 'err');
+        } else {
+          const r = await HC.bridge.safe('forget_recognition_key');
+          if (r && r.ok) ui.toast(t('set.recog_key.forgotten'), 'info'); else if (r) ui.toast(r.error || t('err.generic'), 'err');
+        }
+        const st = $('[data-custom=recogStatus]', el);
+        if (st && st._load) await st._load();
+        if (host.isConnected) { paint(); const n = $('[data-rckey]', host) || $('#rc-key', host); if (n) n.focus(); }
+      });
+      paint();
+    },
+
     /* ---------- Re-Uploads (v0.10.0) ---------- */
     /* fingerprint_library / cancel_fingerprint_library, Fortschritt: Event fingerprint, Treffer: Event reupload */
     reuploadStatus(host) {
@@ -1573,7 +1680,7 @@
   /* Tab-Liste in fünf Gruppen (Titel: tab_groups.*); ein Tab ohne Gruppe steht am Schluss. */
   const TAB_GROUPS = [
     ['app', ['general', 'appearance', 'playback', 'notifications']],
-    ['find', ['filters', 'genres', 'festivals', 'reupload']],
+    ['find', ['filters', 'genres', 'festivals', 'reupload', 'recognition']],
     ['download', ['download', 'storage', 'throttle', 'network', 'schedule']],
     ['sources', ['soundcloud', 'sources', 'mediaserver']],
     ['system', ['maintenance']],
@@ -1734,6 +1841,17 @@
         cache.tpRun = { running: false, result: d };
         if (d.auto) { /* still */ } else if (d.phase === 'error' || d.ok === false) ui.toast(d.error || t('err.generic'), 'err');
         else ui.toast(t(d.cancelled ? 'toast.tempo_cancelled' : 'toast.tempo_done', { n: d.analysed || 0, failed: d.failed || 0 }), d.cancelled ? 'warn' : 'ok', 5000);
+        if (host && host._load) host._load();
+      }
+      if (host && host._paint) host._paint();
+    });
+    /* v0.16.0 Index der eigenen Tracks: Fortschritt in den Tab, Ergebnis als Hinweis im Block */
+    HC.bridge.on('recognition', (d) => {
+      if (!d || d.kind !== 'index') { if (d && (d.phase === 'done' || d.phase === 'error')) { const h = $('[data-custom=recogStatus]', el); if (h && h._load) h._load(); } return; }
+      const host = $('[data-custom=recogStatus]', el);
+      if (d.phase === 'queued' || d.phase === 'start' || d.phase === 'progress') cache.rcRun = Object.assign(cache.rcRun && cache.rcRun.running ? cache.rcRun : { running: true, done: 0, total: 0 }, d.done != null ? { done: d.done } : {}, d.total != null ? { total: d.total } : {});
+      else {
+        cache.rcRun = { running: false, result: d };
         if (host && host._load) host._load();
       }
       if (host && host._paint) host._paint();

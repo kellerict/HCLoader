@@ -776,7 +776,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "notifications": "Paziņojumi",
     "mediaserver": "Multivides serveris",
     "sources": "Citi avoti",
-    "reupload": "Atkārtotas augšupielādes"
+    "reupload": "Atkārtotas augšupielādes",
+    "recognition": "Dziesmu atpazīšana"
   },
   "tab_groups": {
     "app": "Lietotne",
@@ -802,7 +803,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "notifications": "Windows paziņojumi par jauniem setiem iesūtnē un pabeigtām vai neizdevušām lejupielādēm – apvienoti vienā ziņā, nekad plūdos. Klikšķis atver lietotni pareizajā vietā.",
     "mediaserver": "Pēc lejupielādēm lūgt jūsu Plex vai Jellyfin serverim atkārtoti skenēt bibliotēku – apvienoti, tikai mājas tīklā. Pilnvara glabājas Windows akreditācijas datu pārvaldniekā, nekad config.yaml.",
     "sources": "Mixcloud un hearthis.at kā papildu avoti meklēšanai, novērošanas sarakstam un lejupielādēm – katram savi ierobežojumi, skaitītāji un pauze (backoff), neatkarīgi no YouTube un SoundCloud.",
-    "reupload": "Atpazīst to pašu miksu, kas augšupielādēts vēlreiz (cits kanāls, cita platforma, jauns id), pēc kompakta audio pirkstu nospieduma – aprēķināts bezsaistē no jūsu failiem, bez tīkla."
+    "reupload": "Atpazīst to pašu miksu, kas augšupielādēts vēlreiz (cits kanāls, cita platforma, jauns id), pēc kompakta audio pirkstu nospieduma – aprēķināts bezsaistē no jūsu failiem, bez tīkla.",
+    "recognition": "Atrod miksā atskaņotās dziesmas: bezsaistē pēc tavām dziesmām, pēc izvēles ar atpazīšanas pakalpojumu robiem. Tu pārbaudi katru ieteikumu, pirms kaut kas tiek ierakstīts."
   },
   "set": {
     "default": "Noklusējums",
@@ -865,7 +867,10 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "diagnostics": "Diagnostika",
       "tempo": "BPM un tonalitāte (bezsaistē)",
       "setup": "Iestatīšanas vednis",
-      "dj_export": "DJ eksports"
+      "dj_export": "DJ eksports",
+      "recog_index": "Tavas dziesmas",
+      "recog_scan": "Pārlūkošana",
+      "recog_service": "Atpazīšanas pakalpojums (neobligāti)"
     },
     "general": {
       "language": {
@@ -1777,6 +1782,79 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
         "label": "CSV atdalītājs",
         "help": "Semikols Excel ar vācu vai Šveices reģionālajiem iestatījumiem."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Izmantot bibliotēkas dziesmas",
+        "help": "Lejupielādētie faili līdz zemāk norādītajam garumam skaitās atsevišķas dziesmas un nonāk indeksā. Garāki faili ir miksi."
+      },
+      "tracks_folder": {
+        "label": "Papildu dziesmu mape",
+        "help": "Mape ar tavām dziesmām (MP3, FLAC, WAV …), lasīta bezsaistē kopā ar apakšmapēm. Tukšs = nav.",
+        "ph": "piem. D:\\Mūzika\\Dziesmas"
+      },
+      "max_track_minutes": {
+        "label": "Garākā atsevišķā dziesma",
+        "help": "Faili līdz šim garumam skaitās dziesmas; garākus uzskata par miksiem un izlaiž."
+      },
+      "pitch_range": {
+        "label": "Tempa pielaide",
+        "help": "Cik daudz DJ varēja paātrināt vai palēnināt dziesmu (pitch ±). Vairāk atrod vairāk, bet meklē lēnāk. 0 = tikai oriģinālais temps."
+      },
+      "key_lock": {
+        "label": "Arī ar key lock",
+        "help": "Meklē arī dziesmas, kurām temps mainīts, nemainot toņkārtu (master tempo / key lock). Nedaudz lēnāk."
+      },
+      "service": {
+        "label": "Atpazīšanas pakalpojums",
+        "help": "Pēc noklusējuma izslēgts. AudD atpazīst dziesmas, kuru nav tavā indeksā – vajag tavu API atslēgu, var maksāt naudu."
+      },
+      "service_consent": {
+        "label": "Atļaut sūtīt fragmentus",
+        "help": "Īsi neatpazīto robu audio fragmenti tiek sūtīti trešās puses pakalpojumam. Bez šīs piekrišanas nekas netiek sūtīts."
+      },
+      "service_max_per_mix": {
+        "label": "Pieprasījumi uz miksu",
+        "help": "Ne vairāk fragmentu uz miksu, garākie robi vispirms."
+      },
+      "service_max_per_hour": {
+        "label": "Pieprasījumi stundā",
+        "help": "Stundas limits visiem miksiem. Ja pakalpojums atsaka (HTTP 429 vai sasniegts limits), tas ietur pauzi – bez atkārtojumiem."
+      },
+      "snippet_seconds": {
+        "label": "Fragmenta garums",
+        "help": "Katra sūtītā fragmenta garums. Parasti pietiek ar 10–12 s."
+      }
+    },
+    "recog_status": {
+      "title": "Tavas dziesmas indeksā: {n}",
+      "detail": "{size} MB · no mapes: {folder} · nenolasāmi: {failed}",
+      "help": "Veido bezsaistē ar ffmpeg, pa vienam failam ar zemu prioritāti. Jaunas dziesmas tiek pievienotas automātiski pirms katras pārlūkošanas.",
+      "button": "Atjaunināt indeksu",
+      "all": "Pārbūvēt visu",
+      "all_title": "Nolasīt visas dziesmas vēlreiz (piem. pēc failu nomaiņas)",
+      "running": "Indeksē … {done} / {total}",
+      "done": "Indekss atjaunināts: pievienotas {n}, nenolasāmas {failed}.",
+      "cancelled": "Indekss apturēts pēc {n} – turpinās nākamreiz.",
+      "no_tools_title": "Atpazīšana nav pieejama",
+      "no_numpy": "Dziesmu atpazīšanai vajag Python pakotni numpy. Palaid setup.ps1 vēlreiz vai atjaunini lietotni.",
+      "no_ffmpeg": "Dziesmu atpazīšanai vajag ffmpeg (bin\\ffmpeg.exe, instalē setup.ps1). Iestatījumi › Apkope rāda stāvokli."
+    },
+    "recog_key": {
+      "label": "API atslēga",
+      "help": "Tava pakalpojuma atslēga. Glabājas Windows akreditācijas datu pārvaldniekā – nekad config.yaml vai žurnālā.",
+      "ph": "Ielīmē API atslēgu",
+      "kept": "Saglabāta – raksti, lai aizstātu",
+      "save": "Saglabāt atslēgu",
+      "stored_short": "saglabāta",
+      "stored_title": "Saglabāta Windows akreditācijas datu pārvaldniekā",
+      "session_title": "Glabājas tikai līdz lietotnes aizvēršanai (nav akreditācijas datu pārvaldnieka)",
+      "forget": "Aizmirst",
+      "usage": "Šajā stundā {hour} no {max} pieprasījumiem · šomēnes {month}",
+      "backoff": "Pakalpojums noraidīja pieprasījumus – apturēts līdz {time}.",
+      "consent_needed": "Nekas netiek sūtīts, kamēr augstāk neatļauj sūtīt fragmentus.",
+      "saved": "API atslēga saglabāta.",
+      "forgotten": "API atslēga aizmirsta."
     }
   },
   "opt": {
@@ -1846,6 +1924,12 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "csv_delimiter": {
         "comma": "Komats",
         "semicolon": "Semikols"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Izslēgts",
+        "audd": "AudD"
       }
     }
   },
@@ -2521,7 +2605,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "id_track": "Neizdota vai neatpazīta dziesma (ID)",
     "play_set": "Atskaņot setu no sākuma",
     "toast_done": "Dziesmu saraksti nolasīti: {sets}, {tracks}",
-    "toast_cancelled": "Dziesmu sarakstu nolasīšana atcelta"
+    "toast_cancelled": "Dziesmu sarakstu nolasīšana atcelta",
+    "source_recognised": "atpazīts"
   },
   "pl": {
     "title": "Eksportēt atskaņošanas sarakstu",
@@ -3264,5 +3349,66 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "hint_text": "Dažos soļos pārbaudiet rīkus, mapi, YouTube tempu un analīzi.",
     "hint_open": "Atvērt",
     "hint_later": "Ne tagad"
+  },
+  "rc": {
+    "title": "Atpazīt dziesmas",
+    "open": "Atpazīt dziesmas",
+    "open_title": "Atrast šajā miksā atskaņotās dziesmas – bezsaistē pēc tavām dziesmām, pēc izvēles ar atpazīšanas pakalpojumu",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Atjaunina tavu dziesmu indeksu … {done} / {total}",
+    "step_scan": "Pārlūko miksu … {done} / {total}",
+    "step_service": "Vaicā atpazīšanas pakalpojumam … {done} / {total}",
+    "queued": "Gaida – notiek cita analīze",
+    "starting": "Sāk …",
+    "left": "atlicis {time}",
+    "pause": "Pauze",
+    "service_btn": "Pakalpojums robiem (atlikuši {n})",
+    "service_title": "Sūtīt īsus robu fragmentus atpazīšanas pakalpojumam – šim miksam vēl ne vairāk kā {n}",
+    "none": "Vēl nav pārlūkots. Indeksā ir {n} tavu dziesmu – aizņems apmēram {time}.",
+    "none_empty": "Vēl nav pārlūkots. Tavu dziesmu indekss ir tukšs – vispirms to izveido.",
+    "run": "Atpazīt",
+    "with_service": "Ar pakalpojumu",
+    "with_service_title": "Bezsaistes pārlūkošana, tad atpazīšanas pakalpojums robiem – apmēram {time}",
+    "paused": "Apturēts pie {done} no {total} – turpinās no turienes.",
+    "resume": "Turpināt",
+    "done": "Ieteikumi: {n} · atvērti: {open}",
+    "done_none": "Pārlūkots – neviena dziesma nav atpazīta.",
+    "written": "ierakstīts",
+    "rerun": "Pārlūkot vēlreiz",
+    "rerun_title": "Pārlūkot visu miksu vēlreiz – tavas izmaiņas un lēmumi paliek",
+    "conf_tracklist": "No esošā dziesmu saraksta – nav audio atbilstības",
+    "conf_title": "Ticamība {n} %",
+    "artist": "Izpildītājs",
+    "artist_at": "Izpildītājs ({time})",
+    "title_ph": "Nosaukums",
+    "title_at": "Nosaukums ({time})",
+    "src_own": "tava dziesma",
+    "src_service": "pakalpojums",
+    "src_tracklist": "dziesmu saraksts",
+    "src_manual": "ar roku",
+    "in_tracklist": "Arī esošajā dziesmu sarakstā",
+    "edited": "Tevis labots",
+    "accept_at": "Pieņemt {time}",
+    "reject_at": "Noraidīt {time}",
+    "gap": "{time} – nav atpazīts",
+    "add": "Pievienot dziesmu",
+    "add_at": "Pievienot dziesmu pie {time}",
+    "empty_title": "Ieteikumu vēl nav",
+    "empty_text": "Sāc pārlūkošanu – pa to laiku vari aizvērt logu, darbs notiek fonā.",
+    "nothing_title": "Nekas nav atpazīts",
+    "nothing_text": "Šajā miksā netika atrasta neviena tava dziesma. Pievieno dziesmas ar roku vai vaicā atpazīšanas pakalpojumam par robiem.",
+    "existing": "Esošais dziesmu saraksts: {n} ({source})",
+    "write_all": "Pieņemt visu un ierakstīt ({n})",
+    "write": "Ierakstīt dziesmu sarakstu ({n})",
+    "write_title": "Ieraksta pieņemtās dziesmas kā CUE failu, ID3 nodaļas (MP3) un kā šī miksa dziesmu sarakstu",
+    "discard": "Atmest ieteikumus",
+    "discard_q": "Atmest visus ieteikumus?",
+    "discard_text": "Šī miksa ieteikumi, tavas izmaiņas un pārlūkošanas stāvoklis tiek aizmirsti. Ierakstīts CUE fails paliek.",
+    "start": "Sākums (m:ss)",
+    "end": "Beigas (m:ss)",
+    "bad_time": "Ievadi laikus kā m:ss vai h:mm:ss, beigas pēc sākuma.",
+    "written_toast": "Dziesmu saraksts ierakstīts ({n}).",
+    "paused_toast": "Apturēts – turpinās no turienes, kur apstājās."
   }
 });

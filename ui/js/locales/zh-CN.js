@@ -738,7 +738,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "notifications": "通知",
     "mediaserver": "媒体服务器",
     "sources": "更多来源",
-    "reupload": "重复上传"
+    "reupload": "重复上传",
+    "recognition": "曲目识别"
   },
   "tab_groups": {
     "app": "应用",
@@ -764,7 +765,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "notifications": "收件箱有新混音、下载完成或失败时显示 Windows 通知 – 合并为一条消息，绝不刷屏。点击即可打开应用的对应页面。",
     "mediaserver": "下载后请求你的 Plex 或 Jellyfin 服务器重新扫描媒体库 – 合并处理，仅限局域网。令牌保存在 Windows 凭据管理器中，绝不写入 config.yaml。",
     "sources": "Mixcloud 和 hearthis.at 作为搜索、关注列表和下载的更多来源 – 各有独立的限制、计数和退避，与 YouTube 和 SoundCloud 互不影响。",
-    "reupload": "通过紧凑的音频指纹识别再次上传的同一混音（其他频道、其他平台、新 ID）– 离线根据你的文件计算，不联网。"
+    "reupload": "通过紧凑的音频指纹识别再次上传的同一混音（其他频道、其他平台、新 ID）– 离线根据你的文件计算，不联网。",
+    "recognition": "找出混音中播放的曲目：离线比对你自己的单曲，可选使用识别服务处理空缺。在写入任何内容之前，你会逐条审核建议。"
   },
   "set": {
     "default": "默认值",
@@ -823,7 +825,10 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "diagnostics": "诊断",
       "tempo": "BPM 与调性（离线）",
       "setup": "设置向导",
-      "dj_export": "DJ 导出"
+      "dj_export": "DJ 导出",
+      "recog_index": "你的曲目",
+      "recog_scan": "扫描",
+      "recog_service": "识别服务（可选）"
     },
     "general": {
       "language": {
@@ -1733,6 +1738,79 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
         "label": "CSV 分隔符",
         "help": "使用德语或瑞士区域设置的 Excel 请选分号。"
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "使用曲库中的曲目",
+        "help": "时长不超过下方设置的已下载文件视为单曲并加入索引。更长的文件视为混音。"
+      },
+      "tracks_folder": {
+        "label": "额外曲目文件夹",
+        "help": "存放你自己单曲的文件夹（MP3、FLAC、WAV …），离线读取，包括子文件夹。留空 = 不使用。",
+        "ph": "例如 D:\\音乐\\曲目"
+      },
+      "max_track_minutes": {
+        "label": "单曲最长时长",
+        "help": "不超过此时长的文件视为曲目；更长的视为混音并跳过。"
+      },
+      "pitch_range": {
+        "label": "速度容差",
+        "help": "DJ 可能将曲目加快或放慢多少（pitch ±）。越大找到越多，但扫描越慢。0 = 仅原速。"
+      },
+      "key_lock": {
+        "label": "也识别 key lock",
+        "help": "也查找改变了速度但未改变音高的曲目（master tempo / key lock）。稍慢一些。"
+      },
+      "service": {
+        "label": "识别服务",
+        "help": "默认关闭。AudD 可识别不在你索引中的曲目——需要你自己的 API 密钥，可能产生费用。"
+      },
+      "service_consent": {
+        "label": "允许发送片段",
+        "help": "未识别空缺的短音频片段会发送给第三方服务。未经此同意，不会发送任何内容。"
+      },
+      "service_max_per_mix": {
+        "label": "每个混音的请求数",
+        "help": "每个混音最多发送这么多片段，优先最长的空缺。"
+      },
+      "service_max_per_hour": {
+        "label": "每小时请求数",
+        "help": "所有混音共用的每小时上限。服务拒绝时（HTTP 429 或达到上限）会暂停一段时间——不重试。"
+      },
+      "snippet_seconds": {
+        "label": "片段长度",
+        "help": "每个发送片段的长度。通常 10–12 秒就够了。"
+      }
+    },
+    "recog_status": {
+      "title": "索引中有 {n} 首你的曲目",
+      "detail": "{size} MB · 来自文件夹 {folder} · 无法读取 {failed}",
+      "help": "使用 ffmpeg 离线建立，以低优先级逐个处理文件。每次扫描前会自动加入新曲目。",
+      "button": "更新索引",
+      "all": "全部重建",
+      "all_title": "重新读取所有曲目（例如替换文件之后）",
+      "running": "正在建立索引 … {done} / {total}",
+      "done": "索引已更新：新增 {n} 首，{failed} 首无法读取。",
+      "cancelled": "索引在 {n} 首后暂停——下次继续。",
+      "no_tools_title": "识别不可用",
+      "no_numpy": "曲目识别需要 Python 包 numpy。请重新运行 setup.ps1 或更新应用。",
+      "no_ffmpeg": "曲目识别需要 ffmpeg（bin\\ffmpeg.exe，由 setup.ps1 安装）。设置 › 维护中可查看状态。"
+    },
+    "recog_key": {
+      "label": "API 密钥",
+      "help": "你在该服务的密钥。保存在 Windows 凭据管理器中——绝不写入 config.yaml 或日志。",
+      "ph": "粘贴 API 密钥",
+      "kept": "已保存——输入以替换",
+      "save": "保存密钥",
+      "stored_short": "已保存",
+      "stored_title": "已保存在 Windows 凭据管理器中",
+      "session_title": "仅保留到应用关闭（凭据管理器不可用）",
+      "forget": "忘记",
+      "usage": "本小时 {hour} / {max} 次请求 · 本月 {month} 次",
+      "backoff": "服务拒绝了请求——暂停至 {time}。",
+      "consent_needed": "在上方允许发送片段之前，不会发送任何内容。",
+      "saved": "API 密钥已保存。",
+      "forgotten": "API 密钥已清除。"
     }
   },
   "opt": {
@@ -1802,6 +1880,12 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "csv_delimiter": {
         "comma": "逗号",
         "semicolon": "分号"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "关闭",
+        "audd": "AudD"
       }
     }
   },
@@ -2439,7 +2523,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "id_track": "未发行或未识别的曲目（ID）",
     "play_set": "从头播放混音",
     "toast_done": "曲目表已读取：{sets}，{tracks}",
-    "toast_cancelled": "读取曲目表已取消"
+    "toast_cancelled": "读取曲目表已取消",
+    "source_recognised": "已识别"
   },
   "pl": {
     "title": "导出播放列表",
@@ -3136,5 +3221,66 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "hint_text": "几步即可检查工具、文件夹、YouTube 速度和分析。",
     "hint_open": "打开",
     "hint_later": "以后再说"
+  },
+  "rc": {
+    "title": "识别曲目",
+    "open": "识别曲目",
+    "open_title": "找出此混音中播放的曲目——离线比对你自己的曲目，可选使用识别服务",
+    "eta_s": "~{n} 秒",
+    "eta_min": "~{n} 分钟",
+    "step_index": "正在更新你的曲目索引 … {done} / {total}",
+    "step_scan": "正在扫描混音 … {done} / {total}",
+    "step_service": "正在询问识别服务 … {done} / {total}",
+    "queued": "等待中——另一项分析正在运行",
+    "starting": "正在开始 …",
+    "left": "还剩 {time}",
+    "pause": "暂停",
+    "service_btn": "用服务识别空缺（还剩 {n} 次）",
+    "service_title": "将空缺部分的短片段发送给识别服务——此混音最多还可发送 {n} 次",
+    "none": "尚未扫描。索引中有 {n} 首你的曲目——约需 {time}。",
+    "none_empty": "尚未扫描。你的曲目索引还是空的——会先建立索引。",
+    "run": "识别",
+    "with_service": "使用服务",
+    "with_service_title": "离线扫描，然后用识别服务处理空缺——约 {time}",
+    "paused": "已在 {done} / {total} 处暂停——会从停下的地方继续。",
+    "resume": "继续",
+    "done": "{n} 条建议 · {open} 条待定",
+    "done_none": "已扫描——未识别到曲目。",
+    "written": "已写入",
+    "rerun": "重新扫描",
+    "rerun_title": "重新扫描整个混音——你的修改和决定会保留",
+    "conf_tracklist": "来自现有曲目列表——无音频匹配",
+    "conf_title": "置信度 {n} %",
+    "artist": "艺术家",
+    "artist_at": "艺术家（{time}）",
+    "title_ph": "标题",
+    "title_at": "标题（{time}）",
+    "src_own": "自有曲目",
+    "src_service": "服务",
+    "src_tracklist": "曲目列表",
+    "src_manual": "手动",
+    "in_tracklist": "也在现有曲目列表中",
+    "edited": "已由你编辑",
+    "accept_at": "接受 {time}",
+    "reject_at": "拒绝 {time}",
+    "gap": "{time}——未识别",
+    "add": "添加曲目",
+    "add_at": "在 {time} 添加曲目",
+    "empty_title": "还没有建议",
+    "empty_text": "开始扫描——期间可以关闭此对话框，任务会在后台运行。",
+    "nothing_title": "未识别到任何内容",
+    "nothing_text": "此混音中没有找到你的曲目。可手动添加曲目，或让识别服务处理空缺。",
+    "existing": "现有曲目列表：{n} 首（{source}）",
+    "write_all": "全部接受并写入（{n}）",
+    "write": "写入曲目列表（{n}）",
+    "write_title": "将已接受的曲目写入 CUE 文件、ID3 章节（MP3）以及此混音的曲目列表",
+    "discard": "放弃建议",
+    "discard_q": "放弃所有建议？",
+    "discard_text": "此混音的建议、你的修改和扫描进度都会被清除。已写入的 CUE 文件会保留。",
+    "start": "开始（m:ss）",
+    "end": "结束（m:ss）",
+    "bad_time": "请按 m:ss 或 h:mm:ss 输入时间，结束时间需晚于开始时间。",
+    "written_toast": "曲目列表已写入（{n} 首）。",
+    "paused_toast": "已暂停——会从停下的地方继续。"
   }
 });

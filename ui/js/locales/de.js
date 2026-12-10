@@ -757,7 +757,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "notifications": "Benachrichtigungen",
     "mediaserver": "Medienserver",
     "sources": "Weitere Quellen",
-    "reupload": "Re-Uploads"
+    "reupload": "Re-Uploads",
+    "recognition": "Track-Erkennung"
   },
   "tab_groups": {
     "app": "App",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "notifications": "Windows-Benachrichtigungen für neue Sets im Eingang und fertige oder fehlgeschlagene Downloads – gebündelt zu einer Meldung, nie eine Flut. Ein Klick öffnet die App an der richtigen Stelle.",
     "mediaserver": "Nach Downloads deinen Plex- oder Jellyfin-Server die Bibliothek neu einlesen lassen – gebündelt, nur im Heimnetz. Das Token liegt in der Windows-Anmeldeinformationsverwaltung, nie in config.yaml.",
     "sources": "Mixcloud und hearthis.at als weitere Quellen für Suche, Watchlist und Downloads – jeweils mit eigenen Grenzen, Zählern und Backoff, unabhängig von YouTube und SoundCloud.",
-    "reupload": "Erkennt denselben Mix, wenn er erneut hochgeladen wurde (anderer Kanal, andere Plattform, neue ID), an einem kompakten Audio-Fingerabdruck – offline aus deinen Dateien berechnet, ohne Netz."
+    "reupload": "Erkennt denselben Mix, wenn er erneut hochgeladen wurde (anderer Kanal, andere Plattform, neue ID), an einem kompakten Audio-Fingerabdruck – offline aus deinen Dateien berechnet, ohne Netz.",
+    "recognition": "Findet die in einem Mix gespielten Tracks: offline gegen deine eigenen Einzeltracks, optional mit einem Erkennungsdienst für die Lücken. Du prüfst jeden Vorschlag, bevor etwas geschrieben wird."
   },
   "set": {
     "default": "Standard",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "diagnostics": "Diagnose",
       "tempo": "BPM & Tonart (offline)",
       "setup": "Einrichtungsassistent",
-      "dj_export": "DJ-Export"
+      "dj_export": "DJ-Export",
+      "recog_index": "Deine Tracks",
+      "recog_scan": "Suche",
+      "recog_service": "Erkennungsdienst (optional)"
     },
     "general": {
       "start_view": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
         "label": "CSV-Trennzeichen",
         "help": "Semikolon für Excel mit deutschen oder Schweizer Ländereinstellungen."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Tracks aus der Bibliothek",
+        "help": "Heruntergeladene Dateien bis zur Länge unten gelten als Einzeltracks und kommen in den Index. Längere Dateien sind Mixes."
+      },
+      "tracks_folder": {
+        "label": "Zusätzlicher Track-Ordner",
+        "help": "Ein Ordner mit deinen eigenen Einzeltracks (MP3, FLAC, WAV …), offline gelesen inklusive Unterordner. Leer = keiner.",
+        "ph": "z.B. D:\\Musik\\Tracks"
+      },
+      "max_track_minutes": {
+        "label": "Längster Einzeltrack",
+        "help": "Dateien bis zu dieser Länge gelten als Tracks; längere werden als Mixes behandelt und übersprungen."
+      },
+      "pitch_range": {
+        "label": "Tempo-Toleranz",
+        "help": "Wie stark ein DJ einen Track schneller oder langsamer gespielt haben darf (Pitch ±). Mehr findet mehr, sucht aber langsamer. 0 = nur Originaltempo."
+      },
+      "key_lock": {
+        "label": "Auch mit Key-Lock",
+        "help": "Sucht auch Tracks, deren Tempo ohne Tonhöhe geändert wurde (Master-Tempo / Key-Lock). Etwas langsamer."
+      },
+      "service": {
+        "label": "Erkennungsdienst",
+        "help": "Standardmässig aus. AudD erkennt Tracks, die nicht in deinem Index sind – braucht deinen eigenen API-Schlüssel und kann Geld kosten."
+      },
+      "service_consent": {
+        "label": "Ausschnitte senden erlauben",
+        "help": "Kurze Audio-Ausschnitte nicht erkannter Lücken werden an den Drittanbieter gesendet. Ohne diese Zustimmung wird nichts gesendet."
+      },
+      "service_max_per_mix": {
+        "label": "Anfragen pro Mix",
+        "help": "Höchstens so viele Ausschnitte pro Mix, die längsten Lücken zuerst."
+      },
+      "service_max_per_hour": {
+        "label": "Anfragen pro Stunde",
+        "help": "Stundenlimit über alle Mixes. Lehnt der Dienst ab (HTTP 429 oder Limit erreicht), pausiert er eine Weile – keine Wiederholungen."
+      },
+      "snippet_seconds": {
+        "label": "Länge der Ausschnitte",
+        "help": "Länge jedes gesendeten Ausschnitts. 10–12 s reichen meist."
+      }
+    },
+    "recog_status": {
+      "title": "{n} eigene Tracks im Index",
+      "detail": "{size} MB · {folder} aus dem Ordner · {failed} nicht lesbar",
+      "help": "Offline mit ffmpeg aufgebaut, eine Datei nach der anderen mit niedriger Priorität. Neue Tracks kommen vor jeder Suche automatisch dazu.",
+      "button": "Index aktualisieren",
+      "all": "Alles neu aufbauen",
+      "all_title": "Alle Tracks nochmals lesen (z.B. nachdem Dateien ersetzt wurden)",
+      "running": "Indexiert … {done} / {total}",
+      "done": "Index aktualisiert: {n} Tracks dazu, {failed} nicht lesbar.",
+      "cancelled": "Index nach {n} Tracks pausiert – geht nächstes Mal weiter.",
+      "no_tools_title": "Erkennung nicht verfügbar",
+      "no_numpy": "Die Track-Erkennung braucht das Python-Paket numpy. Führe setup.ps1 nochmals aus oder aktualisiere die App.",
+      "no_ffmpeg": "Die Track-Erkennung braucht ffmpeg (bin\\ffmpeg.exe, installiert von setup.ps1). Einstellungen › Wartung zeigt den Zustand."
+    },
+    "recog_key": {
+      "label": "API-Schlüssel",
+      "help": "Dein eigener Schlüssel des Dienstes. Liegt in der Windows-Anmeldeinformationsverwaltung – nie in config.yaml oder im Log.",
+      "ph": "API-Schlüssel einfügen",
+      "kept": "Gespeichert – tippen zum Ersetzen",
+      "save": "Schlüssel speichern",
+      "stored_short": "gespeichert",
+      "stored_title": "In der Windows-Anmeldeinformationsverwaltung gespeichert",
+      "session_title": "Nur bis zum Schliessen der App gemerkt (keine Anmeldeinformationsverwaltung verfügbar)",
+      "forget": "Vergessen",
+      "usage": "{hour} von {max} Anfragen in dieser Stunde · {month} in diesem Monat",
+      "backoff": "Der Dienst hat Anfragen abgelehnt – pausiert bis {time}.",
+      "consent_needed": "Es wird nichts gesendet, bis du oben das Senden von Ausschnitten erlaubst.",
+      "saved": "API-Schlüssel gespeichert.",
+      "forgotten": "API-Schlüssel vergessen."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
       "csv_delimiter": {
         "comma": "Komma",
         "semicolon": "Semikolon"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Aus",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "id_track": "Unveröffentlichter oder unbekannter Track (ID)",
     "play_set": "Set von Anfang an abspielen",
     "toast_done": "Tracklisten eingelesen: {sets}, {tracks}",
-    "toast_cancelled": "Tracklisten einlesen abgebrochen"
+    "toast_cancelled": "Tracklisten einlesen abgebrochen",
+    "source_recognised": "erkannt"
   },
   "pl": {
     "title": "Playlist exportieren",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "hint_text": "Werkzeuge, Ordner, YouTube-Tempo und Analyse in wenigen Schritten prüfen.",
     "hint_open": "Öffnen",
     "hint_later": "Nicht jetzt"
+  },
+  "rc": {
+    "title": "Tracks erkennen",
+    "open": "Tracks erkennen",
+    "open_title": "Die in diesem Mix gespielten Tracks finden – offline gegen deine eigenen Tracks, optional mit einem Erkennungsdienst",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} Min.",
+    "step_index": "Index deiner Tracks wird aktualisiert … {done} / {total}",
+    "step_scan": "Mix wird durchsucht … {done} / {total}",
+    "step_service": "Erkennungsdienst wird gefragt … {done} / {total}",
+    "queued": "Wartet – eine andere Analyse läuft",
+    "starting": "Startet …",
+    "left": "noch {time}",
+    "pause": "Pausieren",
+    "service_btn": "Dienst für Lücken (noch {n})",
+    "service_title": "Kurze Ausschnitte der Lücken an den Erkennungsdienst senden – für diesen Mix höchstens noch {n}",
+    "none": "Noch nicht durchsucht. {n} eigene Tracks im Index – dauert etwa {time}.",
+    "none_empty": "Noch nicht durchsucht. Der Index deiner eigenen Tracks ist noch leer – er wird zuerst aufgebaut.",
+    "run": "Erkennen",
+    "with_service": "Mit Dienst",
+    "with_service_title": "Offline-Durchlauf, danach der Erkennungsdienst für die Lücken – etwa {time}",
+    "paused": "Pausiert bei {done} von {total} – macht dort weiter.",
+    "resume": "Fortsetzen",
+    "done": "{n} Vorschläge · {open} offen",
+    "done_none": "Durchsucht – kein Track erkannt.",
+    "written": "geschrieben",
+    "rerun": "Neu durchsuchen",
+    "rerun_title": "Den ganzen Mix nochmals durchsuchen – deine Änderungen und Entscheide bleiben",
+    "conf_tracklist": "Aus der vorhandenen Trackliste – kein Audio-Treffer",
+    "conf_title": "Sicherheit {n} %",
+    "artist": "Artist",
+    "artist_at": "Artist ({time})",
+    "title_ph": "Titel",
+    "title_at": "Titel ({time})",
+    "src_own": "eigener Track",
+    "src_service": "Dienst",
+    "src_tracklist": "Trackliste",
+    "src_manual": "von Hand",
+    "in_tracklist": "Auch in der vorhandenen Trackliste",
+    "edited": "Von dir bearbeitet",
+    "accept_at": "{time} übernehmen",
+    "reject_at": "{time} verwerfen",
+    "gap": "{time} – nicht erkannt",
+    "add": "Track hinzufügen",
+    "add_at": "Track bei {time} hinzufügen",
+    "empty_title": "Noch keine Vorschläge",
+    "empty_text": "Starte die Suche – du kannst den Dialog inzwischen schliessen, der Job läuft im Hintergrund.",
+    "nothing_title": "Nichts erkannt",
+    "nothing_text": "Keiner deiner eigenen Tracks wurde in diesem Mix gefunden. Füge Tracks von Hand hinzu oder frag den Erkennungsdienst nach den Lücken.",
+    "existing": "Vorhandene Trackliste: {n} Tracks ({source})",
+    "write_all": "Alle übernehmen und schreiben ({n})",
+    "write": "Trackliste schreiben ({n})",
+    "write_title": "Schreibt die übernommenen Tracks als CUE-Datei, ID3-Kapitel (MP3) und als Trackliste dieses Mixes",
+    "discard": "Vorschläge verwerfen",
+    "discard_q": "Alle Vorschläge verwerfen?",
+    "discard_text": "Die Vorschläge, deine Änderungen und der Suchstand dieses Mixes werden vergessen. Eine geschriebene CUE-Datei bleibt.",
+    "start": "Start (m:ss)",
+    "end": "Ende (m:ss)",
+    "bad_time": "Zeiten als m:ss oder h:mm:ss eingeben, das Ende nach dem Start.",
+    "written_toast": "Trackliste geschrieben ({n} Tracks).",
+    "paused_toast": "Pausiert – macht dort weiter, wo es aufgehört hat."
   }
 });

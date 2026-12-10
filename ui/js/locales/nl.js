@@ -757,7 +757,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "notifications": "Meldingen",
     "mediaserver": "Mediaserver",
     "sources": "Meer bronnen",
-    "reupload": "Heruploads"
+    "reupload": "Heruploads",
+    "recognition": "Trackherkenning"
   },
   "tab_groups": {
     "app": "App",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "notifications": "Windows-meldingen voor nieuwe sets in de inbox en voltooide of mislukte downloads – gebundeld tot één melding, nooit een stortvloed. Een klik opent de app op de juiste plek.",
     "mediaserver": "Laat na downloads je Plex- of Jellyfin-server de bibliotheek opnieuw scannen – gebundeld, alleen in het thuisnetwerk. De token staat in Windows Referentiebeheer, nooit in config.yaml.",
     "sources": "Mixcloud en hearthis.at als extra bronnen voor zoeken, watchlist en downloads – elk met eigen limieten, tellers en backoff, los van YouTube en SoundCloud.",
-    "reupload": "Herkent dezelfde mix die opnieuw is geüpload (ander kanaal, ander platform, nieuwe id) aan een compacte audiovingerafdruk – offline berekend uit je bestanden, zonder netwerk."
+    "reupload": "Herkent dezelfde mix die opnieuw is geüpload (ander kanaal, ander platform, nieuwe id) aan een compacte audiovingerafdruk – offline berekend uit je bestanden, zonder netwerk.",
+    "recognition": "Vindt de tracks in een mix: offline tegen je eigen losse tracks, optioneel met een herkenningsdienst voor de gaten. Je controleert elk voorstel voordat er iets wordt geschreven."
   },
   "set": {
     "default": "Standaard",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "diagnostics": "Diagnose",
       "tempo": "BPM & toonsoort (offline)",
       "setup": "Installatie-assistent",
-      "dj_export": "DJ-export"
+      "dj_export": "DJ-export",
+      "recog_index": "Je tracks",
+      "recog_scan": "Doorzoeken",
+      "recog_service": "Herkenningsdienst (optioneel)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
         "label": "CSV-scheidingsteken",
         "help": "Puntkomma voor Excel met Duitse of Zwitserse landinstellingen."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Tracks uit de bibliotheek gebruiken",
+        "help": "Gedownloade bestanden tot de lengte hieronder gelden als losse tracks en komen in de index. Langere bestanden zijn mixes."
+      },
+      "tracks_folder": {
+        "label": "Extra map met tracks",
+        "help": "Een map met je eigen losse tracks (MP3, FLAC, WAV …), offline gelezen inclusief submappen. Leeg = geen.",
+        "ph": "bv. D:\\Muziek\\Tracks"
+      },
+      "max_track_minutes": {
+        "label": "Langste losse track",
+        "help": "Bestanden tot deze lengte gelden als tracks; langere worden als mixes behandeld en overgeslagen."
+      },
+      "pitch_range": {
+        "label": "Tempotolerantie",
+        "help": "Hoeveel een dj een track sneller of trager kan hebben gespeeld (pitch ±). Meer vindt meer, maar zoekt trager. 0 = alleen origineel tempo."
+      },
+      "key_lock": {
+        "label": "Ook met key lock",
+        "help": "Zoekt ook tracks waarvan het tempo veranderd is zonder de toonhoogte (master tempo / key lock). Iets trager."
+      },
+      "service": {
+        "label": "Herkenningsdienst",
+        "help": "Standaard uit. AudD herkent tracks die niet in je index staan – vraagt je eigen API-sleutel en kan geld kosten."
+      },
+      "service_consent": {
+        "label": "Fragmenten versturen toestaan",
+        "help": "Korte audiofragmenten van niet-herkende gaten worden naar de externe dienst gestuurd. Zonder deze toestemming wordt niets verstuurd."
+      },
+      "service_max_per_mix": {
+        "label": "Verzoeken per mix",
+        "help": "Hoogstens zoveel fragmenten per mix, de langste gaten eerst."
+      },
+      "service_max_per_hour": {
+        "label": "Verzoeken per uur",
+        "help": "Uurlimiet over alle mixes. Weigert de dienst (HTTP 429 of limiet bereikt), dan pauzeert hij een tijd – geen herhalingen."
+      },
+      "snippet_seconds": {
+        "label": "Lengte van fragmenten",
+        "help": "Lengte van elk verstuurd fragment. 10–12 s is meestal genoeg."
+      }
+    },
+    "recog_status": {
+      "title": "{n} eigen tracks in de index",
+      "detail": "{size} MB · {folder} uit de map · {failed} onleesbaar",
+      "help": "Offline opgebouwd met ffmpeg, één bestand tegelijk met lage prioriteit. Nieuwe tracks komen voor elke zoekbeurt automatisch erbij.",
+      "button": "Index bijwerken",
+      "all": "Alles opnieuw opbouwen",
+      "all_title": "Alle tracks opnieuw lezen (bv. na het vervangen van bestanden)",
+      "running": "Indexeren … {done} / {total}",
+      "done": "Index bijgewerkt: {n} tracks erbij, {failed} onleesbaar.",
+      "cancelled": "Index gepauzeerd na {n} tracks – gaat de volgende keer verder.",
+      "no_tools_title": "Herkenning niet beschikbaar",
+      "no_numpy": "Trackherkenning heeft het Python-pakket numpy nodig. Voer setup.ps1 opnieuw uit of werk de app bij.",
+      "no_ffmpeg": "Trackherkenning heeft ffmpeg nodig (bin\\ffmpeg.exe, geïnstalleerd door setup.ps1). Instellingen › Onderhoud toont de status."
+    },
+    "recog_key": {
+      "label": "API-sleutel",
+      "help": "Je eigen sleutel van de dienst. Opgeslagen in Windows Referentiebeheer – nooit in config.yaml of het logboek.",
+      "ph": "API-sleutel plakken",
+      "kept": "Opgeslagen – typ om te vervangen",
+      "save": "Sleutel opslaan",
+      "stored_short": "opgeslagen",
+      "stored_title": "Opgeslagen in Windows Referentiebeheer",
+      "session_title": "Alleen bewaard tot de app sluit (geen Referentiebeheer beschikbaar)",
+      "forget": "Vergeten",
+      "usage": "{hour} van {max} verzoeken dit uur · {month} deze maand",
+      "backoff": "De dienst weigerde verzoeken – gepauzeerd tot {time}.",
+      "consent_needed": "Er wordt niets verstuurd tot je hierboven het versturen van fragmenten toestaat.",
+      "saved": "API-sleutel opgeslagen.",
+      "forgotten": "API-sleutel vergeten."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "csv_delimiter": {
         "comma": "Komma",
         "semicolon": "Puntkomma"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Uit",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "id_track": "Onuitgebrachte of onbekende track (ID)",
     "play_set": "Set vanaf het begin afspelen",
     "toast_done": "Tracklists ingelezen: {sets}, {tracks}",
-    "toast_cancelled": "Tracklists inlezen geannuleerd"
+    "toast_cancelled": "Tracklists inlezen geannuleerd",
+    "source_recognised": "herkend"
   },
   "pl": {
     "title": "Playlist exporteren",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "hint_text": "Controleer hulpprogramma’s, map, YouTube-tempo en analyse in een paar stappen.",
     "hint_open": "Openen",
     "hint_later": "Niet nu"
+  },
+  "rc": {
+    "title": "Tracks herkennen",
+    "open": "Tracks herkennen",
+    "open_title": "De tracks in deze mix vinden – offline tegen je eigen tracks, optioneel met een herkenningsdienst",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Index van je tracks bijwerken … {done} / {total}",
+    "step_scan": "Mix doorzoeken … {done} / {total}",
+    "step_service": "Herkenningsdienst raadplegen … {done} / {total}",
+    "queued": "Wacht – er loopt een andere analyse",
+    "starting": "Starten …",
+    "left": "nog {time}",
+    "pause": "Pauzeren",
+    "service_btn": "Dienst voor gaten (nog {n})",
+    "service_title": "Korte fragmenten van de gaten naar de herkenningsdienst sturen – voor deze mix nog hoogstens {n}",
+    "none": "Nog niet doorzocht. {n} eigen tracks in de index – duurt ongeveer {time}.",
+    "none_empty": "Nog niet doorzocht. De index van je eigen tracks is nog leeg – die wordt eerst opgebouwd.",
+    "run": "Herkennen",
+    "with_service": "Met dienst",
+    "with_service_title": "Offline doorzoeken, daarna de herkenningsdienst voor de gaten – ongeveer {time}",
+    "paused": "Gepauzeerd bij {done} van {total} – gaat daar verder.",
+    "resume": "Hervatten",
+    "done": "{n} voorstellen · {open} open",
+    "done_none": "Doorzocht – geen track herkend.",
+    "written": "geschreven",
+    "rerun": "Opnieuw doorzoeken",
+    "rerun_title": "De hele mix opnieuw doorzoeken – je wijzigingen en keuzes blijven",
+    "conf_tracklist": "Uit de bestaande tracklist – geen audiotreffer",
+    "conf_title": "Zekerheid {n} %",
+    "artist": "Artiest",
+    "artist_at": "Artiest ({time})",
+    "title_ph": "Titel",
+    "title_at": "Titel ({time})",
+    "src_own": "eigen track",
+    "src_service": "dienst",
+    "src_tracklist": "tracklist",
+    "src_manual": "met de hand",
+    "in_tracklist": "Ook in de bestaande tracklist",
+    "edited": "Door jou bewerkt",
+    "accept_at": "{time} overnemen",
+    "reject_at": "{time} afwijzen",
+    "gap": "{time} – niet herkend",
+    "add": "Track toevoegen",
+    "add_at": "Track toevoegen bij {time}",
+    "empty_title": "Nog geen voorstellen",
+    "empty_text": "Start het doorzoeken – je kunt dit venster intussen sluiten, de taak loopt op de achtergrond.",
+    "nothing_title": "Niets herkend",
+    "nothing_text": "Geen van je eigen tracks is in deze mix gevonden. Voeg tracks met de hand toe of vraag de herkenningsdienst naar de gaten.",
+    "existing": "Bestaande tracklist: {n} tracks ({source})",
+    "write_all": "Alles overnemen en schrijven ({n})",
+    "write": "Tracklist schrijven ({n})",
+    "write_title": "Schrijft de overgenomen tracks als CUE-bestand, ID3-hoofdstukken (MP3) en als tracklist van deze mix",
+    "discard": "Voorstellen verwerpen",
+    "discard_q": "Alle voorstellen verwerpen?",
+    "discard_text": "De voorstellen, je wijzigingen en de zoekstand van deze mix worden vergeten. Een geschreven CUE-bestand blijft.",
+    "start": "Begin (m:ss)",
+    "end": "Einde (m:ss)",
+    "bad_time": "Geef tijden op als m:ss of h:mm:ss, het einde na het begin.",
+    "written_toast": "Tracklist geschreven ({n} tracks).",
+    "paused_toast": "Gepauzeerd – gaat verder waar het stopte."
   }
 });

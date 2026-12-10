@@ -738,7 +738,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "notifications": "Notifikasi",
     "mediaserver": "Server media",
     "sources": "Sumber lain",
-    "reupload": "Unggahan ulang"
+    "reupload": "Unggahan ulang",
+    "recognition": "Pengenalan lagu"
   },
   "tab_groups": {
     "app": "Aplikasi",
@@ -764,7 +765,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "notifications": "Notifikasi Windows untuk set baru di kotak masuk serta unduhan yang selesai atau gagal – digabung menjadi satu pesan, tidak pernah membanjiri. Klik membuka aplikasi di tempat yang tepat.",
     "mediaserver": "Setelah unduhan, minta server Plex atau Jellyfin Anda memindai ulang perpustakaannya – digabung, hanya di jaringan lokal. Token disimpan di Windows Credential Manager, tidak pernah di config.yaml.",
     "sources": "Mixcloud dan hearthis.at sebagai sumber tambahan untuk pencarian, watchlist, dan unduhan – masing-masing dengan batas, penghitung, dan backoff sendiri, terpisah dari YouTube dan SoundCloud.",
-    "reupload": "Mengenali mix yang sama yang diunggah lagi (kanal lain, platform lain, id baru) lewat sidik jari audio yang ringkas – dihitung offline dari file Anda, tanpa jaringan."
+    "reupload": "Mengenali mix yang sama yang diunggah lagi (kanal lain, platform lain, id baru) lewat sidik jari audio yang ringkas – dihitung offline dari file Anda, tanpa jaringan.",
+    "recognition": "Menemukan lagu yang diputar di mix: offline terhadap lagu tunggal milikmu, opsional dengan layanan pengenalan untuk celah. Kamu memeriksa setiap usulan sebelum ada yang ditulis."
   },
   "set": {
     "default": "Bawaan",
@@ -823,7 +825,10 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "diagnostics": "Diagnostik",
       "tempo": "BPM & kunci (offline)",
       "setup": "Asisten penyiapan",
-      "dj_export": "Ekspor DJ"
+      "dj_export": "Ekspor DJ",
+      "recog_index": "Lagumu",
+      "recog_scan": "Pemindaian",
+      "recog_service": "Layanan pengenalan (opsional)"
     },
     "general": {
       "language": {
@@ -1733,6 +1738,79 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
         "label": "Pemisah CSV",
         "help": "Titik koma untuk Excel dengan pengaturan regional Jerman atau Swiss."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Gunakan lagu dari pustaka",
+        "help": "File unduhan hingga durasi di bawah dihitung sebagai lagu tunggal dan masuk ke indeks. File yang lebih panjang adalah mix."
+      },
+      "tracks_folder": {
+        "label": "Folder lagu tambahan",
+        "help": "Folder berisi lagu tunggal milikmu (MP3, FLAC, WAV …), dibaca offline termasuk subfolder. Kosong = tidak ada.",
+        "ph": "mis. D:\\Musik\\Lagu"
+      },
+      "max_track_minutes": {
+        "label": "Lagu tunggal terpanjang",
+        "help": "File hingga durasi ini dihitung sebagai lagu; yang lebih panjang dianggap mix dan dilewati."
+      },
+      "pitch_range": {
+        "label": "Toleransi tempo",
+        "help": "Seberapa jauh DJ mungkin mempercepat atau memperlambat lagu (pitch ±). Lebih besar menemukan lebih banyak, tetapi lebih lambat. 0 = hanya tempo asli."
+      },
+      "key_lock": {
+        "label": "Juga dengan key lock",
+        "help": "Juga mencari lagu yang tempo-nya diubah tanpa mengubah nada (master tempo / key lock). Sedikit lebih lambat."
+      },
+      "service": {
+        "label": "Layanan pengenalan",
+        "help": "Mati secara bawaan. AudD mengenali lagu yang tidak ada di indeksmu – perlu kunci API milikmu dan bisa berbayar."
+      },
+      "service_consent": {
+        "label": "Izinkan mengirim cuplikan",
+        "help": "Cuplikan audio pendek dari celah yang tidak dikenali dikirim ke layanan pihak ketiga. Tanpa persetujuan ini tidak ada yang dikirim."
+      },
+      "service_max_per_mix": {
+        "label": "Permintaan per mix",
+        "help": "Paling banyak sejumlah cuplikan ini per mix, celah terpanjang lebih dulu."
+      },
+      "service_max_per_hour": {
+        "label": "Permintaan per jam",
+        "help": "Batas per jam untuk semua mix. Jika layanan menolak (HTTP 429 atau batas tercapai), ia berhenti sejenak – tanpa percobaan ulang."
+      },
+      "snippet_seconds": {
+        "label": "Panjang cuplikan",
+        "help": "Panjang setiap cuplikan yang dikirim. Biasanya 10–12 dtk sudah cukup."
+      }
+    },
+    "recog_status": {
+      "title": "{n} lagu milikmu di indeks",
+      "detail": "{size} MB · {folder} dari folder · {failed} tak terbaca",
+      "help": "Dibuat offline dengan ffmpeg, satu file demi satu dengan prioritas rendah. Lagu baru ditambahkan otomatis sebelum setiap pemindaian.",
+      "button": "Perbarui indeks",
+      "all": "Bangun ulang semua",
+      "all_title": "Baca ulang semua lagu (mis. setelah mengganti file)",
+      "running": "Mengindeks … {done} / {total}",
+      "done": "Indeks diperbarui: {n} lagu ditambahkan, {failed} tak terbaca.",
+      "cancelled": "Indeks dijeda setelah {n} lagu – lanjut lain kali.",
+      "no_tools_title": "Pengenalan tidak tersedia",
+      "no_numpy": "Pengenalan lagu memerlukan paket Python numpy. Jalankan setup.ps1 lagi atau perbarui aplikasi.",
+      "no_ffmpeg": "Pengenalan lagu memerlukan ffmpeg (bin\\ffmpeg.exe, dipasang oleh setup.ps1). Pengaturan › Pemeliharaan menampilkan statusnya."
+    },
+    "recog_key": {
+      "label": "Kunci API",
+      "help": "Kunci milikmu dari layanan. Disimpan di Credential Manager Windows – tidak pernah di config.yaml atau log.",
+      "ph": "Tempel kunci API",
+      "kept": "Tersimpan – ketik untuk mengganti",
+      "save": "Simpan kunci",
+      "stored_short": "tersimpan",
+      "stored_title": "Tersimpan di Credential Manager Windows",
+      "session_title": "Hanya disimpan sampai aplikasi ditutup (Credential Manager tidak tersedia)",
+      "forget": "Lupakan",
+      "usage": "{hour} dari {max} permintaan jam ini · {month} bulan ini",
+      "backoff": "Layanan menolak permintaan – dijeda sampai {time}.",
+      "consent_needed": "Tidak ada yang dikirim sampai kamu mengizinkan pengiriman cuplikan di atas.",
+      "saved": "Kunci API disimpan.",
+      "forgotten": "Kunci API dilupakan."
     }
   },
   "opt": {
@@ -1802,6 +1880,12 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "csv_delimiter": {
         "comma": "Koma",
         "semicolon": "Titik koma"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Mati",
+        "audd": "AudD"
       }
     }
   },
@@ -2439,7 +2523,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "id_track": "Lagu belum rilis atau tak dikenal (ID)",
     "play_set": "Putar set dari awal",
     "toast_done": "Tracklist dibaca: {sets}, {tracks}",
-    "toast_cancelled": "Membaca tracklist dibatalkan"
+    "toast_cancelled": "Membaca tracklist dibatalkan",
+    "source_recognised": "dikenali"
   },
   "pl": {
     "title": "Ekspor playlist",
@@ -3136,5 +3221,66 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "hint_text": "Periksa alat, folder, kecepatan YouTube, dan analisis dalam beberapa langkah.",
     "hint_open": "Buka",
     "hint_later": "Nanti saja"
+  },
+  "rc": {
+    "title": "Kenali lagu",
+    "open": "Kenali lagu",
+    "open_title": "Temukan lagu yang diputar di mix ini – offline terhadap lagu milikmu, opsional dengan layanan pengenalan",
+    "eta_s": "~{n} dtk",
+    "eta_min": "~{n} mnt",
+    "step_index": "Memperbarui indeks lagumu … {done} / {total}",
+    "step_scan": "Memindai mix … {done} / {total}",
+    "step_service": "Menanyakan layanan pengenalan … {done} / {total}",
+    "queued": "Menunggu – analisis lain sedang berjalan",
+    "starting": "Memulai …",
+    "left": "sisa {time}",
+    "pause": "Jeda",
+    "service_btn": "Layanan untuk celah (sisa {n})",
+    "service_title": "Kirim cuplikan pendek dari celah ke layanan pengenalan – untuk mix ini paling banyak {n} lagi",
+    "none": "Belum dipindai. {n} lagu milikmu di indeks – sekitar {time}.",
+    "none_empty": "Belum dipindai. Indeks lagu milikmu masih kosong – dibuat lebih dulu.",
+    "run": "Kenali",
+    "with_service": "Dengan layanan",
+    "with_service_title": "Pindai offline, lalu layanan pengenalan untuk celah – sekitar {time}",
+    "paused": "Dijeda di {done} dari {total} – lanjut dari titik berhenti.",
+    "resume": "Lanjutkan",
+    "done": "{n} usulan · {open} terbuka",
+    "done_none": "Sudah dipindai – tidak ada lagu yang dikenali.",
+    "written": "ditulis",
+    "rerun": "Pindai lagi",
+    "rerun_title": "Pindai seluruh mix lagi – perubahan dan keputusanmu tetap ada",
+    "conf_tracklist": "Dari tracklist yang ada – tanpa kecocokan audio",
+    "conf_title": "Keyakinan {n} %",
+    "artist": "Artis",
+    "artist_at": "Artis ({time})",
+    "title_ph": "Judul",
+    "title_at": "Judul ({time})",
+    "src_own": "lagu sendiri",
+    "src_service": "layanan",
+    "src_tracklist": "tracklist",
+    "src_manual": "manual",
+    "in_tracklist": "Juga ada di tracklist yang ada",
+    "edited": "Diubah olehmu",
+    "accept_at": "Terima {time}",
+    "reject_at": "Tolak {time}",
+    "gap": "{time} – tidak dikenali",
+    "add": "Tambah lagu",
+    "add_at": "Tambah lagu di {time}",
+    "empty_title": "Belum ada usulan",
+    "empty_text": "Mulai pemindaian – kamu boleh menutup dialog ini, tugas berjalan di latar belakang.",
+    "nothing_title": "Tidak ada yang dikenali",
+    "nothing_text": "Tidak ada lagu milikmu yang ditemukan di mix ini. Tambahkan lagu secara manual atau tanyakan celahnya ke layanan pengenalan.",
+    "existing": "Tracklist yang ada: {n} lagu ({source})",
+    "write_all": "Terima semua dan tulis ({n})",
+    "write": "Tulis tracklist ({n})",
+    "write_title": "Menulis lagu yang diterima sebagai file CUE, bab ID3 (MP3) dan sebagai tracklist mix ini",
+    "discard": "Buang usulan",
+    "discard_q": "Buang semua usulan?",
+    "discard_text": "Usulan, perubahanmu, dan status pemindaian mix ini dilupakan. File CUE yang sudah ditulis tetap ada.",
+    "start": "Mulai (m:ss)",
+    "end": "Selesai (m:ss)",
+    "bad_time": "Masukkan waktu sebagai m:ss atau h:mm:ss, akhir setelah awal.",
+    "written_toast": "Tracklist ditulis ({n} lagu).",
+    "paused_toast": "Dijeda – lanjut dari titik berhenti."
   }
 });

@@ -82,6 +82,7 @@
     player: { mode: 'internal', normalize: true, target_lufs: -18, resume: 'ask', waveform: true },
     loudness: { analyse_after_download: true, write_tags: true, waveforms: true },
     tempo: { analyse_after_download: true, write_tags: 'own', genre_hint: true },
+    recognition: { include_library: true, tracks_folder: '', max_track_minutes: 12, pitch_range: 8, key_lock: true, service: 'off', service_consent: false, service_max_per_mix: 8, service_max_per_hour: 20, snippet_seconds: 12 },
     playlists: { folder: '', relative_paths: true, sync_after_download: false },
     dj_export: { folder: '', serato_folder: '', memory_cues: true, hot_cues: false, beat_grid: false, csv_delimiter: 'comma' },
     notifications: { enabled: true, new_sets: true, downloads_done: true, downloads_failed: true, quiet_hours: false, quiet_from: '22:00', quiet_to: '07:00' },
@@ -1792,6 +1793,66 @@
   })();
   const tlState = { lastPass: isoAt(1, 9, 12), running: false, cancel: false, timer: null };
   const tlFold = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss').replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  /* v0.16.0 Track-Erkennung: ein Mix ist schon durchsucht (eigene Tracks, Dienst, vorhandene Trackliste) */
+  let RECOG = null;
+  function recogState() {
+    if (RECOG) return RECOG;
+    RECOG = { index: { tracks: 184, failed: 1, folder: 62, size_mb: 7.4, last_build: new Date(Date.now() - 3 * 86400e3).toISOString() }, key: false, hour: 0, month: 5, next: 1, mixes: {}, job: null };
+    const l = LIBRARY.find((x) => x.id === 'eEuph0ric26' && !x.missing) || LIBRARY.find((x) => !x.missing);
+    if (l) { const m = recogMix(l.id, l.duration || 3600); recogSeed(m, l.duration || 3600, true); m.state = 'done'; m.scanned = l.duration || 3600; m.finished = new Date(Date.now() - 3600e3).toISOString(); }
+    return RECOG;
+  }
+  function recogMix(id, dur) {
+    const r = RECOG;
+    if (!r.mixes[id]) r.mixes[id] = { state: 'none', scanned: 0, finished: null, requests: 0, accepted: false, segments: [], dur };
+    return r.mixes[id];
+  }
+  function recogSeed(m, dur, withService) {
+    const r = RECOG;
+    const names = [['Headhunterz', 'Dragonborn'], ['Wildstylez', 'Lose My Mind'], ['Brennan Heart', 'Imaginary'], ['Phuture Noize', 'Black Magic'], ['D-Block & S-te-Fan', 'Feel It'], ['Atmozfears', 'Release'], ['Sound Rush', 'Ain\'t No Love']];
+    let at = 0;
+    names.forEach((n, i) => {
+      const len = 170 + ((i * 37) % 70);
+      if (i === 3) { at += 150; return; } // Lücke ohne Treffer
+      const src = withService && i === 5 ? 'service' : i === 6 ? 'tracklist' : 'own';
+      m.segments.push({ id: r.next++, start: at, end: Math.min(dur, at + len), artist: n[0], title: n[1], source: src, confidence: src === 'tracklist' ? 0 : src === 'service' ? 0.9 : [0.94, 0.81, 0.58, 0, 0.72][i] || 0.66, state: i === 0 ? 'accepted' : 'open', edited: false, link: '', in_tracklist: i === 1 });
+      at += len - 12;
+    });
+    if (withService) m.requests = 1;
+  }
+  /* Ablauf eines Jobs in Schritten mit Fortschritt und Restzeit (Event «recognition») */
+  function recogRun(job, steps, finish) {
+    const r = recogState();
+    const pub = () => Object.assign({ kind: job.kind }, job.id ? { id: job.id } : {}, job.scope ? { scope: job.scope } : {}, job.kind === 'mix' ? { service: !!job.service } : {});
+    r.job = Object.assign(job, { step: null, done: 0, total: 0, cancel: false });
+    let si = 0, ticks = 0;
+    const left = () => steps.slice(si).reduce((n, s) => n + (s.step === 'scan' ? 8 : s.step === 'service' ? 4 : 2), 0);
+    emit('recognition', Object.assign({ phase: 'start', step: steps[0] ? steps[0].step : 'index', done: 0, total: 0, eta_s: left() * 5 }, pub()));
+    const tick = () => {
+      if (job.cancel) {
+        const s = steps[si];
+        r.job = null;
+        const res = finish(true, s && s.step === 'scan' ? job.done : 0);
+        if (job.kind === 'mix' && r.mixes[job.id] && r.mixes[job.id].scanned === 0 && !r.mixes[job.id].segments.length) r.mixes[job.id].state = 'none';
+        emit('recognition', Object.assign({ phase: 'done' }, pub(), res));
+        return;
+      }
+      const s = steps[si];
+      if (!s) {
+        r.job = null;
+        emit('recognition', Object.assign({ phase: 'done' }, pub(), finish(false)));
+        return;
+      }
+      const n = s.step === 'scan' ? 8 : s.step === 'service' ? Math.max(1, s.total) : 2;
+      ticks++;
+      const done = s.step === 'scan' ? Math.round((s.from || 0) + (s.total - (s.from || 0)) * Math.min(1, ticks / n)) : Math.min(s.total, ticks);
+      Object.assign(job, { step: s.step, done, total: s.total, eta_s: Math.max(0, (left() - ticks) * 5) });
+      emit('recognition', Object.assign({ phase: 'progress', step: s.step, done, total: s.total, eta_s: job.eta_s }, pub()));
+      if (ticks >= n) { si++; ticks = 0; }
+      job.timer = setTimeout(tick, 450 * speed.factor);
+    };
+    job.timer = setTimeout(tick, 250 * speed.factor);
+  }
   const tlIndexed = () => (tlState.lastPass ? LIBRARY.filter((l) => TRACKLISTS[l.id]) : []);
   const tlSearchText = (x) => (x.is_id && x.artist === 'ID' ? '' : tlFold(`${x.artist === 'ID' ? '' : x.artist} ${x.is_id ? '' : x.title} ${x.version}`));
 
@@ -3653,6 +3714,130 @@
       });
     },
     cancel_tempo_library: () => later(20, () => { if (state.tempo) state.tempo.cancel = true; return { ok: true, running: !!(state.tempo && state.tempo.running) }; }),
+    /* ---------- v0.16.0 Tracks im Mix erkennen ---------- */
+    get_recognition_status: () => later(30, () => {
+      const r = recogState();
+      return { ok: true, index: clone(r.index), running: r.job ? { kind: r.job.kind, id: r.job.id || null, step: r.job.step, done: r.job.done, total: r.job.total } : null, queued: [], ffmpeg: true, numpy: true,
+        service: { name: settings.recognition.service, consent: settings.recognition.service_consent, has_key: r.key, persistent: true, requests_hour: r.hour, max_per_hour: settings.recognition.service_max_per_hour, month: r.month, backoff_until: null } };
+    }),
+    build_recognition_index(opts) {
+      return later(40, () => {
+        const r = recogState();
+        if (r.job) return { ok: true, started: false, scope: 'new' };
+        const scope = opts && opts.scope === 'all' ? 'all' : 'new';
+        recogRun({ kind: 'index', scope }, [{ step: 'index', total: scope === 'all' ? r.index.tracks : 6 }], () => {
+          const added = scope === 'all' ? 0 : 6;
+          r.index.tracks += added;
+          r.index.size_mb = +(r.index.size_mb + added * 0.04).toFixed(1);
+          r.index.last_build = new Date().toISOString();
+          return Object.assign({ indexed: scope === 'all' ? r.index.tracks : added, failed: 0, removed: 0 }, clone(r.index));
+        });
+        return { ok: true, started: true, scope };
+      });
+    },
+    recognise_mix(id, opts) {
+      return later(40, () => {
+        const l = LIBRARY.find((x) => x.id === id && !x.missing);
+        if (!l) return { ok: false, error: 'This set is not in the library' };
+        const r = recogState(), o = opts || {}, rc = settings.recognition;
+        if (o.service && (rc.service === 'off' || !rc.service_consent)) return { ok: false, error: 'The recognition service is off or sending snippets is not allowed (Settings › Track recognition).' };
+        if (o.service && !r.key) return { ok: false, error: 'No API key for the recognition service is stored.' };
+        if (r.job) return { ok: false, error: 'Track recognition is busy with another job.' };
+        const dur = l.duration || 3600, m = recogMix(id, dur);
+        const steps = [];
+        if (!(m.state === 'done' && o.service && !o.restart)) {
+          steps.push({ step: 'index', total: 2 });
+          steps.push({ step: 'scan', total: dur, from: o.restart ? 0 : m.state === 'running' ? m.scanned : 0 });
+        }
+        if (o.service) steps.push({ step: 'service', total: Math.min(rc.service_max_per_mix - m.requests, 3) });
+        m.state = 'running';
+        recogRun({ kind: 'mix', id, service: !!o.service }, steps, (cancelled, at) => {
+          if (cancelled) { m.scanned = at || m.scanned; return { ok: true, cancelled: true }; }
+          m.scanned = dur; m.state = 'done'; m.finished = new Date().toISOString();
+          if (o.restart) m.segments = m.segments.filter((s) => s.edited || s.state !== 'open');
+          if (!m.segments.some((s) => s.source === 'own')) recogSeed(m, dur);
+          if (o.service) {
+            m.requests += 2;
+            r.hour += 2; r.month += 2;
+            if (!m.segments.some((s) => s.source === 'service')) m.segments.push({ id: r.next++, start: Math.round(dur * 0.55), end: Math.round(dur * 0.55) + 212, artist: 'Sub Zero Project', title: 'The Project', source: 'service', confidence: 0.9, state: 'open', edited: false, link: '', in_tracklist: false });
+            m.segments.sort((a, b) => a.start - b.start || a.id - b.id);
+          }
+          return { ok: true, cancelled: false, segments: m.segments.length, open: m.segments.filter((s) => s.state === 'open').length, service: o.service ? { ok: true, requests: 2, found: 1 } : undefined };
+        });
+        return { ok: true, started: true, estimate: { offline_s: Math.round(10 + 40 * dur / 3600), service_s: rc.service_max_per_mix * 12 } };
+      });
+    },
+    cancel_recognition: () => later(20, () => { const r = recogState(); if (r.job) r.job.cancel = true; return { ok: true, cancelled: !!r.job }; }),
+    get_recognition(id) {
+      return later(40, () => {
+        const l = LIBRARY.find((x) => x.id === id);
+        if (!l) return { ok: false, error: 'Unknown set' };
+        const r = recogState(), dur = l.duration || 3600, m = r.mixes[id];
+        const tl = TRACKLISTS[id];
+        const ex = m && m.accepted ? { source: 'recognised', count: m.segments.filter((s) => s.state === 'accepted').length, timed: 0 } : { source: tl ? tl.source : 'none', count: tl ? tl.tracks.length : 0, timed: tl ? tl.tracks.filter((x) => x.start != null).length : 0 };
+        return { ok: true, video_id: id, title: l.title, artist: l.artist, duration: dur, state: m ? m.state : 'none', scanned: m ? m.scanned : 0, progress: m ? Math.min(1, m.scanned / dur) : 0, error: null, finished: m ? m.finished : null,
+          segments: m ? clone(m.segments) : [], existing: ex, accepted: !!(m && m.accepted), estimate: { offline_s: Math.round(10 + 40 * dur / 3600), service_s: settings.recognition.service_max_per_mix * 12 },
+          service: { requests: m ? m.requests : 0, max_per_mix: settings.recognition.service_max_per_mix },
+          running: r.job && r.job.id === id ? { kind: 'mix', id, step: r.job.step, done: r.job.done, total: r.job.total, eta_s: r.job.eta_s } : null, queued: false };
+      });
+    },
+    update_recognition_segment(id, segId, changes) {
+      return later(30, () => {
+        const m = recogState().mixes[id], s = m && m.segments.find((x) => x.id === +segId);
+        if (!s) return { ok: false, error: 'This proposal no longer exists.' };
+        const c = changes || {};
+        if (c.state != null) { if (!['open', 'accepted', 'rejected'].includes(c.state)) return { ok: false, error: 'Unknown state.' }; s.state = c.state; }
+        ['artist', 'title'].forEach((f) => { if (c[f] != null) { const v = String(c[f]).trim().slice(0, f === 'artist' ? 200 : 300); if (v !== s[f]) { s[f] = v; s.edited = true; } } });
+        ['start', 'end'].forEach((f) => { if (c[f] != null && Number.isFinite(+c[f])) { s[f] = Math.max(0, Math.round(+c[f])); s.edited = true; } });
+        if (s.end <= s.start) return { ok: false, error: 'The end must come after the start.' };
+        if ((c.artist != null || c.title != null) && s.state === 'open') s.state = 'accepted';
+        return { ok: true, segment: clone(s) };
+      });
+    },
+    add_recognition_segment(id, data) {
+      return later(30, () => {
+        const l = LIBRARY.find((x) => x.id === id);
+        if (!l) return { ok: false, error: 'Unknown set' };
+        const d = data || {}, a = +d.start, b = +d.end;
+        if (!Number.isFinite(a) || !Number.isFinite(b) || b <= a) return { ok: false, error: 'The end must come after the start.' };
+        if (!String(d.title || '').trim() && !String(d.artist || '').trim()) return { ok: false, error: 'Enter at least an artist or a title.' };
+        const r = recogState(), m = recogMix(id, l.duration || 3600);
+        const s = { id: r.next++, start: Math.round(a), end: Math.round(b), artist: String(d.artist || '').trim(), title: String(d.title || '').trim(), source: 'manual', confidence: 1, state: 'accepted', edited: true, link: '', in_tracklist: false };
+        m.segments.push(s);
+        m.segments.sort((x, y) => x.start - y.start || x.id - y.id);
+        return { ok: true, segment: clone(s) };
+      });
+    },
+    accept_recognition(id, opts) {
+      return later(60, () => {
+        const r = recogState(), m = r.mixes[id];
+        if (!m) return { ok: false, error: 'Nothing to accept.' };
+        if (r.job && r.job.id === id) return { ok: false, error: 'This mix is being scanned – wait until it is done.' };
+        if (opts && opts.accept_open) m.segments.forEach((s) => { if (s.state === 'open') s.state = 'accepted'; });
+        const acc = m.segments.filter((s) => s.state === 'accepted');
+        if (!acc.length) return { ok: false, error: 'Accept at least one track first.' };
+        m.accepted = true;
+        TRACKLISTS[id] = { source: 'recognised', tracks: acc.map((s, i) => ({ position: i + 1, start: s.start, artist: s.artist, title: s.title, version: '', label: '', is_id: false, raw: `${s.artist} - ${s.title}` })) };
+        emit('tracklist_changed', { id });
+        return { ok: true, count: acc.length, cue: true, chapters: true };
+      });
+    },
+    discard_recognition(id) {
+      return later(30, () => {
+        const r = recogState();
+        if (r.job && r.job.id === id) r.job.cancel = true;
+        if (r.mixes[id] && r.mixes[id].accepted) delete TRACKLISTS[id];
+        delete r.mixes[id];
+        emit('tracklist_changed', { id });
+        return { ok: true };
+      });
+    },
+    set_recognition_key: (key) => later(40, () => {
+      if (!String(key || '').trim() || /\s/.test(String(key).trim())) return { ok: false, error: 'This does not look like an API key.' };
+      recogState().key = true;
+      return { ok: true, has_key: true, persistent: true };
+    }),
+    forget_recognition_key: () => later(30, () => { recogState().key = false; return { ok: true, has_key: false }; }),
     /* ---------- v0.14.0 intelligente Playlists ---------- */
     get_smart_playlists: () => later(40, () => ({ ok: true, playlists: SMART.slice().sort((a, b) => a.name.localeCompare(b.name)).map(smartView) })),
     preview_smart_playlist(data) {

@@ -757,7 +757,8 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
     "notifications": "Notificações",
     "mediaserver": "Servidor de mídia",
     "sources": "Mais fontes",
-    "reupload": "Reenvios"
+    "reupload": "Reenvios",
+    "recognition": "Reconhecimento de faixas"
   },
   "tab_groups": {
     "app": "App",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
     "notifications": "Notificações do Windows para sets novos na caixa de entrada e downloads concluídos ou com falha – agrupadas numa só mensagem, nunca uma enxurrada. Um clique abre o app no lugar certo.",
     "mediaserver": "Depois dos downloads, pedir ao seu servidor Plex ou Jellyfin para reescanear a biblioteca – agrupado, só na rede local. O token fica no Gerenciador de Credenciais do Windows, nunca no config.yaml.",
     "sources": "Mixcloud e hearthis.at como fontes extras para busca, watchlist e downloads – cada uma com limites, contadores e backoff próprios, independentes do YouTube e do SoundCloud.",
-    "reupload": "Reconhece o mesmo mix enviado de novo (outro canal, outra plataforma, novo id) por uma impressão digital de áudio compacta – calculada offline a partir dos seus arquivos, sem rede."
+    "reupload": "Reconhece o mesmo mix enviado de novo (outro canal, outra plataforma, novo id) por uma impressão digital de áudio compacta – calculada offline a partir dos seus arquivos, sem rede.",
+    "recognition": "Encontra as faixas tocadas num mix: offline com as suas próprias faixas e, opcionalmente, com um serviço de reconhecimento para as lacunas. Revê cada proposta antes de algo ser escrito."
   },
   "set": {
     "default": "Padrão",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "diagnostics": "Diagnóstico",
       "tempo": "BPM e tom (offline)",
       "setup": "Assistente de configuração",
-      "dj_export": "Exportação DJ"
+      "dj_export": "Exportação DJ",
+      "recog_index": "As suas faixas",
+      "recog_scan": "Análise",
+      "recog_service": "Serviço de reconhecimento (opcional)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
         "label": "Separador CSV",
         "help": "Ponto e vírgula para Excel com configurações regionais alemãs ou suíças."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Usar faixas da biblioteca",
+        "help": "Os ficheiros transferidos até à duração abaixo contam como faixas e entram no índice. Os mais longos são mixes."
+      },
+      "tracks_folder": {
+        "label": "Pasta extra de faixas",
+        "help": "Uma pasta com as suas próprias faixas (MP3, FLAC, WAV …), lida offline com subpastas. Vazio = nenhuma.",
+        "ph": "p. ex. D:\\Música\\Faixas"
+      },
+      "max_track_minutes": {
+        "label": "Faixa mais longa",
+        "help": "Os ficheiros até esta duração contam como faixas; os mais longos são tratados como mixes e ignorados."
+      },
+      "pitch_range": {
+        "label": "Tolerância de tempo",
+        "help": "Quanto um DJ pode ter acelerado ou abrandado uma faixa (pitch ±). Mais encontra mais, mas analisa mais devagar. 0 = só o tempo original."
+      },
+      "key_lock": {
+        "label": "Também com key lock",
+        "help": "Procura também faixas cujo tempo foi alterado sem mudar o tom (master tempo / key lock). Um pouco mais lento."
+      },
+      "service": {
+        "label": "Serviço de reconhecimento",
+        "help": "Desligado por omissão. O AudD reconhece faixas que não estão no seu índice – precisa da sua própria chave API e pode custar dinheiro."
+      },
+      "service_consent": {
+        "label": "Permitir enviar excertos",
+        "help": "São enviados excertos curtos de áudio das lacunas não reconhecidas ao serviço externo. Sem este consentimento nada é enviado."
+      },
+      "service_max_per_mix": {
+        "label": "Pedidos por mix",
+        "help": "No máximo tantos excertos por mix, primeiro as lacunas mais longas."
+      },
+      "service_max_per_hour": {
+        "label": "Pedidos por hora",
+        "help": "Limite por hora para todos os mixes. Se o serviço recusar (HTTP 429 ou limite atingido), faz uma pausa – sem novas tentativas."
+      },
+      "snippet_seconds": {
+        "label": "Duração do excerto",
+        "help": "Duração de cada excerto enviado. Normalmente 10–12 s chegam."
+      }
+    },
+    "recog_status": {
+      "title": "{n} faixas próprias no índice",
+      "detail": "{size} MB · {folder} da pasta · {failed} ilegíveis",
+      "help": "Criado offline com ffmpeg, um ficheiro de cada vez com baixa prioridade. As faixas novas são adicionadas automaticamente antes de cada análise.",
+      "button": "Atualizar índice",
+      "all": "Reconstruir tudo",
+      "all_title": "Ler de novo todas as faixas (p. ex. depois de substituir ficheiros)",
+      "running": "A indexar … {done} / {total}",
+      "done": "Índice atualizado: {n} faixas adicionadas, {failed} ilegíveis.",
+      "cancelled": "Índice em pausa após {n} faixas – continua da próxima vez.",
+      "no_tools_title": "Reconhecimento indisponível",
+      "no_numpy": "O reconhecimento de faixas precisa do pacote Python numpy. Execute setup.ps1 de novo ou atualize a app.",
+      "no_ffmpeg": "O reconhecimento de faixas precisa do ffmpeg (bin\\ffmpeg.exe, instalado por setup.ps1). Definições › Manutenção mostra o estado."
+    },
+    "recog_key": {
+      "label": "Chave API",
+      "help": "A sua própria chave do serviço. Guardada no Gestor de Credenciais do Windows – nunca em config.yaml nem no registo.",
+      "ph": "Colar chave API",
+      "kept": "Guardada – escreva para substituir",
+      "save": "Guardar chave",
+      "stored_short": "guardada",
+      "stored_title": "Guardada no Gestor de Credenciais do Windows",
+      "session_title": "Só guardada até fechar a app (sem Gestor de Credenciais)",
+      "forget": "Esquecer",
+      "usage": "{hour} de {max} pedidos nesta hora · {month} este mês",
+      "backoff": "O serviço recusou pedidos – em pausa até {time}.",
+      "consent_needed": "Nada é enviado até permitir acima o envio de excertos.",
+      "saved": "Chave API guardada.",
+      "forgotten": "Chave API esquecida."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
       "csv_delimiter": {
         "comma": "Vírgula",
         "semicolon": "Ponto e vírgula"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Desligado",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
     "id_track": "Faixa inédita ou não identificada (ID)",
     "play_set": "Tocar o set desde o início",
     "toast_done": "Tracklists lidas: {sets}, {tracks}",
-    "toast_cancelled": "Leitura de tracklists cancelada"
+    "toast_cancelled": "Leitura de tracklists cancelada",
+    "source_recognised": "reconhecida"
   },
   "pl": {
     "title": "Exportar playlist",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "pt", "name": "Português (Brasil)", "dir": "ltr", "in
     "hint_text": "Verifique ferramentas, pasta, ritmo do YouTube e análise em poucos passos.",
     "hint_open": "Abrir",
     "hint_later": "Agora não"
+  },
+  "rc": {
+    "title": "Reconhecer faixas",
+    "open": "Reconhecer faixas",
+    "open_title": "Encontrar as faixas tocadas neste mix – offline com as suas próprias faixas, opcionalmente com um serviço de reconhecimento",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "A atualizar o índice das suas faixas … {done} / {total}",
+    "step_scan": "A analisar o mix … {done} / {total}",
+    "step_service": "A consultar o serviço de reconhecimento … {done} / {total}",
+    "queued": "Em espera – outra análise está a decorrer",
+    "starting": "A iniciar …",
+    "left": "faltam {time}",
+    "pause": "Pausar",
+    "service_btn": "Serviço para lacunas (restam {n})",
+    "service_title": "Enviar excertos curtos das lacunas ao serviço de reconhecimento – no máximo mais {n} para este mix",
+    "none": "Ainda não analisado. {n} faixas próprias no índice – demora cerca de {time}.",
+    "none_empty": "Ainda não analisado. O índice das suas faixas está vazio – é criado primeiro.",
+    "run": "Reconhecer",
+    "with_service": "Com serviço",
+    "with_service_title": "Análise offline e depois o serviço de reconhecimento para as lacunas – cerca de {time}",
+    "paused": "Em pausa em {done} de {total} – continua onde parou.",
+    "resume": "Continuar",
+    "done": "{n} propostas · {open} em aberto",
+    "done_none": "Analisado – nenhuma faixa reconhecida.",
+    "written": "escrita",
+    "rerun": "Analisar de novo",
+    "rerun_title": "Analisar todo o mix de novo – as suas alterações e decisões ficam",
+    "conf_tracklist": "Da tracklist existente – sem correspondência de áudio",
+    "conf_title": "Confiança {n} %",
+    "artist": "Artista",
+    "artist_at": "Artista ({time})",
+    "title_ph": "Título",
+    "title_at": "Título ({time})",
+    "src_own": "faixa própria",
+    "src_service": "serviço",
+    "src_tracklist": "tracklist",
+    "src_manual": "à mão",
+    "in_tracklist": "Também na tracklist existente",
+    "edited": "Editado por si",
+    "accept_at": "Aceitar {time}",
+    "reject_at": "Rejeitar {time}",
+    "gap": "{time} – não reconhecido",
+    "add": "Adicionar faixa",
+    "add_at": "Adicionar uma faixa em {time}",
+    "empty_title": "Ainda sem propostas",
+    "empty_text": "Inicie a análise – pode fechar este diálogo entretanto, a tarefa corre em segundo plano.",
+    "nothing_title": "Nada reconhecido",
+    "nothing_text": "Nenhuma das suas faixas foi encontrada neste mix. Adicione faixas à mão ou pergunte ao serviço de reconhecimento pelas lacunas.",
+    "existing": "Tracklist existente: {n} faixas ({source})",
+    "write_all": "Aceitar tudo e escrever ({n})",
+    "write": "Escrever tracklist ({n})",
+    "write_title": "Escreve as faixas aceites como ficheiro CUE, capítulos ID3 (MP3) e como tracklist deste mix",
+    "discard": "Descartar propostas",
+    "discard_q": "Descartar todas as propostas?",
+    "discard_text": "As propostas, as suas alterações e o estado da análise deste mix são esquecidos. Um ficheiro CUE já escrito fica.",
+    "start": "Início (m:ss)",
+    "end": "Fim (m:ss)",
+    "bad_time": "Introduza os tempos como m:ss ou h:mm:ss, o fim depois do início.",
+    "written_toast": "Tracklist escrita ({n} faixas).",
+    "paused_toast": "Em pausa – continua onde parou."
   }
 });

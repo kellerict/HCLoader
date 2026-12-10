@@ -757,7 +757,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "notifications": "Notificaciones",
     "mediaserver": "Servidor multimedia",
     "sources": "Más fuentes",
-    "reupload": "Resubidas"
+    "reupload": "Resubidas",
+    "recognition": "Reconocimiento de temas"
   },
   "tab_groups": {
     "app": "App",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "notifications": "Notificaciones de Windows para sets nuevos en la bandeja y descargas terminadas o fallidas – agrupadas en un solo mensaje, nunca una avalancha. Un clic abre la app en la vista correcta.",
     "mediaserver": "Tras las descargas, pide a tu servidor Plex o Jellyfin que vuelva a escanear su biblioteca – agrupado, solo en la red local. El token se guarda en el Administrador de credenciales de Windows, nunca en config.yaml.",
     "sources": "Mixcloud y hearthis.at como fuentes adicionales para búsqueda, watchlist y descargas, cada una con sus propios límites, contadores y backoff, independientes de YouTube y SoundCloud.",
-    "reupload": "Reconoce el mismo mix subido de nuevo (otro canal, otra plataforma, un id nuevo) mediante una huella de audio compacta, calculada sin conexión a partir de tus archivos."
+    "reupload": "Reconoce el mismo mix subido de nuevo (otro canal, otra plataforma, un id nuevo) mediante una huella de audio compacta, calculada sin conexión a partir de tus archivos.",
+    "recognition": "Encuentra los temas que suenan en un mix: sin conexión con tus propios temas sueltos y, opcionalmente, con un servicio de reconocimiento para los huecos. Revisas cada propuesta antes de escribir nada."
   },
   "set": {
     "default": "Predeterminado",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "diagnostics": "Diagnóstico",
       "tempo": "BPM y tonalidad (sin conexión)",
       "setup": "Asistente de configuración",
-      "dj_export": "Exportación DJ"
+      "dj_export": "Exportación DJ",
+      "recog_index": "Tus temas",
+      "recog_scan": "Análisis",
+      "recog_service": "Servicio de reconocimiento (opcional)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
         "label": "Separador CSV",
         "help": "Punto y coma para Excel con configuración regional alemana o suiza."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Usar temas de la biblioteca",
+        "help": "Los archivos descargados hasta la duración indicada abajo cuentan como temas sueltos y entran en el índice. Los más largos son mixes."
+      },
+      "tracks_folder": {
+        "label": "Carpeta adicional de temas",
+        "help": "Una carpeta con tus propios temas sueltos (MP3, FLAC, WAV …), leída sin conexión con subcarpetas. Vacío = ninguna.",
+        "ph": "p. ej. D:\\Música\\Temas"
+      },
+      "max_track_minutes": {
+        "label": "Tema suelto más largo",
+        "help": "Los archivos hasta esta duración cuentan como temas; los más largos se tratan como mixes y se omiten."
+      },
+      "pitch_range": {
+        "label": "Tolerancia de tempo",
+        "help": "Cuánto puede haber acelerado o ralentizado un DJ un tema (pitch ±). Más encuentra más, pero analiza más despacio. 0 = solo tempo original."
+      },
+      "key_lock": {
+        "label": "También con key lock",
+        "help": "Busca también temas cuyo tempo se cambió sin cambiar el tono (master tempo / key lock). Algo más lento."
+      },
+      "service": {
+        "label": "Servicio de reconocimiento",
+        "help": "Desactivado por defecto. AudD reconoce temas que no están en tu índice; necesita tu propia clave API y puede costar dinero."
+      },
+      "service_consent": {
+        "label": "Permitir enviar fragmentos",
+        "help": "Se envían fragmentos cortos de audio de los huecos no reconocidos al servicio externo. Sin este consentimiento no se envía nada."
+      },
+      "service_max_per_mix": {
+        "label": "Consultas por mix",
+        "help": "Como máximo tantos fragmentos por mix, primero los huecos más largos."
+      },
+      "service_max_per_hour": {
+        "label": "Consultas por hora",
+        "help": "Límite por hora para todos los mixes. Si el servicio rechaza (HTTP 429 o límite alcanzado), se pausa un tiempo, sin reintentos."
+      },
+      "snippet_seconds": {
+        "label": "Duración del fragmento",
+        "help": "Duración de cada fragmento enviado. Normalmente bastan 10–12 s."
+      }
+    },
+    "recog_status": {
+      "title": "{n} temas propios en el índice",
+      "detail": "{size} MB · {folder} de la carpeta · {failed} ilegibles",
+      "help": "Se crea sin conexión con ffmpeg, un archivo tras otro con baja prioridad. Los temas nuevos se añaden solos antes de cada análisis.",
+      "button": "Actualizar índice",
+      "all": "Reconstruir todo",
+      "all_title": "Leer de nuevo todos los temas (p. ej. tras reemplazar archivos)",
+      "running": "Indexando … {done} / {total}",
+      "done": "Índice actualizado: {n} temas añadidos, {failed} ilegibles.",
+      "cancelled": "Índice en pausa tras {n} temas; continúa la próxima vez.",
+      "no_tools_title": "Reconocimiento no disponible",
+      "no_numpy": "El reconocimiento de temas necesita el paquete de Python numpy. Vuelve a ejecutar setup.ps1 o actualiza la app.",
+      "no_ffmpeg": "El reconocimiento de temas necesita ffmpeg (bin\\ffmpeg.exe, instalado por setup.ps1). Ajustes › Mantenimiento muestra su estado."
+    },
+    "recog_key": {
+      "label": "Clave API",
+      "help": "Tu propia clave del servicio. Se guarda en el Administrador de credenciales de Windows, nunca en config.yaml ni en el registro.",
+      "ph": "Pegar clave API",
+      "kept": "Guardada: escribe para reemplazarla",
+      "save": "Guardar clave",
+      "stored_short": "guardada",
+      "stored_title": "Guardada en el Administrador de credenciales de Windows",
+      "session_title": "Solo se conserva hasta cerrar la app (no hay Administrador de credenciales)",
+      "forget": "Olvidar",
+      "usage": "{hour} de {max} consultas esta hora · {month} este mes",
+      "backoff": "El servicio rechazó consultas: en pausa hasta {time}.",
+      "consent_needed": "No se envía nada hasta que permitas arriba enviar fragmentos.",
+      "saved": "Clave API guardada.",
+      "forgotten": "Clave API olvidada."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
       "csv_delimiter": {
         "comma": "Coma",
         "semicolon": "Punto y coma"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Desactivado",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "id_track": "Tema inédito o no identificado (ID)",
     "play_set": "Reproducir el set desde el principio",
     "toast_done": "Tracklists leídas: {sets}, {tracks}",
-    "toast_cancelled": "Lectura de tracklists cancelada"
+    "toast_cancelled": "Lectura de tracklists cancelada",
+    "source_recognised": "reconocida"
   },
   "pl": {
     "title": "Exportar playlist",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "es", "name": "Español", "dir": "ltr", "intl": "es"},
     "hint_text": "Comprueba herramientas, carpeta, ritmo de YouTube y análisis en pocos pasos.",
     "hint_open": "Abrir",
     "hint_later": "Ahora no"
+  },
+  "rc": {
+    "title": "Reconocer temas",
+    "open": "Reconocer temas",
+    "open_title": "Encontrar los temas que suenan en este mix: sin conexión con tus propios temas, opcionalmente con un servicio de reconocimiento",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Actualizando el índice de tus temas … {done} / {total}",
+    "step_scan": "Analizando el mix … {done} / {total}",
+    "step_service": "Consultando el servicio de reconocimiento … {done} / {total}",
+    "queued": "En espera: hay otro análisis en curso",
+    "starting": "Iniciando …",
+    "left": "quedan {time}",
+    "pause": "Pausar",
+    "service_btn": "Servicio para huecos (quedan {n})",
+    "service_title": "Enviar fragmentos cortos de los huecos al servicio de reconocimiento: como máximo {n} más para este mix",
+    "none": "Aún sin analizar. {n} temas propios en el índice; tarda unos {time}.",
+    "none_empty": "Aún sin analizar. El índice de tus temas está vacío; se crea primero.",
+    "run": "Reconocer",
+    "with_service": "Con servicio",
+    "with_service_title": "Análisis sin conexión y después el servicio de reconocimiento para los huecos: unos {time}",
+    "paused": "En pausa en {done} de {total}; continúa donde se detuvo.",
+    "resume": "Continuar",
+    "done": "{n} propuestas · {open} abiertas",
+    "done_none": "Analizado: ningún tema reconocido.",
+    "written": "escrita",
+    "rerun": "Analizar de nuevo",
+    "rerun_title": "Analizar todo el mix de nuevo; tus cambios y decisiones se mantienen",
+    "conf_tracklist": "De la tracklist existente: sin coincidencia de audio",
+    "conf_title": "Confianza {n} %",
+    "artist": "Artista",
+    "artist_at": "Artista ({time})",
+    "title_ph": "Título",
+    "title_at": "Título ({time})",
+    "src_own": "tema propio",
+    "src_service": "servicio",
+    "src_tracklist": "tracklist",
+    "src_manual": "a mano",
+    "in_tracklist": "También en la tracklist existente",
+    "edited": "Editado por ti",
+    "accept_at": "Aceptar {time}",
+    "reject_at": "Rechazar {time}",
+    "gap": "{time}: no reconocido",
+    "add": "Añadir tema",
+    "add_at": "Añadir un tema en {time}",
+    "empty_title": "Aún no hay propuestas",
+    "empty_text": "Inicia el análisis: puedes cerrar este diálogo mientras tanto, la tarea sigue en segundo plano.",
+    "nothing_title": "Nada reconocido",
+    "nothing_text": "No se encontró ninguno de tus temas en este mix. Añade temas a mano o consulta los huecos al servicio de reconocimiento.",
+    "existing": "Tracklist existente: {n} temas ({source})",
+    "write_all": "Aceptar todo y escribir ({n})",
+    "write": "Escribir tracklist ({n})",
+    "write_title": "Escribe los temas aceptados como archivo CUE, capítulos ID3 (MP3) y como tracklist de este mix",
+    "discard": "Descartar propuestas",
+    "discard_q": "¿Descartar todas las propuestas?",
+    "discard_text": "Se olvidan las propuestas, tus cambios y el estado del análisis de este mix. Un archivo CUE ya escrito se mantiene.",
+    "start": "Inicio (m:ss)",
+    "end": "Fin (m:ss)",
+    "bad_time": "Introduce los tiempos como m:ss o h:mm:ss, el fin después del inicio.",
+    "written_toast": "Tracklist escrita ({n} temas).",
+    "paused_toast": "En pausa; continúa donde se detuvo."
   }
 });

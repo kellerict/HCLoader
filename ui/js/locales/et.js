@@ -757,7 +757,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "notifications": "Teavitused",
     "mediaserver": "Meediaserver",
     "sources": "Rohkem allikaid",
-    "reupload": "Uuesti üleslaadimised"
+    "reupload": "Uuesti üleslaadimised",
+    "recognition": "Lugude tuvastamine"
   },
   "tab_groups": {
     "app": "Rakendus",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "notifications": "Windowsi teavitused uute settide kohta postkastis ning lõpetatud või ebaõnnestunud allalaadimiste kohta – koondatud üheks sõnumiks, mitte kunagi tulvana. Klõps avab rakenduse õiges kohas.",
     "mediaserver": "Palu pärast allalaadimisi oma Plex- või Jellyfin-serveril teek uuesti skannida – koondatult, ainult koduvõrgus. Luba hoitakse Windowsi mandaadihalduris, mitte kunagi config.yaml-is.",
     "sources": "Mixcloud ja hearthis.at lisaallikatena otsingu, jälgimisloendi ja allalaadimiste jaoks – igaühel oma piirangud, loendurid ja paus (backoff), YouTube’ist ja SoundCloudist sõltumatult.",
-    "reupload": "Tunneb ära sama miksi, mis on uuesti üles laaditud (teine kanal, teine platvorm, uus id), kompaktse helisõrmejälje järgi – arvutatakse võrguühenduseta sinu failidest, ilma võrguta."
+    "reupload": "Tunneb ära sama miksi, mis on uuesti üles laaditud (teine kanal, teine platvorm, uus id), kompaktse helisõrmejälje järgi – arvutatakse võrguühenduseta sinu failidest, ilma võrguta.",
+    "recognition": "Leiab miksis mängitud lood: võrguühenduseta sinu enda lugude põhjal, soovi korral tuvastusteenusega lünkade jaoks. Vaatad iga ettepaneku üle enne, kui midagi kirjutatakse."
   },
   "set": {
     "default": "Vaikimisi",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "diagnostics": "Diagnostika",
       "tempo": "BPM ja helistik (võrguühenduseta)",
       "setup": "Seadistusviisard",
-      "dj_export": "DJ-eksport"
+      "dj_export": "DJ-eksport",
+      "recog_index": "Sinu lood",
+      "recog_scan": "Läbivaatus",
+      "recog_service": "Tuvastusteenus (valikuline)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
         "label": "CSV eraldaja",
         "help": "Semikoolon Exceli jaoks saksa või šveitsi piirkonnasätetega."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Kasuta kogu lugusid",
+        "help": "Allalaaditud failid kuni allolevast pikkusest loetakse üksiklugudeks ja lisatakse indeksisse. Pikemad failid on miksid."
+      },
+      "tracks_folder": {
+        "label": "Lisakaust lugudega",
+        "help": "Kaust sinu enda lugudega (MP3, FLAC, WAV …), loetakse võrguühenduseta koos alamkaustadega. Tühi = puudub.",
+        "ph": "nt D:\\Muusika\\Lood"
+      },
+      "max_track_minutes": {
+        "label": "Pikim üksiklugu",
+        "help": "Kuni selle pikkuseni failid loetakse lugudeks; pikemaid käsitletakse miksidena ja jäetakse vahele."
+      },
+      "pitch_range": {
+        "label": "Tempo tolerants",
+        "help": "Kui palju võis DJ lugu kiirendada või aeglustada (pitch ±). Rohkem leiab rohkem, kuid otsib aeglasemalt. 0 = ainult algne tempo."
+      },
+      "key_lock": {
+        "label": "Ka key lockiga",
+        "help": "Otsib ka lugusid, mille tempot muudeti helikõrgust muutmata (master tempo / key lock). Veidi aeglasem."
+      },
+      "service": {
+        "label": "Tuvastusteenus",
+        "help": "Vaikimisi väljas. AudD tuvastab lugusid, mida sinu indeksis pole – vajab sinu enda API-võtit ja võib maksta raha."
+      },
+      "service_consent": {
+        "label": "Luba lõikude saatmine",
+        "help": "Tuvastamata lünkade lühikesed helilõigud saadetakse kolmanda osapoole teenusele. Ilma selle nõusolekuta ei saadeta midagi."
+      },
+      "service_max_per_mix": {
+        "label": "Päringuid miksi kohta",
+        "help": "Kõige rohkem nii palju lõike miksi kohta, pikimad lüngad enne."
+      },
+      "service_max_per_hour": {
+        "label": "Päringuid tunnis",
+        "help": "Tunnipiirang kõigi mikside peale. Kui teenus keeldub (HTTP 429 või piirang täis), teeb see pausi – kordusi pole."
+      },
+      "snippet_seconds": {
+        "label": "Lõigu pikkus",
+        "help": "Iga saadetava lõigu pikkus. Tavaliselt piisab 10–12 s."
+      }
+    },
+    "recog_status": {
+      "title": "Indeksis {n} oma lugu",
+      "detail": "{size} MB · {folder} kaustast · {failed} loetamatut",
+      "help": "Luuakse võrguühenduseta ffmpegiga, üks fail korraga madala prioriteediga. Uued lood lisatakse enne iga läbivaatust automaatselt.",
+      "button": "Uuenda indeksit",
+      "all": "Ehita kõik uuesti",
+      "all_title": "Loe kõik lood uuesti (nt pärast failide asendamist)",
+      "running": "Indekseerimine … {done} / {total}",
+      "done": "Indeks uuendatud: lisatud {n} lugu, {failed} loetamatut.",
+      "cancelled": "Indeks peatati pärast {n} lugu – jätkab järgmisel korral.",
+      "no_tools_title": "Tuvastamine pole saadaval",
+      "no_numpy": "Lugude tuvastamiseks on vaja Pythoni paketti numpy. Käivita setup.ps1 uuesti või uuenda rakendust.",
+      "no_ffmpeg": "Lugude tuvastamiseks on vaja ffmpegi (bin\\ffmpeg.exe, paigaldab setup.ps1). Seaded › Hooldus näitab olekut."
+    },
+    "recog_key": {
+      "label": "API-võti",
+      "help": "Sinu enda võti teenuselt. Salvestatakse Windowsi mandaadihaldurisse – mitte kunagi faili config.yaml ega logisse.",
+      "ph": "Kleebi API-võti",
+      "kept": "Salvestatud – kirjuta asendamiseks",
+      "save": "Salvesta võti",
+      "stored_short": "salvestatud",
+      "stored_title": "Salvestatud Windowsi mandaadihaldurisse",
+      "session_title": "Hoitakse ainult rakenduse sulgemiseni (mandaadihaldurit pole)",
+      "forget": "Unusta",
+      "usage": "{hour} / {max} päringut sel tunnil · {month} sel kuul",
+      "backoff": "Teenus keeldus päringutest – peatatud kuni {time}.",
+      "consent_needed": "Midagi ei saadeta enne, kui lubad ülal lõikude saatmise.",
+      "saved": "API-võti salvestatud.",
+      "forgotten": "API-võti unustatud."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "csv_delimiter": {
         "comma": "Koma",
         "semicolon": "Semikoolon"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Väljas",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "id_track": "Avaldamata või tuvastamata lugu (ID)",
     "play_set": "Mängi sett algusest",
     "toast_done": "Lugude nimekirjad loetud: {sets}, {tracks}",
-    "toast_cancelled": "Lugude nimekirjade lugemine katkestatud"
+    "toast_cancelled": "Lugude nimekirjade lugemine katkestatud",
+    "source_recognised": "tuvastatud"
   },
   "pl": {
     "title": "Ekspordi esitusloend",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "hint_text": "Kontrolli tööriistu, kausta, YouTube'i tempot ja analüüsi paari sammuga.",
     "hint_open": "Ava",
     "hint_later": "Mitte praegu"
+  },
+  "rc": {
+    "title": "Tuvasta lood",
+    "open": "Tuvasta lood",
+    "open_title": "Leia selles miksis mängitud lood – võrguühenduseta sinu enda lugude põhjal, soovi korral tuvastusteenusega",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Sinu lugude indeksi uuendamine … {done} / {total}",
+    "step_scan": "Miksi läbivaatamine … {done} / {total}",
+    "step_service": "Tuvastusteenuse küsimine … {done} / {total}",
+    "queued": "Ootab – käib teine analüüs",
+    "starting": "Alustamine …",
+    "left": "jäänud {time}",
+    "pause": "Peata",
+    "service_btn": "Teenus lünkade jaoks (jäänud {n})",
+    "service_title": "Saada lünkadest lühikesed lõigud tuvastusteenusele – sellele miksile kõige rohkem veel {n}",
+    "none": "Veel läbi vaatamata. Indeksis {n} oma lugu – võtab umbes {time}.",
+    "none_empty": "Veel läbi vaatamata. Sinu lugude indeks on tühi – see luuakse esmalt.",
+    "run": "Tuvasta",
+    "with_service": "Teenusega",
+    "with_service_title": "Võrguühenduseta läbivaatus, siis tuvastusteenus lünkade jaoks – umbes {time}",
+    "paused": "Peatatud kohal {done} / {total} – jätkab sealt, kus pooleli jäi.",
+    "resume": "Jätka",
+    "done": "{n} ettepanekut · {open} avatud",
+    "done_none": "Läbi vaadatud – ühtegi lugu ei tuvastatud.",
+    "written": "kirjutatud",
+    "rerun": "Vaata uuesti",
+    "rerun_title": "Vaata kogu miks uuesti läbi – sinu muudatused ja otsused jäävad alles",
+    "conf_tracklist": "Olemasolevast lugude loendist – helivastet pole",
+    "conf_title": "Kindlus {n} %",
+    "artist": "Esitaja",
+    "artist_at": "Esitaja ({time})",
+    "title_ph": "Pealkiri",
+    "title_at": "Pealkiri ({time})",
+    "src_own": "oma lugu",
+    "src_service": "teenus",
+    "src_tracklist": "lugude loend",
+    "src_manual": "käsitsi",
+    "in_tracklist": "Ka olemasolevas lugude loendis",
+    "edited": "Sinu muudetud",
+    "accept_at": "Kinnita {time}",
+    "reject_at": "Lükka tagasi {time}",
+    "gap": "{time} – tuvastamata",
+    "add": "Lisa lugu",
+    "add_at": "Lisa lugu kohale {time}",
+    "empty_title": "Ettepanekuid veel pole",
+    "empty_text": "Alusta läbivaatust – võid akna vahepeal sulgeda, töö käib taustal.",
+    "nothing_title": "Midagi ei tuvastatud",
+    "nothing_text": "Selles miksis ei leitud ühtegi sinu lugu. Lisa lugusid käsitsi või küsi lünkade kohta tuvastusteenuselt.",
+    "existing": "Olemasolev lugude loend: {n} lugu ({source})",
+    "write_all": "Kinnita kõik ja kirjuta ({n})",
+    "write": "Kirjuta lugude loend ({n})",
+    "write_title": "Kirjutab kinnitatud lood CUE-failiks, ID3-peatükkideks (MP3) ja selle miksi lugude loendiks",
+    "discard": "Loobu ettepanekutest",
+    "discard_q": "Kas loobuda kõigist ettepanekutest?",
+    "discard_text": "Selle miksi ettepanekud, sinu muudatused ja läbivaatuse seis unustatakse. Kirjutatud CUE-fail jääb alles.",
+    "start": "Algus (m:ss)",
+    "end": "Lõpp (m:ss)",
+    "bad_time": "Sisesta ajad kujul m:ss või h:mm:ss, lõpp pärast algust.",
+    "written_toast": "Lugude loend kirjutatud ({n} lugu).",
+    "paused_toast": "Peatatud – jätkab sealt, kus pooleli jäi."
   }
 });

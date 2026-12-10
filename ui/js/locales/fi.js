@@ -757,7 +757,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "notifications": "Ilmoitukset",
     "mediaserver": "Mediapalvelin",
     "sources": "Lisää lähteitä",
-    "reupload": "Uudelleenlataukset"
+    "reupload": "Uudelleenlataukset",
+    "recognition": "Kappaleiden tunnistus"
   },
   "tab_groups": {
     "app": "Sovellus",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "notifications": "Windows-ilmoitukset uusista seteistä saapuneissa sekä valmiista tai epäonnistuneista latauksista – koottuna yhdeksi viestiksi, ei koskaan tulvana. Napsautus avaa sovelluksen oikeaan kohtaan.",
     "mediaserver": "Pyydä latausten jälkeen Plex- tai Jellyfin-palvelintasi skannaamaan kirjastonsa uudelleen – koottuna, vain kotiverkossa. Tunnus tallennetaan Windowsin tunnistetietojen hallintaan, ei koskaan config.yaml-tiedostoon.",
     "sources": "Mixcloud ja hearthis.at lisälähteinä hakuun, seurantalistaan ja latauksiin – kullakin omat rajat, laskurit ja tauko (backoff), YouTubesta ja SoundCloudista riippumatta.",
-    "reupload": "Tunnistaa saman miksauksen, kun se on ladattu uudelleen (eri kanava, eri palvelu, uusi tunnus), tiiviin äänisormenjäljen avulla – lasketaan offline tiedostoistasi, ilman verkkoa."
+    "reupload": "Tunnistaa saman miksauksen, kun se on ladattu uudelleen (eri kanava, eri palvelu, uusi tunnus), tiiviin äänisormenjäljen avulla – lasketaan offline tiedostoistasi, ilman verkkoa.",
+    "recognition": "Etsii miksissä soitetut kappaleet: offline omista kappaleistasi, valinnaisesti tunnistuspalvelulla aukoille. Tarkistat jokaisen ehdotuksen ennen kuin mitään kirjoitetaan."
   },
   "set": {
     "default": "Oletus",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "diagnostics": "Diagnostiikka",
       "tempo": "BPM ja sävellaji (offline)",
       "setup": "Ohjattu käyttöönotto",
-      "dj_export": "DJ-vienti"
+      "dj_export": "DJ-vienti",
+      "recog_index": "Kappaleesi",
+      "recog_scan": "Haku",
+      "recog_service": "Tunnistuspalvelu (valinnainen)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
         "label": "CSV-erotin",
         "help": "Puolipiste Excelille saksalaisilla tai sveitsiläisillä alueasetuksilla."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Käytä kirjaston kappaleita",
+        "help": "Ladatut tiedostot alla olevaan pituuteen asti lasketaan kappaleiksi ja menevät hakemistoon. Pidemmät ovat miksejä."
+      },
+      "tracks_folder": {
+        "label": "Ylimääräinen kappalekansio",
+        "help": "Kansio, jossa on omia kappaleitasi (MP3, FLAC, WAV …), luetaan offline alikansioineen. Tyhjä = ei mitään.",
+        "ph": "esim. D:\\Musiikki\\Kappaleet"
+      },
+      "max_track_minutes": {
+        "label": "Pisin yksittäinen kappale",
+        "help": "Tähän pituuteen asti tiedostot lasketaan kappaleiksi; pidemmät käsitellään mikseinä ja ohitetaan."
+      },
+      "pitch_range": {
+        "label": "Tempotoleranssi",
+        "help": "Kuinka paljon DJ on voinut nopeuttaa tai hidastaa kappaletta (pitch ±). Suurempi löytää enemmän, mutta hakee hitaammin. 0 = vain alkuperäinen tempo."
+      },
+      "key_lock": {
+        "label": "Myös key lockilla",
+        "help": "Etsii myös kappaleita, joiden tempoa on muutettu sävelkorkeutta muuttamatta (master tempo / key lock). Hieman hitaampi."
+      },
+      "service": {
+        "label": "Tunnistuspalvelu",
+        "help": "Oletuksena pois. AudD tunnistaa kappaleita, jotka eivät ole hakemistossasi – vaatii oman API-avaimesi ja voi maksaa."
+      },
+      "service_consent": {
+        "label": "Salli otteiden lähettäminen",
+        "help": "Lyhyitä ääniotteita tunnistamattomista aukoista lähetetään kolmannen osapuolen palveluun. Ilman tätä suostumusta mitään ei lähetetä."
+      },
+      "service_max_per_mix": {
+        "label": "Pyyntöjä per miksi",
+        "help": "Enintään näin monta otetta per miksi, pisimmät aukot ensin."
+      },
+      "service_max_per_hour": {
+        "label": "Pyyntöjä tunnissa",
+        "help": "Tuntiraja kaikille mikseille. Jos palvelu kieltäytyy (HTTP 429 tai raja täynnä), se pitää tauon – ei uusintayrityksiä."
+      },
+      "snippet_seconds": {
+        "label": "Otteen pituus",
+        "help": "Jokaisen lähetetyn otteen pituus. 10–12 s riittää yleensä."
+      }
+    },
+    "recog_status": {
+      "title": "Hakemistossa {n} omaa kappaletta",
+      "detail": "{size} Mt · {folder} kansiosta · {failed} lukukelvotonta",
+      "help": "Rakennetaan offline ffmpegillä, tiedosto kerrallaan matalalla prioriteetilla. Uudet kappaleet lisätään automaattisesti ennen jokaista hakua.",
+      "button": "Päivitä hakemisto",
+      "all": "Rakenna kaikki uudelleen",
+      "all_title": "Lue kaikki kappaleet uudelleen (esim. tiedostojen vaihtamisen jälkeen)",
+      "running": "Indeksoidaan … {done} / {total}",
+      "done": "Hakemisto päivitetty: {n} kappaletta lisätty, {failed} lukukelvotonta.",
+      "cancelled": "Hakemisto tauolla {n} kappaleen jälkeen – jatkuu ensi kerralla.",
+      "no_tools_title": "Tunnistus ei käytettävissä",
+      "no_numpy": "Kappaleiden tunnistus tarvitsee Python-paketin numpy. Suorita setup.ps1 uudelleen tai päivitä sovellus.",
+      "no_ffmpeg": "Kappaleiden tunnistus tarvitsee ffmpegin (bin\\ffmpeg.exe, asentaa setup.ps1). Asetukset › Ylläpito näyttää tilan."
+    },
+    "recog_key": {
+      "label": "API-avain",
+      "help": "Palvelun oma avaimesi. Tallennetaan Windowsin Tunnistetietojen hallintaan – ei koskaan config.yamliin eikä lokiin.",
+      "ph": "Liitä API-avain",
+      "kept": "Tallennettu – kirjoita korvataksesi",
+      "save": "Tallenna avain",
+      "stored_short": "tallennettu",
+      "stored_title": "Tallennettu Windowsin Tunnistetietojen hallintaan",
+      "session_title": "Säilyy vain sovelluksen sulkemiseen asti (Tunnistetietojen hallintaa ei ole)",
+      "forget": "Unohda",
+      "usage": "{hour}/{max} pyyntöä tällä tunnilla · {month} tässä kuussa",
+      "backoff": "Palvelu hylkäsi pyyntöjä – tauolla {time} asti.",
+      "consent_needed": "Mitään ei lähetetä ennen kuin sallit otteiden lähettämisen yllä.",
+      "saved": "API-avain tallennettu.",
+      "forgotten": "API-avain unohdettu."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "csv_delimiter": {
         "comma": "Pilkku",
         "semicolon": "Puolipiste"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Pois",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "id_track": "Julkaisematon tai tunnistamaton kappale (ID)",
     "play_set": "Toista setti alusta",
     "toast_done": "Kappalelistat luettu: {sets}, {tracks}",
-    "toast_cancelled": "Kappalelistojen luku peruttu"
+    "toast_cancelled": "Kappalelistojen luku peruttu",
+    "source_recognised": "tunnistettu"
   },
   "pl": {
     "title": "Vie soittolista",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "hint_text": "Tarkista työkalut, kansio, YouTube-tahti ja analyysi muutamassa vaiheessa.",
     "hint_open": "Avaa",
     "hint_later": "Ei nyt"
+  },
+  "rc": {
+    "title": "Tunnista kappaleet",
+    "open": "Tunnista kappaleet",
+    "open_title": "Etsi tässä miksissä soitetut kappaleet – offline omista kappaleistasi, valinnaisesti tunnistuspalvelulla",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Päivitetään kappaleidesi hakemistoa … {done} / {total}",
+    "step_scan": "Käydään miksiä läpi … {done} / {total}",
+    "step_service": "Kysytään tunnistuspalvelulta … {done} / {total}",
+    "queued": "Odottaa – toinen analyysi on käynnissä",
+    "starting": "Käynnistetään …",
+    "left": "{time} jäljellä",
+    "pause": "Tauko",
+    "service_btn": "Palvelu aukoille ({n} jäljellä)",
+    "service_title": "Lähetä lyhyitä otteita aukoista tunnistuspalveluun – tälle miksille enintään {n} lisää",
+    "none": "Ei vielä käyty läpi. Hakemistossa {n} omaa kappaletta – kestää noin {time}.",
+    "none_empty": "Ei vielä käyty läpi. Omien kappaleidesi hakemisto on tyhjä – se rakennetaan ensin.",
+    "run": "Tunnista",
+    "with_service": "Palvelun kanssa",
+    "with_service_title": "Offline-haku, sitten tunnistuspalvelu aukoille – noin {time}",
+    "paused": "Tauolla kohdassa {done} / {total} – jatkuu siitä, mihin jäi.",
+    "resume": "Jatka",
+    "done": "{n} ehdotusta · {open} avoinna",
+    "done_none": "Käyty läpi – yhtään kappaletta ei tunnistettu.",
+    "written": "kirjoitettu",
+    "rerun": "Hae uudelleen",
+    "rerun_title": "Käy koko miksi uudelleen läpi – muutoksesi ja päätöksesi säilyvät",
+    "conf_tracklist": "Olemassa olevasta kappalelistasta – ei äänitunnistusta",
+    "conf_title": "Varmuus {n} %",
+    "artist": "Artisti",
+    "artist_at": "Artisti ({time})",
+    "title_ph": "Nimi",
+    "title_at": "Nimi ({time})",
+    "src_own": "oma kappale",
+    "src_service": "palvelu",
+    "src_tracklist": "kappalelista",
+    "src_manual": "käsin",
+    "in_tracklist": "Myös olemassa olevassa kappalelistassa",
+    "edited": "Muokkasit tätä",
+    "accept_at": "Hyväksy {time}",
+    "reject_at": "Hylkää {time}",
+    "gap": "{time} – ei tunnistettu",
+    "add": "Lisää kappale",
+    "add_at": "Lisää kappale kohtaan {time}",
+    "empty_title": "Ei vielä ehdotuksia",
+    "empty_text": "Aloita haku – voit sulkea ikkunan sillä välin, työ jatkuu taustalla.",
+    "nothing_title": "Mitään ei tunnistettu",
+    "nothing_text": "Yhtään omaa kappalettasi ei löytynyt tästä miksistä. Lisää kappaleita käsin tai kysy aukoista tunnistuspalvelulta.",
+    "existing": "Olemassa oleva kappalelista: {n} kappaletta ({source})",
+    "write_all": "Hyväksy kaikki ja kirjoita ({n})",
+    "write": "Kirjoita kappalelista ({n})",
+    "write_title": "Kirjoittaa hyväksytyt kappaleet CUE-tiedostoksi, ID3-kappalemerkinnöiksi (MP3) ja tämän miksin kappalelistaksi",
+    "discard": "Hylkää ehdotukset",
+    "discard_q": "Hylätäänkö kaikki ehdotukset?",
+    "discard_text": "Tämän miksin ehdotukset, muutoksesi ja hakutila unohdetaan. Kirjoitettu CUE-tiedosto säilyy.",
+    "start": "Alku (m:ss)",
+    "end": "Loppu (m:ss)",
+    "bad_time": "Anna ajat muodossa m:ss tai h:mm:ss, loppu alun jälkeen.",
+    "written_toast": "Kappalelista kirjoitettu ({n} kappaletta).",
+    "paused_toast": "Tauolla – jatkuu siitä, mihin jäi."
   }
 });

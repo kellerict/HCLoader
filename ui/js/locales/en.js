@@ -757,7 +757,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "notifications": "Notifications",
     "mediaserver": "Media server",
     "sources": "More sources",
-    "reupload": "Re-uploads"
+    "reupload": "Re-uploads",
+    "recognition": "Track recognition"
   },
   "tab_groups": {
     "app": "App",
@@ -783,7 +784,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "notifications": "Windows notifications for new sets in the inbox and finished or failed downloads – bundled into one message, never a flood. A click opens the app at the right view.",
     "mediaserver": "After downloads, ask your Plex or Jellyfin server to scan its library – bundled, local network only. The token is stored in the Windows Credential Manager, never in config.yaml.",
     "sources": "Mixcloud and hearthis.at as further sources for search, watchlist and downloads – each with its own limits, counters and backoff, independent of YouTube and SoundCloud.",
-    "reupload": "Recognises the same mix uploaded again (another channel, another platform, a new id) by a compact audio fingerprint – computed offline from your files, no network."
+    "reupload": "Recognises the same mix uploaded again (another channel, another platform, a new id) by a compact audio fingerprint – computed offline from your files, no network.",
+    "recognition": "Finds the tracks played in a mix: offline against your own single tracks, optionally with a recognition service for the gaps. You review every proposal before anything is written."
   },
   "set": {
     "default": "Default",
@@ -844,7 +846,10 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "diagnostics": "Diagnostics",
       "tempo": "BPM & key (offline)",
       "setup": "Setup assistant",
-      "dj_export": "DJ export"
+      "dj_export": "DJ export",
+      "recog_index": "Your tracks",
+      "recog_scan": "Scan",
+      "recog_service": "Recognition service (optional)"
     },
     "general": {
       "language": {
@@ -1755,6 +1760,79 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
         "label": "CSV separator",
         "help": "Semicolon for Excel with German or Swiss regional settings."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Use library tracks",
+        "help": "Downloaded files up to the length below count as single tracks and go into the index. Longer files are mixes."
+      },
+      "tracks_folder": {
+        "label": "Extra tracks folder",
+        "help": "A folder with your own single tracks (MP3, FLAC, WAV …), read offline including subfolders. Empty = none.",
+        "ph": "e.g. D:\\Music\\Tracks"
+      },
+      "max_track_minutes": {
+        "label": "Longest single track",
+        "help": "Files up to this length count as tracks; longer ones are treated as mixes and skipped."
+      },
+      "pitch_range": {
+        "label": "Tempo tolerance",
+        "help": "How far a DJ may have sped up or slowed down a track (pitch ±). More finds more but scans slower. 0 = original tempo only."
+      },
+      "key_lock": {
+        "label": "Also with key lock",
+        "help": "Also looks for tracks whose tempo was changed without changing the pitch (master tempo / key lock). Slightly slower."
+      },
+      "service": {
+        "label": "Recognition service",
+        "help": "Off by default. AudD recognises tracks that are not in your index – it needs your own API key and may cost money."
+      },
+      "service_consent": {
+        "label": "Allow sending snippets",
+        "help": "Short audio snippets of unrecognised gaps are sent to the third-party service. Nothing is sent without this consent."
+      },
+      "service_max_per_mix": {
+        "label": "Requests per mix",
+        "help": "At most this many snippets per mix, longest gaps first."
+      },
+      "service_max_per_hour": {
+        "label": "Requests per hour",
+        "help": "Hourly limit across all mixes. When the service refuses (HTTP 429 or limit reached), it pauses for a while – no retries."
+      },
+      "snippet_seconds": {
+        "label": "Snippet length",
+        "help": "Length of each snippet sent. 10–12 s are usually enough."
+      }
+    },
+    "recog_status": {
+      "title": "{n} own tracks in the index",
+      "detail": "{size} MB · {folder} from the folder · {failed} unreadable",
+      "help": "Built offline with ffmpeg, one file at a time at low priority. New tracks are added automatically before each scan.",
+      "button": "Update index",
+      "all": "Rebuild all",
+      "all_title": "Read every track again (e.g. after replacing files)",
+      "running": "Indexing … {done} / {total}",
+      "done": "Index updated: {n} tracks added, {failed} unreadable.",
+      "cancelled": "Index paused after {n} tracks – continues next time.",
+      "no_tools_title": "Recognition unavailable",
+      "no_numpy": "Track recognition needs the Python package numpy. Run setup.ps1 again or update the app.",
+      "no_ffmpeg": "Track recognition needs ffmpeg (bin\\ffmpeg.exe, installed by setup.ps1). Settings › Maintenance shows its status."
+    },
+    "recog_key": {
+      "label": "API key",
+      "help": "Your own key from the service. Stored in the Windows Credential Manager – never in config.yaml or the log.",
+      "ph": "Paste API key",
+      "kept": "Stored – type to replace",
+      "save": "Save key",
+      "stored_short": "stored",
+      "stored_title": "Stored in the Windows Credential Manager",
+      "session_title": "Kept only until the app closes (no Credential Manager available)",
+      "forget": "Forget",
+      "usage": "{hour} of {max} requests this hour · {month} this month",
+      "backoff": "The service refused requests – paused until {time}.",
+      "consent_needed": "Nothing is sent until you allow sending snippets above.",
+      "saved": "API key saved.",
+      "forgotten": "API key forgotten."
     }
   },
   "opt": {
@@ -1824,6 +1902,12 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
       "csv_delimiter": {
         "comma": "Comma",
         "semicolon": "Semicolon"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Off",
+        "audd": "AudD"
       }
     }
   },
@@ -2480,7 +2564,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "id_track": "Unreleased or unidentified track (ID)",
     "play_set": "Play the set from the start",
     "toast_done": "Tracklists read: {sets}, {tracks}",
-    "toast_cancelled": "Reading tracklists cancelled"
+    "toast_cancelled": "Reading tracklists cancelled",
+    "source_recognised": "recognised"
   },
   "pl": {
     "title": "Export playlist",
@@ -3200,5 +3285,66 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "hint_text": "Check tools, folder, YouTube pace and analysis in a few steps.",
     "hint_open": "Open",
     "hint_later": "Not now"
+  },
+  "rc": {
+    "title": "Recognise tracks",
+    "open": "Recognise tracks",
+    "open_title": "Find the tracks played in this mix – offline against your own tracks, optionally with a recognition service",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Updating the index of your tracks … {done} / {total}",
+    "step_scan": "Scanning the mix … {done} / {total}",
+    "step_service": "Asking the recognition service … {done} / {total}",
+    "queued": "Waiting – another analysis is running",
+    "starting": "Starting …",
+    "left": "{time} left",
+    "pause": "Pause",
+    "service_btn": "Service for gaps ({n} left)",
+    "service_title": "Send short snippets of the gaps to the recognition service – at most {n} more for this mix",
+    "none": "Not scanned yet. {n} own tracks in the index – takes about {time}.",
+    "none_empty": "Not scanned yet. The index of your own tracks is still empty – it is built first.",
+    "run": "Recognise",
+    "with_service": "With service",
+    "with_service_title": "Offline scan, then the recognition service for the gaps – about {time}",
+    "paused": "Paused at {done} of {total} – resumes where it stopped.",
+    "resume": "Resume",
+    "done": "{n} proposals · {open} open",
+    "done_none": "Scanned – no track recognised.",
+    "written": "written",
+    "rerun": "Scan again",
+    "rerun_title": "Scan the whole mix again – your edits and decisions stay",
+    "conf_tracklist": "From the existing tracklist – no audio match",
+    "conf_title": "Confidence {n} %",
+    "artist": "Artist",
+    "artist_at": "Artist ({time})",
+    "title_ph": "Title",
+    "title_at": "Title ({time})",
+    "src_own": "own track",
+    "src_service": "service",
+    "src_tracklist": "tracklist",
+    "src_manual": "by hand",
+    "in_tracklist": "Also in the existing tracklist",
+    "edited": "Edited by you",
+    "accept_at": "Accept {time}",
+    "reject_at": "Reject {time}",
+    "gap": "{time} – not recognised",
+    "add": "Add track",
+    "add_at": "Add a track at {time}",
+    "empty_title": "No proposals yet",
+    "empty_text": "Start the scan – you may close this dialog meanwhile, the job runs in the background.",
+    "nothing_title": "Nothing recognised",
+    "nothing_text": "None of your own tracks was found in this mix. Add tracks by hand or ask the recognition service about the gaps.",
+    "existing": "Existing tracklist: {n} tracks ({source})",
+    "write_all": "Accept all and write ({n})",
+    "write": "Write tracklist ({n})",
+    "write_title": "Writes the accepted tracks as CUE file, ID3 chapters (MP3) and as the tracklist of this mix",
+    "discard": "Discard proposals",
+    "discard_q": "Discard all proposals?",
+    "discard_text": "The proposals, your edits and the scan state of this mix are forgotten. A written CUE file stays.",
+    "start": "Start (m:ss)",
+    "end": "End (m:ss)",
+    "bad_time": "Enter times as m:ss or h:mm:ss, the end after the start.",
+    "written_toast": "Tracklist written ({n} tracks).",
+    "paused_toast": "Paused – resumes where it stopped."
   }
 });

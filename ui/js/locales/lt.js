@@ -795,7 +795,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "notifications": "Pranešimai",
     "mediaserver": "Medijos serveris",
     "sources": "Daugiau šaltinių",
-    "reupload": "Pakartotiniai įkėlimai"
+    "reupload": "Pakartotiniai įkėlimai",
+    "recognition": "Kūrinių atpažinimas"
   },
   "tab_groups": {
     "app": "Programa",
@@ -821,7 +822,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "notifications": "Windows pranešimai apie naujus setus gautuosiuose ir baigtus ar nepavykusius atsisiuntimus – sujungti į vieną žinutę, niekada ne srautas. Spustelėjus atsidaro tinkama programos vieta.",
     "mediaserver": "Po atsisiuntimų paprašyti jūsų Plex ar Jellyfin serverio iš naujo nuskaityti biblioteką – sujungtai, tik namų tinkle. Prieigos raktas saugomas Windows kredencialų tvarkytuve, niekada config.yaml.",
     "sources": "Mixcloud ir hearthis.at kaip papildomi šaltiniai paieškai, stebimų sąrašui ir atsisiuntimams – kiekvienas su savo ribomis, skaitikliais ir pauze (backoff), nepriklausomai nuo YouTube ir SoundCloud.",
-    "reupload": "Atpažįsta tą patį miksą, įkeltą iš naujo (kitas kanalas, kita platforma, naujas id), pagal kompaktišką garso piršto atspaudą – skaičiuojama neprisijungus iš jūsų failų, be tinklo."
+    "reupload": "Atpažįsta tą patį miksą, įkeltą iš naujo (kitas kanalas, kita platforma, naujas id), pagal kompaktišką garso piršto atspaudą – skaičiuojama neprisijungus iš jūsų failų, be tinklo.",
+    "recognition": "Randa mikse grojamus kūrinius: neprisijungus pagal jūsų kūrinius, pasirinktinai su atpažinimo paslauga spragoms. Kiekvieną pasiūlymą peržiūrite prieš ką nors įrašant."
   },
   "set": {
     "default": "Numatyta",
@@ -886,7 +888,10 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "diagnostics": "Diagnostika",
       "tempo": "BPM ir tonacija (neprisijungus)",
       "setup": "Sąrankos vedlys",
-      "dj_export": "DJ eksportas"
+      "dj_export": "DJ eksportas",
+      "recog_index": "Jūsų kūriniai",
+      "recog_scan": "Peržiūra",
+      "recog_service": "Atpažinimo paslauga (nebūtina)"
     },
     "general": {
       "language": {
@@ -1799,6 +1804,79 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
         "label": "CSV skyriklis",
         "help": "Kabliataškis Excel su vokiškais ar šveicariškais regiono nustatymais."
       }
+    },
+    "recognition": {
+      "include_library": {
+        "label": "Naudoti bibliotekos kūrinius",
+        "help": "Atsisiųsti failai iki toliau nurodytos trukmės laikomi atskirais kūriniais ir patenka į indeksą. Ilgesni failai yra miksai."
+      },
+      "tracks_folder": {
+        "label": "Papildomas kūrinių aplankas",
+        "help": "Aplankas su jūsų kūriniais (MP3, FLAC, WAV …), skaitomas neprisijungus kartu su poaplankiais. Tuščia = nėra.",
+        "ph": "pvz. D:\\Muzika\\Kūriniai"
+      },
+      "max_track_minutes": {
+        "label": "Ilgiausias atskiras kūrinys",
+        "help": "Failai iki šios trukmės laikomi kūriniais; ilgesni laikomi miksais ir praleidžiami."
+      },
+      "pitch_range": {
+        "label": "Tempo tolerancija",
+        "help": "Kiek DJ galėjo pagreitinti ar sulėtinti kūrinį (pitch ±). Daugiau randa daugiau, bet ieško lėčiau. 0 = tik originalus tempas."
+      },
+      "key_lock": {
+        "label": "Taip pat su key lock",
+        "help": "Ieško ir kūrinių, kurių tempas pakeistas nekeičiant tono aukščio (master tempo / key lock). Šiek tiek lėčiau."
+      },
+      "service": {
+        "label": "Atpažinimo paslauga",
+        "help": "Pagal numatymą išjungta. AudD atpažįsta kūrinius, kurių nėra jūsų indekse – reikia jūsų API rakto, gali kainuoti."
+      },
+      "service_consent": {
+        "label": "Leisti siųsti ištraukas",
+        "help": "Trumpos neatpažintų spragų garso ištraukos siunčiamos trečiosios šalies paslaugai. Be šio sutikimo niekas nesiunčiama."
+      },
+      "service_max_per_mix": {
+        "label": "Užklausų miksui",
+        "help": "Daugiausia tiek ištraukų vienam miksui, ilgiausios spragos pirmiausia."
+      },
+      "service_max_per_hour": {
+        "label": "Užklausų per valandą",
+        "help": "Valandos riba visiems miksams. Jei paslauga atsisako (HTTP 429 arba pasiekta riba), daroma pertrauka – be pakartojimų."
+      },
+      "snippet_seconds": {
+        "label": "Ištraukos trukmė",
+        "help": "Kiekvienos siunčiamos ištraukos trukmė. Paprastai užtenka 10–12 s."
+      }
+    },
+    "recog_status": {
+      "title": "Indekse jūsų kūrinių: {n}",
+      "detail": "{size} MB · iš aplanko: {folder} · neperskaitomų: {failed}",
+      "help": "Kuriamas neprisijungus su ffmpeg, po vieną failą žemu prioritetu. Nauji kūriniai pridedami automatiškai prieš kiekvieną peržiūrą.",
+      "button": "Atnaujinti indeksą",
+      "all": "Perkurti viską",
+      "all_title": "Perskaityti visus kūrinius iš naujo (pvz. pakeitus failus)",
+      "running": "Indeksuojama … {done} / {total}",
+      "done": "Indeksas atnaujintas: pridėta {n}, neperskaitomų {failed}.",
+      "cancelled": "Indeksas pristabdytas po {n} – tęs kitą kartą.",
+      "no_tools_title": "Atpažinimas nepasiekiamas",
+      "no_numpy": "Kūrinių atpažinimui reikia Python paketo numpy. Paleiskite setup.ps1 dar kartą arba atnaujinkite programą.",
+      "no_ffmpeg": "Kūrinių atpažinimui reikia ffmpeg (bin\\ffmpeg.exe, įdiegia setup.ps1). Nustatymai › Priežiūra rodo būseną."
+    },
+    "recog_key": {
+      "label": "API raktas",
+      "help": "Jūsų paslaugos raktas. Saugomas Windows kredencialų tvarkytuvėje – niekada config.yaml ar žurnale.",
+      "ph": "Įklijuokite API raktą",
+      "kept": "Išsaugotas – rašykite, kad pakeistumėte",
+      "save": "Išsaugoti raktą",
+      "stored_short": "išsaugotas",
+      "stored_title": "Išsaugotas Windows kredencialų tvarkytuvėje",
+      "session_title": "Laikomas tik iki programos uždarymo (kredencialų tvarkytuvės nėra)",
+      "forget": "Pamiršti",
+      "usage": "Šią valandą {hour} iš {max} užklausų · šį mėnesį {month}",
+      "backoff": "Paslauga atmetė užklausas – pristabdyta iki {time}.",
+      "consent_needed": "Niekas nesiunčiama, kol aukščiau neleisite siųsti ištraukų.",
+      "saved": "API raktas išsaugotas.",
+      "forgotten": "API raktas pamirštas."
     }
   },
   "opt": {
@@ -1868,6 +1946,12 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "csv_delimiter": {
         "comma": "Kablelis",
         "semicolon": "Kabliataškis"
+      }
+    },
+    "recognition": {
+      "service": {
+        "off": "Išjungta",
+        "audd": "AudD"
       }
     }
   },
@@ -2562,7 +2646,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "id_track": "Neišleistas arba neatpažintas takelis (ID)",
     "play_set": "Groti setą nuo pradžios",
     "toast_done": "Takelių sąrašai nuskaityti: {sets}, {tracks}",
-    "toast_cancelled": "Takelių sąrašų nuskaitymas nutrauktas"
+    "toast_cancelled": "Takelių sąrašų nuskaitymas nutrauktas",
+    "source_recognised": "atpažinta"
   },
   "pl": {
     "title": "Eksportuoti grojaraštį",
@@ -3328,5 +3413,66 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "hint_text": "Keliais žingsniais patikrinkite įrankius, aplanką, YouTube tempą ir analizę.",
     "hint_open": "Atidaryti",
     "hint_later": "Ne dabar"
+  },
+  "rc": {
+    "title": "Atpažinti kūrinius",
+    "open": "Atpažinti kūrinius",
+    "open_title": "Rasti šiame mikse grojamus kūrinius – neprisijungus pagal jūsų kūrinius, pasirinktinai su atpažinimo paslauga",
+    "eta_s": "~{n} s",
+    "eta_min": "~{n} min",
+    "step_index": "Atnaujinamas jūsų kūrinių indeksas … {done} / {total}",
+    "step_scan": "Peržiūrimas miksas … {done} / {total}",
+    "step_service": "Klausiama atpažinimo paslaugos … {done} / {total}",
+    "queued": "Laukiama – vyksta kita analizė",
+    "starting": "Pradedama …",
+    "left": "liko {time}",
+    "pause": "Pristabdyti",
+    "service_btn": "Paslauga spragoms (liko {n})",
+    "service_title": "Siųsti trumpas spragų ištraukas atpažinimo paslaugai – šiam miksui daugiausia dar {n}",
+    "none": "Dar neperžiūrėta. Indekse yra {n} jūsų kūrinių – užtruks apie {time}.",
+    "none_empty": "Dar neperžiūrėta. Jūsų kūrinių indeksas tuščias – pirmiausia jis sukuriamas.",
+    "run": "Atpažinti",
+    "with_service": "Su paslauga",
+    "with_service_title": "Peržiūra neprisijungus, paskui atpažinimo paslauga spragoms – apie {time}",
+    "paused": "Pristabdyta ties {done} iš {total} – tęs nuo ten, kur sustojo.",
+    "resume": "Tęsti",
+    "done": "Pasiūlymų: {n} · atvirų: {open}",
+    "done_none": "Peržiūrėta – neatpažintas nė vienas kūrinys.",
+    "written": "įrašyta",
+    "rerun": "Peržiūrėti iš naujo",
+    "rerun_title": "Peržiūrėti visą miksą iš naujo – jūsų pakeitimai ir sprendimai išlieka",
+    "conf_tracklist": "Iš esamo kūrinių sąrašo – garso atitikmens nėra",
+    "conf_title": "Patikimumas {n} %",
+    "artist": "Atlikėjas",
+    "artist_at": "Atlikėjas ({time})",
+    "title_ph": "Pavadinimas",
+    "title_at": "Pavadinimas ({time})",
+    "src_own": "jūsų kūrinys",
+    "src_service": "paslauga",
+    "src_tracklist": "kūrinių sąrašas",
+    "src_manual": "rankiniu būdu",
+    "in_tracklist": "Taip pat esamame kūrinių sąraše",
+    "edited": "Pakeista jūsų",
+    "accept_at": "Priimti {time}",
+    "reject_at": "Atmesti {time}",
+    "gap": "{time} – neatpažinta",
+    "add": "Pridėti kūrinį",
+    "add_at": "Pridėti kūrinį ties {time}",
+    "empty_title": "Pasiūlymų dar nėra",
+    "empty_text": "Pradėkite peržiūrą – tuo metu galite uždaryti šį langą, užduotis vyksta fone.",
+    "nothing_title": "Nieko neatpažinta",
+    "nothing_text": "Šiame mikse nerasta nė vieno jūsų kūrinio. Pridėkite kūrinius rankiniu būdu arba paklauskite atpažinimo paslaugos apie spragas.",
+    "existing": "Esamas kūrinių sąrašas: {n} ({source})",
+    "write_all": "Priimti visus ir įrašyti ({n})",
+    "write": "Įrašyti kūrinių sąrašą ({n})",
+    "write_title": "Įrašo priimtus kūrinius kaip CUE failą, ID3 skyrius (MP3) ir kaip šio mikso kūrinių sąrašą",
+    "discard": "Atmesti pasiūlymus",
+    "discard_q": "Atmesti visus pasiūlymus?",
+    "discard_text": "Šio mikso pasiūlymai, jūsų pakeitimai ir peržiūros būsena pamirštami. Įrašytas CUE failas lieka.",
+    "start": "Pradžia (m:ss)",
+    "end": "Pabaiga (m:ss)",
+    "bad_time": "Įveskite laiką kaip m:ss arba h:mm:ss, pabaiga po pradžios.",
+    "written_toast": "Kūrinių sąrašas įrašytas ({n}).",
+    "paused_toast": "Pristabdyta – tęs nuo ten, kur sustojo."
   }
 });

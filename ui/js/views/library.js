@@ -548,6 +548,7 @@
     ui.menu(anchor, [
       { label: t(internal ? 'library.play_external' : 'library.play_internal'), icon: internal ? I.external : I.play, key: 'play-alt', disabled: !!l.missing, onClick: () => play(l, !internal) },
       { label: t('tracks.tracklist'), icon: I.list, key: 'tracklist', onClick: () => HC.tracks.panel(l) },
+      { label: t('rc.open'), icon: I.wave, key: 'recognise', onClick: () => HC.recognize.open(l), disabled: !!l.missing }, // v0.16.0
       'sep',
       { label: t('fest.p_title'), icon: I.flag, key: 'fest', disabled: working, onClick: () => festMenu(l, anchor) },
       { label: t('library.retag_short'), icon: I.tag, key: 'retag', disabled: !!(l.missing || l.unknown || working), onClick: () => retag(l) },
