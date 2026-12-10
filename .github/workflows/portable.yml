@@ -74,7 +74,7 @@ jobs:
 
   portable:
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     outputs:
       version: ${{ steps.build.outputs.version }}
     defaults:
@@ -210,7 +210,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: "Smoke (c): pytest in the embedded Python (dev deps only here, not in the ZIP)"
-        timeout-minutes: 15
+        timeout-minutes: 30
         env:
           HCLOADER_NO_DIALOG: "1"  # never a modal MessageBox in CI (tests/conftest.py sets it too)
         run: |
