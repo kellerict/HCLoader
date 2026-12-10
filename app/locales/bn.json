@@ -858,6 +858,7 @@
     "service_http": "শনাক্তকরণ সেবা HTTP {detail} উত্তর দিয়েছে",
     "service_bad_response": "শনাক্তকরণ সেবার অপ্রত্যাশিত উত্তর",
     "service_unreachable": "শনাক্তকরণ সেবায় পৌঁছানো যায়নি ({detail})",
-    "service_service": "শনাক্তকরণ সেবার ত্রুটি: {detail}"
+    "service_service": "শনাক্তকরণ সেবার ত্রুটি: {detail}",
+    "folder_unreachable": "ট্র্যাক ফোল্ডারে পৌঁছানো যাচ্ছে না ({folder}) – এর ট্র্যাক ইনডেক্সে থাকবে"
   }
 }

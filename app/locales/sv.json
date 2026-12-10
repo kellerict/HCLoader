@@ -858,6 +858,7 @@
     "service_http": "Igenkänningstjänsten svarade med HTTP {detail}",
     "service_bad_response": "Oväntat svar från igenkänningstjänsten",
     "service_unreachable": "Igenkänningstjänsten kan inte nås ({detail})",
-    "service_service": "Fel i igenkänningstjänsten: {detail}"
+    "service_service": "Fel i igenkänningstjänsten: {detail}",
+    "folder_unreachable": "Låtmappen går inte att nå ({folder}) – låtarna finns kvar i indexet"
   }
 }

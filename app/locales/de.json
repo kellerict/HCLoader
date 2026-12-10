@@ -858,6 +858,7 @@
     "service_http": "Der Erkennungsdienst antwortete mit HTTP {detail}",
     "service_bad_response": "Unerwartete Antwort des Erkennungsdienstes",
     "service_unreachable": "Erkennungsdienst nicht erreichbar ({detail})",
-    "service_service": "Fehler des Erkennungsdienstes: {detail}"
+    "service_service": "Fehler des Erkennungsdienstes: {detail}",
+    "folder_unreachable": "Track-Ordner nicht erreichbar ({folder}) – seine Tracks bleiben im Index"
   }
 }

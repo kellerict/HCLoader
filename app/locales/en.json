@@ -858,6 +858,7 @@
     "service_http": "The recognition service answered with HTTP {detail}",
     "service_bad_response": "Unexpected answer from the recognition service",
     "service_unreachable": "Recognition service not reachable ({detail})",
-    "service_service": "Recognition service error: {detail}"
+    "service_service": "Recognition service error: {detail}",
+    "folder_unreachable": "Tracks folder not reachable ({folder}) – its tracks stay in the index"
   }
 }

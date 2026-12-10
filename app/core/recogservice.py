@@ -23,6 +23,7 @@ The **only** module of the track recognition that talks to the network
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import secrets
@@ -51,6 +52,8 @@ K_TIMES = "recog_service.request_times"
 K_BACKOFF_UNTIL = "recog_service.backoff_until"
 K_BACKOFF_LEVEL = "recog_service.backoff_level"
 K_BACKOFF_REASON = "recog_service.backoff_reason"
+K_BAD_KEY = "recog_service.bad_key"  # short hash of a key the service rejected (not the key)
+OUTAGE_PAUSE_S = 15 * 60  # 5xx / unreachable: one short pause, no escalation
 K_MONTH = "recog_service.month"  # "YYYY-MM:count" - requests sent this month (cost display)
 # AudD error codes (documented on docs.audd.io «Errors»): token problems and limits
 AUTH_CODES = {900}
@@ -189,6 +192,27 @@ class Quota:
         log.warning(tr("recognition.service_backoff_log", minutes=round(step / 60)))
         return until
 
+    def pause(self, reason: str, seconds: float = OUTAGE_PAUSE_S) -> float:
+        """Short pause after a server error or an unreachable service (review m3): the next
+        mix job does not ask again at once. Does not raise the backoff level."""
+        with self._lock:
+            until = self._clock() + seconds
+            cur = self.backoff_until() or 0.0
+            if until > cur:
+                self._db.set_state(K_BACKOFF_UNTIL, str(until))
+                self._db.set_state(K_BACKOFF_REASON, redact_secrets(reason)[:120])
+        log.warning(tr("recognition.service_backoff_log", minutes=round(seconds / 60)))
+        return max(until, cur)
+
+    def mark_bad_key(self, key: str) -> None:
+        self._db.set_state(K_BAD_KEY, key_tag(key))
+
+    def is_bad_key(self, key: str) -> bool:
+        return self._db.get_state(K_BAD_KEY) == key_tag(key)
+
+    def clear_bad_key(self) -> None:
+        self._db.delete_state(K_BAD_KEY)
+
     def success(self) -> None:
         if self._db.get_state(K_BACKOFF_LEVEL):
             self._db.delete_state(K_BACKOFF_LEVEL)
@@ -322,6 +346,11 @@ def urllib_transport(req: Request, timeout: float) -> tuple[int, bytes]:
         raise ServiceError("unreachable", type(exc).__name__) from None
 
 
+def key_tag(key: str) -> str:
+    """Short one-way tag of a key (to remember a rejected one without storing it)."""
+    return hashlib.sha256(("hcloader:" + key).encode("utf-8")).hexdigest()[:16]
+
+
 class Client:
     """One recognition request at a time, always through the quota."""
 
@@ -333,13 +362,14 @@ class Client:
         transport: Transport | None = None,
         timeout: float = TIMEOUT_S,
     ) -> None:
-        if not api_key:
-            raise ServiceError("auth")
+        if not api_key or quota.is_bad_key(api_key):
+            raise ServiceError("auth")  # a rejected key is not tried again until saved anew
         self._key = api_key
         self._quota = quota
         self._transport = transport or urllib_transport
         self._timeout = timeout
         self._lock = threading.Lock()
+        self.sent = False  # did the last recognise() call send a request?
 
     def __repr__(self) -> str:  # never show the token (debug logs, tracebacks)
         return "Client(audd)"
@@ -348,6 +378,7 @@ class Client:
         self, snippet: bytes, cancel: threading.Event | None = None
     ) -> ServiceResult | None:
         with self._lock:
+            self.sent = False
             self._quota.check()
             self._quota.wait_spacing(cancel)
             if cancel is not None and cancel.is_set():
@@ -355,12 +386,17 @@ class Client:
             self._quota.check()
             req = build_request(snippet, self._key)
             self._quota.mark()  # counted before sending: a timeout still costs a request
+            self.sent = True
             try:
                 status, body = self._transport(req, self._timeout)
                 res = parse_response(status, body)
             except ServiceError as exc:
                 if exc.code in ("rate_limited", "limit"):
                     exc.until = self._quota.trigger_backoff(exc.code)
+                elif exc.code == "unreachable" or (exc.code == "http" and exc.detail[:1] == "5"):
+                    exc.until = self._quota.pause(exc.code)
+                elif exc.code == "auth":
+                    self._quota.mark_bad_key(self._key)
                 raise
             self._quota.success()
             return res

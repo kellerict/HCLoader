@@ -880,6 +880,7 @@
     "service_http": "Atpažinimo paslauga atsakė HTTP {detail}",
     "service_bad_response": "Netikėtas atpažinimo paslaugos atsakymas",
     "service_unreachable": "Atpažinimo paslauga nepasiekiama ({detail})",
-    "service_service": "Atpažinimo paslaugos klaida: {detail}"
+    "service_service": "Atpažinimo paslaugos klaida: {detail}",
+    "folder_unreachable": "Kūrinių aplankas nepasiekiamas ({folder}) – jo kūriniai lieka indekse"
   }
 }

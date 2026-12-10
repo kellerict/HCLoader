@@ -858,6 +858,7 @@
     "service_http": "Tunnistuspalvelu vastasi HTTP {detail}",
     "service_bad_response": "Odottamaton vastaus tunnistuspalvelulta",
     "service_unreachable": "Tunnistuspalveluun ei saada yhteyttä ({detail})",
-    "service_service": "Tunnistuspalvelun virhe: {detail}"
+    "service_service": "Tunnistuspalvelun virhe: {detail}",
+    "folder_unreachable": "Kappalekansio ei ole saatavilla ({folder}) – sen kappaleet pysyvät hakemistossa"
   }
 }

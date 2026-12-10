@@ -857,6 +857,7 @@
     "service_http": "O serviço de reconhecimento respondeu HTTP {detail}",
     "service_bad_response": "Resposta inesperada do serviço de reconhecimento",
     "service_unreachable": "Serviço de reconhecimento inacessível ({detail})",
-    "service_service": "Erro do serviço de reconhecimento: {detail}"
+    "service_service": "Erro do serviço de reconhecimento: {detail}",
+    "folder_unreachable": "Pasta de faixas inacessível ({folder}) – as faixas ficam no índice"
   }
 }

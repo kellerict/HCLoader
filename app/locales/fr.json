@@ -857,6 +857,7 @@
     "service_http": "Le service de reconnaissance a répondu HTTP {detail}",
     "service_bad_response": "Réponse inattendue du service de reconnaissance",
     "service_unreachable": "Service de reconnaissance injoignable ({detail})",
-    "service_service": "Erreur du service de reconnaissance : {detail}"
+    "service_service": "Erreur du service de reconnaissance : {detail}",
+    "folder_unreachable": "Dossier de morceaux inaccessible ({folder}) – ses morceaux restent dans l’index"
   }
 }

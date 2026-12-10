@@ -166,6 +166,22 @@ def sanitized_config(path: Path) -> tuple[str, list[str]]:
 # --------------------------------------------------------------------------- create
 
 
+def _drop_rebuildable(conn: sqlite3.Connection) -> None:
+    """v0.16.0 review m8: the track-recognition prints (~8 KB per minute of audio) are
+    rebuilt from the files at any time; they stay out of the backup ZIP."""
+    has = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'track_prints'"
+    ).fetchone()
+    if not has:
+        return
+    conn.execute("DELETE FROM track_prints")
+    conn.execute(
+        "DELETE FROM state WHERE key IN ('recognition.index_stamp', 'recognition.index_last')"
+    )
+    conn.commit()
+    conn.execute("VACUUM")
+
+
 def create(
     dest_dir: Path,
     *,
@@ -188,6 +204,7 @@ def create(
             dst = sqlite3.connect(str(db_copy))
             try:
                 src.backup(dst)
+                _drop_rebuildable(dst)
                 schema = _current_version(dst)
                 counts = _counts(dst)
             finally:

@@ -16,7 +16,14 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap
 
@@ -582,6 +589,14 @@ class RecognitionSettings(_Section):
     @classmethod
     def _folder(cls, v: Any) -> Any:
         return v.strip() if isinstance(v, str) else ("" if v is None else v)
+
+    @model_validator(mode="after")
+    def _consent_follows_service(self) -> RecognitionSettings:
+        # review m10: switching the service off withdraws the consent; turning it on again
+        # asks for it again
+        if self.service == "off" and self.service_consent:
+            self.service_consent = False
+        return self
 
 
 class NetworkSettings(_Section):

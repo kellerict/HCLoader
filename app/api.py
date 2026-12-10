@@ -3021,14 +3021,19 @@ class Api:
         self, video_id: str, opts: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         """Write the accepted tracks as CUE, ID3 chapters (MP3) and tracklist. opts
-        {accept_open?: bool} accepts all open proposals first."""
+        {accept_open?: bool (explicit «Accept all and write»), confirmed?: bool (replace a CUE,
+        ID3 chapters or tracklist HCLoader did not write; without it -> {ok:false, confirm})}."""
         o = opts if isinstance(opts, dict) else {}
         vid = str(video_id or "")
         if self._recog.running() and (self._recog.running() or {}).get("id") == vid:
             return {"ok": False, "error": tr("recognition.busy_mix")}
         try:
             res = recognize.accept(
-                self._db, self._settings, vid, accept_open=bool(o.get("accept_open"))
+                self._db,
+                self._settings,
+                vid,
+                accept_open=bool(o.get("accept_open")),
+                confirmed=bool(o.get("confirmed")),
             )
         except Exception as exc:
             log.exception("Accept recognition failed")
@@ -3038,10 +3043,11 @@ class Api:
         return res
 
     def discard_recognition(self, video_id: str) -> dict[str, Any]:
-        """Forget the proposals of one mix (an accepted tracklist is read again from the
-        other sources; the CUE file stays)."""
+        """Forget the proposals of one mix; a running scan of it is stopped first. An accepted
+        tracklist goes too: the CUE/ID3 chapters from before are put back."""
         vid = str(video_id or "")
-        self._recog.cancel(vid)
+        if not self._recog.stop_mix(vid):
+            return {"ok": False, "error": tr("recognition.busy_mix")}
         res = recognize.discard(self._db, vid)
         self._bus.emit("tracklist_changed", {"id": vid})
         return res
@@ -3057,6 +3063,7 @@ class Api:
             self._secrets.set(recogservice.SECRET_NAME, secret)
         except credentials.CredentialError:
             return {"ok": False, "error": tr("recognition.key_failed")}
+        self._recog.quota.clear_bad_key()  # saved anew: the service may try it again
         return {"ok": True, "has_key": True, "persistent": bool(self._secrets.persistent)}
 
     def forget_recognition_key(self) -> dict[str, Any]:

@@ -857,6 +857,7 @@
     "service_http": "El servicio de reconocimiento respondió HTTP {detail}",
     "service_bad_response": "Respuesta inesperada del servicio de reconocimiento",
     "service_unreachable": "Servicio de reconocimiento no disponible ({detail})",
-    "service_service": "Error del servicio de reconocimiento: {detail}"
+    "service_service": "Error del servicio de reconocimiento: {detail}",
+    "folder_unreachable": "Carpeta de temas no accesible ({folder}): sus temas siguen en el índice"
   }
 }

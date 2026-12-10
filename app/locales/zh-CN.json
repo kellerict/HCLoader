@@ -847,6 +847,7 @@
     "service_http": "识别服务返回 HTTP {detail}",
     "service_bad_response": "识别服务返回了意外的应答",
     "service_unreachable": "无法连接识别服务（{detail}）",
-    "service_service": "识别服务错误：{detail}"
+    "service_service": "识别服务错误：{detail}",
+    "folder_unreachable": "曲目文件夹无法访问（{folder}）——其中的曲目保留在索引中"
   }
 }

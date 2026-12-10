@@ -880,6 +880,7 @@
     "service_http": "Сервис распознавания ответил HTTP {detail}",
     "service_bad_response": "Неожиданный ответ сервиса распознавания",
     "service_unreachable": "Сервис распознавания недоступен ({detail})",
-    "service_service": "Ошибка сервиса распознавания: {detail}"
+    "service_service": "Ошибка сервиса распознавания: {detail}",
+    "folder_unreachable": "Папка с треками недоступна ({folder}) – её треки остаются в индексе"
   }
 }

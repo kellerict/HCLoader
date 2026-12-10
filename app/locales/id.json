@@ -847,6 +847,7 @@
     "service_http": "Layanan pengenalan menjawab HTTP {detail}",
     "service_bad_response": "Jawaban tak terduga dari layanan pengenalan",
     "service_unreachable": "Layanan pengenalan tidak dapat dijangkau ({detail})",
-    "service_service": "Kesalahan layanan pengenalan: {detail}"
+    "service_service": "Kesalahan layanan pengenalan: {detail}",
+    "folder_unreachable": "Folder lagu tidak dapat dijangkau ({folder}) – lagunya tetap di indeks"
   }
 }

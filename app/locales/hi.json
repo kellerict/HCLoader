@@ -858,6 +858,7 @@
     "service_http": "पहचान सेवा ने HTTP {detail} लौटाया",
     "service_bad_response": "पहचान सेवा से अप्रत्याशित उत्तर",
     "service_unreachable": "पहचान सेवा तक नहीं पहुँचा जा सका ({detail})",
-    "service_service": "पहचान सेवा त्रुटि: {detail}"
+    "service_service": "पहचान सेवा त्रुटि: {detail}",
+    "folder_unreachable": "ट्रैक फ़ोल्डर उपलब्ध नहीं ({folder}) – उसके ट्रैक इंडेक्स में रहते हैं"
   }
 }

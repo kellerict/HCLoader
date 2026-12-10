@@ -44,14 +44,20 @@ from . import landmarks, tagging, tracklist
 from .binaries import _NO_WINDOW, ffmpeg_path
 from .db import Database, now_iso
 from .i18n import tr
+from .paths import long_path
 
 log = logging.getLogger(__name__)
 
 VERSION = landmarks.VERSION
 K_STAMP = "recognition.index_stamp"  # changes whenever prints are added, changed or removed
 K_LAST_INDEX = "recognition.index_last"
+INDEX_PAGE = 200  # prints per page while building the in-memory index
+RAM_PER_ENTRY = 10  # bytes per hash in the in-memory index (uint32 + int32 + uint16)
+K_STALE = "recognition.folder_unreachable"  # tracks folder missing at the last pass
+K_BACKUP = "recognition.backup."  # + video id: CUE/chapters before the first acceptance
 K_SPEED = "recognition.speed"  # measured work seconds per hour of mix (runtime estimate)
 DEFAULT_SPEED_S = 40.0  # offline: ~30-60 s for a one-hour mix (decode + match)
+INDEX_TRACK_S = 2.0  # decode + fingerprint of one single track (rough)
 SERVICE_REQUEST_S = 12.0  # snippet cut + upload + answer, plus the quota spacing
 AUDIO_EXTS = (".mp3", ".m4a", ".opus", ".ogg", ".oga", ".flac", ".aac", ".wav", ".webm")
 MIN_TRACK_S = 30.0
@@ -100,7 +106,7 @@ def pcm_command(exe: Path | str, path: Path | str, start: float = 0.0) -> list[s
     cmd = [str(exe), "-hide_banner", "-nostdin", "-nostats", "-v", "error", "-threads", "1"]
     if start > 0:
         cmd += ["-ss", f"{start:.3f}"]
-    cmd += ["-i", str(path), "-map", "0:a:0", "-vn", "-sn", "-dn"]
+    cmd += ["-i", long_path(path), "-map", "0:a:0", "-vn", "-sn", "-dn"]
     cmd += ["-ac", "1", "-ar", str(landmarks.RATE), "-f", "s16le", "-"]
     return cmd
 
@@ -110,7 +116,7 @@ def snippet_command(exe: Path | str, path: Path | str, start: float, length: flo
     return [
         str(exe),
         *("-hide_banner", "-nostdin", "-nostats", "-v", "error", "-threads", "1"),
-        *("-ss", f"{max(0.0, start):.3f}", "-t", f"{length:.3f}", "-i", str(path)),
+        *("-ss", f"{max(0.0, start):.3f}", "-t", f"{length:.3f}", "-i", long_path(path)),
         *("-map", "0:a:0", "-vn", "-sn", "-dn", "-ac", "1", "-ar", "44100"),
         *("-c:a", "libmp3lame", "-b:a", "96k", "-f", "mp3", "-"),
     ]
@@ -314,8 +320,8 @@ class Candidate:
 
 
 def _stat(path: Path) -> tuple[int, float] | None:
-    try:
-        st = path.stat()
+    try:  # long_path: \\?\ prefix on Windows for paths over 260 characters
+        st = Path(long_path(path)).stat()
     except OSError:
         return None
     return int(st.st_size), float(st.st_mtime)
@@ -344,8 +350,12 @@ def library_candidates(db: Database, settings: Any) -> list[Candidate]:
     return out
 
 
+def folder_root(folder: str) -> Path | None:
+    return Path(os.path.expandvars(os.path.expanduser(folder))) if folder else None
+
+
 def folder_files(folder: str, cancel: threading.Event | None = None) -> list[Path]:
-    root = Path(os.path.expandvars(os.path.expanduser(folder))) if folder else None
+    root = folder_root(folder)
     if root is None or not root.is_dir():
         return []
     from .importer import iter_audio_files  # lazy: importer imports a lot
@@ -440,7 +450,20 @@ def index_pass(
     if cancel is not None and cancel.is_set():
         res["cancelled"] = True
         return res
-    gone = [r["id"] for k, r in known.items() if k not in cands]
+    # review m1: a tracks folder that is configured but not reachable (USB/NAS unplugged)
+    # keeps its prints; they are only removed when the folder itself is there
+    root = folder_root(cfg.tracks_folder)
+    reachable = root is None or root.is_dir()
+    if reachable:
+        db.delete_state(K_STALE)
+    else:
+        db.set_state(K_STALE, "1")
+        log.warning(tr("recognition.folder_unreachable", folder=root.name or str(root)))
+    gone = [
+        r["id"]
+        for k, r in known.items()
+        if k not in cands and (reachable or r.get("video_id") is not None)
+    ]
     if gone:
         with db.transaction():
             for pid in gone:
@@ -494,7 +517,8 @@ def index_pass(
             res["failed"] += 1
             log.warning(tr("recognition.index_failed", path=Path(c.path).name, error=exc))
         except Exception as exc:
-            log.warning("Track print failed: %s", c.path, exc_info=True)
+            log.warning(tr("recognition.index_failed", path=Path(c.path).name, error=exc))
+            log.debug("Track print failed", exc_info=True)
             _store_print(db, c, c.duration, 0, None, None, str(exc)[:300])
             res["failed"] += 1
         changed = True
@@ -549,7 +573,8 @@ def index_status(db: Database) -> dict[str, Any]:
             "SELECT COUNT(*) AS n, SUM(CASE WHEN count > 0 THEN 1 ELSE 0 END) AS ok, "
             "SUM(CASE WHEN error IS NOT NULL THEN 1 ELSE 0 END) AS failed, "
             "SUM(COALESCE(LENGTH(hashes), 0) + COALESCE(LENGTH(frames), 0)) AS bytes, "
-            "SUM(CASE WHEN video_id IS NULL THEN 1 ELSE 0 END) AS folder "
+            "SUM(CASE WHEN video_id IS NULL THEN 1 ELSE 0 END) AS folder, "
+            "SUM(CASE WHEN count > 0 THEN count ELSE 0 END) AS entries "
             "FROM track_prints"
         )
         or {}
@@ -559,6 +584,9 @@ def index_status(db: Database) -> dict[str, Any]:
         "failed": int(row.get("failed") or 0),
         "folder": int(row.get("folder") or 0),
         "size_mb": round(int(row.get("bytes") or 0) / 1_048_576, 1),
+        # memory while a recognition job runs (freed when the queue is idle)
+        "ram_mb": round(int(row.get("entries") or 0) * RAM_PER_ENTRY / 1_048_576, 1),
+        "stale": db.get_state(K_STALE) == "1",
         "last_build": db.get_state(K_LAST_INDEX),
     }
 
@@ -573,23 +601,33 @@ def load_index(db: Database) -> tuple[landmarks.Index, dict[int, dict[str, Any]]
     with _CACHE_LOCK:
         if _CACHE["stamp"] == stamp and _CACHE["index"] is not None:
             return _CACHE["index"], _CACHE["meta"], stamp
-    rows = db.query(
-        "SELECT id, video_id, artist, title, duration, hashes, frames FROM track_prints "
-        "WHERE count > 0 AND version = ? ORDER BY id",
-        (VERSION,),
+    total = db.query_one(
+        "SELECT SUM(count) AS n FROM track_prints WHERE count > 0 AND version = ?", (VERSION,)
     )
-    meta = {
-        int(r["id"]): {
-            "artist": r["artist"],
-            "title": r["title"],
-            "duration": r["duration"],
-            "video_id": r["video_id"],
-        }
-        for r in rows
-    }
-    index = landmarks.Index(
-        (int(r["id"]), *landmarks.unpack(r["hashes"], r["frames"])) for r in rows
-    )
+    meta: dict[int, dict[str, Any]] = {}
+
+    def prints() -> Iterable[tuple[int, Any, Any]]:
+        # page by page: never all BLOBs at once, and the DB lock only per page (review M2)
+        last = -1
+        while True:
+            page = db.query(
+                "SELECT id, video_id, artist, title, duration, hashes, frames FROM track_prints "
+                "WHERE count > 0 AND version = ? AND id > ? ORDER BY id LIMIT ?",
+                (VERSION, last, INDEX_PAGE),
+            )
+            if not page:
+                return
+            for r in page:
+                last = int(r["id"])
+                meta[last] = {
+                    "artist": r["artist"],
+                    "title": r["title"],
+                    "duration": r["duration"],
+                    "video_id": r["video_id"],
+                }
+                yield (last, *landmarks.unpack(r["hashes"], r["frames"]))
+
+    index = landmarks.Index(prints(), total=int((total or {}).get("n") or 0))
     with _CACHE_LOCK:
         _CACHE.update(stamp=stamp, index=index, meta=meta)
     return index, meta, stamp
@@ -614,7 +652,24 @@ def estimate(db: Database, settings: Any, duration: float | None) -> dict[str, i
     offline = int(round(10 + speed * hours))
     n = int(settings.recognition.service_max_per_mix)
     service = int(round(n * SERVICE_REQUEST_S))
-    return {"offline_s": offline, "service_s": service}
+    pending = pending_library_tracks(db, settings)
+    return {
+        "offline_s": offline,
+        "service_s": service,
+        # review m4: library tracks not in the index yet are fingerprinted first
+        "index_s": int(round(pending * INDEX_TRACK_S)),
+        "index_pending": pending,
+    }
+
+
+def pending_library_tracks(db: Database, settings: Any) -> int:
+    """Library single tracks that have no current print yet (the extra folder is not walked
+    here: that would touch the disk for an estimate)."""
+    known = {
+        _norm(r["path"])
+        for r in db.query("SELECT path FROM track_prints WHERE version = ?", (VERSION,))
+    }
+    return sum(1 for c in library_candidates(db, settings) if _norm(c.path) not in known)
 
 
 def _note_speed(db: Database, seconds: float, duration: float) -> None:
@@ -741,6 +796,8 @@ def run_mix(
     same = state is not None and state.get("index_stamp") == stamp and not restart
     if same and state.get("state") == "done":
         return {"ok": True, "id": video_id, "skipped": True, **_summary(db, video_id)}
+    gen = generation(video_id)
+    alive = lambda: generation(video_id) == gen  # noqa: E731  (False after a discard)
     resumed = bool(same and (state.get("scanned") or 0) > 0)
     windows = _windows_of(state) if resumed else []
     start = float(state.get("scanned") or 0) if resumed else 0.0
@@ -763,6 +820,8 @@ def run_mix(
     scanned = [start]
 
     def save() -> None:
+        if not alive():
+            return
         _save_state(
             db,
             video_id,
@@ -804,9 +863,10 @@ def run_mix(
         ok = decoder(path, scanner.feed, start=start, cancel=cancel)
     except RecognitionError as exc:
         save()
-        _save_state(db, video_id, state="error", error=str(exc)[:300])
+        if alive():
+            _save_state(db, video_id, state="error", error=str(exc)[:300])
         return {"ok": False, "id": video_id, "error": str(exc)}
-    if not ok:
+    if not ok or not alive():
         save()
         return {"ok": True, "id": video_id, "cancelled": True}
     scanner.finish()
@@ -826,6 +886,8 @@ def run_mix(
         for s in segs
     ]
     with db.transaction():
+        if not alive():
+            return {"ok": True, "id": video_id, "cancelled": True}
         store_proposals(db, video_id, "own", items, _in_tx=True)
         propose_tracklist(db, video_id, duration, _in_tx=True)
     save()
@@ -1021,6 +1083,8 @@ def run_service(
     except RecognitionError as exc:
         return {"ok": False, "id": video_id, "error": str(exc)}
     path = Path(row["file_path"])
+    gen = generation(video_id)
+    alive = lambda: generation(video_id) == gen  # noqa: E731  (False after a discard)
     state = get_state(db, video_id) or {}
     duration = float(state.get("duration") or row.get("duration") or 0)
     cfg = settings.recognition
@@ -1066,7 +1130,7 @@ def run_service(
             if exc.code not in ("backoff", "hour"):
                 used += 1  # the request went out
             break
-        if cancel is not None and cancel.is_set() and hit is None:
+        if hit is None and not getattr(client, "sent", True):  # cancelled before sending
             res["cancelled"] = True
             break
         used += 1
@@ -1075,13 +1139,23 @@ def run_service(
         if hit is not None:
             res["found"] += 1
             results.append((centre, gap, hit))
+        if not alive():
+            res["cancelled"] = True
+            break
         _save_state(db, video_id, service_requests=used, service_done=json.dumps(probed))
+        if cancel is not None and cancel.is_set():
+            res["cancelled"] = True
+            break
         if progress is not None:
             eta = int((total - i) * SERVICE_REQUEST_S)
             progress({"step": "service", "done": i, "total": total, "eta_s": eta})
+    if not alive():
+        return {**res, "cancelled": True}
     _save_state(db, video_id, service_requests=used, service_done=json.dumps(probed))
     items = _service_items(results, [p for p, _g in points])
     with db.transaction():
+        if not alive():
+            return {**res, "cancelled": True}
         old = db.query(
             "SELECT start, end, artist, title, confidence, ref FROM recognition_segments "
             "WHERE video_id = ? AND source = 'service' AND state = 'open' AND edited = 0",
@@ -1283,31 +1357,105 @@ def accepted_chapters(db: Database, video_id: str) -> list[tagging.Chapter]:
     ]
 
 
+def _backup_key(video_id: str) -> str:
+    return f"{K_BACKUP}{video_id}"
+
+
+def _file_chapters(path: Path) -> list[tagging.Chapter]:
+    from . import library  # lazy: library imports a lot
+
+    return library._chapters_from_file(path)
+
+
+def replaced_by_accept(db: Database, video_id: str, path: Path) -> dict[str, Any]:
+    """What writing the recognised tracklist would replace that HCLoader did not write itself:
+    {cue: bool, chapters: n, tracklist: {source, count} | None}. Empty when a backup of the
+    originals already exists (an earlier acceptance wrote the current files)."""
+    out: dict[str, Any] = {"cue": False, "chapters": 0, "tracklist": None}
+    if db.get_state(_backup_key(video_id)) is not None:
+        return out
+    out["cue"] = path.with_suffix(".cue").is_file()
+    out["chapters"] = len(_file_chapters(path)) if path.suffix.lower() == ".mp3" else 0
+    meta = db.query_one("SELECT source, count FROM tracklists WHERE video_id = ?", (video_id,))
+    if meta and meta.get("source") not in (None, "none", "recognised") and meta.get("count"):
+        out["tracklist"] = {"source": meta["source"], "count": int(meta["count"])}
+    return out
+
+
+def _take_backup(db: Database, video_id: str, path: Path, chapters_too: bool) -> None:
+    """Keep the CUE text and ID3 chapters as they were before the first acceptance, so
+    «Discard» can put them back. An existing backup is never replaced."""
+    if db.get_state(_backup_key(video_id)) is not None:
+        return
+    cue = path.with_suffix(".cue")
+    try:
+        text = cue.read_text(encoding="utf-8-sig") if cue.is_file() else None
+    except OSError as exc:
+        raise tagging.TaggingError(str(exc)) from exc
+    chaps = None
+    if chapters_too:
+        chaps = [[c.start, c.end, c.title] for c in _file_chapters(path)]
+    db.set_state(_backup_key(video_id), json.dumps({"cue": text, "chapters": chaps}))
+
+
+def _restore_backup(db: Database, video_id: str, path: Path | None) -> bool:
+    """Put back the CUE file and ID3 chapters from before the first acceptance."""
+    raw = db.get_state(_backup_key(video_id))
+    if raw is None:
+        return False
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        data = {}
+    if path is not None and path.is_file():
+        cue = path.with_suffix(".cue")
+        try:
+            if data.get("cue") is None:
+                cue.unlink(missing_ok=True)
+            else:
+                tagging.atomic_write_text(cue, data["cue"], encoding="utf-8-sig")
+        except OSError as exc:
+            log.warning(tr("library.cue_not_updated", path=video_id, error=exc))
+        chaps = data.get("chapters")
+        if chaps is not None and path.suffix.lower() == ".mp3":
+            try:
+                old = [tagging.Chapter(float(a), str(t), float(b)) for a, b, t in chaps]
+                if old:
+                    tagging.write_id3_chapters(path, old)
+                else:
+                    tagging.remove_id3_chapters(path)
+            except Exception as exc:
+                log.warning(tr("recognition.chapters_failed", error=exc))
+    db.delete_state(_backup_key(video_id))
+    return True
+
+
 def accept(
     db: Database,
     settings: Any,
     video_id: str,
     *,
     accept_open: bool = False,
+    confirmed: bool = False,
     in_use: Callable[[str], bool] | None = None,
 ) -> dict[str, Any]:
     """Write the accepted tracks: CUE next to the mix, ID3 chapters (MP3, if enabled) and
-    the tracklist (source `recognised`). -> {ok, count, cue, chapters} | {ok:false, error}"""
+    the tracklist (source `recognised`). Only proposals the user accepted are written;
+    `accept_open` (the explicit «Accept all and write») adds the open ones, and they are only
+    marked accepted after the files were written. Replacing a CUE, ID3 chapters or a tracklist
+    HCLoader did not write needs `confirmed`; the originals are kept for «Discard».
+    -> {ok, count, cue, chapters} | {ok:false, confirm:{cue, chapters, tracklist}} |
+    {ok:false, error}"""
     from . import analysis, library  # lazy: library imports a lot
 
     row = db.get_video(video_id)
     if not row or row.get("status") != "done" or not row.get("file_path"):
         return {"ok": False, "error": tr("library.not_in_library")}
-    if accept_open:
-        db.execute(
-            "UPDATE recognition_segments SET state = 'accepted' WHERE video_id = ? "
-            "AND state = 'open'",
-            (video_id,),
-        )
+    states = ("accepted", "open") if accept_open else ("accepted",)
     rows = db.query(
-        "SELECT start, end, artist, title FROM recognition_segments WHERE video_id = ? "
-        "AND state = 'accepted' ORDER BY start, id",
-        (video_id,),
+        "SELECT id, start, end, artist, title, state FROM recognition_segments "
+        f"WHERE video_id = ? AND state IN ({','.join('?' * len(states))}) ORDER BY start, id",
+        (video_id, *states),
     )
     if not rows:
         return {"ok": False, "error": tr("recognition.nothing_accepted")}
@@ -1329,21 +1477,32 @@ def accept(
         path = Path(cur.get("file_path") or row["file_path"])
         if not path.is_file():
             return {"ok": False, "error": tr("player.file_missing")}
+        repl = replaced_by_accept(db, video_id, path)
+        if not confirmed and (repl["cue"] or repl["chapters"] or repl["tracklist"]):
+            return {"ok": False, "confirm": repl}
         if busy(video_id):
             return {"ok": False, "error": tr("recognition.in_player")}
+        write_chapters = path.suffix.lower() == ".mp3" and settings.download.write_id3_chapters
         artist = cur.get("channel_name") or ""
         try:
+            _take_backup(db, video_id, path, write_chapters)
             tagging.write_cue(path, chapters, performer=artist, title=cur.get("title") or "")
             out["cue"] = True
         except (OSError, tagging.TaggingError) as exc:
             log.warning(tr("library.cue_not_updated", path=video_id, error=exc))
             return {"ok": False, "error": tr("recognition.write_failed", error=exc)}
-        if path.suffix.lower() == ".mp3" and settings.download.write_id3_chapters:
+        if write_chapters:
             try:
                 tagging.write_id3_chapters(path, chapters, float(cur.get("duration") or 0) or None)
                 out["chapters"] = True
             except Exception as exc:  # the CUE is written; chapters are a bonus
                 log.warning(tr("recognition.chapters_failed", error=exc))
+    if accept_open:  # only now: a failed write leaves the proposals open
+        db.execute(
+            "UPDATE recognition_segments SET state = 'accepted' WHERE state = 'open' AND id IN "
+            f"({','.join('?' * len(rows))})",
+            tuple(r["id"] for r in rows),
+        )
     tracklist.store(db, video_id, "recognised", tracks)
     log.info(tr("recognition.accepted_log", n=len(chapters), title=row.get("title") or video_id))
     return out
@@ -1351,7 +1510,14 @@ def accept(
 
 def discard(db: Database, video_id: str) -> dict[str, Any]:
     """Forget the recognition of a mix (proposals and scan state). An accepted tracklist goes
-    too and the tracklist is read again from the other sources (the CUE file stays)."""
+    too: the CUE file and ID3 chapters from before the acceptance are put back and the
+    tracklist is read again from the other sources. Bumps the generation, so a scan that is
+    still finishing never saves into the discarded state."""
+    from . import library  # lazy
+
+    bump_generation(video_id)
+    row = db.get_video(video_id)
+    path = Path(row["file_path"]) if row and row.get("file_path") else None
     with db.transaction():
         db.execute("DELETE FROM recognition_segments WHERE video_id = ?", (video_id,))
         db.execute("DELETE FROM recognitions WHERE video_id = ?", (video_id,))
@@ -1360,25 +1526,24 @@ def discard(db: Database, video_id: str) -> dict[str, Any]:
         if was:
             db.execute("DELETE FROM tracks WHERE video_id = ?", (video_id,))
             db.execute("DELETE FROM tracklists WHERE video_id = ?", (video_id,))
-    if was:
+    with library.FS_LOCK:
+        restored = _restore_backup(db, video_id, path)
+    if was or restored:
         tracklist.safe_refresh(db, video_id)
-    return {"ok": True}
+    return {"ok": True, "restored": restored}
 
 
-def mixes_with_results(db: Database) -> dict[str, dict[str, Any]]:
-    """{video_id: {state, open, accepted}} of every mix with a recognition (library badges)."""
-    rows = db.query(
-        "SELECT r.video_id, r.state, "
-        "SUM(CASE WHEN s.state = 'open' THEN 1 ELSE 0 END) AS open, "
-        "SUM(CASE WHEN s.state = 'accepted' THEN 1 ELSE 0 END) AS accepted "
-        "FROM recognitions r LEFT JOIN recognition_segments s ON s.video_id = r.video_id "
-        "GROUP BY r.video_id"
-    )
-    return {
-        r["video_id"]: {
-            "state": r["state"],
-            "open": int(r["open"] or 0),
-            "accepted": int(r["accepted"] or 0),
-        }
-        for r in rows
-    }
+# A discard while a scan of the same mix is still finishing must stick: the scan takes the
+# generation at its start and never saves once it changed.
+_GEN: dict[str, int] = {}
+_GEN_LOCK = threading.Lock()
+
+
+def generation(video_id: str) -> int:
+    with _GEN_LOCK:
+        return _GEN.get(video_id, 0)
+
+
+def bump_generation(video_id: str) -> None:
+    with _GEN_LOCK:
+        _GEN[video_id] = _GEN.get(video_id, 0) + 1

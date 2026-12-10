@@ -2247,6 +2247,15 @@ class RecognitionJob:
                 hit = True
         return hit
 
+    def stop_mix(self, video_id: str, timeout: float = 10.0) -> bool:
+        """Cancel the jobs of one mix and wait until none of them runs any more (discard
+        must not race the scan's final save). True if it stopped in time."""
+        self.cancel(video_id)
+        with self._cond:
+            return self._cond.wait_for(
+                lambda: self._current is None or self._current.get("id") != video_id, timeout
+            )
+
     def drop(self, video_id: str, path: str | None = None, timeout: float = 3.0) -> None:
         """The item is about to be deleted/moved: a job that reads its file stops first."""
         with self._cond:
@@ -2310,7 +2319,10 @@ class RecognitionJob:
                 with self._cond:
                     self._current = None
                     self._decoding = None
+                    idle = not self._jobs
                     self._cond.notify_all()
+                if idle:  # review M2: the in-memory index is not kept for the whole session
+                    recognize.clear_cache()
 
     def _yield(self) -> None:
         """Wait while another decoder works (at most one ffmpeg decodes at a time)."""

@@ -858,6 +858,7 @@
     "service_http": "De herkenningsdienst antwoordde met HTTP {detail}",
     "service_bad_response": "Onverwacht antwoord van de herkenningsdienst",
     "service_unreachable": "Herkenningsdienst niet bereikbaar ({detail})",
-    "service_service": "Fout van de herkenningsdienst: {detail}"
+    "service_service": "Fout van de herkenningsdienst: {detail}",
+    "folder_unreachable": "Map met tracks niet bereikbaar ({folder}) – de tracks blijven in de index"
   }
 }

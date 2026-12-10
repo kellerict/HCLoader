@@ -858,6 +858,7 @@
     "service_http": "Tuvastusteenus vastas HTTP {detail}",
     "service_bad_response": "Ootamatu vastus tuvastusteenuselt",
     "service_unreachable": "Tuvastusteenus pole kättesaadav ({detail})",
-    "service_service": "Tuvastusteenuse viga: {detail}"
+    "service_service": "Tuvastusteenuse viga: {detail}",
+    "folder_unreachable": "Lugude kaust pole kättesaadav ({folder}) – selle lood jäävad indeksisse"
   }
 }

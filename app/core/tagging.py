@@ -215,8 +215,22 @@ def write_cue(
         lines.append(f"    INDEX 01 {format_cue_time(ch.start)}")
     cue = audio_path.with_suffix(".cue")
     # UTF-8 with BOM: foobar2000 & co. read BOM-less CUE files as ANSI and garble umlauts
-    cue.write_text("\n".join(lines) + "\n", encoding="utf-8-sig", newline="\n")
+    atomic_write_text(cue, "\n".join(lines) + "\n", encoding="utf-8-sig")
     return cue
+
+
+def atomic_write_text(target: Path, text: str, *, encoding: str = "utf-8") -> None:
+    """Write via a temp file in the same folder + `os.replace`: a full disk or a crash never
+    leaves a half-written file (v0.16.0 review: CUE files)."""
+    target = Path(target)
+    fd, tmp = tempfile.mkstemp(prefix=".hcl-", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "w", encoding=encoding, newline="\n") as fh:
+            fh.write(text)
+        os.replace(tmp, target)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def write_id3_chapters(
@@ -231,6 +245,19 @@ def write_id3_chapters(
     except ID3NoHeaderError:
         tags = ID3()
     _add_chapter_frames(tags, chapters, total_duration)
+    tags.save(mp3_path, v2_version=4)
+
+
+def remove_id3_chapters(mp3_path: Path) -> None:
+    """Remove all CHAP/CTOC frames (keeps the other tags)."""
+    try:
+        tags = ID3(mp3_path)
+    except ID3NoHeaderError:
+        return
+    if not tags.getall("CHAP") and not tags.getall("CTOC"):
+        return
+    tags.delall("CHAP")
+    tags.delall("CTOC")
     tags.save(mp3_path, v2_version=4)
 
 

@@ -869,6 +869,7 @@
     "service_http": "Atpazīšanas pakalpojums atbildēja ar HTTP {detail}",
     "service_bad_response": "Negaidīta atbilde no atpazīšanas pakalpojuma",
     "service_unreachable": "Atpazīšanas pakalpojums nav sasniedzams ({detail})",
-    "service_service": "Atpazīšanas pakalpojuma kļūda: {detail}"
+    "service_service": "Atpazīšanas pakalpojuma kļūda: {detail}",
+    "folder_unreachable": "Dziesmu mape nav pieejama ({folder}) – tās dziesmas paliek indeksā"
   }
 }
