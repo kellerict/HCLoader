@@ -2311,3 +2311,13 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   nicht lesbare Datei bricht die Übernahme ab. Beim Entfernen aus der Bibliothek fällt die Sicherung weg.
 - **Grund:** Sonst ginge das Original bei abgestecktem Laufwerk, gesperrter Datei oder einer
   dazwischen umgestellten Einstellung still und endgültig verloren.
+
+## 2026-12-10 – Entfernen ohne Löschen gibt die Original-CUE/-Kapitel zurück (v0.16.0, Re-Review 2)
+
+- **Entscheid:** Wird ein Mix nur aus der Bibliothek genommen und die Datei bleibt, schreibt HCLoader
+  zuerst die gesicherte Original-CUE und die Originalkapitel nachweislich zurück. Gelingt das nicht,
+  legt HCLoader die Originale neben die Datei (`<mix>.cue.orig`, `<mix>.chapters.orig.id3`) und meldet das.
+  Ist auch der Ordner nicht erreichbar, bleibt die Sicherung im Store. Nur wenn die Datei selbst gelöscht
+  wird, fällt die Sicherung ohne Weiteres weg.
+- **Grund:** Die Datei behält sonst die von HCLoader geschriebene CUE und die Kapitel, und das Original
+  wäre endgültig verloren.

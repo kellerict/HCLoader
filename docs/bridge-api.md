@@ -371,7 +371,7 @@ docs/decisions.md «Alles einlesen»). Treffer gehen immer in den Eingang, nie i
 | `get_media(id)` | | `{ok:true, id, src, title, artist, genre, platform, duration, cover, chapters:[{start, title, performer}], loudness, resume, peaks}` \| `{ok:false, error}` – Phase 8, lokal, kein Netz; `loudness`/`resume`/`peaks` ab v0.7.0 (siehe «Loudness, waveform, player memory», je `null` wenn unbekannt) | 8 |
 | `play_external(id)` | | `{ok}` \| `{ok:false, error}` – Standardplayer des Systems | 8 |
 | `retag(id)` | | `{ok:true, path, moved, genre, cue, sidecar}` \| `{ok:false, error}` | 5 |
-| `delete_library_item(id, delete_file=true)` | | `{ok:true, deleted:[Dateinamen]}` \| `{ok:false, error}` | 5 |
+| `delete_library_item(id, delete_file=true)` | | `{ok:true, deleted:[Dateinamen], note?}` \| `{ok:false, error}` | 5 |
 | `get_log(filters?)` | `{level?, levels?, search?, limit?, kind?, runs_limit?}` | `{lines:[LogLine], runs:[Run]}` | 5 |
 
 - `get_library` Filter (alle optional, UND-verknüpft): `search` (Titel/Kanal/Genre, gross/klein- und
@@ -1742,7 +1742,11 @@ ab, statt «keine Kapitel» anzunehmen. Die Sicherung merkt sich, was HCLoader z
 (Hash von CUE und Kapiteln); weicht die Datei bei einer späteren Übernahme davon ab (von Hand bearbeitet,
 oder Kapitel bisher nie geschrieben), kommt erneut `confirm`. `get_recognition` liefert `restore_pending`,
 wenn noch eine Sicherung auf das Zurückholen wartet (die UI zeigt dann «Vorschläge verwerfen»). Wird der
-Eintrag aus der Bibliothek entfernt, verschwindet auch seine Sicherung. `index.ram_mb` = Arbeitsspeicher des Index während eines Jobs (wird freigegeben, sobald die
+Eintrag aus der Bibliothek entfernt, gilt (Re-Review 2): Mit der Datei gelöscht → Sicherung weg. Bleibt
+die Datei (`delete_file=false`), werden CUE und Kapitel zuerst nachweislich zurückgeschrieben; klappt das
+nicht, landen die Originale neben der Datei (`<mix>.cue.orig`, `<mix>.chapters.orig.id3` = kleines ID3-Tag
+mit den rohen Frames), und `delete_library_item` liefert `note` (Text für einen Toast). Ist auch das nicht
+möglich (Ordner nicht erreichbar), bleibt die Sicherung im Store. `index.ram_mb` = Arbeitsspeicher des Index während eines Jobs (wird freigegeben, sobald die
 Warteschlange leer ist); `index.stale` = der Track-Ordner war beim letzten Durchlauf nicht erreichbar
 (seine Tracks bleiben im Index). `estimate.index_s` = Zeit für noch nicht indexierte Bibliotheks-Tracks,
 die vor dem Scan dazukommen.
