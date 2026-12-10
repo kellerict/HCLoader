@@ -281,3 +281,62 @@ def test_service_points_skip_what_was_asked():
     pts = recognize.service_points([(300, 900)], 10, [{"t": 375.0}], 12)
     assert [c for c, _g in pts] == [525.0, 675.0, 825.0]  # one per 150 s, 375 was asked
     assert len(recognize.service_points([(0, 1000), (1200, 1260)], 2, [], 12)) == 2
+
+
+# --------------------------------------------------------------------------- review v0.16.0
+
+
+@pytest.mark.parametrize(
+    "answer_",
+    [(500, b"oops"), (503, b""), recogservice.ServiceError("unreachable", "TimeoutError")],
+)
+def test_server_errors_pause_without_escalating(db, answer_):
+    clock = Clock()
+    q = recogservice.Quota(db, lambda: 50, clock=clock, sleeper=clock.sleep)
+    c = recogservice.Client(KEY, q, transport=Transport(answer_))
+    with pytest.raises(recogservice.ServiceError) as ei:
+        c.recognise(b"x")
+    assert ei.value.until == pytest.approx(clock.t + recogservice.OUTAGE_PAUSE_S)
+    assert db.get_state(recogservice.K_BACKOFF_LEVEL) is None  # no escalation
+    with pytest.raises(recogservice.ServiceError) as ei:
+        c.recognise(b"x")
+    assert ei.value.code == "backoff"
+    clock.t += recogservice.OUTAGE_PAUSE_S + 1
+    c._transport = Transport((200, answer(None)))
+    assert c.recognise(b"x") is None
+
+
+def test_rejected_key_is_not_tried_again_until_saved_anew(db):
+    q = recogservice.Quota(db, lambda: 50, sleeper=lambda s, c=None: None)
+    tr = Transport((200, json.dumps({"status": "error", "error": {"error_code": 900}}).encode()))
+    c = recogservice.Client(KEY, q, transport=tr)
+    with pytest.raises(recogservice.ServiceError):
+        c.recognise(b"x")
+    assert KEY not in json.dumps(dict(db.query("SELECT key, value FROM state")))
+    with pytest.raises(recogservice.ServiceError) as ei:
+        recogservice.Client(KEY, q, transport=tr)
+    assert ei.value.code == "auth" and tr.calls == 1
+    recogservice.Client("another-key", q, transport=tr)  # a different key may try
+    q.clear_bad_key()
+    recogservice.Client(KEY, q, transport=tr)
+
+
+def test_a_request_sent_before_cancel_still_counts(db, tmp_path):
+    _mix(db, tmp_path)
+    settings = config.defaults()
+    settings.recognition.service_max_per_mix = 3
+    cancel = threading.Event()
+
+    class SentThenCancelled:
+        sent = False
+
+        def recognise(self, data, c=None):
+            self.sent = True  # the request went out ...
+            cancel.set()  # ... and the user pressed «Pause» meanwhile
+            return None
+
+    res = recognize.run_service(
+        db, settings, "m", SentThenCancelled(), cancel=cancel, snippet=lambda *a, **k: b"x"
+    )
+    assert res["cancelled"] and res["sent"] == 1
+    assert recognize.view(db, settings, "m")["service"]["requests"] == 1

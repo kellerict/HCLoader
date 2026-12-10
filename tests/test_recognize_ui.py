@@ -108,15 +108,39 @@ def test_review_dialog_keyboard_accept_reject_edit_write(page):  # noqa: F811
     assert page.locator(".rc-row").count() == 7
     assert page.evaluate("document.activeElement.dataset.f") == "artist"
 
-    # write: open proposals are accepted too (rejected stays out)
+    # «Write tracklist» writes only the accepted ones; the mix already has chapters, so the
+    # dialog names what gets replaced and asks first (review v0.16.0 B1)
     btn = page.locator("[data-rc=write]")
-    assert "Accept all and write" in btn.inner_text()
+    assert "Write tracklist (3)" in btn.inner_text()
+    assert "Accept all and write (6)" in page.inner_text("[data-rc=write-all]")
     btn.click()
+    page.wait_for_selector(".modal-back:last-child .rc-replace li")
+    replaced = page.inner_text(".modal-back:last-child .modal")
+    assert "CUE file" in replaced and "13 tracks (chapters)" in replaced
+    page.click(".modal-back:last-child [data-act=ok]")
     page.wait_for_selector("#rc-status .ok-tag")
     _settled(page)
-    assert _calls(page, "accept_recognition") == [[MIX, {"accept_open": True}]]
-    assert page.locator(".rc-row.st-accepted").count() == 6
+    assert _calls(page, "accept_recognition") == [
+        [MIX, {"accept_open": False}],
+        [MIX, {"confirmed": True, "accept_open": False}],
+    ]
+    assert page.locator(".rc-row.st-accepted").count() == 3
+    assert page.locator(".rc-row.st-open").count() == 3  # open ones stay open
+    # «Accept all and write» is its own explicit action; HCLoader's own files: no question
+    page.click("[data-rc=write-all]")
+    page.wait_for_function("document.querySelectorAll('.rc-row.st-accepted').length === 6")
+    _settled(page)
+    assert _calls(page, "accept_recognition")[-1] == [MIX, {"accept_open": True}]
+    assert page.locator("[data-rc=write-all]").count() == 0
     assert "Write tracklist (6)" in page.inner_text("[data-rc=write]")
+    # discard puts the previous tracklist back
+    page.click("[data-rc=discard]")
+    page.click(".modal-back:last-child .btn.danger")
+    page.wait_for_selector("#rc-status [data-rc=run]")
+    page.wait_for_function(
+        "[...document.querySelectorAll('.toast')].some((t) => /are back/.test(t.textContent))"
+    )
+    assert "13 tracks (chapters)" in page.inner_text("#rc-existing")
     # Esc closes and focus returns
     page.keyboard.press("Escape")
     assert page.locator(".rc-panel").count() == 0
@@ -136,6 +160,12 @@ def test_scan_progress_pause_resume_and_discard(page):  # noqa: F811
     )
     page.wait_for_function("/left/.test(document.querySelector('#rc-status').textContent)")
     assert page.locator("[data-rc=write]").is_disabled()
+    # while running the list says so (not «Start the scan»)
+    assert "Scanning" in page.inner_text(".rc-empty h4")
+    # the bar follows the numbers without a transition lag
+    assert page.evaluate(
+        "getComputedStyle(document.querySelector('#rc-status .progress .bar')).transitionDuration"
+    ) in ("0s", "0s, 0s")
     # pause during the scan -> resumes later
     page.wait_for_function(
         "/Scanning the mix/.test(document.querySelector('#rc-status').textContent)"

@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -307,3 +309,53 @@ def test_service_for_gaps_and_the_key_never_leaks(setup, caplog):
     assert KEY not in everything
     assert api.forget_recognition_key()["ok"]
     assert api.get_recognition_status()["service"]["has_key"] is False
+
+
+def test_discard_while_scanning_waits_for_the_job_and_sticks(setup):
+    api, win, audio = setup
+    slow = audio.stream
+    gate = {"n": 0}
+
+    # the UI discards from another thread while the job thread is scanning
+    def stream_ui(path, on_block, *, start=0.0, cancel=None):
+        def block(pcm):
+            on_block(pcm)
+            gate["n"] += 1
+            if gate["n"] == 25:
+                t = threading.Thread(
+                    target=lambda: gate.update(res=api.discard_recognition("mix1"))
+                )
+                t.start()
+                gate["t"] = t
+
+        return slow(path, block, start=start, cancel=cancel)
+
+    api._recog.decoder = stream_ui
+    api.recognise_mix("mix1", {})
+    end = time.monotonic() + 60
+    while "t" not in gate and time.monotonic() < end:
+        time.sleep(0.02)
+    gate["t"].join(30)
+    settle(api)
+    assert gate["res"]["ok"]
+    view = api.get_recognition("mix1")
+    assert view["state"] == "none" and view["segments"] == []
+
+
+def test_accept_over_existing_chapters_needs_confirm_and_cache_is_freed(setup):
+    api, win, _audio = setup
+    api.recognise_mix("mix1", {})
+    wait_event(win, lambda e: e.get("kind") == "mix" and e["phase"] == "done")
+    settle(api)
+    assert recognize._CACHE["index"] is None  # freed once the queue is idle
+    path = Path(api._db.get_video("mix1")["file_path"])
+    path.with_suffix(".cue").write_text("REM mine\n", encoding="utf-8-sig")
+    seg = api.get_recognition("mix1")["segments"][0]
+    api.update_recognition_segment("mix1", seg["id"], {"state": "accepted"})
+    res = api.accept_recognition("mix1", {})
+    assert not res["ok"] and res["confirm"]["cue"] is True
+    assert path.with_suffix(".cue").read_text(encoding="utf-8-sig") == "REM mine\n"
+    assert api.accept_recognition("mix1", {"confirmed": True})["ok"]
+    out = api.discard_recognition("mix1")
+    assert out["ok"] and out["restored"]
+    assert path.with_suffix(".cue").read_text(encoding="utf-8-sig") == "REM mine\n"
