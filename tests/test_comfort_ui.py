@@ -416,3 +416,162 @@ def test_no_assistant_by_default_and_palette_in_locales(browser, query):  # noqa
         _no_errors(p)
     finally:
         ctx.close()
+
+
+# =========================================================================== review/QA v0.15.0
+
+
+def test_palette_ctrl_k_on_non_latin_layout(page):  # noqa: F811
+    """M1: on a Russian layout e.key is «л» - the physical K key (e.code) still opens it."""
+    page.evaluate(SPY)
+    page.click("#q")
+    page.evaluate(
+        "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'л', code: 'KeyL', ctrlKey: true, bubbles: true}))"
+    )
+    assert page.locator(".cp-back").count() == 0  # another key with Ctrl: nothing
+    page.evaluate(
+        "document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {key: 'л', code: 'KeyK', ctrlKey: true, bubbles: true}))"
+    )
+    page.wait_for_selector(".cp-back #cp-input:focus")
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".cp-back", state="detached")
+
+
+def test_palette_groups_once_and_distinct_setting_labels(page):  # noqa: F811
+    """Each group heading appears once (results bundled per group) and same-named settings
+    fields (analyse after each download) carry their section."""
+    page.evaluate(SPY)
+    _open_palette(page)
+    page.keyboard.type("an")
+    page.wait_for_function("document.querySelector('#cp-count').textContent !== ''")
+    groups = page.locator("#cp-list .cp-group").all_inner_texts()
+    assert len(groups) == len(set(groups)) and len(groups) >= 3
+    # the option order follows the headings: no group continues after another started
+    seq = page.evaluate(
+        "[...document.querySelectorAll('#cp-list li')].map((li) => li.classList.contains('cp-group') ? 'H' : 'o').join('')"
+    )
+    assert seq.startswith("H") and "HH" not in seq
+    page.keyboard.press("Escape")
+    rows = page.evaluate(
+        "HC.views.settings.index().filter((s) => s.key).map((s) => [s.tab, s.label])"
+    )
+    assert len({tuple(r) for r in rows}) == len(rows)  # unique per tab (the tab is the hint)
+    labels = [r[1] for r in rows]
+    an = [x for x in labels if "Analyse after each download" in x]
+    assert len(an) == 2 and an[0] != an[1]
+    pure = page.evaluate(
+        "HC.palette.grouped([{g:'a',i:1},{g:'b',i:2},{g:'a',i:3},{g:'c',i:4},{g:'b',i:5}], (x) => x.g).map((x) => x.i)"
+    )
+    assert pure == [1, 3, 2, 5, 4]
+
+
+def test_dj_export_overwrite_confirm_resets_at_once_on_edit(page):  # noqa: F811
+    """m2 + QA: «Replace» is clicked for real; an edit takes the confirmation back at once
+    (not only after the 300 ms debounce), so a fast click cannot replace unseen files."""
+    _dj(page)
+    ok = ".dx-modal [data-act=ok]"
+
+    def name(v):
+        page.fill("#dx-name", v)
+        page.wait_for_function(f"document.querySelector('{ok}').textContent === 'Export'")
+        _idle(page)
+
+    name("one")
+    page.click(ok)
+    page.wait_for_selector(".dx-modal #dx-msg .notice.ok")
+    name("on")
+    name("one")
+    page.click(ok)  # same file again -> asks first
+    page.wait_for_selector(".dx-modal [data-act=ok].danger")
+    # edit + click in the same task: no debounce can have run in between
+    page.evaluate(
+        f"(() => {{ const i = document.querySelector('#dx-name'); i.value = 'two'; i.dispatchEvent(new Event('input', {{bubbles: true}})); document.querySelector('{ok}').click(); }})()"
+    )
+    page.wait_for_function("window.__cx.filter((c) => c[0] === 'export_dj').length === 3")
+    page.wait_for_selector(".dx-modal #dx-msg .notice.ok")  # new name: written without asking
+    calls = _calls(page, "export_dj")
+    assert [c[0].get("overwrite") for c in calls] == [False, False, False]
+    assert calls[-1][0]["name"] == "two"
+    # the confirm click itself replaces
+    name("one")
+    page.click(ok)
+    page.wait_for_selector(".dx-modal [data-act=ok].danger")
+    page.click(ok)
+    page.wait_for_selector(".dx-modal #dx-msg .notice.ok")
+    last = _calls(page, "export_dj")[-1][0]
+    assert last["overwrite"] is True and last["name"] == "one"
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".dx-modal", state="detached")
+
+
+def test_dj_export_serato_outside_subcrates_is_explained(page):  # noqa: F811
+    """QA minor 2: crates go anywhere, but the dialog says Serato will not see them there."""
+    _dj(page)
+    page.click('#dx-fmt [data-f="serato"]')
+    _idle(page)
+    page.wait_for_function("document.querySelector('#dx-plan').textContent.includes('.crate')")
+    assert "Subcrates folder" not in page.inner_text("#dx-plan")
+    page.fill("#dx-folder", "D:\\\\Crates")
+    page.wait_for_function("document.querySelector('#dx-plan').textContent.includes('not Serato')")
+    page.keyboard.press("Escape")
+
+
+def _through_setup(p):
+    p.wait_for_selector(".su #su-lang")
+    for _ in range(6):
+        p.click("#su-next")
+    p.wait_for_selector("#su-an-tempo")
+    p.click("#su-next")
+    p.wait_for_selector(".su-back", state="detached")
+
+
+def test_setup_reopen_keeps_existing_settings(browser):  # noqa: F811
+    """m1/m3: reopening and finishing without touching anything changes no setting (pace
+    «unlimited» stays); Escape on a finished assistant only closes."""
+    ctx, p = _fresh(browser, "&lang=en")
+    try:
+        p.evaluate(
+            """(async () => {
+          const v = JSON.parse(JSON.stringify(HC.settings.values));
+          v.throttle.pace = 'unlimited'; v.tempo.analyse_after_download = false;
+          const r = await HC.bridge.call('save_settings', v);
+          HC.settings.values = r.values;
+        })()"""
+        )
+        p.evaluate("HC.setup.open()")
+        p.wait_for_selector(".su #su-lang")
+        p.click("#su-next")
+        p.click("#su-next")
+        p.click("#su-next")
+        p.wait_for_selector("#su-pace")
+        assert p.locator("#su-pace [aria-checked=true]").count() == 0
+        assert p.inner_text("#su-pace-desc").startswith("No consideration – ")
+        for _ in range(3):
+            p.click("#su-next")
+        p.wait_for_selector("#su-an-tempo")
+        p.click("#su-next")
+        p.wait_for_selector(".su-back", state="detached")
+        assert _calls(p, "finish_setup")[-1][0]["choices"] == {}
+        vals = p.evaluate("HC.bridge.call('get_settings')")
+        vals = vals.get("values", vals)
+        assert (
+            vals["throttle"]["pace"] == "unlimited"
+            and vals["tempo"]["analyse_after_download"] is False
+        )
+        # done: reopening and Escape only closes, the status stays «done»
+        n = len(_calls(p, "finish_setup"))
+        p.evaluate("HC.setup.open()")
+        p.wait_for_selector(".su #su-lang")
+        p.keyboard.press("Escape")
+        p.wait_for_selector(".su-back", state="detached")
+        _idle(p)
+        assert len(_calls(p, "finish_setup")) == n
+        assert (
+            p.evaluate(
+                "HC.setup.changes({language: 'auto', target_dir: ' x ', pace: 'unlimited', analysis: {a: true}}, {language: 'auto', target_dir: 'x', pace: 'unlimited', analysis: {a: true}})"
+            )
+            == {}
+        )
+        _no_errors(p)
+    finally:
+        ctx.close()

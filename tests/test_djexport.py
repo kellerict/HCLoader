@@ -428,3 +428,99 @@ def test_api_dj_export_flow(env, tmp_path):  # noqa: F811
     assert api.export_dj({**o2, "overwrite": True})["ok"]
     bad = api.preview_dj_export({"format": "x"})
     assert bad["ok"] is False and bad["error"]
+
+
+# --------------------------------------------------------------------------- review v0.15.0
+
+
+def test_library_crate_name_is_language_neutral(db, settings, lib, tmp_path):
+    """m8: a re-export after a language switch hits the same crate, not a second one."""
+    from app.core import i18n
+
+    sub = tmp_path / "_Serato_" / "Subcrates"
+    for lang in ("de", "fr", "en"):
+        i18n.set_language(lang)
+        assert djexport.export(db, settings, {**opts("serato", sub), "overwrite": True})["ok"]
+    assert sorted(p.name for p in sub.iterdir()) == ["HCLoader%%Library.crate", "HCLoader.crate"]
+    _, _, root = _xml(db, settings, tmp_path)
+    assert [n.get("Name") for n in root.findall("PLAYLISTS/NODE/NODE/NODE")] == ["Library"]
+
+
+def test_serato_write_failure_replaces_nothing(db, settings, lib, tmp_path, monkeypatch):
+    """m7: all crates are staged first - a failing temp write leaves every old crate intact."""
+    sub = tmp_path / "_Serato_" / "Subcrates"
+    o = opts(
+        "serato",
+        sub,
+        sources=[{"spec": {"kind": "library"}}, {"spec": {"kind": "genre", "genre": "Hardcore"}}],
+    )
+    assert djexport.export(db, settings, o)["ok"]
+    before = {p.name: p.read_bytes() for p in sub.iterdir()}
+    real = djexport.tempfile.mkstemp
+    calls = []
+
+    def flaky(*a, **kw):
+        calls.append(1)
+        if len(calls) == 3:
+            raise OSError(28, "No space left on device")
+        return real(*a, **kw)
+
+    monkeypatch.setattr(djexport.tempfile, "mkstemp", flaky)
+    with pytest.raises(djexport.DJExportError):
+        djexport.export(db, settings, {**o, "overwrite": True, "sources": o["sources"][::-1]})
+    assert {p.name: p.read_bytes() for p in sub.iterdir()} == before  # no .hcl-*.tmp left either
+
+
+def test_serato_partial_rename_names_written_files(db, settings, lib, tmp_path, monkeypatch):
+    """m7: should a rename fail half-way (crate locked), the error says what was replaced."""
+    sub = tmp_path / "_Serato_" / "Subcrates"
+    o = opts(
+        "serato",
+        sub,
+        sources=[{"spec": {"kind": "library"}}, {"spec": {"kind": "genre", "genre": "Hardcore"}}],
+    )
+    real = djexport.os.replace
+    n = []
+
+    def locked(src, dst):
+        n.append(1)
+        if len(n) == 2:
+            raise PermissionError(13, "locked")
+        return real(src, dst)
+
+    monkeypatch.setattr(djexport.os, "replace", locked)
+    with pytest.raises(djexport.DJExportError) as exc:
+        djexport.export(db, settings, o)
+    msg = str(exc.value)
+    assert "1" in msg and "3" in msg and "HCLoader.crate" in msg
+    assert not [p for p in sub.iterdir() if p.name.startswith(".hcl-")]
+
+
+def test_serato_folder_flag_in_preview(db, settings, lib, tmp_path):
+    """QA minor 2: the dialog learns whether Serato will actually read the chosen folder."""
+    assert djexport.preview(db, settings, opts("serato", tmp_path / "_Serato_"))["serato_folder"]
+    assert not djexport.preview(db, settings, opts("serato", tmp_path / "crates"))["serato_folder"]
+    assert djexport.preview(db, settings, opts("m3u8", tmp_path / "crates"))["serato_folder"]
+    assert djexport.is_serato_folder(r"D:\_Serato_\Subcrates\\")
+    assert not djexport.is_serato_folder(r"D:\Subcrates")
+
+
+def test_validator_position_mark_type_strict():
+    """m10: a missing or odd Type is a problem, not a crash or a pass."""
+    base = (
+        '<DJ_PLAYLISTS Version="1.0.0"><PRODUCT Name="x"/><COLLECTION Entries="1">'
+        '<TRACK TrackID="1" Location="file://localhost/C:/a.mp3">{pm}</TRACK></COLLECTION>'
+        '<PLAYLISTS><NODE Type="0" Name="ROOT" Count="0"/></PLAYLISTS></DJ_PLAYLISTS>'
+    )
+    for pm in (
+        '<POSITION_MARK Start="1" Num="-1"/>',
+        '<POSITION_MARK Start="1" Type="01" Num="-1"/>',
+        '<POSITION_MARK Start="1" Type="" Num="-1"/>',
+    ):
+        assert any(
+            "POSITION_MARK" in p for p in djexport.validate_rekordbox(base.format(pm=pm).encode())
+        )
+    ok = '<POSITION_MARK Start="1" Type="0" Num="-1"/>'
+    assert not any(
+        "POSITION_MARK" in p for p in djexport.validate_rekordbox(base.format(pm=ok).encode())
+    )

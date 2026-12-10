@@ -813,7 +813,7 @@ def test_flow_ends_in_dj_export(world, tmp_path):
     serato = tmp_path / "_Serato_" / "Subcrates"
     r = w.api.export_dj({**o, "format": "serato", "folder": str(serato)})
     assert r["ok"] and r["tracks"] == 2 and r["other_drive"] == 0
-    names = sorted(p.name for p in serato.iterdir())  # «Library» in the active language
-    assert len(names) == 2 and names[1] == "HCLoader.crate" and names[0].startswith("HCLoader%%")
+    names = sorted(p.name for p in serato.iterdir())  # language-neutral even though the UI is de
+    assert names == ["HCLoader%%Library.crate", "HCLoader.crate"]
     crate = djexport.parse_crate((serato / names[0]).read_bytes())
     assert len(crate["tracks"]) == 2
