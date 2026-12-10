@@ -1581,3 +1581,76 @@ werden direkt vor dem Schreiben erneut geprüft (geändert oder neu aufgetaucht 
 | `tempo_analysed` | `{id, ok, bpm, bpm_min, bpm_max, bpm_conf, key, camelot, key_conf, tagged, error?}` | eine Datei gemessen (nach Download, Import oder im Durchlauf); die Bibliothek übernimmt die Werte |
 | `sync` | `{phase:"start"|"progress", target, total, total_bytes, copied, skipped, deleted, failed, bytes, current?}` | Abgleich läuft (höchstens ca. 4×/s) |
 | `sync` | `{phase:"done", ok, copied, skipped, deleted, failed, errors, cancelled, …}` · `{phase:"error", ok:false, error}` | Abgleich fertig/abgebrochen/fehlgeschlagen; die UI zeigt einen Toast |
+
+## v0.15.0 – DJ export, command palette, setup assistant
+
+Alles offline. Die Methoden laufen im Playlist-Thread (`_pl`, wie der M3U-Export) bzw. sind kurze
+DB-/Dateisystem-Abfragen; `api.py` delegiert nur an `core/djexport.py`, `core/palette.py` und
+`core/firstrun.py`. Neue Events gibt es nicht: ein Export dauert auch bei grossen Bibliotheken nur
+Sekunden (keine Audio-Dekodierung), Ergebnis und Fehler kommen als Rückgabe.
+
+### DJ export
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_dj_export_options()` | – | `{ok, folder, serato_folder, serato_found, settings}` – Vorgabe-Ordner (Export, Serato-Subcrates) und der Abschnitt `dj_export` |
+| `preview_dj_export(opts)` | `DJExportOpts` | `{ok:true, ...DJExportPreview}` · `{ok:false, error}` – schreibt nichts |
+| `export_dj(opts)` | `DJExportOpts` | `{ok:true, format, folder, files, tracks, playlists, missing, unsupported, other_drive, cues}` · `{ok:false, exists:[Pfad], files}` (Zieldatei vorhanden, nichts geschrieben – die UI fragt und ruft mit `overwrite:true` erneut) · `{ok:false, error}` |
+
+`DJExportOpts`: `{format:"rekordbox"|"serato"|"m3u8"|"csv", sources:[{spec, label?}], folder?, name?,
+overwrite?, memory_cues?, hot_cues?, beat_grid?, relative?, csv_delimiter?:"comma"|"semicolon"}`.
+`spec` wie bei `export_playlist` (`edition`, `series`, `genre`, `artist`, `filter`, `checklist`,
+`continue`, `smart`) oder `{kind:"library"}` = alle geladenen Sets; `label` = Name der Playlist/Crate
+(leer = Standardname). Fehlende Optionen kommen aus `dj_export.*` bzw. `playlists.relative_paths`.
+`folder` leer = `dj_export.folder` (leer: «DJ export» im Zielordner) bzw. für Serato
+`dj_export.serato_folder` (leer: `Musik\_Serato_\Subcrates`, falls vorhanden, sonst `<Export>\Serato`);
+ein Ordner namens `_Serato_` wird auf seinen `Subcrates`-Ordner abgebildet. `name` nur für rekordbox
+(`.xml`, Standard «HCLoader rekordbox») und CSV (`.csv`, «HCLoader tracks»).
+
+`DJExportPreview`: `{format, folder, tracks (vorhandene Dateien), missing (Datei fehlt),
+unsupported (Format, das die Software nicht liest, z.B. Opus in rekordbox), other_drive (Serato:
+Datei auf einem anderen Laufwerk als der Crate-Ordner), with_cues, with_bpm, with_key,
+playlists:[{name, count}], files:[Zieldatei], exists:[vorhandene Zieldatei]}`.
+
+Dateien: rekordbox = eine XML (`DJ_PLAYLISTS` 1.0.0, `COLLECTION` + `PLAYLISTS/ROOT/HCLoader/<Playlist>`,
+`KeyType="0"`); Serato = `HCLoader.crate` (leer, Eltern-Crate) + `HCLoader%%<Name>.crate` je Quelle;
+M3U8 = `<Name>.m3u8` je Quelle; CSV = eine Datei, eine Zeile pro (Playlist, Track). Geschrieben wird
+nur in die Zieldateien, jeweils atomar (Temp-Datei `.hcl-*.tmp` im selben Ordner + `os.replace`);
+die Datenbanken von rekordbox/Serato werden nie geöffnet. Formate und Quellen: `docs/decisions.md`
+«DJ-Export».
+
+### Command palette
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_palette_index()` | – | `{ok, mixes:[{id, title, channel, genre, year}] (≤ 5000, neueste zuerst), djs:[{key, name, sets}], festivals:[{id, name}], smart:[{id, name}], playlists:[{id, name, spec}]}` |
+
+Ansichten, Einstellungen (Tabs und Felder mit übersetztem Label/Hilfetext) und Aktionen kennt die UI
+selbst (`ui/js/palette.js`); die Rangfolge `HC.palette.rank(query, items, recent)` ist eine reine
+Funktion (Präfix > Wortanfang > Teilstring > alle Wortanfänge > unscharfe Buchstabenfolge, plus kleiner
+Bonus je Gruppe und für zuletzt Benutztes; Akzente und Gross/Klein zählen nicht). Zuletzt benutzt:
+`localStorage["hc.palette.recent"]` (höchstens 8 IDs, nur in der UI).
+
+### Setup assistant
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_setup_state(opts?)` | `{recheck?}` | `{ok, mode:"first"|"hint"|"none", done, skipped, at, tools, presets, festivals, values}` |
+| `finish_setup(data)` | `{skipped?}` oder `{choices, presets}` | `{ok:true, values, language, added, source_errors}` · `{ok:true, skipped:true, added:0}` · `{ok:false, errors:{"storage.target_dir"|…: Meldung}}` |
+| `setup_hint_seen()` | – | `{ok:true}` |
+
+- `mode`: `first` = kein `config.yaml` vor diesem Start **und** leere DB (keine Sets, keine Quellen)
+  → die UI öffnet den Assistenten; `hint` = bestehende Installation, Assistent nie abgeschlossen,
+  Hinweis noch nicht gezeigt → die UI zeigt einmal einen ruhigen Hinweis und ruft `setup_hint_seen`;
+  sonst `none`. Abschliessen oder Überspringen setzt `state["setup.done"]`.
+- `tools`: `{deno_ok, ffmpeg_ok, deno_path, ffmpeg_path, fix:"portable"|"installed"|"venv"}`;
+  `recheck:true` leert den Versions-Cache von `binaries`.
+- `presets`: `[{id:"g:<suchbegriff>"|"f:<serien-key>", kind:"genre"|"festival", ref, source}]` –
+  lokale Vorlagen (Suchquellen aus Genre- und Festivalnamen), `source` passt direkt zu `save_source`
+  (YouTube-Suche, `auto_download:false`). Beim Abschluss wird **nichts gesucht**; die erste
+  Watchlist-Prüfung läuft später wie jede andere durch den Throttle.
+- `values`: `{language, target_dir, target_path, pace, analysis:{loudness, tempo, fingerprint}}`.
+- `choices`: `{language?, target_dir?, pace?:"gentle"|"more"|"unlimited", analysis?:{loudness?,
+  tempo?, fingerprint?}}` – geht über `save_settings` (gleiche Prüfung, gleiche Fehlerform); ein
+  relativer Musikordner wird abgelehnt. Gewählte Vorlagen werden über `save_source` angelegt
+  (bereits vorhandene Suchbegriffe übersprungen).

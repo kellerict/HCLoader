@@ -2105,3 +2105,96 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   liegen bleiben, und bearbeitete Dateien des Users werden nie angetastet. Ein Tag zu entfernen,
   nur weil eine Messung unsicher war, würde gute Werte aus anderen Programmen zerstören.
 
+
+## 2026-12-10 – DJ-Export: nur Dateien, die der User wählt; rekordbox-XML und Serato-Crates (v0.15.0)
+
+- **Entscheid:** Neues Modul `core/djexport.py`, vier Formate: rekordbox-XML, Serato-Crates, M3U8,
+  CSV. Quellen sind dieselben Playlist-Specs wie beim M3U-Export (plus `{kind:"library"}`); jede
+  Quelle wird eine Playlist bzw. Crate. Geschrieben wird ausschliesslich in die Zieldateien im
+  gewählten Ordner, atomar (Temp-Datei + `os.replace`); eine vorhandene Zieldatei nur mit
+  `overwrite` (die UI fragt im Dialog, zweiter Klick). Die Datenbanken der DJ-Software
+  (rekordbox `master.db`, Serato `database V2`, `neworder.pref`) werden nie geöffnet.
+  Grund: Owner-Vorgabe «never modify the DJ software's own database»; ein Fehler in einem
+  Fremdformat darf nie die Bibliothek des Users in rekordbox/Serato beschädigen.
+- **rekordbox-XML** (Quelle: Pioneer DJ/AlphaTheta, «rekordbox XML format list» bzw. «Developer
+  Notes: rekordbox xml», rekordbox.com › Support › Developer; abgeglichen mit Exporten von
+  rekordbox 6): `<?xml … encoding="UTF-8"?>`, `DJ_PLAYLISTS Version="1.0.0"` › `PRODUCT` ›
+  `COLLECTION Entries=n` › `TRACK` (`TrackID`, `Name`, `Artist`, `Album`, `Genre`, `Kind`, `Size`,
+  `TotalTime` in s, `Year`, `AverageBpm` mit zwei Nachkommastellen, `DateAdded` `YYYY-MM-DD`,
+  `Comments`, `Rating`, `Location`, `Tonality`), optional `TEMPO` (`Inizio`, `Bpm`, `Metro`,
+  `Battito`) und `POSITION_MARK` (`Name`, `Type="0"` = Cue, `Start` in s mit drei Nachkommastellen,
+  `Num="-1"` = Memory-Cue, `0…7` = Hot Cue A–H mit `Red/Green/Blue`); `PLAYLISTS` › `NODE Type="0"
+  Name="ROOT"` › Ordner «HCLoader» (`Type="0"`, `Count`) › je Quelle `NODE Type="1" KeyType="0"
+  Entries=n` mit `TRACK Key=<TrackID>`.
+  `Location` = `file://localhost/` + Pfad mit `/`, Prozent-kodiert als UTF-8 (`urllib.parse.quote`,
+  sicher nur `/` und `:`; Leerzeichen `%20`, `&` `%26`, `#` `%23`, `%` `%25`, Umlaute), UNC als
+  `file://localhost//server/share/…` (so wie rekordbox NAS-Pfade selbst schreibt; im Testplan zu
+  prüfen). XML-Escaping macht ElementTree; Zeichen, die XML 1.0 nicht tragen kann (Steuerzeichen,
+  einzelne Surrogates), werden entfernt. Ein Strukturprüfer (`validate_rekordbox`: Entries/Count
+  stimmen, TrackIDs eindeutig, Keys verweisen auf Tracks, Location kodiert, Marken gültig) läuft vor
+  jedem Schreiben; schlägt er fehl, wird nichts geschrieben.
+  Opus/WebM/OGG liest rekordbox nicht → weggelassen und gezählt (`unsupported`).
+- **Cue-Punkte** kommen aus der Tracklist-Tabelle (`tracks.start`: Kapitel, Beschreibung, CUE, ID3 –
+  was der Tracklist-Index gefunden hat), doppelte Zeiten und Zeiten nach dem Ende fallen weg.
+  Memory-Cues Standard an, Hot Cues (erste acht) aus. **Beatgrid** (`TEMPO`) Standard aus: unser BPM
+  ist ein Median über den Mix ohne Phase; ein Grid ab 0:00 läge bei Tempowechseln oder Intros neben
+  dem Takt, rekordbox analysiert dann selbst besser. `AverageBpm` und `Tonality` werden immer
+  geschrieben (wenn bekannt).
+- **Serato-Crates** (Quellen: Mixxx-Wiki «Serato Database Format», Holzhaus/serato-tags, die
+  Bibliothek seratojs; kein offizielles Format): Datei = Folge von Records `Tag (4 ASCII-Bytes) +
+  Länge (uint32 big endian) + Nutzlast`, Texte UTF-16 big endian. `vrsn` = «1.0/Serato ScratchLive
+  Crate», `osrt` { `tvcn` Sortierspalte, `brev` 1 Byte }, je Spalte `ovct` { `tvcn`, `tvcw` },
+  je Track `otrk` { `ptrk` = Pfad relativ zur Laufwerkswurzel, mit `/`, ohne Laufwerksbuchstaben }.
+  Unterordner über den Dateinamen: `HCLoader%%<Name>.crate` plus leere Eltern-Crate `HCLoader.crate`.
+  Serato führt Crates **pro Laufwerk** (`_Serato_` im Musikordner des Systemlaufwerks bzw. an der
+  Wurzel externer Laufwerke): Tracks auf einem anderen Laufwerk als der Crate-Ordner werden
+  weggelassen und gezählt (`other_drive`, Hinweis im Dialog). Liegt der gewählte Ordner nicht in
+  einem `_Serato_`-Ordner (separater Export zum späteren Kopieren), zählt das Laufwerk des
+  Musikordners. Ein gewählter `_Serato_`-Ordner wird auf `_Serato_\Subcrates` abgebildet.
+  Ein Parser (`parse_crate`) liest Crates wieder ein (Round-Trip-Tests byte-genau).
+  Risiko: Das Format ist nur von der Community dokumentiert; deshalb schreibt HCLoader nur eigene
+  `HCLoader*.crate`-Dateien, nie `database V2`, und Serato liest sie beim nächsten Start ein.
+- **CSV:** eine Datei, eine Zeile pro (Playlist, Track), UTF-8 **mit** BOM (Excel erkennt sonst
+  kein UTF-8), Zeilenende CRLF, Trennzeichen Komma oder Semikolon (`dj_export.csv_delimiter`, Excel
+  mit deutschen/Schweizer Ländereinstellungen). Spaltennamen sind feste englische Feldnamen (wie
+  Datei-Formate maschinenlesbar, nicht übersetzt). Zellen, die mit `= + - @` beginnen und keine Zahl
+  sind, bekommen ein «'» davor (Formel-Injektion, OWASP «CSV Injection»).
+- **Kein Event, kein eigener Thread:** Export und Vorschau laufen im Playlist-Thread (`_pl`) wie der
+  M3U-Export; ohne Audio-Dekodierung dauert auch eine grosse Bibliothek Sekunden.
+
+## 2026-12-10 – Befehlspalette: Rangfolge im Frontend, Daten lokal (v0.15.0)
+
+- **Entscheid:** Die Palette (`ui/js/palette.js`) kennt Ansichten, Einstellungen (aus dem Schema
+  von `views/settings.js`, mit übersetztem Label und Hilfetext) und Aktionen selbst; Bibliotheksdaten
+  (Mixe, DJs, Festivals, Playlists) holt sie beim Öffnen einmal über `get_palette_index`. Gerankt wird
+  im Frontend mit einer reinen Funktion (`HC.palette.rank`): Präfix > Wortanfang > Teilstring > alle
+  Wortanfänge > unscharfe Buchstabenfolge, plus kleiner Bonus je Gruppe und für «zuletzt benutzt»;
+  Akzente und Gross/Klein werden gefaltet. Gesucht wird im übersetzten Text plus übersetzten
+  Schlüsselwörtern → funktioniert in jeder Sprache.
+  Grund: Einstellungen und Aktionen existieren nur in der UI-Sprache; eine zweite Rangfolge im
+  Backend würde auseinanderlaufen. 5000 Mixe ranken im Browser in wenigen Millisekunden.
+- **Tastatur:** Nur Strg+K (bzw. Cmd+K) öffnet/schliesst sie – auch in Eingabefeldern; sonst fängt
+  sie keine Taste ab. ARIA: Eingabe `role="combobox"` mit `aria-activedescendant`, Liste
+  `role="listbox"`, Einträge `role="option"`; Tab bleibt im Eingabefeld, Esc gibt den Fokus zurück.
+  Über einem offenen Dialog öffnet sie nicht. «Zuletzt benutzt» nur in `localStorage`.
+
+## 2026-12-10 – Einrichtungsassistent: nur beim echten ersten Start, ohne Netz (v0.15.0)
+
+- **Entscheid:** Der Assistent öffnet sich nur, wenn vor diesem Start kein `config.yaml` existierte
+  **und** die DB leer ist (keine Sets, keine Quellen). Bestehende User sehen nach dem Update einmal
+  einen ruhigen Hinweis unten rechts (`state.setup.hint_seen` wird beim Anzeigen gesetzt), nie den
+  Assistenten selbst. Abschliessen oder Überspringen setzt `state.setup.done`; wieder öffnen über
+  Einstellungen › Allgemein und die Befehlspalette.
+  Grund: Owner-Vorgabe «existing users: don't show automatically after update (only offer once via
+  a calm hint)»; ein Installer-Update legt kein neues `config.yaml` an, eine vorhandene DB zeigt
+  sicher einen bestehenden User.
+- **Kein Netz:** Watchlist-Vorschläge sind lokale Vorlagen (YouTube-Suchquellen aus Genre- und
+  Festivalnamen, `auto_download` aus). Beim Abschluss wird nichts gesucht; die erste Prüfung läuft
+  später wie jede andere durch den Throttle. Werkzeug-Prüfung nur lokal (`binaries.status`), mit
+  Lösungsweg je Installationsart (Portable-ZIP neu, Setup reparieren, `fetch_binaries.ps1`).
+- **YouTube-Tempo:** Der Assistent bietet nur «Schonend» und «Mehr»; «Ohne Rücksicht» bleibt mit
+  seiner Warnung in den Einstellungen (Prinzip 1).
+- **Speichern:** `finish_setup` geht über `save_settings` und `save_source` (gleiche Prüfung, gleiche
+  Fehler); ein relativer Musikordner wird zusätzlich abgelehnt. Die gewählte Sprache wechselt im
+  Assistenten sofort, für den Rest der App nach dem Abschluss (Neuaufbau wie beim Speichern der
+  Einstellungen).
