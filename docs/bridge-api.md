@@ -1688,7 +1688,7 @@ Lautheits-, Fingerabdruck- oder BPM-Analyse dekodieren. `api.py` delegiert nur.
 | `update_recognition_segment(video_id, segment_id, changes)` | `{artist?, title?, start?, end?, state?:"open"\|"accepted"\|"rejected"}` | `{ok, segment:Segment}` · `{ok:false, error}` |
 | `add_recognition_segment(video_id, data)` | `{start, end, artist, title}` (Sekunden) | `{ok, segment}` – Quelle `manual`, gleich übernommen |
 | `accept_recognition(video_id, opts)` | `{accept_open?, confirmed?}` | `{ok, count, cue, chapters}` · `{ok:false, confirm:{cue, chapters, tracklist:{source, count}\|null}}` (würde fremde Daten ersetzen – erst nach Rückfrage mit `confirmed:true`) · `{ok:false, error}` (nichts übernommen, Mix wird gerade durchsucht, Schreibfehler) – Event `tracklist_changed` |
-| `discard_recognition(video_id)` | ID | `{ok, restored}` · `{ok:false, error}` (Scan liess sich nicht rechtzeitig stoppen) – wartet, bis ein laufender Scan dieses Mixes gestoppt ist; Vorschläge und Scan-Stand weg; CUE und ID3-Kapitel von vor der ersten Übernahme werden zurückgeschrieben (`restored`), die Trackliste aus den übrigen Quellen neu gelesen. Event `tracklist_changed` |
+| `discard_recognition(video_id)` | ID | `{ok, restored, restore_error?}` · `{ok:false, error}` (Scan liess sich nicht rechtzeitig stoppen) – wartet, bis ein laufender Scan dieses Mixes gestoppt ist; Vorschläge und Scan-Stand weg; CUE und ID3-Kapitel von vor der ersten Übernahme werden zurückgeschrieben (`restored`), die Trackliste aus den übrigen Quellen neu gelesen. Die Sicherung wird erst gelöscht, wenn CUE und Kapitel nachweislich zurück sind (zurückgelesen); sonst bleibt sie, `restored:false` + `restore_error` (Text), und ein späteres Verwerfen versucht es erneut. Event `tracklist_changed` |
 | `set_recognition_key(key)` | Text | `{ok, has_key, persistent}` · `{ok:false, error}` – Windows-Anmeldeinformationsverwaltung (`HCLoader/recognition/audd`), nie `config.yaml`/Log |
 | `forget_recognition_key()` | – | `{ok, has_key:false}` |
 
@@ -1696,7 +1696,8 @@ Lautheits-, Fingerabdruck- oder BPM-Analyse dekodieren. `api.py` delegiert nur.
 
 `RecognitionView`: `{ok, video_id, title, artist, duration, state:"none"|"running"|"done"|"error",
 scanned (s), progress (0–1), error, finished, segments:[Segment], existing:{source, count, timed},
-accepted (Trackliste stammt aus der Erkennung), estimate:{offline_s, service_s},
+accepted (Trackliste stammt aus der Erkennung), restore_pending (Sicherung wartet aufs Zurückholen),
+estimate:{offline_s, service_s, index_s, index_pending},
 service:{requests, max_per_mix}, running:Job+Fortschritt|null, queued}`. `state:"running"` ohne
 laufenden Job = pausierter Scan (macht bei `recognise_mix` dort weiter, solange sich der Index nicht
 geändert hat; sonst beginnt er neu).
@@ -1735,7 +1736,13 @@ CUE-Datei, ID3-Kapitel oder eine Trackliste aus einer anderen Quelle ersetzen, d
 geschrieben hat, antwortet die Methode mit `confirm` und schreibt nichts; die UI zeigt die Liste und ruft
 nach Bestätigung mit `confirmed:true` erneut. Vor dem ersten Überschreiben werden CUE-Text und Kapitel
 gesichert (`state["recognition.backup.<id>"]`); die CUE-Datei wird atomar geschrieben (Temp-Datei +
-`os.replace`). `index.ram_mb` = Arbeitsspeicher des Index während eines Jobs (wird freigegeben, sobald die
+`os.replace`). Re-Review: Bei MP3 werden die rohen CHAP/CTOC-Frames (mit allen Unterframes) immer
+gesichert, unabhängig von der Einstellung «Kapitel schreiben»; eine nicht lesbare Datei (gesperrt) bricht
+ab, statt «keine Kapitel» anzunehmen. Die Sicherung merkt sich, was HCLoader zuletzt geschrieben hat
+(Hash von CUE und Kapiteln); weicht die Datei bei einer späteren Übernahme davon ab (von Hand bearbeitet,
+oder Kapitel bisher nie geschrieben), kommt erneut `confirm`. `get_recognition` liefert `restore_pending`,
+wenn noch eine Sicherung auf das Zurückholen wartet (die UI zeigt dann «Vorschläge verwerfen»). Wird der
+Eintrag aus der Bibliothek entfernt, verschwindet auch seine Sicherung. `index.ram_mb` = Arbeitsspeicher des Index während eines Jobs (wird freigegeben, sobald die
 Warteschlange leer ist); `index.stale` = der Track-Ordner war beim letzten Durchlauf nicht erreichbar
 (seine Tracks bleiben im Index). `estimate.index_s` = Zeit für noch nicht indexierte Bibliotheks-Tracks,
 die vor dem Scan dazukommen.

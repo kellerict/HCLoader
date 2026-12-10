@@ -2298,3 +2298,16 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   werden mit `\\?\` gelesen. Die Zustimmung zum Senden fällt weg, wenn der Dienst ausgeschaltet wird.
   `mixes_with_results` (ungenutzt) entfernt.
 
+
+## 2026-12-10 – Track recognition nach Re-Review: Sicherung erst nach nachweislichem Zurückholen löschen (v0.16.0)
+
+- **Entscheid:** Die Sicherung (`state["recognition.backup.<id>"]`) wird erst gelöscht, wenn CUE und
+  Kapitel zurückgeschrieben und wieder eingelesen wurden und mit der Sicherung übereinstimmen. Fehlt die
+  Datei oder schlägt ein Schritt fehl, bleibt die Sicherung. `discard` meldet dann `restore_error`, und
+  `restore_pending` lässt «Vorschläge verwerfen» für einen neuen Versuch sichtbar. Bei MP3 sichert die
+  erste Übernahme immer die rohen CHAP/CTOC-Frames (mit Unterframes wie URL und Bild), unabhängig von
+  «Kapitel schreiben». Die Sicherung merkt sich den Hash dessen, was HCLoader zuletzt geschrieben hat.
+  Weicht die Datei davon ab, wird erneut gefragt (Kapitel nie geschrieben, CUE von Hand geändert). Eine
+  nicht lesbare Datei bricht die Übernahme ab. Beim Entfernen aus der Bibliothek fällt die Sicherung weg.
+- **Grund:** Sonst ginge das Original bei abgestecktem Laufwerk, gesperrter Datei oder einer
+  dazwischen umgestellten Einstellung still und endgültig verloren.
