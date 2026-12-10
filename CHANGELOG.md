@@ -11,6 +11,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-10
+
 ### Highlights
 - **DJ export** for rekordbox and Serato, plus M3U8 and CSV
 - Cue points from tracklists, BPM and key go with your mixes into rekordbox
