@@ -804,5 +804,21 @@
     "failed": "Abgleich fehlgeschlagen: {error}",
     "plan_changed": "Das Ziel hat sich seit der Prüfung geändert – bitte den neuen Plan ansehen und nochmals bestätigen",
     "m3u_exists": "{path} existiert schon und stammt nicht von HCLoader – bleibt unverändert"
+  },
+  "dj": {
+    "format_invalid": "Unbekanntes Export-Format",
+    "no_sources": "Mindestens eine Quelle wählen",
+    "too_many_sources": "Höchstens {max} Quellen pro Export",
+    "folder_relative": "Bitte einen vollständigen Ordnerpfad wählen (z.B. D:\\Musik\\DJ export)",
+    "library": "Bibliothek",
+    "name_missing": "Bitte einen Dateinamen eingeben",
+    "path_too_long": "Der Pfad wäre länger als {max} Zeichen – einen kürzeren Ordner oder Namen wählen",
+    "name_clash": "Zwei Quellen würden dieselbe Datei schreiben ({name}) – eine umbenennen",
+    "write_failed": "Export konnte nicht geschrieben werden: {error}",
+    "invalid_xml": "Die rekordbox-Datei liess sich nicht korrekt erstellen – nichts wurde geschrieben (siehe Protokoll)",
+    "exported": "DJ-Export ({fmt}) nach {path} geschrieben – Tracks: {n}"
+  },
+  "setup": {
+    "target_relative": "Bitte einen vollständigen Ordnerpfad wählen (z.B. D:\\Musik\\HCLoader)"
   }
 }

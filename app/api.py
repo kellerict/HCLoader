@@ -35,7 +35,9 @@ from .core import (
     devicesync,
     diagnostics,
     discover,
+    djexport,
     fingerprint,
+    firstrun,
     i18n,
     importer,
     library,
@@ -45,6 +47,7 @@ from .core import (
     maintenance,
     mediaserver,
     notify,
+    palette,
     paths,
     platforms,
     playback,
@@ -180,6 +183,8 @@ class Api:
         catchup_delay: float = CATCHUP_START_DELAY_S,
     ) -> None:
         self._config_file = config_file or config.config_path()
+        # v0.15.0 setup assistant: a start without config.yaml (and an empty DB) is a first start
+        self._first_start = not self._config_file.exists()
         settings, warnings = config.load_with_warnings(self._config_file)
         i18n.set_language(settings.general.language)
         for w in warnings:
@@ -2972,6 +2977,112 @@ class Api:
     def cancel_sync(self) -> dict[str, Any]:
         self._sync.cancel()
         return {"ok": True, "running": self._sync.running()}
+
+    # ================================== DJ export, command palette, setup assistant (v0.15.0)
+
+    def get_dj_export_options(self) -> dict[str, Any]:
+        """Defaults of the DJ export dialog: {ok, folder, serato_folder, serato_found,
+        settings: dj_export section}."""
+        cfg = self._cfg
+        serato = djexport.default_serato_folder(cfg)
+        return {
+            "ok": True,
+            "folder": str(cfg.dj_export_dir_path()),
+            "serato_folder": str(serato),
+            "serato_found": serato.name.lower() == "subcrates" and serato.is_dir(),
+            "settings": cfg.dj_export.model_dump(),
+        }
+
+    def preview_dj_export(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """What an export would write (nothing is written): {ok, ...DJExportPreview}."""
+        try:
+            return {
+                "ok": True,
+                **self._pl("dj-preview", djexport.preview, self._db, self._cfg, opts),
+            }
+        except (djexport.DJExportError, playlists.PlaylistError) as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def export_dj(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Write rekordbox XML / Serato crates / M3U8 / CSV into the chosen folder. Existing
+        files without opts.overwrite -> {ok:false, exists:[paths], files} (the UI asks)."""
+        version = maintenance.app_version()
+
+        def run() -> dict[str, Any]:
+            return djexport.export(self._db, self._cfg, opts, version=version)
+
+        try:
+            return self._pl("dj-export", run)
+        except (djexport.DJExportError, playlists.PlaylistError) as exc:
+            return {"ok": False, "error": str(exc)}
+
+    def get_palette_index(self) -> dict[str, Any]:
+        """Library data the command palette searches: {ok, mixes, djs, festivals, smart,
+        playlists}."""
+        return {"ok": True, **self._pl("palette", palette.index, self._db, self._cfg)}
+
+    def get_setup_state(self, opts: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Setup assistant: {ok, mode: first|hint|none, done, skipped, tools, presets,
+        festivals, values}. opts {recheck: true} checks deno/ffmpeg again."""
+        if isinstance(opts, dict) and opts.get("recheck"):
+            binaries.clear_cache()
+        cfg = self._cfg
+        genres = [g.name for g in cfg.genres.items]
+        runtime = selfupdate.detect_runtime(config.app_root()).mode
+        return {
+            "ok": True,
+            "mode": firstrun.mode(self._db, first_start=self._first_start),
+            **firstrun.done_info(self._db),
+            "tools": firstrun.tools(binaries.status(), runtime),
+            "presets": firstrun.presets(self._db, genres),
+            "festivals": firstrun.festivals(self._db),
+            "values": {
+                "language": cfg.general.language,
+                "target_dir": cfg.storage.target_dir,
+                "target_path": str(cfg.target_dir_path()),
+                "pace": cfg.throttle.pace,
+                "analysis": {
+                    "loudness": cfg.loudness.analyse_after_download,
+                    "tempo": cfg.tempo.analyse_after_download,
+                    "fingerprint": cfg.reupload.fingerprint_after_download,
+                },
+            },
+        }
+
+    def finish_setup(self, data: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Apply the assistant: data {skipped?, choices:{language, target_dir, pace, analysis},
+        presets:[preset id]} -> {ok, values, language, added} | {ok:false, errors}. Skipping
+        changes nothing but marks the assistant as done."""
+        d = data if isinstance(data, dict) else {}
+        if d.get("skipped"):
+            firstrun.mark_done(self._db, skipped=True)
+            return {"ok": True, "skipped": True, "added": 0}
+        choices = d.get("choices") if isinstance(d.get("choices"), dict) else {}
+        errors = firstrun.check_choices(choices)
+        if errors:
+            return {"ok": False, "errors": errors}
+        values = firstrun.apply_values(self._cfg.to_dict(), choices)
+        saved = self.save_settings(values)
+        if not saved.get("ok"):
+            return saved
+        genres = [g.name for g in self._cfg.genres.items]
+        wanted = d.get("presets") if isinstance(d.get("presets"), list) else []
+        added, problems = 0, []
+        for src in firstrun.chosen_sources(
+            firstrun.presets(self._db, genres), wanted, self._db.list_sources()
+        ):
+            r = self.save_source(src)
+            if r.get("ok"):
+                added += 1
+            else:
+                problems.extend(str(v) for v in (r.get("errors") or {}).values())
+        firstrun.mark_done(self._db, skipped=False)
+        return {**saved, "added": added, "source_errors": problems}
+
+    def setup_hint_seen(self) -> dict[str, Any]:
+        """The calm «setup assistant» hint was shown to an existing user: never again."""
+        firstrun.mark_hint_seen(self._db)
+        return {"ok": True}
 
     def _request_playlist_sync(self) -> None:
         self._pl_dirty.set()

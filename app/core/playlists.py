@@ -223,10 +223,10 @@ _LINE = re.compile(r"[\r\n\x0b\x0c\x85\u2028\u2029]+")
 _TITLE_SPLIT = re.compile(r"\s+[|@~•·]\s+|\s+[-–—]\s+|\s*\|\s*")
 
 
-def label(row: Mapping[str, Any], names: list[str], settings: Settings) -> str:
-    """«Artist - Title» for #EXTINF. Artist = credited DJs (b2b joined), else the channel;
-    a title segment that only repeats the artist is dropped («Sub Zero Project | Defqon.1
-    2024 | RED» -> «Sub Zero Project - Defqon.1 2024 | RED»)."""
+def label_parts(row: Mapping[str, Any], names: list[str], settings: Settings) -> tuple[str, str]:
+    """(artist, title) of a set: artist = credited DJs (b2b joined), else the channel; a title
+    segment that only repeats the artist is dropped. Line breaks become spaces (v0.15.0: shared
+    with the DJ export)."""
     title = paths.clean_title(str(row.get("title") or ""), settings.storage.title_cleanup_patterns)
     artist = " b2b ".join(names) if names else str(row.get("channel_name") or "").strip()
     if names:
@@ -235,6 +235,14 @@ def label(row: Mapping[str, Any], names: list[str], settings: Settings) -> str:
         kept = [s.strip() for s in segs if artists.key_of(s) not in keys]
         if kept and len(kept) < len(segs):
             title = " | ".join(kept)
+    return _LINE.sub(" ", artist).strip(), _LINE.sub(" ", title).strip()
+
+
+def label(row: Mapping[str, Any], names: list[str], settings: Settings) -> str:
+    """«Artist - Title» for #EXTINF. Artist = credited DJs (b2b joined), else the channel;
+    a title segment that only repeats the artist is dropped («Sub Zero Project | Defqon.1
+    2024 | RED» -> «Sub Zero Project - Defqon.1 2024 | RED»)."""
+    artist, title = label_parts(row, names, settings)
     text = f"{artist} - {title}" if artist else title
     return _LINE.sub(" ", text).strip()
 

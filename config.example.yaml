@@ -370,6 +370,21 @@ playlists:
   # Gespeicherte Playlists mit «Aktuell halten» nach jedem Download neu schreiben
   sync_after_download: false
 
+# --- DJ-Export (rekordbox, Serato, M3U8, CSV) ---
+dj_export:
+  # Ordner für DJ-Exporte (rekordbox-XML, CSV, M3U8); leer = «DJ export» im Zielordner
+  folder: ''
+  # Ordner für Serato-Crates; leer = Musik\_Serato_\Subcrates, falls vorhanden, sonst <Export-Ordner>\Serato
+  serato_folder: ''
+  # rekordbox: Tracklist-Zeitmarken als Memory-Cues exportieren
+  memory_cues: true
+  # rekordbox: die ersten acht Zeitmarken zusätzlich als Hot Cues A-H
+  hot_cues: false
+  # rekordbox: Beatgrid (TEMPO) aus dem gemessenen BPM ab 0 s schreiben (aus = rekordbox analysiert selbst)
+  beat_grid: false
+  # Trennzeichen der CSV-Datei: comma oder semicolon (Excel mit deutschen Ländereinstellungen)
+  csv_delimiter: comma
+
 # --- Benachrichtigungen ---
 notifications:
   # Windows-Benachrichtigungen anzeigen (gebündelt, Klick öffnet die App)

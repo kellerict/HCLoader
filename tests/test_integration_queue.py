@@ -784,3 +784,36 @@ def test_download_then_offline_analysis_tags_and_player_data(world):
         assert media["peaks"] == [5, 120, 255, 60] and media["resume"] is None
     st = w.api.get_analysis_status()
     assert st["analysed"] == 2 and st["tagged"] == 2 and st["pending"] == 0
+
+
+def test_flow_ends_in_dj_export(world, tmp_path):
+    """v0.15.0: search -> queue -> download (mocked ytclient) -> tags -> DB done -> the sets
+    appear in a rekordbox XML and a Serato crate (offline, files only where asked)."""
+    import xml.etree.ElementTree as ET
+
+    from app.core import djexport
+
+    w = world
+    _res, picked = search_and_pick(w)
+    picked = picked[:2]
+    assert w.api.enqueue(picked)["ok"]
+    w.api._queue.start()
+    assert w.api._queue.wait_idle(60)
+    assert all(w.db.get_video(v)["status"] == "done" for v in picked)
+
+    out = tmp_path / "dj"
+    o = {"format": "rekordbox", "sources": [{"spec": {"kind": "library"}}], "folder": str(out)}
+    assert w.api.preview_dj_export(o)["tracks"] == 2
+    r = w.api.export_dj(o)
+    assert r["ok"] and r["tracks"] == 2 and r["missing"] == 0
+    root = ET.fromstring((out / "HCLoader rekordbox.xml").read_bytes())
+    locs = {djexport.path_from_url(t.get("Location")) for t in root.findall("COLLECTION/TRACK")}
+    assert locs == {w.db.get_video(v)["file_path"] for v in picked}
+
+    serato = tmp_path / "_Serato_" / "Subcrates"
+    r = w.api.export_dj({**o, "format": "serato", "folder": str(serato)})
+    assert r["ok"] and r["tracks"] == 2 and r["other_drive"] == 0
+    names = sorted(p.name for p in serato.iterdir())  # «Library» in the active language
+    assert len(names) == 2 and names[1] == "HCLoader.crate" and names[0].startswith("HCLoader%%")
+    crate = djexport.parse_crate((serato / names[0]).read_bytes())
+    assert len(crate["tracks"]) == 2

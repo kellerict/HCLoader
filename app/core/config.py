@@ -634,6 +634,23 @@ class PlaylistSettings(_Section):
         return v.strip() if isinstance(v, str) else ("" if v is None else v)
 
 
+class DJExportSettings(_Section):
+    """v0.15.0 export for DJ software (rekordbox XML, Serato crates, M3U8, CSV). Only files the
+    user picks are written; the DJ software's own database is never touched."""
+
+    folder: str = ""  # "" = «DJ export» inside the target folder
+    serato_folder: str = ""  # "" = Music\_Serato_\Subcrates if it exists, else <folder>\Serato
+    memory_cues: bool = True
+    hot_cues: bool = False
+    beat_grid: bool = False
+    csv_delimiter: Literal["comma", "semicolon"] = "comma"
+
+    @field_validator("folder", "serato_folder", mode="before")
+    @classmethod
+    def _folders(cls, v: Any) -> Any:
+        return v.strip() if isinstance(v, str) else ("" if v is None else v)
+
+
 _HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
@@ -836,6 +853,7 @@ class Settings(BaseModel):
     tempo: TempoSettings = Field(default_factory=TempoSettings)
     festivals: FestivalSettings = Field(default_factory=FestivalSettings)
     playlists: PlaylistSettings = Field(default_factory=PlaylistSettings)
+    dj_export: DJExportSettings = Field(default_factory=DJExportSettings)
     notifications: NotificationSettings = Field(default_factory=NotificationSettings)
     media_server: MediaServerSettings = Field(default_factory=MediaServerSettings)
     reupload: ReuploadSettings = Field(default_factory=ReuploadSettings)
@@ -851,6 +869,12 @@ class Settings(BaseModel):
         if self.playlists.folder:
             return expand_path(self.playlists.folder)
         return self.target_dir_path() / "Playlists"
+
+    def dj_export_dir_path(self) -> Path:
+        """v0.15.0: default folder for DJ exports (rekordbox XML, CSV, M3U8)."""
+        if self.dj_export.folder:
+            return expand_path(self.dj_export.folder)
+        return self.target_dir_path() / "DJ export"
 
     def throttle_for(self, platform: str) -> ThrottleSettings:
         """Effective throttle limits of a platform (`throttle` = YouTube with its pace level
@@ -1066,6 +1090,7 @@ SECTION_TITLES = {
     "tempo": "BPM & Tonart",
     "festivals": "Festivals & Serien",
     "playlists": "Playlists (M3U8)",
+    "dj_export": "DJ-Export (rekordbox, Serato, M3U8, CSV)",
     "notifications": "Benachrichtigungen",
     "media_server": "Medienserver (Plex/Jellyfin)",
     "reupload": "Re-Uploads (Audio-Fingerabdruck)",
@@ -1178,6 +1203,12 @@ COMMENTS = {
     "playlists.folder": "Ordner für exportierte Playlists; leer = «Playlists» im Zielordner",
     "playlists.relative_paths": "Pfade in der Playlist relativ zum Ort der Playlist (anderes Laufwerk: absolut)",
     "playlists.sync_after_download": "Gespeicherte Playlists mit «Aktuell halten» nach jedem Download neu schreiben",
+    "dj_export.folder": "Ordner für DJ-Exporte (rekordbox-XML, CSV, M3U8); leer = «DJ export» im Zielordner",
+    "dj_export.serato_folder": "Ordner für Serato-Crates; leer = Musik\\_Serato_\\Subcrates, falls vorhanden, sonst <Export-Ordner>\\Serato",
+    "dj_export.memory_cues": "rekordbox: Tracklist-Zeitmarken als Memory-Cues exportieren",
+    "dj_export.hot_cues": "rekordbox: die ersten acht Zeitmarken zusätzlich als Hot Cues A-H",
+    "dj_export.beat_grid": "rekordbox: Beatgrid (TEMPO) aus dem gemessenen BPM ab 0 s schreiben (aus = rekordbox analysiert selbst)",
+    "dj_export.csv_delimiter": "Trennzeichen der CSV-Datei: comma oder semicolon (Excel mit deutschen Ländereinstellungen)",
     "notifications.enabled": "Windows-Benachrichtigungen anzeigen (gebündelt, Klick öffnet die App)",
     "notifications.new_sets": "Benachrichtigen, wenn eine Watchlist-Prüfung neue Sets in den Eingang legt (App oder geplante Aufgabe)",
     "notifications.downloads_done": "Benachrichtigen, wenn Downloads fertig sind (eine Meldung pro Lauf)",
