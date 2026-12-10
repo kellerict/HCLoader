@@ -2270,3 +2270,31 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   überschrieben, nur durch neues Übernehmen oder «Vorschläge verwerfen».
 - **Bewusst nicht:** Erkennung automatisch nach jedem Download (kostet CPU, der User soll prüfen);
   Links des Dienstes öffnen (`open_url` bleibt auf github.com beschränkt); gleichzeitige Anfragen.
+
+## 2026-12-10 – Track recognition nach Review: nie still überschreiben, begrenzter Speicher (v0.16.0)
+
+- **Entscheid (Blocker):** «Trackliste schreiben» schreibt nur übernommene Vorschläge; «Alle übernehmen
+  und schreiben» ist ein eigener Knopf. Würde das Schreiben eine CUE-Datei, ID3-Kapitel oder eine
+  Trackliste ersetzen, die nicht von HCLoader stammt, fragt die App mit einer Liste des Betroffenen;
+  das Backend verweigert ohne `confirmed`. Vor dem ersten Überschreiben werden CUE-Text und Kapitel in
+  der DB (`state`) gesichert; «Vorschläge verwerfen» schreibt sie zurück (eine vorher fehlende CUE wird
+  gelöscht). CUE-Dateien werden atomar geschrieben. Offene Vorschläge werden erst nach erfolgreichem
+  Schreiben als übernommen markiert.
+- **Grund:** Eine von Hand gepflegte oder importierte CUE bzw. kuratierte Kapitel sind User-Daten; ein
+  automatischer Vorschlag darf sie nie still ersetzen (Review B1).
+- **Speicher (M1/M2):** STFT in Blöcken von 60 s (`sliding_window_view` statt Index-Matrix): ein
+  12-Min.-Track braucht ~50 MB statt ~0.5 GB Spitze. Der Index wird seitenweise aus der DB gelesen und
+  in vorab reservierte Arrays gefüllt (10 Byte/Eintrag, Frames als `uint16`), und freigegeben, sobald die
+  Warteschlange leer ist. Der Tab zeigt den Speicherbedarf und ab 500 MB einen Hinweis.
+- **Verwerfen während eines Scans (M3):** `discard_recognition` stoppt den Job des Mixes und wartet, bis
+  er beendet ist; zusätzlich trägt jeder Scan eine Generation, die das Verwerfen erhöht – ein Scan mit
+  veralteter Generation speichert nichts mehr.
+- **Kleineres:** Ein nicht erreichbarer Track-Ordner (USB/NAS) löscht keine Fingerabdrücke mehr, der Tab
+  meldet ihn. Spitzen werden per gleitendem 0.5-s-Fenster ausgewählt statt in festen Blöcken (Abfrage und
+  Index wählen dieselben Spitzen; Algorithmus-Version 2 → neu indexieren). 5xx/nicht erreichbar → 15 Min.
+  Pause; ein abgelehnter Schlüssel wird nicht erneut probiert, bis er neu gespeichert wird. Eine
+  gesendete Anfrage zählt auch bei Abbruch. Die Laufzeitschätzung enthält das Indexieren neuer Tracks.
+  Fingerabdrücke kommen nicht ins Backup-ZIP (jederzeit neu berechenbar). Lange Pfade (> 260 Zeichen)
+  werden mit `\\?\` gelesen. Die Zustimmung zum Senden fällt weg, wenn der Dienst ausgeschaltet wird.
+  `mixes_with_results` (ungenutzt) entfernt.
+

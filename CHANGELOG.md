@@ -22,6 +22,7 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - Proposals merge with existing tracklists; your edits survive a new scan
 - Service quota per mix and hour, backoff on refusals, consent before sending
 - API key stored in the Windows Credential Manager, never logged
+- Your own CUE files and chapters are only replaced after you confirm; Discard restores them
 
 ## [0.15.0] - 2026-12-10
 

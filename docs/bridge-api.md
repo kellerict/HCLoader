@@ -1680,15 +1680,15 @@ Lautheits-, Fingerabdruck- oder BPM-Analyse dekodieren. `api.py` delegiert nur.
 
 | Methode | Parameter | Rückgabe |
 |---|---|---|
-| `get_recognition_status()` | – | `{ok, index:{tracks, failed, folder, size_mb, last_build}, running:Job\|null, queued:[Job], ffmpeg, numpy, service:{name:"off"\|"audd", consent, has_key, persistent, requests_hour, max_per_hour, month, backoff_until}}` – **nie** der Schlüssel |
+| `get_recognition_status()` | – | `{ok, index:{tracks, failed, folder, size_mb, ram_mb, stale, last_build}, running:Job\|null, queued:[Job], ffmpeg, numpy, service:{name:"off"\|"audd", consent, has_key, persistent, requests_hour, max_per_hour, month, backoff_until}}` – **nie** der Schlüssel |
 | `build_recognition_index(opts)` | `{scope:"new"\|"all"}` | `{ok, started, scope}` · `{ok:false, error}` (ffmpeg/numpy fehlt, Wiederherstellung läuft) |
-| `recognise_mix(video_id, opts)` | `{service?, restart?}` | `{ok, started, estimate:{offline_s, service_s}}` · `{ok:false, error}` (nicht in der Bibliothek, Dienst aus/ohne Zustimmung/ohne Schlüssel) |
+| `recognise_mix(video_id, opts)` | `{service?, restart?}` | `{ok, started, estimate:{offline_s, service_s, index_s, index_pending}}` · `{ok:false, error}` (nicht in der Bibliothek, Dienst aus/ohne Zustimmung/ohne Schlüssel) |
 | `cancel_recognition(video_id?)` | ID oder nichts | `{ok, cancelled}` – stoppt den laufenden Job (des Mixes) und leert die Warteschlange; ein Scan macht beim nächsten Mal weiter |
 | `get_recognition(video_id)` | ID | `RecognitionView` |
 | `update_recognition_segment(video_id, segment_id, changes)` | `{artist?, title?, start?, end?, state?:"open"\|"accepted"\|"rejected"}` | `{ok, segment:Segment}` · `{ok:false, error}` |
 | `add_recognition_segment(video_id, data)` | `{start, end, artist, title}` (Sekunden) | `{ok, segment}` – Quelle `manual`, gleich übernommen |
-| `accept_recognition(video_id, opts)` | `{accept_open?}` | `{ok, count, cue, chapters}` · `{ok:false, error}` (nichts übernommen, Mix wird gerade durchsucht, Schreibfehler) – Event `tracklist_changed` |
-| `discard_recognition(video_id)` | ID | `{ok}` – Vorschläge und Scan-Stand weg; eine übernommene Trackliste wird aus den übrigen Quellen neu gelesen (CUE bleibt). Event `tracklist_changed` |
+| `accept_recognition(video_id, opts)` | `{accept_open?, confirmed?}` | `{ok, count, cue, chapters}` · `{ok:false, confirm:{cue, chapters, tracklist:{source, count}\|null}}` (würde fremde Daten ersetzen – erst nach Rückfrage mit `confirmed:true`) · `{ok:false, error}` (nichts übernommen, Mix wird gerade durchsucht, Schreibfehler) – Event `tracklist_changed` |
+| `discard_recognition(video_id)` | ID | `{ok, restored}` · `{ok:false, error}` (Scan liess sich nicht rechtzeitig stoppen) – wartet, bis ein laufender Scan dieses Mixes gestoppt ist; Vorschläge und Scan-Stand weg; CUE und ID3-Kapitel von vor der ersten Übernahme werden zurückgeschrieben (`restored`), die Trackliste aus den übrigen Quellen neu gelesen. Event `tracklist_changed` |
 | `set_recognition_key(key)` | Text | `{ok, has_key, persistent}` · `{ok:false, error}` – Windows-Anmeldeinformationsverwaltung (`HCLoader/recognition/audd`), nie `config.yaml`/Log |
 | `forget_recognition_key()` | – | `{ok, has_key:false}` |
 
@@ -1724,4 +1724,18 @@ Dienst (AudD): POST `https://api.audd.io/` multipart (`api_token`, `file`), Schl
 keine Weiterleitungen, Antwort höchstens 256 KB. Ein Ausschnitt pro 150 s Lücke (längste zuerst),
 höchstens `recognition.service_max_per_mix` pro Mix und `service_max_per_hour` pro Stunde, mindestens
 3 s Abstand, streng nacheinander. 429/Limit → Backoff 15 Min., 1 h, 6 h, 24 h (persistiert), keine
-Wiederholung. Details: `docs/decisions.md` «Track recognition».
+Wiederholung. Serverfehler (5xx) oder Dienst nicht erreichbar → einmalige Pause von 15 Min. (ohne
+Eskalation). Ein abgelehnter Schlüssel wird (als kurzer Hash, nie im Klartext) gemerkt und erst nach
+erneutem Speichern wieder versucht. Details: `docs/decisions.md` «Track recognition».
+
+**Übernehmen (Review v0.16.0):** Geschrieben werden nur Vorschläge mit `state:"accepted"`;
+`accept_open:true` ist die ausdrückliche Aktion «Alle übernehmen und schreiben» – die offenen
+Vorschläge werden erst nach erfolgreichem Schreiben als übernommen markiert. Würde das Schreiben eine
+CUE-Datei, ID3-Kapitel oder eine Trackliste aus einer anderen Quelle ersetzen, die HCLoader nicht selbst
+geschrieben hat, antwortet die Methode mit `confirm` und schreibt nichts; die UI zeigt die Liste und ruft
+nach Bestätigung mit `confirmed:true` erneut. Vor dem ersten Überschreiben werden CUE-Text und Kapitel
+gesichert (`state["recognition.backup.<id>"]`); die CUE-Datei wird atomar geschrieben (Temp-Datei +
+`os.replace`). `index.ram_mb` = Arbeitsspeicher des Index während eines Jobs (wird freigegeben, sobald die
+Warteschlange leer ist); `index.stale` = der Track-Ordner war beim letzten Durchlauf nicht erreichbar
+(seine Tracks bleiben im Index). `estimate.index_s` = Zeit für noch nicht indexierte Bibliotheks-Tracks,
+die vor dem Scan dazukommen.

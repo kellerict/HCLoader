@@ -25,6 +25,9 @@ HCLoader builds an index of **your own single tracks**:
 Every file is decoded once with ffmpeg at low priority and turned into a compact fingerprint
 (about **8 KB per minute** of audio, ~40 MB for 1000 tracks). New tracks are added
 automatically before each scan; Settings › **Track recognition** › *Update index* does it by hand.
+The tab also shows how much memory the index needs while a mix is recognised (it is freed
+afterwards). If the extra folder is not reachable (USB drive or NAS unplugged), its tracks stay
+in the index until it is back.
 
 ## Scanning a mix
 
@@ -60,10 +63,15 @@ Each proposal shows its time range (click to play the mix from there), artist, t
 - Everything works with the keyboard: *Tab* moves through the rows, *Enter*/*Space* press the
   buttons, *Esc* closes.
 
-**Write tracklist** (or *Accept all and write*) writes the accepted tracks as a **CUE file**
-next to the audio, as **ID3 chapters** (MP3, if *Write ID3 chapters* is on) and as the mix's
-tracklist with the source *recognised*. Later tracklist reads do not overwrite it.
-**Discard proposals** forgets the result; the previous tracklist comes back (the CUE file stays).
+**Write tracklist** writes only the tracks you accepted as a **CUE file** next to the audio,
+as **ID3 chapters** (MP3, if *Write ID3 chapters* is on) and as the mix's tracklist with the source
+*recognised*. **Accept all and write** is a separate button that also accepts every open
+proposal – check them first. Later tracklist reads do not overwrite the result.
+
+If the mix already has a CUE file, ID3 chapters or a tracklist that HCLoader did not write
+itself, HCLoader shows what would be replaced and asks first. The originals are kept:
+**Discard proposals** forgets the result and puts the previous CUE file, chapters and tracklist
+back.
 
 ## Optional: recognition service for gaps
 
@@ -85,7 +93,9 @@ How HCLoader keeps the cost and load low:
 - at most *Requests per mix* (default 8) and *Requests per hour* (default 20);
 - one request at a time, at least 3 seconds apart, no retries;
 - when the service refuses (HTTP 429 or limit reached) it pauses for 15 minutes, then 1 h, 6 h,
-  24 h. The offline result is kept in any case.
+  24 h; after a server error or when it is not reachable it pauses for 15 minutes;
+- a key the service rejected is not tried again until you save a key again;
+- switching the service off withdraws the consent. The offline result is kept in any case.
 
 ## Settings
 
