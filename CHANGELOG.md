@@ -11,6 +11,8 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-10
+
 ### Highlights
 - **Recognise tracks in a mix**: offline against your own tracks, tempo changes up to ±8 %
 - Review every proposal, then write CUE, ID3 chapters and the tracklist
@@ -23,6 +25,11 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 - Service quota per mix and hour, backoff on refusals, consent before sending
 - API key stored in the Windows Credential Manager, never logged
 - Your own CUE files and chapters are only replaced after you confirm; Discard restores them
+- Removing a mix but keeping its file puts your earlier CUE and chapters back
+
+### Known limitations
+- AudD is a paid third-party service: check its current pricing and terms yourself before enabling it
+- Recognition quality on real recordings is still being verified on Windows; please report misses
 
 ## [0.15.0] - 2026-12-10
 
