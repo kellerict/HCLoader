@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "de", "name": "Deutsch", "dir": "ltr", "intl": "de-CH"
     "howto_rekordbox": "In rekordbox: Einstellungen › Ansicht › Layout › «rekordbox xml» einschalten, dann Einstellungen › Erweitert › Datenbank › rekordbox xml › diese Datei wählen. Die Playlists erscheinen unter «rekordbox xml».",
     "howto_serato": "Serato DJ neu starten – die Crates erscheinen unter «HCLoader».",
     "howto_m3u8": "Die Dateien im Player oder in der DJ-Software öffnen oder hineinziehen.",
-    "howto_csv": "Die Datei in einer Tabellenkalkulation öffnen."
+    "howto_csv": "Die Datei in einer Tabellenkalkulation öffnen.",
+    "not_serato": "Das ist nicht der Subcrates-Ordner von Serato: Serato sieht diese Crates erst, wenn sie nach _Serato_\\Subcrates kopiert werden."
   },
   "cp": {
     "title": "Befehlspalette",

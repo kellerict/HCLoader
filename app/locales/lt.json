@@ -832,13 +832,13 @@
     "no_sources": "Pasirinkite bent vieną šaltinį",
     "too_many_sources": "Daugiausia {max} šaltinių vienam eksportui",
     "folder_relative": "Pasirinkite visą aplanko kelią (pvz., D:\\Music\\DJ export)",
-    "library": "Biblioteka",
     "name_missing": "Įveskite failo pavadinimą",
     "path_too_long": "Kelias būtų ilgesnis nei {max} simbolių – pasirinkite trumpesnį aplanką ar pavadinimą",
     "name_clash": "Du šaltiniai rašytų tą patį failą ({name}) – pervardykite vieną",
     "write_failed": "Eksporto nepavyko įrašyti: {error}",
     "invalid_xml": "rekordbox failo nepavyko teisingai sukurti – nieko neįrašyta (žr. žurnalą)",
-    "exported": "DJ eksportas ({fmt}) įrašytas į {path} – takelių: {n}"
+    "exported": "DJ eksportas ({fmt}) įrašytas į {path} – takelių: {n}",
+    "write_partial": "Eksportas sustabdytas po {done} iš {total} failų ({files}): {error}"
   },
   "setup": {
     "target_relative": "Pasirinkite visą aplanko kelią (pvz., D:\\Music\\HCLoader)"

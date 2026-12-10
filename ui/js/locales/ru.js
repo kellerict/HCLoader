@@ -3197,7 +3197,8 @@ HC.i18n.register({"code": "ru", "name": "Русский", "dir": "ltr", "intl": 
     "howto_rekordbox": "В rekordbox: Настройки › Вид › Макет › включите «rekordbox xml», затем Настройки › Дополнительно › База данных › rekordbox xml › выберите этот файл. Плейлисты появятся в разделе «rekordbox xml».",
     "howto_serato": "Перезапустите Serato DJ – crate появятся в разделе «HCLoader».",
     "howto_m3u8": "Откройте файлы в плеере или DJ-программе либо перетащите их туда.",
-    "howto_csv": "Откройте файл в программе электронных таблиц."
+    "howto_csv": "Откройте файл в программе электронных таблиц.",
+    "not_serato": "Это не папка Subcrates Serato: Serato увидит эти crate только после копирования в _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Палитра команд",

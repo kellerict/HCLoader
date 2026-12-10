@@ -809,13 +809,13 @@
     "no_sources": "Choisissez au moins une source",
     "too_many_sources": "Au plus {max} sources par export",
     "folder_relative": "Veuillez choisir un chemin de dossier complet (p. ex. D:\\Music\\DJ export)",
-    "library": "Bibliothèque",
     "name_missing": "Veuillez saisir un nom de fichier",
     "path_too_long": "Le chemin dépasserait {max} caractères – choisissez un dossier ou un nom plus court",
     "name_clash": "Deux sources écriraient le même fichier ({name}) – renommez-en une",
     "write_failed": "Impossible d’écrire l’export : {error}",
     "invalid_xml": "Le fichier rekordbox n’a pas pu être créé correctement – rien n’a été écrit (voir le journal)",
-    "exported": "Export DJ ({fmt}) écrit dans {path} – morceaux : {n}"
+    "exported": "Export DJ ({fmt}) écrit dans {path} – morceaux : {n}",
+    "write_partial": "Export interrompu après {done} fichiers sur {total} ({files}) : {error}"
   },
   "setup": {
     "target_relative": "Veuillez choisir un chemin de dossier complet (p. ex. D:\\Music\\HCLoader)"

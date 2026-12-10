@@ -810,13 +810,13 @@
     "no_sources": "Velg minst én kilde",
     "too_many_sources": "Høyst {max} kilder per eksport",
     "folder_relative": "Velg en fullstendig mappebane (f.eks. D:\\Music\\DJ export)",
-    "library": "Bibliotek",
     "name_missing": "Skriv inn et filnavn",
     "path_too_long": "Banen ville blitt lengre enn {max} tegn – velg en kortere mappe eller et kortere navn",
     "name_clash": "To kilder ville skrevet samme fil ({name}) – gi én et nytt navn",
     "write_failed": "Eksporten kunne ikke skrives: {error}",
     "invalid_xml": "rekordbox-filen kunne ikke lages riktig – ingenting ble skrevet (se loggen)",
-    "exported": "DJ-eksport ({fmt}) skrevet til {path} – spor: {n}"
+    "exported": "DJ-eksport ({fmt}) skrevet til {path} – spor: {n}",
+    "write_partial": "Eksporten stoppet etter {done} av {total} filer ({files}): {error}"
   },
   "setup": {
     "target_relative": "Velg en fullstendig mappebane (f.eks. D:\\Music\\HCLoader)"

@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "howto_rekordbox": "I rekordbox: Innstillinger › Visning › Oppsett › slå på «rekordbox xml», deretter Innstillinger › Avansert › Database › rekordbox xml › velg denne filen. Spillelistene vises under «rekordbox xml».",
     "howto_serato": "Start Serato DJ på nytt – crates vises under «HCLoader».",
     "howto_m3u8": "Åpne filene i spilleren eller DJ-programmet ditt, eller dra dem inn.",
-    "howto_csv": "Åpne filen i et regnearkprogram."
+    "howto_csv": "Åpne filen i et regnearkprogram.",
+    "not_serato": "Dette er ikke Seratos Subcrates-mappe: Serato ser disse cratene først når de er kopiert til _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Kommandopalett",

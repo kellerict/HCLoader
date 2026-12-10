@@ -810,13 +810,13 @@
     "no_sources": "Choose at least one source",
     "too_many_sources": "At most {max} sources per export",
     "folder_relative": "Please choose a full folder path (e.g. D:\\Music\\DJ export)",
-    "library": "Library",
     "name_missing": "Please enter a file name",
     "path_too_long": "The path would be longer than {max} characters – choose a shorter folder or name",
     "name_clash": "Two sources would write the same file ({name}) – rename one",
     "write_failed": "Export could not be written: {error}",
     "invalid_xml": "The rekordbox file could not be built correctly – nothing was written (see the log)",
-    "exported": "DJ export ({fmt}) written to {path} – tracks: {n}"
+    "exported": "DJ export ({fmt}) written to {path} – tracks: {n}",
+    "write_partial": "Export stopped after {done} of {total} files ({files}): {error}"
   },
   "setup": {
     "target_relative": "Please choose a full folder path (e.g. D:\\Music\\HCLoader)"

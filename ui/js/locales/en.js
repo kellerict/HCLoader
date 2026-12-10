@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "en", "name": "English", "dir": "ltr", "intl": "en"}, 
     "howto_rekordbox": "In rekordbox: Preferences › View › Layout › turn on “rekordbox xml”, then Preferences › Advanced › Database › rekordbox xml › choose this file. The playlists appear under “rekordbox xml”.",
     "howto_serato": "Restart Serato DJ – the crates appear under “HCLoader”.",
     "howto_m3u8": "Open the files in your player or DJ software, or drag them in.",
-    "howto_csv": "Open the file in a spreadsheet program."
+    "howto_csv": "Open the file in a spreadsheet program.",
+    "not_serato": "This is not Serato’s Subcrates folder: Serato only sees these crates once they are copied to _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Command palette",

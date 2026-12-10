@@ -799,13 +799,13 @@
     "no_sources": "Pilih setidaknya satu sumber",
     "too_many_sources": "Maksimal {max} sumber per ekspor",
     "folder_relative": "Pilih jalur folder lengkap (mis. D:\\Music\\DJ export)",
-    "library": "Pustaka",
     "name_missing": "Masukkan nama file",
     "path_too_long": "Jalur akan lebih dari {max} karakter – pilih folder atau nama yang lebih pendek",
     "name_clash": "Dua sumber akan menulis file yang sama ({name}) – ganti nama salah satunya",
     "write_failed": "Ekspor tidak dapat ditulis: {error}",
     "invalid_xml": "File rekordbox tidak dapat dibuat dengan benar – tidak ada yang ditulis (lihat log)",
-    "exported": "Ekspor DJ ({fmt}) ditulis ke {path} – trek: {n}"
+    "exported": "Ekspor DJ ({fmt}) ditulis ke {path} – trek: {n}",
+    "write_partial": "Ekspor berhenti setelah {done} dari {total} file ({files}): {error}"
   },
   "setup": {
     "target_relative": "Pilih jalur folder lengkap (mis. D:\\Music\\HCLoader)"

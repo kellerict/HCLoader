@@ -3135,7 +3135,8 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "howto_rekordbox": "rekordbox: Preferences › Skats › Izkārtojums › ieslēdziet “rekordbox xml”, tad Preferences › Papildu › Datubāze › rekordbox xml › izvēlieties šo failu. Atskaņošanas saraksti parādīsies sadaļā “rekordbox xml”.",
     "howto_serato": "Restartējiet Serato DJ – crate parādīsies sadaļā “HCLoader”.",
     "howto_m3u8": "Atveriet failus savā atskaņotājā vai DJ programmā vai ievelciet tos tur.",
-    "howto_csv": "Atveriet failu izklājlapu programmā."
+    "howto_csv": "Atveriet failu izklājlapu programmā.",
+    "not_serato": "Šī nav Serato Subcrates mape: Serato šos crate redzēs tikai pēc to iekopēšanas _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Komandu palete",

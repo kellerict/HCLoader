@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "bn", "name": "বাংলা", "dir": "ltr", "intl":
     "howto_rekordbox": "rekordbox-এ: Preferences › View › Layout › “rekordbox xml” চালু করুন, তারপর Preferences › Advanced › Database › rekordbox xml › এই ফাইলটি বেছে নিন। প্লেলিস্টগুলো “rekordbox xml”-এর অধীনে দেখা যাবে।",
     "howto_serato": "Serato DJ আবার চালু করুন – crate-গুলো “HCLoader”-এর অধীনে দেখা যাবে।",
     "howto_m3u8": "ফাইলগুলো আপনার প্লেয়ার বা DJ প্রোগ্রামে খুলুন, অথবা টেনে আনুন।",
-    "howto_csv": "ফাইলটি একটি স্প্রেডশিট প্রোগ্রামে খুলুন।"
+    "howto_csv": "ফাইলটি একটি স্প্রেডশিট প্রোগ্রামে খুলুন।",
+    "not_serato": "এটি Serato-র Subcrates ফোল্ডার নয়: _Serato_\\Subcrates-এ কপি করার পরেই Serato এই crate-গুলো দেখবে।"
   },
   "cp": {
     "title": "কমান্ড প্যালেট",

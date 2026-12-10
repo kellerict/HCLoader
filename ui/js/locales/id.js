@@ -3011,7 +3011,8 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "howto_rekordbox": "Di rekordbox: Preferensi › Tampilan › Tata letak › aktifkan “rekordbox xml”, lalu Preferensi › Lanjutan › Database › rekordbox xml › pilih file ini. Daftar putar muncul di bawah “rekordbox xml”.",
     "howto_serato": "Mulai ulang Serato DJ – crate muncul di bawah “HCLoader”.",
     "howto_m3u8": "Buka file di pemutar atau program DJ Anda, atau seret ke sana.",
-    "howto_csv": "Buka file di program spreadsheet."
+    "howto_csv": "Buka file di program spreadsheet.",
+    "not_serato": "Ini bukan folder Subcrates Serato: Serato baru melihat crate ini setelah disalin ke _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Palet perintah",

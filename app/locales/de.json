@@ -810,13 +810,13 @@
     "no_sources": "Mindestens eine Quelle wählen",
     "too_many_sources": "Höchstens {max} Quellen pro Export",
     "folder_relative": "Bitte einen vollständigen Ordnerpfad wählen (z.B. D:\\Musik\\DJ export)",
-    "library": "Bibliothek",
     "name_missing": "Bitte einen Dateinamen eingeben",
     "path_too_long": "Der Pfad wäre länger als {max} Zeichen – einen kürzeren Ordner oder Namen wählen",
     "name_clash": "Zwei Quellen würden dieselbe Datei schreiben ({name}) – eine umbenennen",
     "write_failed": "Export konnte nicht geschrieben werden: {error}",
     "invalid_xml": "Die rekordbox-Datei liess sich nicht korrekt erstellen – nichts wurde geschrieben (siehe Protokoll)",
-    "exported": "DJ-Export ({fmt}) nach {path} geschrieben – Tracks: {n}"
+    "exported": "DJ-Export ({fmt}) nach {path} geschrieben – Tracks: {n}",
+    "write_partial": "Export nach {done} von {total} Dateien abgebrochen ({files}): {error}"
   },
   "setup": {
     "target_relative": "Bitte einen vollständigen Ordnerpfad wählen (z.B. D:\\Musik\\HCLoader)"

@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "howto_rekordbox": "In rekordbox: Voorkeuren › Weergave › Lay-out › ‘rekordbox xml’ aanzetten, dan Voorkeuren › Geavanceerd › Database › rekordbox xml › dit bestand kiezen. De playlists verschijnen onder ‘rekordbox xml’.",
     "howto_serato": "Start Serato DJ opnieuw – de crates verschijnen onder ‘HCLoader’.",
     "howto_m3u8": "Open de bestanden in je speler of DJ-software, of sleep ze erin.",
-    "howto_csv": "Open het bestand in een spreadsheetprogramma."
+    "howto_csv": "Open het bestand in een spreadsheetprogramma.",
+    "not_serato": "Dit is niet de Subcrates-map van Serato: Serato ziet deze crates pas als ze naar _Serato_\\Subcrates zijn gekopieerd."
   },
   "cp": {
     "title": "Opdrachtpalet",

@@ -799,13 +799,13 @@
     "no_sources": "请至少选择一个来源",
     "too_many_sources": "每次导出最多 {max} 个来源",
     "folder_relative": "请选择完整的文件夹路径（例如 D:\\Music\\DJ export）",
-    "library": "音乐库",
     "name_missing": "请输入文件名",
     "path_too_long": "路径将超过 {max} 个字符——请选择更短的文件夹或名称",
     "name_clash": "两个来源会写入同一个文件（{name}）——请重命名其中一个",
     "write_failed": "无法写入导出：{error}",
     "invalid_xml": "无法正确生成 rekordbox 文件——未写入任何内容（见日志）",
-    "exported": "DJ 导出（{fmt}）已写入 {path}——曲目：{n}"
+    "exported": "DJ 导出（{fmt}）已写入 {path}——曲目：{n}",
+    "write_partial": "导出在写入 {done}/{total} 个文件后中止（{files}）：{error}"
   },
   "setup": {
     "target_relative": "请选择完整的文件夹路径（例如 D:\\Music\\HCLoader）"

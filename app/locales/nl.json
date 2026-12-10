@@ -810,13 +810,13 @@
     "no_sources": "Kies ten minste één bron",
     "too_many_sources": "Hoogstens {max} bronnen per export",
     "folder_relative": "Kies een volledig mappad (bijv. D:\\Music\\DJ export)",
-    "library": "Bibliotheek",
     "name_missing": "Voer een bestandsnaam in",
     "path_too_long": "Het pad zou langer zijn dan {max} tekens – kies een kortere map of naam",
     "name_clash": "Twee bronnen zouden hetzelfde bestand schrijven ({name}) – hernoem er één",
     "write_failed": "Export kon niet worden geschreven: {error}",
     "invalid_xml": "Het rekordbox-bestand kon niet correct worden gemaakt – er is niets geschreven (zie het logboek)",
-    "exported": "DJ-export ({fmt}) geschreven naar {path} – tracks: {n}"
+    "exported": "DJ-export ({fmt}) geschreven naar {path} – tracks: {n}",
+    "write_partial": "Export gestopt na {done} van {total} bestanden ({files}): {error}"
   },
   "setup": {
     "target_relative": "Kies een volledig mappad (bijv. D:\\Music\\HCLoader)"

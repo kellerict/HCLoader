@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "howto_rekordbox": "rekordboxis: Eelistused › Vaade › Paigutus › lülita sisse „rekordbox xml“, seejärel Eelistused › Täpsem › Andmebaas › rekordbox xml › vali see fail. Esitusloendid ilmuvad jaotisse „rekordbox xml“.",
     "howto_serato": "Taaskäivita Serato DJ – crate'id ilmuvad jaotisse „HCLoader“.",
     "howto_m3u8": "Ava failid oma mängijas või DJ-programmis või lohista need sinna.",
-    "howto_csv": "Ava fail arvutustabeliprogrammis."
+    "howto_csv": "Ava fail arvutustabeliprogrammis.",
+    "not_serato": "See ei ole Serato Subcrates-kaust: Serato näeb neid crate'e alles pärast kopeerimist kausta _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Käsupalett",

@@ -810,13 +810,13 @@
     "no_sources": "Valitse vähintään yksi lähde",
     "too_many_sources": "Enintään {max} lähdettä vientiä kohden",
     "folder_relative": "Valitse täydellinen kansiopolku (esim. D:\\Music\\DJ export)",
-    "library": "Kirjasto",
     "name_missing": "Anna tiedostonimi",
     "path_too_long": "Polku olisi yli {max} merkkiä pitkä – valitse lyhyempi kansio tai nimi",
     "name_clash": "Kaksi lähdettä kirjoittaisi saman tiedoston ({name}) – nimeä toinen uudelleen",
     "write_failed": "Vientiä ei voitu kirjoittaa: {error}",
     "invalid_xml": "rekordbox-tiedostoa ei voitu luoda oikein – mitään ei kirjoitettu (katso loki)",
-    "exported": "DJ-vienti ({fmt}) kirjoitettu kohteeseen {path} – kappaleita: {n}"
+    "exported": "DJ-vienti ({fmt}) kirjoitettu kohteeseen {path} – kappaleita: {n}",
+    "write_partial": "Vienti keskeytyi, kun {done}/{total} tiedostoa oli kirjoitettu ({files}): {error}"
   },
   "setup": {
     "target_relative": "Valitse täydellinen kansiopolku (esim. D:\\Music\\HCLoader)"

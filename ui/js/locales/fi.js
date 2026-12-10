@@ -3073,7 +3073,8 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "howto_rekordbox": "rekordboxissa: Asetukset › Näkymä › Asettelu › ota ”rekordbox xml” käyttöön, sitten Asetukset › Lisäasetukset › Tietokanta › rekordbox xml › valitse tämä tiedosto. Soittolistat näkyvät kohdassa ”rekordbox xml”.",
     "howto_serato": "Käynnistä Serato DJ uudelleen – cratet näkyvät kohdassa ”HCLoader”.",
     "howto_m3u8": "Avaa tiedostot soittimessa tai DJ-ohjelmassa, tai vedä ne sinne.",
-    "howto_csv": "Avaa tiedosto taulukkolaskentaohjelmassa."
+    "howto_csv": "Avaa tiedosto taulukkolaskentaohjelmassa.",
+    "not_serato": "Tämä ei ole Seraton Subcrates-kansio: Serato näkee nämä cratet vasta, kun ne on kopioitu kansioon _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Komentopaletti",

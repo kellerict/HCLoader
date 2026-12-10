@@ -2195,7 +2195,7 @@
     const other = fmt === 'serato' && folder.slice(0, 2).toLowerCase() !== TARGET.slice(0, 2).toLowerCase() ? present.length : 0;
     return { view: { ok: true, format: fmt, folder, tracks: present.length, missing: all.length - present.length, unsupported: 0, other_drive: other,
       with_cues: present.filter((l) => TRACKLISTS[l.id]).length, with_bpm: present.filter((l) => l.bpm != null).length, with_key: present.filter((l) => l.key).length,
-      playlists: lists, files, exists: files.filter((f) => DJ_FILES.has(f)) } };
+      playlists: lists, files, exists: files.filter((f) => DJ_FILES.has(f)), serato_folder: fmt !== 'serato' || /[\\/]_serato_[\\/]subcrates$/i.test(base) } };
   }
 
   const api = {
@@ -3586,7 +3586,7 @@
         return {
           ok: true, mode: SETUP.done ? 'none' : SETUP.mode, done: !!SETUP.done, skipped: SETUP.done === 'skipped', at: null,
           tools: { deno_ok: toolsOk, ffmpeg_ok: true, deno_path: 'D:\\HCLoader\\bin\\deno.exe', ffmpeg_path: 'D:\\HCLoader\\bin\\ffmpeg.exe', fix: 'portable' },
-          presets, festivals: fests,
+          presets, festivals: fests, unsorted: 'Unsortiert',
           values: { language: settings.general.language, target_dir: settings.storage.target_dir, target_path: TARGET, pace: settings.throttle.pace || 'gentle',
             analysis: { loudness: settings.loudness.analyse_after_download, tempo: settings.tempo.analyse_after_download, fingerprint: settings.reupload.fingerprint_after_download } },
         };

@@ -3197,7 +3197,8 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "howto_rekordbox": "rekordbox: Nuostatos › Rodinys › Išdėstymas › įjunkite „rekordbox xml“, tada Nuostatos › Išplėstinės › Duomenų bazė › rekordbox xml › pasirinkite šį failą. Grojaraščiai atsiras skiltyje „rekordbox xml“.",
     "howto_serato": "Paleiskite Serato DJ iš naujo – crate atsiras skiltyje „HCLoader“.",
     "howto_m3u8": "Atidarykite failus savo grotuve ar DJ programoje arba nutempkite juos ten.",
-    "howto_csv": "Atidarykite failą skaičiuoklės programoje."
+    "howto_csv": "Atidarykite failą skaičiuoklės programoje.",
+    "not_serato": "Tai ne Serato Subcrates aplankas: Serato šiuos crate pamatys tik nukopijavus juos į _Serato_\\Subcrates."
   },
   "cp": {
     "title": "Komandų paletė",

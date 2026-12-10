@@ -3011,7 +3011,8 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "howto_rekordbox": "在 rekordbox 中：偏好设置 › 视图 › 布局 › 打开“rekordbox xml”，然后偏好设置 › 高级 › 数据库 › rekordbox xml › 选择此文件。播放列表会显示在“rekordbox xml”下。",
     "howto_serato": "重启 Serato DJ——crate 会显示在“HCLoader”下。",
     "howto_m3u8": "在播放器或 DJ 软件中打开这些文件，或将其拖入。",
-    "howto_csv": "在电子表格程序中打开此文件。"
+    "howto_csv": "在电子表格程序中打开此文件。",
+    "not_serato": "这不是 Serato 的 Subcrates 文件夹：只有复制到 _Serato_\\Subcrates 后，Serato 才能看到这些 crate。"
   },
   "cp": {
     "title": "命令面板",

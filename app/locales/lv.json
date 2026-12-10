@@ -821,13 +821,13 @@
     "no_sources": "Izvēlieties vismaz vienu avotu",
     "too_many_sources": "Ne vairāk kā {max} avoti vienā eksportā",
     "folder_relative": "Izvēlieties pilnu mapes ceļu (piem., D:\\Music\\DJ export)",
-    "library": "Bibliotēka",
     "name_missing": "Ievadiet faila nosaukumu",
     "path_too_long": "Ceļš būtu garāks par {max} rakstzīmēm – izvēlieties īsāku mapi vai nosaukumu",
     "name_clash": "Divi avoti rakstītu vienu un to pašu failu ({name}) – pārdēvējiet vienu",
     "write_failed": "Eksportu nevarēja ierakstīt: {error}",
     "invalid_xml": "rekordbox failu nevarēja pareizi izveidot – nekas netika ierakstīts (skatiet žurnālu)",
-    "exported": "DJ eksports ({fmt}) ierakstīts {path} – celiņi: {n}"
+    "exported": "DJ eksports ({fmt}) ierakstīts {path} – celiņi: {n}",
+    "write_partial": "Eksports apturēts pēc {done} no {total} failiem ({files}): {error}"
   },
   "setup": {
     "target_relative": "Izvēlieties pilnu mapes ceļu (piem., D:\\Music\\HCLoader)"

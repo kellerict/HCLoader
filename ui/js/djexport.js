@@ -84,6 +84,7 @@
       ${extra ? `<small class="sy-space">${esc(extra)}</small>` : ''}
       ${lists ? `<small class="sy-space dx-lists" title="${esc(lists)}">${esc(lists)}</small>` : ''}
       ${notes.length ? ui.notice('warn', esc(notes.join(' · '))) : ''}
+      ${p.serato_folder === false ? ui.notice('info', esc(t('dj.not_serato'))) : ''}
       <small class="sy-space mono dx-files">${esc(n('dj.files', (p.files || []).length))}: ${esc((p.files || []).slice(0, 3).map((f) => f.replace(/^.*[\\/]/, '')).join(', '))}${(p.files || []).length > 3 ? ' …' : ''}</small></div>`;
   }
 
@@ -148,7 +149,13 @@
       st.plan = r;
       box.innerHTML = planHtml(r);
     };
-    const schedule = util.debounce((back) => replan(back), 300);
+    const debounced = util.debounce((back) => replan(back), 300);
+    /* Jede Änderung nimmt eine Überschreib-Bestätigung sofort zurück, nicht erst nach der Entprellung:
+       sonst ersetzt ein schneller Klick Dateien an einem Ort, dessen Liste nie gezeigt wurde (Review v0.15.0 m2). */
+    const schedule = (back) => {
+      if (st.overwrite || st.result) { st.result = null; resetOk(back); $('#dx-msg', back).innerHTML = ''; }
+      debounced(back);
+    };
     const wireOpts = (back) => {
       const tog = (id, key) => { const b = $(id, back); if (b) b.addEventListener('click', (e) => { st[key] = !st[key]; ui.setToggle(e.currentTarget, st[key]); replan(back); }); };
       tog('#dx-mem', 'memory_cues');

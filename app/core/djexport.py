@@ -208,6 +208,12 @@ class Collection:
     lists: list[tuple[str, list[str]]]  # (playlist name, video ids in order)
 
 
+# Name of the «whole library» playlist/crate. Deliberately not translated: the crate file name and
+# the rekordbox playlist must stay the same across UI languages (review v0.15.0 m8).
+LIBRARY_NAME = "Library"
+_MARK_TYPES = {"0", "1", "2", "3", "4"}  # POSITION_MARK Type: cue, fade-in, fade-out, load, loop
+
+
 def _resolve(db: Database, settings: Settings, spec: Mapping[str, Any]) -> list[dict[str, Any]]:
     if spec["kind"] == "library":
         spec = {"kind": "filter", "filters": {}, "sort": "newest"}
@@ -218,7 +224,7 @@ def _name(db: Database, settings: Settings, src: Mapping[str, Any]) -> str:
     if src["label"]:
         return src["label"]
     if src["spec"]["kind"] == "library":
-        return tr("dj.library")
+        return LIBRARY_NAME  # language-neutral (see LIBRARY_NAME)
     return playlists.default_name(db, settings, src["spec"])
 
 
@@ -478,7 +484,7 @@ def validate_rekordbox(data: bytes | str) -> list[str]:
                 problems.append(f"TEMPO of {tid} incomplete")
         for pm in t.findall("POSITION_MARK"):
             try:
-                ok = float(pm.get("Start") or "x") >= 0 and pm.get("Type") in "01234"
+                ok = float(pm.get("Start") or "x") >= 0 and pm.get("Type") in _MARK_TYPES
                 ok = ok and -1 <= int(pm.get("Num") or "x") <= 7
             except ValueError:
                 ok = False
@@ -768,7 +774,16 @@ def summary(
         "playlists": [{"name": n, "count": len(v)} for n, v in coll.lists],
         "files": [str(t) for t, _ in targets],
         "exists": [str(t) for t, _ in targets if t.exists()],
+        "serato_folder": fmt != "serato" or is_serato_folder(o["folder"]),
     }
+
+
+def is_serato_folder(folder: Path | str) -> bool:
+    """True for a `…/_Serato_/Subcrates` folder - the only place Serato reads crates from.
+    Elsewhere the crates are written all the same, but Serato does not see them until they are
+    copied there (the dialog says so)."""
+    parts = [x.lower() for x in re.split(r"[\\/]+", str(folder).rstrip("\\/")) if x]
+    return len(parts) >= 2 and parts[-1] == "subcrates" and parts[-2] == "_serato_"
 
 
 def preview(
@@ -799,6 +814,48 @@ def _write_atomic(target: Path, data: bytes) -> None:
         if tmp is not None:
             with contextlib.suppress(OSError):
                 os.unlink(tmp)
+
+
+def _write_all(files: list[tuple[Path, bytes]]) -> None:
+    """Write several files (one export) as one unit as far as the file system allows: every
+    temp file is written first - a failure there (disk full, no permission) replaces nothing.
+    Only then are they renamed into place; should a rename fail half-way (a crate locked by
+    Serato), the error names the files that were already replaced (review v0.15.0 m7)."""
+    staged: list[tuple[str, Path]] = []
+    try:
+        for target, data in files:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            fd, tmp = tempfile.mkstemp(prefix=".hcl-", suffix=".tmp", dir=target.parent)
+            staged.append((tmp, target))
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(data)
+            with contextlib.suppress(OSError):
+                os.chmod(tmp, 0o644)
+    except OSError as exc:
+        for tmp, _ in staged:
+            with contextlib.suppress(OSError):
+                os.unlink(tmp)
+        raise DJExportError(tr("dj.write_failed", error=exc)) from exc
+    done: list[Path] = []
+    try:
+        for tmp, target in staged:
+            os.replace(tmp, target)
+            done.append(target)
+    except OSError as exc:
+        for tmp, _ in staged[len(done) :]:
+            with contextlib.suppress(OSError):
+                os.unlink(tmp)
+        if not done:
+            raise DJExportError(tr("dj.write_failed", error=exc)) from exc
+        raise DJExportError(
+            tr(
+                "dj.write_partial",
+                done=len(done),
+                total=len(staged),
+                files=", ".join(p.name for p in done),
+                error=exc,
+            )
+        ) from exc
 
 
 def export(
@@ -848,22 +905,25 @@ def export(
                 rel[it.id] = serato_path(it.path, root)
                 res["other_drive"] += int(rel[it.id] is None)
                 res["cues"] += int(bool(it.cues))
-        _write_atomic(targets[0][0], build_crate([]))
+        crates = [(targets[0][0], build_crate([]))]
         for (target, _), (_, vids) in zip(targets[1:], coll.lists, strict=True):
-            _write_atomic(target, build_crate([p for v in vids if (p := rel.get(v))]))
+            crates.append((target, build_crate([p for v in vids if (p := rel.get(v))])))
+        _write_all(crates)
         res["tracks"] = sum(1 for p in rel.values() if p)
         res["playlists"] = len(coll.lists)
     else:
         idx = artists.index(db, settings)
         n_tracks: set[str] = set()
+        out: list[tuple[Path, bytes]] = []
         for (target, _), (_, vids) in zip(targets, coll.lists, strict=True):
             rows = [coll.items[v].row for v in vids]
             labels = {
                 v: playlists.label(coll.items[v].row, idx.names_of(v), settings) for v in vids
             }
             text, counts = playlists.render(rows, target, relative=o["relative"], labels=labels)
-            _write_atomic(target, text.encode("utf-8"))
+            out.append((target, text.encode("utf-8")))
             n_tracks.update(v for v in vids if coll.items[v].exists)
+        _write_all(out)
         res["missing"] = sum(1 for i in coll.items.values() if not i.exists)
         res["tracks"] = len(n_tracks)
         res["playlists"] = len(coll.lists)
