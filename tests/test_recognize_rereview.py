@@ -270,3 +270,34 @@ def test_deleting_the_file_drops_the_backup(env):  # noqa: F811
     assert env.db.get_state(recognize._backup_key("mix1")) is None
     assert not path.with_suffix(".cue").exists()
     assert not list(path.parent.glob("*.orig*"))
+
+
+# --------------------------------------------------------------------------- re-review 3
+
+
+def test_whole_app_restore_keeps_the_live_recognition_backups(tmp_path):
+    from app.core import backup
+    from app.core.db import Database
+    from tests.test_import_care import YT, _home_files, _lib
+
+    files = _home_files(tmp_path)
+    d = Database(tmp_path / "home" / "hcloader.db")
+    try:
+        _lib(d, tmp_path / "x.mp3", YT, "Before")
+        d.set_state(recognize._backup_key("old"), json.dumps({"cue": "snapshot only"}))
+        d.set_state("ui_flag", "old")
+        bk = backup.create(tmp_path / "bk", db_path=Path(d.path), app_version="t", **files)
+        # after the snapshot: an acceptance kept the original of another mix
+        live = json.dumps({"v": 2, "cue": ORIGINAL_CUE, "id3": "", "wrote": {}})
+        d.set_state(recognize._backup_key(YT), live)
+        d.delete_state(recognize._backup_key("old"))  # discarded since: the snapshot's stays
+        d.set_state("ui_flag", "new")
+        res = backup.restore(
+            Path(bk["path"]), db=d, safety_dir=tmp_path / "bk", app_version="t", **files
+        )
+        assert res["ok"], res
+        assert d.get_state("ui_flag") == "old"  # the rest of the state is the snapshot's
+        assert d.get_state(recognize._backup_key(YT)) == live
+        assert json.loads(d.get_state(recognize._backup_key("old")))["cue"] == "snapshot only"
+    finally:
+        d.close()

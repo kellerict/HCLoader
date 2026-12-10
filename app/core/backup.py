@@ -466,10 +466,13 @@ def restore(
                 with db._lock:  # noqa: SLF001 - the shared connection; no request slips in
                     live = _throttle_state(db._conn)  # noqa: SLF001
                     restored = _throttle_state(src)
+                    # v0.16.0: the mixes on disk keep our CUE/chapters, so the live
+                    # recognition backups of their originals must survive the restore
+                    live_recog = _recognition_backups(db._conn)  # noqa: SLF001
                     src.backup(db._conn)  # noqa: SLF001
                     _write_throttle_state(
                         db._conn,  # noqa: SLF001
-                        throttle.merge_restored_state(live, restored),
+                        {**throttle.merge_restored_state(live, restored), **live_recog},
                     )
                     db.fts = ensure_tracks_fts(db._conn)  # noqa: SLF001
             finally:
@@ -523,6 +526,23 @@ def _throttle_state(conn: sqlite3.Connection) -> dict[str, str]:
         for k, v in rows
         if v is not None and throttle.throttle_key_parts(str(k)) is not None
     }
+
+
+RECOGNITION_BACKUP_PREFIX = "recognition.backup."  # = recognize.K_BACKUP
+
+
+def _recognition_backups(conn: sqlite3.Connection) -> dict[str, str]:
+    """The live originals kept for «Discard» (recognize.K_BACKUP). The audio files are not part
+    of a backup, so the live entry describes them and wins over the snapshot; a key only in
+    the snapshot stays."""
+    try:
+        rows = conn.execute(
+            "SELECT key, value FROM state WHERE substr(key, 1, ?) = ?",
+            (len(RECOGNITION_BACKUP_PREFIX), RECOGNITION_BACKUP_PREFIX),
+        ).fetchall()
+    except sqlite3.Error:
+        return {}
+    return {str(k): str(v) for k, v in rows if v is not None}
 
 
 def _write_throttle_state(conn: sqlite3.Connection, values: Mapping[str, str | None]) -> None:
