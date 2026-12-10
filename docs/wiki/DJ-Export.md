@@ -45,6 +45,10 @@ Advanced › Database › *rekordbox xml* → choose the file. The playlists app
 (master.db) is never touched by HCLoader. Opus and WebM files are left out (rekordbox cannot play
 them); MP3, M4A, WAV, AIFF and FLAC are exported.
 
+> **Network shares:** files on a UNC path (`\\server\share\…`) are written as
+> `file://localhost//server/share/…`. This form has not been verified with a real rekordbox yet –
+> if such tracks show up as missing, map the share to a drive letter and export again.
+
 ## Serato
 
 One crate per source, as subcrates of **HCLoader** (`HCLoader%%<name>.crate` plus an empty parent
