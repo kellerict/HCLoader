@@ -525,8 +525,13 @@ def test_run_pass_progress_cancel_and_between(db, settings, tmp_path):
     seen, between = [], []
     cancel = threading.Event()
 
+    calls = []
+
     def runner(path, **kw):
-        if Path(path).name == "2.mp3":
+        # cancel during the 3rd item, whatever the order (items downloaded in the same
+        # second come in any order - flaky on the Windows portable runner)
+        calls.append(path)
+        if len(calls) == 3:
             cancel.set()
         return fake_runner()(path, **kw)
 
