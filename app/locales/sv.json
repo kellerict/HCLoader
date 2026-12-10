@@ -804,5 +804,21 @@
     "failed": "Synken misslyckades: {error}",
     "plan_changed": "Målet har ändrats sedan kontrollen – granska den nya planen och bekräfta igen",
     "m3u_exists": "{path} finns redan och kommer inte från HCLoader – lämnas orörd"
+  },
+  "dj": {
+    "format_invalid": "Okänt exportformat",
+    "no_sources": "Välj minst en källa",
+    "too_many_sources": "Högst {max} källor per export",
+    "folder_relative": "Välj en fullständig mappsökväg (t.ex. D:\\Music\\DJ export)",
+    "library": "Bibliotek",
+    "name_missing": "Ange ett filnamn",
+    "path_too_long": "Sökvägen skulle bli längre än {max} tecken – välj en kortare mapp eller ett kortare namn",
+    "name_clash": "Två källor skulle skriva samma fil ({name}) – byt namn på en",
+    "write_failed": "Exporten kunde inte skrivas: {error}",
+    "invalid_xml": "rekordbox-filen kunde inte skapas korrekt – inget skrevs (se loggen)",
+    "exported": "DJ-export ({fmt}) skriven till {path} – spår: {n}"
+  },
+  "setup": {
+    "target_relative": "Välj en fullständig mappsökväg (t.ex. D:\\Music\\HCLoader)"
   }
 }

@@ -863,7 +863,9 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "backup": "Rezerves kopija un atjaunošana",
       "care": "Imports un pārbaude",
       "diagnostics": "Diagnostika",
-      "tempo": "BPM un tonalitāte (bezsaistē)"
+      "tempo": "BPM un tonalitāte (bezsaistē)",
+      "setup": "Iestatīšanas vednis",
+      "dj_export": "DJ eksports"
     },
     "general": {
       "language": {
@@ -1737,6 +1739,44 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
       "no_numpy_title": "Trūkst numpy",
       "no_numpy": "BPM un tonalitātes noteikšanai vajag Python pakotni numpy. Palaidiet setup.ps1 vēlreiz vai atjauniniet lietotni.",
       "no_ffmpeg": "BPM un tonalitātes noteikšanai vajag ffmpeg (bin\\ffmpeg.exe, instalē setup.ps1). Iestatījumi › Apkope rāda stāvokli."
+    },
+    "setup": {
+      "label": "Iestatīšanas vednis",
+      "help": "Valoda, rīki, mūzikas mape, YouTube temps, intereses, vērojamo ieteikumi un analīze – soli pa solim.",
+      "button": "Atvērt iestatīšanas vedni"
+    },
+    "dj_export_open": {
+      "label": "Eksports DJ programmām",
+      "help": "rekordbox XML, Serato crate, M3U8 vai CSV – raksta tikai jūsu izvēlētos failos.",
+      "button": "Atvērt DJ eksportu"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Eksporta mape",
+        "help": "Kur tiek saglabāti rekordbox XML, CSV un M3U8 eksporti. Tukšs = “DJ export” mērķa mapē.",
+        "ph": "“DJ export” mērķa mapē"
+      },
+      "serato_folder": {
+        "label": "Serato crate mape",
+        "help": "Parasti Mūzika\\_Serato_\\Subcrates vai ārējā diskā _Serato_\\Subcrates. Tukšs = šī mape, ja tā eksistē, citādi “Serato” eksporta mapē.",
+        "ph": "Mūzika\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cue",
+        "help": "rekordbox: celiņu sākumi no celiņu sarakstiem kļūst par memory cue."
+      },
+      "hot_cues": {
+        "label": "Hot cue",
+        "help": "rekordbox: pirmie astoņi celiņu sākumi kļūst arī par hot cue A–H."
+      },
+      "beat_grid": {
+        "label": "Sitienu režģis",
+        "help": "rekordbox: ierakstīt sitienu režģi no izmērītā BPM, sākot no 0:00. Izslēgts = rekordbox to analizē."
+      },
+      "csv_delimiter": {
+        "label": "CSV atdalītājs",
+        "help": "Semikols Excel ar vācu vai Šveices reģionālajiem iestatījumiem."
+      }
     }
   },
   "opt": {
@@ -1800,6 +1840,12 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
         "off": "Izslēgts",
         "own": "Savi faili",
         "all": "Visi faili"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Komats",
+        "semicolon": "Semikols"
       }
     }
   },
@@ -3024,5 +3070,198 @@ HC.i18n.register({"code": "lv", "name": "Latviešu", "dir": "ltr", "intl": "lv-L
     "toast_cancelled": "Sinhronizācija atcelta: nokopēti {copied}, jau bija {skipped}, noņemti {deleted}",
     "space_note": "Vieta, ko atbrīvo failu noņemšana, netiek ieskaitīta – pēc tam sinhronizējiet vēlreiz, lai to aizpildītu.",
     "checking": "Pārbauda mērķi …"
+  },
+  "dj": {
+    "title": "Eksports DJ programmām",
+    "button": "DJ eksports",
+    "button_title": "Eksportēt uz rekordbox vai Serato, kā M3U8 vai CSV",
+    "library": "Visa bibliotēka",
+    "format": "Formāts",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Viens XML fails ar visiem celiņiem un atskaņošanas sarakstiem, BPM, tonalitāti un cue punktiem no celiņu sarakstiem. To importējat rekordbox – jūsu rekordbox bibliotēka paliek neskarta.",
+    "fmt_serato_help": "Viens crate katram atskaņošanas sarakstam sadaļā “HCLoader”. Izvēlieties mapi Subcrates mapē _Serato_ – pati Serato datubāze nekad netiek mainīta.",
+    "fmt_m3u8_help": "Viens atskaņošanas saraksta fails katram avotam – darbojas gandrīz ar visiem atskaņotājiem un DJ programmām.",
+    "fmt_csv_help": "Viena tabula ar visiem celiņiem, BPM, tonalitāti un ceļiem – izklājlapām.",
+    "sources": "Ko eksportēt",
+    "group_preset": "Pašreizējā izvēle",
+    "group_library": "Bibliotēka",
+    "group_smart": "Viedie atskaņošanas saraksti",
+    "group_saved": "Saglabātie atskaņošanas saraksti",
+    "group_genre": "Žanri",
+    "group_festival": "Festivāli un sērijas",
+    "folder": "Mape",
+    "file_name": "Faila nosaukums",
+    "name_ph": "Noklusējuma nosaukums",
+    "memory_cues": "Memory cue no celiņu sarakstiem",
+    "memory_cues_help": "Katrs celiņa sākums ar laiku kļūst par memory cue.",
+    "hot_cues": "Pirmie astoņi arī kā hot cue A–H",
+    "beat_grid": "Sitienu režģis no BPM",
+    "beat_grid_help": "Sākas no 0:00 – noderīgi tikai setiem ar vienmērīgu tempu. Izslēgts: rekordbox režģi analizē pats.",
+    "delimiter": "Atdalītājs",
+    "delim_comma": "Komats",
+    "delim_semicolon": "Semikols (Excel)",
+    "serato_note": "Serato glabā crate katram diskam atsevišķi: seti citā diskā nekā šī mape tiek izlaisti. Lai redzētu jaunos crate, restartējiet Serato.",
+    "need_source": "Izvēlieties vismaz vienu avotu.",
+    "checking": "Pārbauda …",
+    "sum_tracks": {
+      "zero": "{n} celiņu",
+      "one": "{n} celiņš",
+      "other": "{n} celiņi"
+    },
+    "sum_playlists": {
+      "zero": "{n} atskaņošanas sarakstu",
+      "one": "{n} atskaņošanas saraksts",
+      "other": "{n} atskaņošanas saraksti"
+    },
+    "sum_cues": "ar cue punktiem: {n}",
+    "sum_bpm": "ar BPM: {n}",
+    "sum_key": "ar tonalitāti: {n}",
+    "missing": "trūkst faila: {n}",
+    "unsupported": "formāts netiek atbalstīts: {n}",
+    "other_drive": "citā diskā, izlaists: {n}",
+    "files": "Faili: {n}",
+    "exists": {
+      "zero": "{n} failu jau eksistē un tiks aizstāti:",
+      "one": "{n} fails jau eksistē un tiks aizstāts:",
+      "other": "{n} faili jau eksistē un tiks aizstāti:"
+    },
+    "export": "Eksportēt",
+    "overwrite": "Aizstāt",
+    "close": "Aizvērt",
+    "done": "Eksportēts uz {folder}: {tracks}, {playlists}.",
+    "howto_rekordbox": "rekordbox: Preferences › Skats › Izkārtojums › ieslēdziet “rekordbox xml”, tad Preferences › Papildu › Datubāze › rekordbox xml › izvēlieties šo failu. Atskaņošanas saraksti parādīsies sadaļā “rekordbox xml”.",
+    "howto_serato": "Restartējiet Serato DJ – crate parādīsies sadaļā “HCLoader”.",
+    "howto_m3u8": "Atveriet failus savā atskaņotājā vai DJ programmā vai ievelciet tos tur.",
+    "howto_csv": "Atveriet failu izklājlapu programmā."
+  },
+  "cp": {
+    "title": "Komandu palete",
+    "placeholder": "Meklēt skatus, iestatījumus, darbības, miksus …",
+    "results": "Rezultāti",
+    "help": "↑↓ izvēlēties · Enter izpildīt · Esc aizvērt",
+    "none": "Nekas nav atrasts.",
+    "count": {
+      "zero": "{n} rezultātu",
+      "one": "{n} rezultāts",
+      "other": "{n} rezultāti"
+    },
+    "g": {
+      "recent": "Nesenie",
+      "action": "Darbības",
+      "view": "Skati",
+      "setting": "Iestatījumi",
+      "playlist": "Atskaņošanas saraksti",
+      "dj": "DJ",
+      "festival": "Festivāli",
+      "mix": "Miksi",
+      "smart": "Viedais atskaņošanas saraksts"
+    },
+    "a": {
+      "queue_start": "Sākt lejupielāžu rindu",
+      "queue_pause": "Pauzēt lejupielāžu rindu",
+      "watchlist": "Pārbaudīt vērojamos tagad",
+      "loudness": "Analizēt skaļumu un viļņu formu",
+      "tempo": "Analizēt BPM un tonalitāti",
+      "fingerprint": "Atrast atkārtotas augšupielādes (pirkstu nospiedumi)",
+      "tracklists": "Nolasīt celiņu sarakstus",
+      "festivals": "Piešķirt festivālus",
+      "dj_export": "Eksports DJ programmām",
+      "sync": "Sinhronizēt ar tālruni vai USB disku",
+      "import": "Importēt esošo kolekciju",
+      "check": "Pārbaudīt bibliotēku",
+      "backup": "Dublēt datubāzi",
+      "update": "Meklēt lietotnes atjauninājumu",
+      "setup": "Atvērt iestatīšanas vedni",
+      "shortcuts": "Īsinājumtaustiņi"
+    },
+    "k": {
+      "queue": "lejupielādes rinda sākt turpināt pauze",
+      "watchlist": "vērojamie avoti pārbaudīt jauni seti",
+      "analysis": "analīze piegājiens bibliotēka skenēt",
+      "dj_export": "rekordbox serato crate xml m3u csv dj eksports",
+      "sync": "sinhronizēt tālrunis usb zibatmiņa kopēt ierīce",
+      "import": "imports kolekcija mape uzturēšana",
+      "backup": "dublējums datubāze",
+      "update": "atjauninājums versija",
+      "setup": "iestatīšana vednis pirmā palaišana laipni lūdzam",
+      "shortcuts": "taustiņi tastatūra īsinājumtaustiņi palīdzība"
+    },
+    "started": "Sākts: {what}",
+    "already_running": "Jau darbojas: {what}",
+    "queue_started": "Lejupielāžu rinda sākta",
+    "queue_paused": "Lejupielāžu rinda pauzēta",
+    "backup_done": "Dublējums saglabāts: {path}",
+    "dj_export_hint": "DJ eksports",
+    "sc": {
+      "palette": "Atvērt komandu paleti (arī teksta laukos)",
+      "views": "Pārslēgt skatu (Atklāt … Iestatījumi)",
+      "save": "Saglabāt iestatījumus",
+      "search": "Pāriet uz meklēšanas lauku (Atklāt)",
+      "space": "Atstarpe",
+      "play": "Atskaņot vai pauzēt mini atskaņotājā",
+      "seek": "Pārlēkt 10 s atpakaļ vai uz priekšu",
+      "close": "Aizvērt dialogus un izvēlnes"
+    }
+  },
+  "setup": {
+    "title": "Iestatīšanas vednis",
+    "step_of": "{n}. solis no {total}",
+    "step_language": "Valoda",
+    "step_tools": "Rīki",
+    "step_folder": "Mūzikas mape",
+    "step_pace": "YouTube temps",
+    "step_interests": "Intereses",
+    "step_watchlist": "Vērojamo ieteikumi",
+    "step_analysis": "Analīze",
+    "welcome": "Laipni lūdzam HCLoader! Daži jautājumi, un viss būs gatavs. Jebkurā brīdī varat izlaist un visu vēlāk mainīt iestatījumos.",
+    "language_note": "Vednis pārslēdzas uzreiz, pārējā lietotne – beigās.",
+    "tools_lead": "HCLoader vajag divas palīgprogrammas. Šeit nekas netiek lejupielādēts.",
+    "deno_what": "Risina YouTube JavaScript izaicinājumus – nepieciešams YouTube lejupielādēm.",
+    "ffmpeg_what": "Konvertē uz MP3 un mēra skaļumu, BPM un tonalitāti.",
+    "tool_ok": "atrasts",
+    "tool_missing": "trūkst",
+    "tools_ok": "Viss gatavs.",
+    "fix_portable": "Lejupielādējiet portatīvo ZIP vēlreiz un izpakojiet to virs šīs mapes – tajā ir abas programmas.",
+    "fix_installed": "Palaidiet HCLoader instalēšanu vēlreiz (labot) – tā instalē abas programmas.",
+    "fix_venv": "PowerShell palaidiet scripts\\fetch_binaries.ps1 un pārbaudiet vēlreiz.",
+    "recheck": "Pārbaudīt vēlreiz",
+    "folder_lead": "Kur saglabāt jūsu miksus? HCLoader tos tur sakārtos mapēs pēc žanra un izpildītāja.",
+    "import": "Man šajā datorā jau ir miksi",
+    "import_help": "Pēc vedņa atvērsies imports: tas vienreiz, bezsaistē, nolasīs jūsu mapi un neko nemainīs bez jautāšanas.",
+    "pace_lead": "HCLoader saudzē YouTube: viens pieprasījums vienlaikus, pauzes, dienas limiti un ilga pauze pēc bloķēšanas. Varat atļaut nedaudz vairāk:",
+    "pace_note": "“Bez apdomas” ir tikai sadaļā Iestatījumi › Ierobežošana – YouTube var bloķēt jūsu IP adresi.",
+    "interests_lead": "Ko jūs klausāties? Tas izvēlas tikai vērojamo ieteikumus.",
+    "genres": "Žanri",
+    "festivals": "Festivāli",
+    "watchlist_lead": "Vērojamo avoti tiek pārbaudīti, meklējot jaunus setus. Tagad nekas netiek meklēts – pirmā pārbaude notiks vēlāk saudzīgā tempā.",
+    "watchlist_title": "Ieteikumi",
+    "watchlist_none": "Nav ieteikumu – iepriekšējā solī izvēlieties žanrus vai festivālus vai vēlāk pievienojiet avotus sadaļā Vērojamie.",
+    "watchlist_note": "Jaunie seti nonāk sadaļā Ienākošie; nekas netiek lejupielādēts automātiski.",
+    "analysis_lead": "Pēc katras lejupielādes HCLoader var analizēt failu bezsaistē (zema prioritāte, pa vienam failam):",
+    "an_loudness": "Skaļums un viļņu forma",
+    "an_loudness_help": "Vienmērīgs skaļums atskaņotājā un viļņu forma kā laika josla.",
+    "an_tempo": "BPM un tonalitāte",
+    "an_tempo_help": "Filtriem, viedajiem atskaņošanas sarakstiem un DJ eksportam.",
+    "an_fingerprint": "Audio pirkstu nospiedums",
+    "an_fingerprint_help": "Atpazīst jau esošu setu atkārtotas augšupielādes.",
+    "analysis_note": "Piegājienus visai bibliotēkai varat palaist vēlāk iestatījumos.",
+    "back": "Atpakaļ",
+    "next": "Tālāk",
+    "finish": "Pabeigt",
+    "skip": "Izlaist vedni",
+    "skipped": "Vednis izlaists – vienmēr to atradīsiet sadaļā Iestatījumi › Vispārīgi.",
+    "done": "Viss gatavs – lai labi skan!",
+    "done_sources": {
+      "zero": "Viss gatavs – vērojamajiem pievienoti {n} avotu.",
+      "one": "Viss gatavs – vērojamajiem pievienots {n} avots.",
+      "other": "Viss gatavs – vērojamajiem pievienoti {n} avoti."
+    },
+    "hint_title": "Jaunums: iestatīšanas vednis",
+    "hint_text": "Dažos soļos pārbaudiet rīkus, mapi, YouTube tempu un analīzi.",
+    "hint_open": "Atvērt",
+    "hint_later": "Ne tagad"
   }
 });

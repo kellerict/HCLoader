@@ -821,7 +821,9 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "backup": "Cadangan & pemulihan",
       "care": "Impor & periksa",
       "diagnostics": "Diagnostik",
-      "tempo": "BPM & kunci (offline)"
+      "tempo": "BPM & kunci (offline)",
+      "setup": "Asisten penyiapan",
+      "dj_export": "Ekspor DJ"
     },
     "general": {
       "language": {
@@ -1693,6 +1695,44 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
       "no_numpy_title": "numpy tidak ada",
       "no_numpy": "Deteksi BPM dan kunci memerlukan paket Python numpy. Jalankan setup.ps1 lagi atau perbarui aplikasi.",
       "no_ffmpeg": "Deteksi BPM dan kunci memerlukan ffmpeg (bin\\ffmpeg.exe, dipasang oleh setup.ps1). Pengaturan › Pemeliharaan menampilkan statusnya."
+    },
+    "setup": {
+      "label": "Asisten penyiapan",
+      "help": "Bahasa, alat, folder musik, kecepatan YouTube, minat, saran daftar pantau, dan analisis – langkah demi langkah.",
+      "button": "Buka asisten penyiapan"
+    },
+    "dj_export_open": {
+      "label": "Ekspor untuk perangkat lunak DJ",
+      "help": "XML rekordbox, crate Serato, M3U8, atau CSV – hanya ditulis ke file yang Anda pilih.",
+      "button": "Buka ekspor DJ"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Folder ekspor",
+        "help": "Tempat ekspor XML rekordbox, CSV, dan M3U8 disimpan. Kosong = “DJ export” di folder tujuan.",
+        "ph": "“DJ export” di folder tujuan"
+      },
+      "serato_folder": {
+        "label": "Folder crate Serato",
+        "help": "Biasanya Musik\\_Serato_\\Subcrates, atau _Serato_\\Subcrates di drive eksternal. Kosong = folder itu jika ada, jika tidak “Serato” di folder ekspor.",
+        "ph": "Musik\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cue",
+        "help": "rekordbox: awal trek dari daftar trek menjadi memory cue."
+      },
+      "hot_cues": {
+        "label": "Hot cue",
+        "help": "rekordbox: delapan awal trek pertama juga menjadi hot cue A–H."
+      },
+      "beat_grid": {
+        "label": "Beat grid",
+        "help": "rekordbox: tulis beat grid dari BPM terukur, mulai 0:00. Mati = rekordbox menganalisisnya."
+      },
+      "csv_delimiter": {
+        "label": "Pemisah CSV",
+        "help": "Titik koma untuk Excel dengan pengaturan regional Jerman atau Swiss."
+      }
     }
   },
   "opt": {
@@ -1756,6 +1796,12 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
         "off": "Mati",
         "own": "File sendiri",
         "all": "Semua file"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Koma",
+        "semicolon": "Titik koma"
       }
     }
   },
@@ -2906,5 +2952,188 @@ HC.i18n.register({"code": "id", "name": "Bahasa Indonesia", "dir": "ltr", "intl"
     "toast_cancelled": "Sinkronisasi dibatalkan: {copied} disalin, {skipped} sudah ada, {deleted} dihapus",
     "space_note": "Ruang yang dibebaskan dengan menghapus file tidak dihitung – sinkronkan lagi setelahnya untuk mengisinya.",
     "checking": "Memeriksa tujuan …"
+  },
+  "dj": {
+    "title": "Ekspor untuk perangkat lunak DJ",
+    "button": "Ekspor DJ",
+    "button_title": "Ekspor untuk rekordbox atau Serato, sebagai M3U8 atau CSV",
+    "library": "Seluruh pustaka",
+    "format": "Format",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Satu file XML berisi semua trek dan daftar putar, BPM, kunci nada, dan titik cue dari daftar trek. Anda mengimpornya di rekordbox – pustaka rekordbox Anda tidak disentuh.",
+    "fmt_serato_help": "Satu crate per daftar putar di bawah “HCLoader”. Pilih folder Subcrates di _Serato_ – database Serato sendiri tidak pernah diubah.",
+    "fmt_m3u8_help": "Satu file daftar putar per sumber – berfungsi di hampir semua pemutar dan program DJ.",
+    "fmt_csv_help": "Satu tabel berisi semua trek, BPM, kunci nada, dan jalur – untuk spreadsheet.",
+    "sources": "Yang diekspor",
+    "group_preset": "Pilihan saat ini",
+    "group_library": "Pustaka",
+    "group_smart": "Daftar putar pintar",
+    "group_saved": "Daftar putar tersimpan",
+    "group_genre": "Genre",
+    "group_festival": "Festival dan seri",
+    "folder": "Folder",
+    "file_name": "Nama file",
+    "name_ph": "Nama bawaan",
+    "memory_cues": "Memory cue dari daftar trek",
+    "memory_cues_help": "Setiap awal trek yang berwaktu menjadi memory cue.",
+    "hot_cues": "Delapan pertama juga sebagai hot cue A–H",
+    "beat_grid": "Beat grid dari BPM",
+    "beat_grid_help": "Mulai dari 0:00 – hanya berguna untuk set dengan tempo stabil. Mati: rekordbox menganalisis grid sendiri.",
+    "delimiter": "Pemisah",
+    "delim_comma": "Koma",
+    "delim_semicolon": "Titik koma (Excel)",
+    "serato_note": "Serato menyimpan crate per drive: set di drive lain selain folder ini dilewati. Mulai ulang Serato untuk melihat crate baru.",
+    "need_source": "Pilih setidaknya satu sumber.",
+    "checking": "Memeriksa …",
+    "sum_tracks": {
+      "other": "{n} trek"
+    },
+    "sum_playlists": {
+      "other": "{n} daftar putar"
+    },
+    "sum_cues": "dengan titik cue: {n}",
+    "sum_bpm": "dengan BPM: {n}",
+    "sum_key": "dengan kunci nada: {n}",
+    "missing": "file hilang: {n}",
+    "unsupported": "format tidak didukung: {n}",
+    "other_drive": "di drive lain, dilewati: {n}",
+    "files": "File: {n}",
+    "exists": {
+      "other": "{n} file sudah ada dan akan diganti:"
+    },
+    "export": "Ekspor",
+    "overwrite": "Ganti",
+    "close": "Tutup",
+    "done": "{tracks} dalam {playlists} diekspor ke {folder}.",
+    "howto_rekordbox": "Di rekordbox: Preferensi › Tampilan › Tata letak › aktifkan “rekordbox xml”, lalu Preferensi › Lanjutan › Database › rekordbox xml › pilih file ini. Daftar putar muncul di bawah “rekordbox xml”.",
+    "howto_serato": "Mulai ulang Serato DJ – crate muncul di bawah “HCLoader”.",
+    "howto_m3u8": "Buka file di pemutar atau program DJ Anda, atau seret ke sana.",
+    "howto_csv": "Buka file di program spreadsheet."
+  },
+  "cp": {
+    "title": "Palet perintah",
+    "placeholder": "Cari tampilan, pengaturan, tindakan, mix …",
+    "results": "Hasil",
+    "help": "↑↓ pilih · Enter jalankan · Esc tutup",
+    "none": "Tidak ada yang ditemukan.",
+    "count": {
+      "other": "{n} hasil"
+    },
+    "g": {
+      "recent": "Terbaru",
+      "action": "Tindakan",
+      "view": "Tampilan",
+      "setting": "Pengaturan",
+      "playlist": "Daftar putar",
+      "dj": "DJ",
+      "festival": "Festival",
+      "mix": "Mix",
+      "smart": "Daftar putar pintar"
+    },
+    "a": {
+      "queue_start": "Mulai antrean unduhan",
+      "queue_pause": "Jeda antrean unduhan",
+      "watchlist": "Periksa daftar pantau sekarang",
+      "loudness": "Analisis kenyaringan dan bentuk gelombang",
+      "tempo": "Analisis BPM dan kunci nada",
+      "fingerprint": "Temukan unggahan ulang (sidik jari)",
+      "tracklists": "Baca daftar trek",
+      "festivals": "Tetapkan festival",
+      "dj_export": "Ekspor untuk perangkat lunak DJ",
+      "sync": "Sinkronkan ke ponsel atau drive USB",
+      "import": "Impor koleksi yang ada",
+      "check": "Periksa pustaka",
+      "backup": "Cadangkan database",
+      "update": "Periksa pembaruan aplikasi",
+      "setup": "Buka asisten penyiapan",
+      "shortcuts": "Pintasan keyboard"
+    },
+    "k": {
+      "queue": "unduhan antrean mulai lanjutkan jeda",
+      "watchlist": "daftar pantau sumber periksa set baru",
+      "analysis": "analisis pemindaian pustaka pindai",
+      "dj_export": "rekordbox serato crate xml m3u csv dj ekspor",
+      "sync": "sinkron ponsel usb flashdisk salin perangkat",
+      "import": "impor koleksi folder pemeliharaan",
+      "backup": "cadangan database",
+      "update": "pembaruan versi",
+      "setup": "penyiapan asisten mulai pertama selamat datang",
+      "shortcuts": "tombol keyboard pintasan bantuan"
+    },
+    "started": "Dimulai: {what}",
+    "already_running": "Sudah berjalan: {what}",
+    "queue_started": "Antrean unduhan dimulai",
+    "queue_paused": "Antrean unduhan dijeda",
+    "backup_done": "Cadangan disimpan: {path}",
+    "dj_export_hint": "Ekspor DJ",
+    "sc": {
+      "palette": "Buka palet perintah (juga di kolom teks)",
+      "views": "Ganti tampilan (Jelajahi … Pengaturan)",
+      "save": "Simpan pengaturan",
+      "search": "Ke kolom pencarian (Jelajahi)",
+      "space": "Spasi",
+      "play": "Putar atau jeda di pemutar mini",
+      "seek": "Lompat 10 dtk mundur atau maju",
+      "close": "Tutup dialog dan menu"
+    }
+  },
+  "setup": {
+    "title": "Asisten penyiapan",
+    "step_of": "Langkah {n} dari {total}",
+    "step_language": "Bahasa",
+    "step_tools": "Alat",
+    "step_folder": "Folder musik",
+    "step_pace": "Kecepatan YouTube",
+    "step_interests": "Minat",
+    "step_watchlist": "Saran daftar pantau",
+    "step_analysis": "Analisis",
+    "welcome": "Selamat datang di HCLoader! Beberapa pertanyaan, lalu Anda siap. Anda bisa melewati kapan saja dan mengubah semuanya nanti di Pengaturan.",
+    "language_note": "Asisten langsung berganti bahasa, sisa aplikasi saat selesai.",
+    "tools_lead": "HCLoader membutuhkan dua program pembantu. Tidak ada yang diunduh di sini.",
+    "deno_what": "Menyelesaikan tantangan JavaScript YouTube – diperlukan untuk unduhan YouTube.",
+    "ffmpeg_what": "Mengonversi ke MP3 dan mengukur kenyaringan, BPM, dan kunci nada.",
+    "tool_ok": "ditemukan",
+    "tool_missing": "tidak ada",
+    "tools_ok": "Semua siap.",
+    "fix_portable": "Unduh ulang ZIP portabel dan ekstrak di atas folder ini – berisi kedua program.",
+    "fix_installed": "Jalankan lagi penginstal HCLoader (perbaiki) – akan memasang kedua program.",
+    "fix_venv": "Jalankan scripts\\fetch_binaries.ps1 di PowerShell dan periksa lagi.",
+    "recheck": "Periksa lagi",
+    "folder_lead": "Di mana mix Anda disimpan? HCLoader mengurutkannya di sana ke folder per genre dan artis.",
+    "import": "Saya sudah punya mix di komputer ini",
+    "import_help": "Setelah asisten, impor akan terbuka: membaca folder Anda sekali, offline, dan tidak mengubah apa pun tanpa bertanya.",
+    "pace_lead": "HCLoader menjaga YouTube: satu permintaan sekaligus, jeda, batas harian, dan jeda panjang setelah diblokir. Anda bisa mengizinkan sedikit lebih:",
+    "pace_note": "“Tanpa pertimbangan” hanya ada di Pengaturan › Pembatasan – YouTube bisa memblokir alamat IP Anda.",
+    "interests_lead": "Apa yang Anda dengarkan? Ini hanya memilih saran daftar pantau.",
+    "genres": "Genre",
+    "festivals": "Festival",
+    "watchlist_lead": "Sumber daftar pantau diperiksa untuk set baru. Tidak ada pencarian sekarang – pemeriksaan pertama berjalan nanti dengan kecepatan yang lembut.",
+    "watchlist_title": "Saran",
+    "watchlist_none": "Tidak ada saran – pilih genre atau festival di langkah sebelumnya, atau tambahkan sumber nanti di Daftar pantau.",
+    "watchlist_note": "Set baru masuk ke Kotak masuk; tidak ada yang diunduh otomatis.",
+    "analysis_lead": "Setelah setiap unduhan, HCLoader dapat menganalisis file secara offline (prioritas rendah, satu file sekaligus):",
+    "an_loudness": "Kenyaringan dan bentuk gelombang",
+    "an_loudness_help": "Volume merata di pemutar dan bentuk gelombang sebagai garis waktu.",
+    "an_tempo": "BPM dan kunci nada",
+    "an_tempo_help": "Untuk filter, daftar putar pintar, dan ekspor DJ.",
+    "an_fingerprint": "Sidik jari audio",
+    "an_fingerprint_help": "Mengenali unggahan ulang set yang sudah Anda miliki.",
+    "analysis_note": "Anda bisa menjalankan pemindaian untuk seluruh pustaka nanti di Pengaturan.",
+    "back": "Kembali",
+    "next": "Berikutnya",
+    "finish": "Selesai",
+    "skip": "Lewati asisten",
+    "skipped": "Asisten dilewati – Anda selalu bisa menemukannya di Pengaturan › Umum.",
+    "done": "Semua siap – selamat menikmati!",
+    "done_sources": {
+      "other": "Semua siap – {n} sumber ditambahkan ke daftar pantau."
+    },
+    "hint_title": "Baru: asisten penyiapan",
+    "hint_text": "Periksa alat, folder, kecepatan YouTube, dan analisis dalam beberapa langkah.",
+    "hint_open": "Buka",
+    "hint_later": "Nanti saja"
   }
 });

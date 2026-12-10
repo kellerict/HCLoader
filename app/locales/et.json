@@ -804,5 +804,21 @@
     "failed": "Sünkroonimine ebaõnnestus: {error}",
     "plan_changed": "Sihtkoht on pärast kontrolli muutunud – vaata uus plaan üle ja kinnita uuesti",
     "m3u_exists": "{path} on juba olemas ega pärine HCLoaderilt – jäetakse puutumata"
+  },
+  "dj": {
+    "format_invalid": "Tundmatu ekspordivorming",
+    "no_sources": "Vali vähemalt üks allikas",
+    "too_many_sources": "Ühe ekspordi kohta kuni {max} allikat",
+    "folder_relative": "Vali täielik kaustatee (nt D:\\Music\\DJ export)",
+    "library": "Kogu",
+    "name_missing": "Sisesta failinimi",
+    "path_too_long": "Tee oleks pikem kui {max} märki – vali lühem kaust või nimi",
+    "name_clash": "Kaks allikat kirjutaksid sama faili ({name}) – nimeta üks ümber",
+    "write_failed": "Eksporti ei saanud kirjutada: {error}",
+    "invalid_xml": "rekordboxi faili ei õnnestunud korrektselt luua – midagi ei kirjutatud (vaata logi)",
+    "exported": "DJ-eksport ({fmt}) kirjutatud asukohta {path} – lugusid: {n}"
+  },
+  "setup": {
+    "target_relative": "Vali täielik kaustatee (nt D:\\Music\\HCLoader)"
   }
 }

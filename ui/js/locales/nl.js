@@ -842,7 +842,9 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "backup": "Back-up en herstel",
       "care": "Importeren en controleren",
       "diagnostics": "Diagnose",
-      "tempo": "BPM & toonsoort (offline)"
+      "tempo": "BPM & toonsoort (offline)",
+      "setup": "Installatie-assistent",
+      "dj_export": "DJ-export"
     },
     "general": {
       "language": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
       "no_numpy_title": "numpy ontbreekt",
       "no_numpy": "BPM- en toonsoortherkenning heeft het Python-pakket numpy nodig. Voer setup.ps1 opnieuw uit of werk de app bij.",
       "no_ffmpeg": "BPM- en toonsoortherkenning heeft ffmpeg nodig (bin\\ffmpeg.exe, geïnstalleerd door setup.ps1). Instellingen › Onderhoud toont de status."
+    },
+    "setup": {
+      "label": "Installatie-assistent",
+      "help": "Taal, hulpprogramma’s, muziekmap, YouTube-tempo, interesses, suggesties voor de volglijst en analyse – stap voor stap.",
+      "button": "Installatie-assistent openen"
+    },
+    "dj_export_open": {
+      "label": "Export voor DJ-software",
+      "help": "rekordbox-XML, Serato-crates, M3U8 of CSV – alleen in bestanden die jij kiest.",
+      "button": "DJ-export openen"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Exportmap",
+        "help": "Waar rekordbox-XML-, CSV- en M3U8-exports komen. Leeg = ‘DJ export’ in de doelmap.",
+        "ph": "‘DJ export’ in de doelmap"
+      },
+      "serato_folder": {
+        "label": "Map voor Serato-crates",
+        "help": "Meestal Muziek\\_Serato_\\Subcrates, of _Serato_\\Subcrates op een externe schijf. Leeg = die map als hij bestaat, anders ‘Serato’ in de exportmap.",
+        "ph": "Muziek\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cues",
+        "help": "rekordbox: trackbegins uit tracklists worden memory cues."
+      },
+      "hot_cues": {
+        "label": "Hot cues",
+        "help": "rekordbox: de eerste acht trackbegins worden ook hot cues A–H."
+      },
+      "beat_grid": {
+        "label": "Beatgrid",
+        "help": "rekordbox: een beatgrid uit de gemeten BPM schrijven, vanaf 0:00. Uit = rekordbox analyseert het."
+      },
+      "csv_delimiter": {
+        "label": "CSV-scheidingsteken",
+        "help": "Puntkomma voor Excel met Duitse of Zwitserse landinstellingen."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
         "off": "Uit",
         "own": "Eigen bestanden",
         "all": "Alle bestanden"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Komma",
+        "semicolon": "Puntkomma"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "nl", "name": "Nederlands", "dir": "ltr", "intl": "nl-
     "toast_cancelled": "Synchronisatie geannuleerd: {copied} gekopieerd, {skipped} al aanwezig, {deleted} verwijderd",
     "space_note": "Ruimte die het verwijderen vrijmaakt, telt niet mee – synchroniseer daarna opnieuw om ze te vullen.",
     "checking": "Doel controleren …"
+  },
+  "dj": {
+    "title": "Export voor DJ-software",
+    "button": "DJ-export",
+    "button_title": "Exporteren voor rekordbox of Serato, als M3U8 of CSV",
+    "library": "Hele bibliotheek",
+    "format": "Formaat",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Eén XML-bestand met alle tracks en playlists, BPM, toonsoort en cuepunten uit tracklists. Je importeert het in rekordbox – je rekordbox-bibliotheek blijft onaangeroerd.",
+    "fmt_serato_help": "Eén crate per playlist onder ‘HCLoader’. Kies de map Subcrates in _Serato_ – de Serato-database zelf wordt nooit gewijzigd.",
+    "fmt_m3u8_help": "Eén playlistbestand per bron – werkt met bijna elke speler en DJ-software.",
+    "fmt_csv_help": "Eén tabel met alle tracks, BPM, toonsoort en paden – voor spreadsheets.",
+    "sources": "Wat exporteren",
+    "group_preset": "Huidige selectie",
+    "group_library": "Bibliotheek",
+    "group_smart": "Slimme playlists",
+    "group_saved": "Opgeslagen playlists",
+    "group_genre": "Genres",
+    "group_festival": "Festivals en reeksen",
+    "folder": "Map",
+    "file_name": "Bestandsnaam",
+    "name_ph": "Standaardnaam",
+    "memory_cues": "Memory cues uit tracklists",
+    "memory_cues_help": "Elk trackbegin met een tijd wordt een memory cue.",
+    "hot_cues": "De eerste acht ook als hot cues A–H",
+    "beat_grid": "Beatgrid uit BPM",
+    "beat_grid_help": "Begint op 0:00 – alleen nuttig voor sets met een vast tempo. Uit: rekordbox analyseert het grid zelf.",
+    "delimiter": "Scheidingsteken",
+    "delim_comma": "Komma",
+    "delim_semicolon": "Puntkomma (Excel)",
+    "serato_note": "Serato houdt crates per schijf bij: sets op een andere schijf dan deze map worden weggelaten. Start Serato opnieuw om nieuwe crates te zien.",
+    "need_source": "Kies ten minste één bron.",
+    "checking": "Controleren …",
+    "sum_tracks": {
+      "one": "{n} track",
+      "other": "{n} tracks"
+    },
+    "sum_playlists": {
+      "one": "{n} playlist",
+      "other": "{n} playlists"
+    },
+    "sum_cues": "met cuepunten: {n}",
+    "sum_bpm": "met BPM: {n}",
+    "sum_key": "met toonsoort: {n}",
+    "missing": "bestand ontbreekt: {n}",
+    "unsupported": "formaat niet ondersteund: {n}",
+    "other_drive": "op andere schijf, weggelaten: {n}",
+    "files": "Bestanden: {n}",
+    "exists": {
+      "one": "{n} bestand bestaat al en wordt vervangen:",
+      "other": "{n} bestanden bestaan al en worden vervangen:"
+    },
+    "export": "Exporteren",
+    "overwrite": "Vervangen",
+    "close": "Sluiten",
+    "done": "{tracks} in {playlists} geëxporteerd naar {folder}.",
+    "howto_rekordbox": "In rekordbox: Voorkeuren › Weergave › Lay-out › ‘rekordbox xml’ aanzetten, dan Voorkeuren › Geavanceerd › Database › rekordbox xml › dit bestand kiezen. De playlists verschijnen onder ‘rekordbox xml’.",
+    "howto_serato": "Start Serato DJ opnieuw – de crates verschijnen onder ‘HCLoader’.",
+    "howto_m3u8": "Open de bestanden in je speler of DJ-software, of sleep ze erin.",
+    "howto_csv": "Open het bestand in een spreadsheetprogramma."
+  },
+  "cp": {
+    "title": "Opdrachtpalet",
+    "placeholder": "Zoek weergaven, instellingen, acties, mixen …",
+    "results": "Resultaten",
+    "help": "↑↓ kiezen · Enter uitvoeren · Esc sluiten",
+    "none": "Niets gevonden.",
+    "count": {
+      "one": "{n} resultaat",
+      "other": "{n} resultaten"
+    },
+    "g": {
+      "recent": "Recent",
+      "action": "Acties",
+      "view": "Weergaven",
+      "setting": "Instellingen",
+      "playlist": "Playlists",
+      "dj": "DJ’s",
+      "festival": "Festivals",
+      "mix": "Mixen",
+      "smart": "Slimme playlist"
+    },
+    "a": {
+      "queue_start": "Downloadwachtrij starten",
+      "queue_pause": "Downloadwachtrij pauzeren",
+      "watchlist": "Volglijst nu controleren",
+      "loudness": "Luidheid en golfvorm analyseren",
+      "tempo": "BPM en toonsoort analyseren",
+      "fingerprint": "Re-uploads zoeken (vingerafdrukken)",
+      "tracklists": "Tracklists inlezen",
+      "festivals": "Festivals toewijzen",
+      "dj_export": "Export voor DJ-software",
+      "sync": "Synchroniseren met telefoon of USB-schijf",
+      "import": "Bestaande collectie importeren",
+      "check": "Bibliotheek controleren",
+      "backup": "Database back-uppen",
+      "update": "Zoeken naar app-update",
+      "setup": "Installatie-assistent openen",
+      "shortcuts": "Sneltoetsen"
+    },
+    "k": {
+      "queue": "downloads wachtrij starten hervatten pauze",
+      "watchlist": "volglijst bronnen controleren nieuwe sets",
+      "analysis": "analyse doorloop bibliotheek scannen",
+      "dj_export": "rekordbox serato crate xml m3u csv dj export",
+      "sync": "synchroniseren telefoon usb stick kopiëren apparaat",
+      "import": "import collectie map onderhoud",
+      "backup": "back-up database",
+      "update": "update versie",
+      "setup": "installatie assistent eerste start welkom",
+      "shortcuts": "toetsen toetsenbord sneltoetsen hulp"
+    },
+    "started": "Gestart: {what}",
+    "already_running": "Loopt al: {what}",
+    "queue_started": "Downloadwachtrij gestart",
+    "queue_paused": "Downloadwachtrij gepauzeerd",
+    "backup_done": "Back-up opgeslagen: {path}",
+    "dj_export_hint": "DJ-export",
+    "sc": {
+      "palette": "Opdrachtpalet openen (ook in tekstvelden)",
+      "views": "Weergave wisselen (Ontdekken … Instellingen)",
+      "save": "Instellingen opslaan",
+      "search": "Naar het zoekveld (Ontdekken)",
+      "space": "Spatie",
+      "play": "Afspelen of pauzeren in de minispeler",
+      "seek": "10 s terug of vooruit",
+      "close": "Dialogen en menu’s sluiten"
+    }
+  },
+  "setup": {
+    "title": "Installatie-assistent",
+    "step_of": "Stap {n} van {total}",
+    "step_language": "Taal",
+    "step_tools": "Hulpprogramma’s",
+    "step_folder": "Muziekmap",
+    "step_pace": "YouTube-tempo",
+    "step_interests": "Interesses",
+    "step_watchlist": "Suggesties voor de volglijst",
+    "step_analysis": "Analyse",
+    "welcome": "Welkom bij HCLoader! Een paar vragen en je bent klaar. Je kunt altijd overslaan en alles later in Instellingen wijzigen.",
+    "language_note": "De assistent wisselt meteen, de rest van de app na afloop.",
+    "tools_lead": "HCLoader heeft twee hulpprogramma’s nodig. Hier wordt niets gedownload.",
+    "deno_what": "Lost de JavaScript-uitdagingen van YouTube op – nodig voor YouTube-downloads.",
+    "ffmpeg_what": "Zet om naar MP3 en meet luidheid, BPM en toonsoort.",
+    "tool_ok": "gevonden",
+    "tool_missing": "ontbreekt",
+    "tools_ok": "Alles klaar.",
+    "fix_portable": "Download het portable ZIP opnieuw en pak het uit over deze map – het bevat beide programma’s.",
+    "fix_installed": "Voer de HCLoader-installatie opnieuw uit (herstellen) – die installeert beide programma’s.",
+    "fix_venv": "Voer scripts\\fetch_binaries.ps1 uit in PowerShell en controleer opnieuw.",
+    "recheck": "Opnieuw controleren",
+    "folder_lead": "Waar moeten je mixen komen? HCLoader sorteert ze daar in genre- en artiestmappen.",
+    "import": "Ik heb al mixen op deze computer",
+    "import_help": "Na de assistent opent de import: die leest je map één keer, offline, en wijzigt niets zonder te vragen.",
+    "pace_lead": "HCLoader ontziet YouTube: één verzoek tegelijk, pauzes, daglimieten en een lange pauze na een blokkade. Je kunt iets meer toestaan:",
+    "pace_note": "‘Zonder rekening te houden’ bestaat alleen in Instellingen › Beperkingen – YouTube kan je IP-adres blokkeren.",
+    "interests_lead": "Waar luister je naar? Dit kiest alleen de suggesties voor de volglijst.",
+    "genres": "Genres",
+    "festivals": "Festivals",
+    "watchlist_lead": "Bronnen in de volglijst worden gecontroleerd op nieuwe sets. Er wordt nu niets gezocht – de eerste controle volgt later in het rustige tempo.",
+    "watchlist_title": "Suggesties",
+    "watchlist_none": "Geen suggesties – kies genres of festivals in de vorige stap, of voeg later bronnen toe in de volglijst.",
+    "watchlist_note": "Nieuwe sets komen in de Inbox; er wordt niets automatisch gedownload.",
+    "analysis_lead": "Na elke download kan HCLoader het bestand offline analyseren (lage prioriteit, één bestand tegelijk):",
+    "an_loudness": "Luidheid en golfvorm",
+    "an_loudness_help": "Gelijkmatig volume in de speler en een golfvorm als tijdlijn.",
+    "an_tempo": "BPM en toonsoort",
+    "an_tempo_help": "Voor filters, slimme playlists en de DJ-export.",
+    "an_fingerprint": "Audiovingerafdruk",
+    "an_fingerprint_help": "Herkent re-uploads van sets die je al hebt.",
+    "analysis_note": "Deze doorlopen kun je later in Instellingen voor de hele bibliotheek starten.",
+    "back": "Terug",
+    "next": "Volgende",
+    "finish": "Voltooien",
+    "skip": "Assistent overslaan",
+    "skipped": "Assistent overgeslagen – je vindt hem altijd onder Instellingen › Algemeen.",
+    "done": "Alles klaar – veel plezier!",
+    "done_sources": {
+      "one": "Alles klaar – {n} bron aan de volglijst toegevoegd.",
+      "other": "Alles klaar – {n} bronnen aan de volglijst toegevoegd."
+    },
+    "hint_title": "Nieuw: installatie-assistent",
+    "hint_text": "Controleer hulpprogramma’s, map, YouTube-tempo en analyse in een paar stappen.",
+    "hint_open": "Openen",
+    "hint_later": "Niet nu"
   }
 });

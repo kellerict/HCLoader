@@ -803,5 +803,21 @@
     "failed": "Falló la sincronización: {error}",
     "plan_changed": "El destino cambió desde la comprobación – revisa el nuevo plan y confirma de nuevo",
     "m3u_exists": "{path} ya existe y no es de HCLoader – no se toca"
+  },
+  "dj": {
+    "format_invalid": "Formato de exportación desconocido",
+    "no_sources": "Elige al menos una fuente",
+    "too_many_sources": "Como máximo {max} fuentes por exportación",
+    "folder_relative": "Elige una ruta de carpeta completa (p. ej. D:\\Music\\DJ export)",
+    "library": "Biblioteca",
+    "name_missing": "Introduce un nombre de archivo",
+    "path_too_long": "La ruta superaría {max} caracteres – elige una carpeta o un nombre más corto",
+    "name_clash": "Dos fuentes escribirían el mismo archivo ({name}) – cambia el nombre de una",
+    "write_failed": "No se pudo escribir la exportación: {error}",
+    "invalid_xml": "El archivo de rekordbox no se pudo crear correctamente – no se escribió nada (ver el registro)",
+    "exported": "Exportación DJ ({fmt}) escrita en {path} – pistas: {n}"
+  },
+  "setup": {
+    "target_relative": "Elige una ruta de carpeta completa (p. ej. D:\\Music\\HCLoader)"
   }
 }

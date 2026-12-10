@@ -842,7 +842,9 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "backup": "Varmuuskopio ja palautus",
       "care": "Tuonti ja tarkistus",
       "diagnostics": "Diagnostiikka",
-      "tempo": "BPM ja sävellaji (offline)"
+      "tempo": "BPM ja sävellaji (offline)",
+      "setup": "Ohjattu käyttöönotto",
+      "dj_export": "DJ-vienti"
     },
     "general": {
       "language": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
       "no_numpy_title": "numpy puuttuu",
       "no_numpy": "BPM:n ja sävellajin tunnistus tarvitsee Python-paketin numpy. Suorita setup.ps1 uudelleen tai päivitä sovellus.",
       "no_ffmpeg": "BPM:n ja sävellajin tunnistus tarvitsee ffmpegin (bin\\ffmpeg.exe, asentaa setup.ps1). Asetukset › Ylläpito näyttää tilan."
+    },
+    "setup": {
+      "label": "Ohjattu käyttöönotto",
+      "help": "Kieli, työkalut, musiikkikansio, YouTube-tahti, kiinnostukset, seurantaehdotukset ja analyysi – vaihe vaiheelta.",
+      "button": "Avaa ohjattu käyttöönotto"
+    },
+    "dj_export_open": {
+      "label": "Vienti DJ-ohjelmiin",
+      "help": "rekordbox-XML, Serato-cratet, M3U8 tai CSV – kirjoitetaan vain valitsemiisi tiedostoihin.",
+      "button": "Avaa DJ-vienti"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Vientikansio",
+        "help": "Minne rekordbox-XML-, CSV- ja M3U8-viennit tallennetaan. Tyhjä = ”DJ export” kohdekansiossa.",
+        "ph": "”DJ export” kohdekansiossa"
+      },
+      "serato_folder": {
+        "label": "Serato-cratejen kansio",
+        "help": "Yleensä Musiikki\\_Serato_\\Subcrates tai ulkoisella asemalla _Serato_\\Subcrates. Tyhjä = se kansio, jos se on olemassa, muuten ”Serato” vientikansiossa.",
+        "ph": "Musiikki\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cuet",
+        "help": "rekordbox: kappalelistojen kappaleiden alut tulevat memory cueiksi."
+      },
+      "hot_cues": {
+        "label": "Hot cuet",
+        "help": "rekordbox: kahdeksan ensimmäistä kappaleen alkua tulevat myös hot cueiksi A–H."
+      },
+      "beat_grid": {
+        "label": "Beatgrid",
+        "help": "rekordbox: kirjoita beatgrid mitatusta BPM:stä alkaen kohdasta 0:00. Pois = rekordbox analysoi sen."
+      },
+      "csv_delimiter": {
+        "label": "CSV-erotin",
+        "help": "Puolipiste Excelille saksalaisilla tai sveitsiläisillä alueasetuksilla."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
         "off": "Pois",
         "own": "Omat tiedostot",
         "all": "Kaikki tiedostot"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Pilkku",
+        "semicolon": "Puolipiste"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "fi", "name": "Suomi", "dir": "ltr", "intl": "fi-FI"},
     "toast_cancelled": "Synkronointi peruttu: {copied} kopioitu, {skipped} jo olemassa, {deleted} poistettu",
     "space_note": "Poistoilla vapautuvaa tilaa ei lasketa – synkronoi uudelleen sen jälkeen täyttääksesi sen.",
     "checking": "Tarkistetaan kohdetta …"
+  },
+  "dj": {
+    "title": "Vienti DJ-ohjelmiin",
+    "button": "DJ-vienti",
+    "button_title": "Vie rekordboxiin tai Seratoon, M3U8- tai CSV-muodossa",
+    "library": "Koko kirjasto",
+    "format": "Muoto",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Yksi XML-tiedosto, jossa kaikki kappaleet ja soittolistat, BPM, sävellaji ja cue-pisteet kappalelistoista. Tuot sen rekordboxiin – rekordbox-kirjastoasi ei muuteta.",
+    "fmt_serato_help": "Yksi crate soittolistaa kohden kohdassa ”HCLoader”. Valitse _Serato_-kansion Subcrates-kansio – Seraton tietokantaa ei koskaan muuteta.",
+    "fmt_m3u8_help": "Yksi soittolistatiedosto lähdettä kohden – toimii lähes kaikissa soittimissa ja DJ-ohjelmissa.",
+    "fmt_csv_help": "Yksi taulukko, jossa kaikki kappaleet, BPM, sävellaji ja polut – taulukkolaskentaan.",
+    "sources": "Mitä viedään",
+    "group_preset": "Nykyinen valinta",
+    "group_library": "Kirjasto",
+    "group_smart": "Älykkäät soittolistat",
+    "group_saved": "Tallennetut soittolistat",
+    "group_genre": "Tyylilajit",
+    "group_festival": "Festivaalit ja sarjat",
+    "folder": "Kansio",
+    "file_name": "Tiedostonimi",
+    "name_ph": "Oletusnimi",
+    "memory_cues": "Memory cuet kappalelistoista",
+    "memory_cues_help": "Jokaisesta ajallisesta kappaleen alusta tulee memory cue.",
+    "hot_cues": "Kahdeksan ensimmäistä myös hot cueiksi A–H",
+    "beat_grid": "Beatgrid BPM:stä",
+    "beat_grid_help": "Alkaa kohdasta 0:00 – hyödyllinen vain tasatempoisissa seteissä. Pois: rekordbox analysoi ruudukon itse.",
+    "delimiter": "Erotin",
+    "delim_comma": "Pilkku",
+    "delim_semicolon": "Puolipiste (Excel)",
+    "serato_note": "Serato pitää cratet asemakohtaisesti: muulla asemalla kuin tämä kansio olevat setit jätetään pois. Käynnistä Serato uudelleen nähdäksesi uudet cratet.",
+    "need_source": "Valitse vähintään yksi lähde.",
+    "checking": "Tarkistetaan …",
+    "sum_tracks": {
+      "one": "{n} kappale",
+      "other": "{n} kappaletta"
+    },
+    "sum_playlists": {
+      "one": "{n} soittolista",
+      "other": "{n} soittolistaa"
+    },
+    "sum_cues": "cue-pisteillä: {n}",
+    "sum_bpm": "BPM:llä: {n}",
+    "sum_key": "sävellajilla: {n}",
+    "missing": "tiedosto puuttuu: {n}",
+    "unsupported": "muotoa ei tueta: {n}",
+    "other_drive": "toisella asemalla, jätetty pois: {n}",
+    "files": "Tiedostot: {n}",
+    "exists": {
+      "one": "{n} tiedosto on jo olemassa ja korvataan:",
+      "other": "{n} tiedostoa on jo olemassa ja korvataan:"
+    },
+    "export": "Vie",
+    "overwrite": "Korvaa",
+    "close": "Sulje",
+    "done": "Viety kansioon {folder}: {tracks}, {playlists}.",
+    "howto_rekordbox": "rekordboxissa: Asetukset › Näkymä › Asettelu › ota ”rekordbox xml” käyttöön, sitten Asetukset › Lisäasetukset › Tietokanta › rekordbox xml › valitse tämä tiedosto. Soittolistat näkyvät kohdassa ”rekordbox xml”.",
+    "howto_serato": "Käynnistä Serato DJ uudelleen – cratet näkyvät kohdassa ”HCLoader”.",
+    "howto_m3u8": "Avaa tiedostot soittimessa tai DJ-ohjelmassa, tai vedä ne sinne.",
+    "howto_csv": "Avaa tiedosto taulukkolaskentaohjelmassa."
+  },
+  "cp": {
+    "title": "Komentopaletti",
+    "placeholder": "Hae näkymiä, asetuksia, toimintoja, miksejä …",
+    "results": "Tulokset",
+    "help": "↑↓ valitse · Enter suorita · Esc sulje",
+    "none": "Mitään ei löytynyt.",
+    "count": {
+      "one": "{n} tulos",
+      "other": "{n} tulosta"
+    },
+    "g": {
+      "recent": "Viimeksi",
+      "action": "Toiminnot",
+      "view": "Näkymät",
+      "setting": "Asetukset",
+      "playlist": "Soittolistat",
+      "dj": "DJ:t",
+      "festival": "Festivaalit",
+      "mix": "Miksit",
+      "smart": "Älykäs soittolista"
+    },
+    "a": {
+      "queue_start": "Käynnistä latausjono",
+      "queue_pause": "Keskeytä latausjono",
+      "watchlist": "Tarkista seuranta nyt",
+      "loudness": "Analysoi äänenvoimakkuus ja aaltomuoto",
+      "tempo": "Analysoi BPM ja sävellaji",
+      "fingerprint": "Etsi uudelleenlataukset (sormenjäljet)",
+      "tracklists": "Lue kappalelistat",
+      "festivals": "Liitä festivaalit",
+      "dj_export": "Vienti DJ-ohjelmiin",
+      "sync": "Synkronoi puhelimeen tai USB-asemaan",
+      "import": "Tuo olemassa oleva kokoelma",
+      "check": "Tarkista kirjasto",
+      "backup": "Varmuuskopioi tietokanta",
+      "update": "Tarkista sovelluspäivitys",
+      "setup": "Avaa ohjattu käyttöönotto",
+      "shortcuts": "Pikanäppäimet"
+    },
+    "k": {
+      "queue": "lataukset jono käynnistä jatka tauko",
+      "watchlist": "seuranta lähteet tarkista uudet setit",
+      "analysis": "analyysi läpikäynti kirjasto skannaa",
+      "dj_export": "rekordbox serato crate xml m3u csv dj vienti",
+      "sync": "synkronoi puhelin usb tikku kopioi laite",
+      "import": "tuonti kokoelma kansio ylläpito",
+      "backup": "varmuuskopio tietokanta",
+      "update": "päivitys versio",
+      "setup": "käyttöönotto ohjattu ensimmäinen käynnistys tervetuloa",
+      "shortcuts": "näppäimet näppäimistö pikanäppäimet ohje"
+    },
+    "started": "Käynnistetty: {what}",
+    "already_running": "Käynnissä jo: {what}",
+    "queue_started": "Latausjono käynnistetty",
+    "queue_paused": "Latausjono keskeytetty",
+    "backup_done": "Varmuuskopio tallennettu: {path}",
+    "dj_export_hint": "DJ-vienti",
+    "sc": {
+      "palette": "Avaa komentopaletti (myös tekstikentissä)",
+      "views": "Vaihda näkymää (Löydä … Asetukset)",
+      "save": "Tallenna asetukset",
+      "search": "Siirry hakukenttään (Löydä)",
+      "space": "Välilyönti",
+      "play": "Toista tai tauota minisoittimessa",
+      "seek": "Hyppää 10 s taakse tai eteen",
+      "close": "Sulje ikkunat ja valikot"
+    }
+  },
+  "setup": {
+    "title": "Ohjattu käyttöönotto",
+    "step_of": "Vaihe {n}/{total}",
+    "step_language": "Kieli",
+    "step_tools": "Työkalut",
+    "step_folder": "Musiikkikansio",
+    "step_pace": "YouTube-tahti",
+    "step_interests": "Kiinnostukset",
+    "step_watchlist": "Seurantaehdotukset",
+    "step_analysis": "Analyysi",
+    "welcome": "Tervetuloa HCLoaderiin! Muutama kysymys, ja olet valmis. Voit ohittaa milloin tahansa ja muuttaa kaiken myöhemmin asetuksista.",
+    "language_note": "Ohjattu toiminto vaihtaa heti, muu sovellus lopuksi.",
+    "tools_lead": "HCLoader tarvitsee kaksi apuohjelmaa. Täällä ei ladata mitään.",
+    "deno_what": "Ratkaisee YouTuben JavaScript-haasteet – tarvitaan YouTube-latauksiin.",
+    "ffmpeg_what": "Muuntaa MP3:ksi ja mittaa äänenvoimakkuuden, BPM:n ja sävellajin.",
+    "tool_ok": "löytyi",
+    "tool_missing": "puuttuu",
+    "tools_ok": "Kaikki valmiina.",
+    "fix_portable": "Lataa portable-ZIP uudelleen ja pura se tämän kansion päälle – se sisältää molemmat ohjelmat.",
+    "fix_installed": "Suorita HCLoaderin asennus uudelleen (korjaus) – se asentaa molemmat ohjelmat.",
+    "fix_venv": "Suorita scripts\\fetch_binaries.ps1 PowerShellissä ja tarkista uudelleen.",
+    "recheck": "Tarkista uudelleen",
+    "folder_lead": "Minne miksisi tallennetaan? HCLoader lajittelee ne sinne tyylilaji- ja artistikansioihin.",
+    "import": "Minulla on jo miksejä tällä tietokoneella",
+    "import_help": "Ohjatun toiminnon jälkeen avautuu tuonti: se lukee kansiosi kerran, offline, eikä muuta mitään kysymättä.",
+    "pace_lead": "HCLoader säästää YouTubea: yksi pyyntö kerrallaan, tauot, päiväkohtaiset rajat ja pitkä tauko eston jälkeen. Voit sallia hieman enemmän:",
+    "pace_note": "”Ilman varovaisuutta” on vain kohdassa Asetukset › Rajoitus – YouTube voi estää IP-osoitteesi.",
+    "interests_lead": "Mitä kuuntelet? Tämä valitsee vain seurantaehdotukset.",
+    "genres": "Tyylilajit",
+    "festivals": "Festivaalit",
+    "watchlist_lead": "Seurannan lähteistä tarkistetaan uudet setit. Mitään ei haeta nyt – ensimmäinen tarkistus tehdään myöhemmin varovaisessa tahdissa.",
+    "watchlist_title": "Ehdotukset",
+    "watchlist_none": "Ei ehdotuksia – valitse tyylilajeja tai festivaaleja edellisessä vaiheessa, tai lisää lähteitä myöhemmin Seurantaan.",
+    "watchlist_note": "Uudet setit tulevat Saapuneisiin; mitään ei ladata automaattisesti.",
+    "analysis_lead": "Jokaisen latauksen jälkeen HCLoader voi analysoida tiedoston offline (matala prioriteetti, yksi tiedosto kerrallaan):",
+    "an_loudness": "Äänenvoimakkuus ja aaltomuoto",
+    "an_loudness_help": "Tasainen äänenvoimakkuus soittimessa ja aaltomuoto aikajanana.",
+    "an_tempo": "BPM ja sävellaji",
+    "an_tempo_help": "Suodattimiin, älykkäisiin soittolistoihin ja DJ-vientiin.",
+    "an_fingerprint": "Äänisormenjälki",
+    "an_fingerprint_help": "Tunnistaa uudelleenlataukset seteistä, jotka sinulla jo on.",
+    "analysis_note": "Voit ajaa nämä läpikäynnit koko kirjastolle myöhemmin asetuksista.",
+    "back": "Takaisin",
+    "next": "Seuraava",
+    "finish": "Valmis",
+    "skip": "Ohita ohjattu toiminto",
+    "skipped": "Ohjattu toiminto ohitettiin – löydät sen aina kohdasta Asetukset › Yleiset.",
+    "done": "Kaikki valmista – pidä hauskaa!",
+    "done_sources": {
+      "one": "Kaikki valmista – {n} lähde lisätty seurantaan.",
+      "other": "Kaikki valmista – {n} lähdettä lisätty seurantaan."
+    },
+    "hint_title": "Uutta: ohjattu käyttöönotto",
+    "hint_text": "Tarkista työkalut, kansio, YouTube-tahti ja analyysi muutamassa vaiheessa.",
+    "hint_open": "Avaa",
+    "hint_later": "Ei nyt"
   }
 });

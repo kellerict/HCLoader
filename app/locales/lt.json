@@ -826,5 +826,21 @@
     "failed": "Sinchronizavimas nepavyko: {error}",
     "plan_changed": "Paskirtis pasikeitė po patikrinimo – peržiūrėkite naują planą ir patvirtinkite dar kartą",
     "m3u_exists": "{path} jau yra ir nėra iš HCLoader – paliekamas nepaliestas"
+  },
+  "dj": {
+    "format_invalid": "Nežinomas eksporto formatas",
+    "no_sources": "Pasirinkite bent vieną šaltinį",
+    "too_many_sources": "Daugiausia {max} šaltinių vienam eksportui",
+    "folder_relative": "Pasirinkite visą aplanko kelią (pvz., D:\\Music\\DJ export)",
+    "library": "Biblioteka",
+    "name_missing": "Įveskite failo pavadinimą",
+    "path_too_long": "Kelias būtų ilgesnis nei {max} simbolių – pasirinkite trumpesnį aplanką ar pavadinimą",
+    "name_clash": "Du šaltiniai rašytų tą patį failą ({name}) – pervardykite vieną",
+    "write_failed": "Eksporto nepavyko įrašyti: {error}",
+    "invalid_xml": "rekordbox failo nepavyko teisingai sukurti – nieko neįrašyta (žr. žurnalą)",
+    "exported": "DJ eksportas ({fmt}) įrašytas į {path} – takelių: {n}"
+  },
+  "setup": {
+    "target_relative": "Pasirinkite visą aplanko kelią (pvz., D:\\Music\\HCLoader)"
   }
 }

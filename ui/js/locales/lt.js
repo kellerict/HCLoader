@@ -884,7 +884,9 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "backup": "Atsarginė kopija ir atkūrimas",
       "care": "Importas ir patikra",
       "diagnostics": "Diagnostika",
-      "tempo": "BPM ir tonacija (neprisijungus)"
+      "tempo": "BPM ir tonacija (neprisijungus)",
+      "setup": "Sąrankos vedlys",
+      "dj_export": "DJ eksportas"
     },
     "general": {
       "language": {
@@ -1759,6 +1761,44 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
       "no_numpy_title": "Trūksta numpy",
       "no_numpy": "BPM ir tonacijos atpažinimui reikia Python paketo numpy. Paleiskite setup.ps1 dar kartą arba atnaujinkite programą.",
       "no_ffmpeg": "BPM ir tonacijos atpažinimui reikia ffmpeg (bin\\ffmpeg.exe, įdiegia setup.ps1). Nustatymai › Priežiūra rodo būseną."
+    },
+    "setup": {
+      "label": "Sąrankos vedlys",
+      "help": "Kalba, įrankiai, muzikos aplankas, YouTube tempas, pomėgiai, stebimų pasiūlymai ir analizė – žingsnis po žingsnio.",
+      "button": "Atidaryti sąrankos vedlį"
+    },
+    "dj_export_open": {
+      "label": "Eksportas į DJ programas",
+      "help": "rekordbox XML, Serato crate, M3U8 ar CSV – rašoma tik į jūsų pasirinktus failus.",
+      "button": "Atidaryti DJ eksportą"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Eksporto aplankas",
+        "help": "Kur saugomi rekordbox XML, CSV ir M3U8 eksportai. Tuščia = „DJ export“ tiksliniame aplanke.",
+        "ph": "„DJ export“ tiksliniame aplanke"
+      },
+      "serato_folder": {
+        "label": "Serato crate aplankas",
+        "help": "Dažniausiai Muzika\\_Serato_\\Subcrates arba išoriniame diske _Serato_\\Subcrates. Tuščia = tas aplankas, jei jis yra, kitaip „Serato“ eksporto aplanke.",
+        "ph": "Muzika\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cue",
+        "help": "rekordbox: takelių pradžios iš takelių sąrašų tampa memory cue."
+      },
+      "hot_cues": {
+        "label": "Hot cue",
+        "help": "rekordbox: pirmosios aštuonios takelių pradžios tampa ir hot cue A–H."
+      },
+      "beat_grid": {
+        "label": "Ritmo tinklelis",
+        "help": "rekordbox: įrašyti ritmo tinklelį iš išmatuoto BPM nuo 0:00. Išjungta = rekordbox jį analizuoja."
+      },
+      "csv_delimiter": {
+        "label": "CSV skyriklis",
+        "help": "Kabliataškis Excel su vokiškais ar šveicariškais regiono nustatymais."
+      }
     }
   },
   "opt": {
@@ -1822,6 +1862,12 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
         "off": "Išjungta",
         "own": "Savi failai",
         "all": "Visi failai"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Kablelis",
+        "semicolon": "Kabliataškis"
       }
     }
   },
@@ -3083,5 +3129,203 @@ HC.i18n.register({"code": "lt", "name": "Lietuvių", "dir": "ltr", "intl": "lt-L
     "toast_cancelled": "Sinchronizavimas atšauktas: nukopijuota {copied}, jau buvo {skipped}, pašalinta {deleted}",
     "space_note": "Šalinant atlaisvinta vieta neskaičiuojama – po to sinchronizuokite dar kartą, kad ją užpildytumėte.",
     "checking": "Tikrinama paskirtis …"
+  },
+  "dj": {
+    "title": "Eksportas į DJ programas",
+    "button": "DJ eksportas",
+    "button_title": "Eksportuoti į rekordbox ar Serato, kaip M3U8 ar CSV",
+    "library": "Visa biblioteka",
+    "format": "Formatas",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Vienas XML failas su visais takeliais ir grojaraščiais, BPM, tonacija ir cue taškais iš takelių sąrašų. Jį importuojate į rekordbox – jūsų rekordbox biblioteka lieka nepaliesta.",
+    "fmt_serato_help": "Vienas crate kiekvienam grojaraščiui skiltyje „HCLoader“. Pasirinkite aplanką Subcrates, esantį _Serato_ – pati Serato duomenų bazė niekada nekeičiama.",
+    "fmt_m3u8_help": "Vienas grojaraščio failas kiekvienam šaltiniui – veikia beveik su visais grotuvais ir DJ programomis.",
+    "fmt_csv_help": "Viena lentelė su visais takeliais, BPM, tonacija ir keliais – skaičiuoklėms.",
+    "sources": "Ką eksportuoti",
+    "group_preset": "Dabartinis pasirinkimas",
+    "group_library": "Biblioteka",
+    "group_smart": "Išmanieji grojaraščiai",
+    "group_saved": "Išsaugoti grojaraščiai",
+    "group_genre": "Žanrai",
+    "group_festival": "Festivaliai ir serijos",
+    "folder": "Aplankas",
+    "file_name": "Failo pavadinimas",
+    "name_ph": "Numatytasis pavadinimas",
+    "memory_cues": "Memory cue iš takelių sąrašų",
+    "memory_cues_help": "Kiekviena takelio pradžia su laiku tampa memory cue.",
+    "hot_cues": "Pirmieji aštuoni ir kaip hot cue A–H",
+    "beat_grid": "Ritmo tinklelis iš BPM",
+    "beat_grid_help": "Prasideda nuo 0:00 – naudinga tik setams su pastoviu tempu. Išjungta: rekordbox tinklelį analizuoja pats.",
+    "delimiter": "Skyriklis",
+    "delim_comma": "Kablelis",
+    "delim_semicolon": "Kabliataškis (Excel)",
+    "serato_note": "Serato crate laiko pagal diską: setai kitame diske nei šis aplankas praleidžiami. Kad pamatytumėte naujus crate, paleiskite Serato iš naujo.",
+    "need_source": "Pasirinkite bent vieną šaltinį.",
+    "checking": "Tikrinama …",
+    "sum_tracks": {
+      "one": "{n} takelis",
+      "few": "{n} takeliai",
+      "many": "{n} takelio",
+      "other": "{n} takelių"
+    },
+    "sum_playlists": {
+      "one": "{n} grojaraštis",
+      "few": "{n} grojaraščiai",
+      "many": "{n} grojaraščio",
+      "other": "{n} grojaraščių"
+    },
+    "sum_cues": "su cue taškais: {n}",
+    "sum_bpm": "su BPM: {n}",
+    "sum_key": "su tonacija: {n}",
+    "missing": "trūksta failo: {n}",
+    "unsupported": "formatas nepalaikomas: {n}",
+    "other_drive": "kitame diske, praleista: {n}",
+    "files": "Failai: {n}",
+    "exists": {
+      "one": "{n} failas jau yra ir bus pakeistas:",
+      "few": "{n} failai jau yra ir bus pakeisti:",
+      "many": "{n} failo jau yra ir bus pakeista:",
+      "other": "{n} failų jau yra ir bus pakeisti:"
+    },
+    "export": "Eksportuoti",
+    "overwrite": "Pakeisti",
+    "close": "Uždaryti",
+    "done": "Eksportuota į {folder}: {tracks}, {playlists}.",
+    "howto_rekordbox": "rekordbox: Nuostatos › Rodinys › Išdėstymas › įjunkite „rekordbox xml“, tada Nuostatos › Išplėstinės › Duomenų bazė › rekordbox xml › pasirinkite šį failą. Grojaraščiai atsiras skiltyje „rekordbox xml“.",
+    "howto_serato": "Paleiskite Serato DJ iš naujo – crate atsiras skiltyje „HCLoader“.",
+    "howto_m3u8": "Atidarykite failus savo grotuve ar DJ programoje arba nutempkite juos ten.",
+    "howto_csv": "Atidarykite failą skaičiuoklės programoje."
+  },
+  "cp": {
+    "title": "Komandų paletė",
+    "placeholder": "Ieškoti rodinių, nustatymų, veiksmų, miksų …",
+    "results": "Rezultatai",
+    "help": "↑↓ pasirinkti · Enter vykdyti · Esc uždaryti",
+    "none": "Nieko nerasta.",
+    "count": {
+      "one": "{n} rezultatas",
+      "few": "{n} rezultatai",
+      "many": "{n} rezultato",
+      "other": "{n} rezultatų"
+    },
+    "g": {
+      "recent": "Naujausi",
+      "action": "Veiksmai",
+      "view": "Rodiniai",
+      "setting": "Nustatymai",
+      "playlist": "Grojaraščiai",
+      "dj": "DJ",
+      "festival": "Festivaliai",
+      "mix": "Miksai",
+      "smart": "Išmanusis grojaraštis"
+    },
+    "a": {
+      "queue_start": "Paleisti atsisiuntimų eilę",
+      "queue_pause": "Pristabdyti atsisiuntimų eilę",
+      "watchlist": "Patikrinti stebimus dabar",
+      "loudness": "Analizuoti garsumą ir bangos formą",
+      "tempo": "Analizuoti BPM ir tonaciją",
+      "fingerprint": "Rasti pakartotinius įkėlimus (pirštų atspaudai)",
+      "tracklists": "Nuskaityti takelių sąrašus",
+      "festivals": "Priskirti festivalius",
+      "dj_export": "Eksportas į DJ programas",
+      "sync": "Sinchronizuoti su telefonu ar USB disku",
+      "import": "Importuoti esamą kolekciją",
+      "check": "Patikrinti biblioteką",
+      "backup": "Sukurti duomenų bazės atsarginę kopiją",
+      "update": "Ieškoti programos naujinio",
+      "setup": "Atidaryti sąrankos vedlį",
+      "shortcuts": "Spartieji klavišai"
+    },
+    "k": {
+      "queue": "atsisiuntimai eilė paleisti tęsti pristabdyti",
+      "watchlist": "stebimi šaltiniai tikrinti nauji setai",
+      "analysis": "analizė perėjimas biblioteka skenuoti",
+      "dj_export": "rekordbox serato crate xml m3u csv dj eksportas",
+      "sync": "sinchronizuoti telefonas usb atmintukas kopijuoti įrenginys",
+      "import": "importas kolekcija aplankas priežiūra",
+      "backup": "atsarginė kopija duomenų bazė",
+      "update": "naujinys versija",
+      "setup": "sąranka vedlys pirmas paleidimas sveiki",
+      "shortcuts": "klavišai klaviatūra spartieji pagalba"
+    },
+    "started": "Paleista: {what}",
+    "already_running": "Jau vykdoma: {what}",
+    "queue_started": "Atsisiuntimų eilė paleista",
+    "queue_paused": "Atsisiuntimų eilė pristabdyta",
+    "backup_done": "Atsarginė kopija išsaugota: {path}",
+    "dj_export_hint": "DJ eksportas",
+    "sc": {
+      "palette": "Atidaryti komandų paletę (ir teksto laukuose)",
+      "views": "Perjungti rodinį (Atrasti … Nustatymai)",
+      "save": "Išsaugoti nustatymus",
+      "search": "Eiti į paieškos lauką (Atrasti)",
+      "space": "Tarpas",
+      "play": "Groti ar pristabdyti mini grotuve",
+      "seek": "Peršokti 10 s atgal ar pirmyn",
+      "close": "Uždaryti dialogus ir meniu"
+    }
+  },
+  "setup": {
+    "title": "Sąrankos vedlys",
+    "step_of": "{n} žingsnis iš {total}",
+    "step_language": "Kalba",
+    "step_tools": "Įrankiai",
+    "step_folder": "Muzikos aplankas",
+    "step_pace": "YouTube tempas",
+    "step_interests": "Pomėgiai",
+    "step_watchlist": "Stebimų pasiūlymai",
+    "step_analysis": "Analizė",
+    "welcome": "Sveiki atvykę į HCLoader! Keli klausimai ir viskas paruošta. Galite bet kada praleisti ir viską vėliau pakeisti nustatymuose.",
+    "language_note": "Vedlys persijungia iš karto, likusi programa – pabaigoje.",
+    "tools_lead": "HCLoader reikia dviejų pagalbinių programų. Čia nieko neatsisiunčiama.",
+    "deno_what": "Sprendžia YouTube JavaScript užduotis – reikia YouTube atsisiuntimams.",
+    "ffmpeg_what": "Konvertuoja į MP3 ir matuoja garsumą, BPM ir tonaciją.",
+    "tool_ok": "rasta",
+    "tool_missing": "trūksta",
+    "tools_ok": "Viskas paruošta.",
+    "fix_portable": "Iš naujo atsisiųskite nešiojamąjį ZIP ir išskleiskite jį ant šio aplanko – jame yra abi programos.",
+    "fix_installed": "Iš naujo paleiskite HCLoader diegimą (taisyti) – jis įdiegs abi programas.",
+    "fix_venv": "PowerShell paleiskite scripts\\fetch_binaries.ps1 ir patikrinkite dar kartą.",
+    "recheck": "Tikrinti dar kartą",
+    "folder_lead": "Kur saugoti jūsų miksus? HCLoader ten juos surūšiuos į aplankus pagal žanrą ir atlikėją.",
+    "import": "Šiame kompiuteryje jau turiu miksų",
+    "import_help": "Po vedlio atsidarys importas: jis vieną kartą, neprisijungęs, perskaitys jūsų aplanką ir nieko nekeis neklausęs.",
+    "pace_lead": "HCLoader tausoja YouTube: viena užklausa vienu metu, pertraukos, dienos limitai ir ilga pertrauka po blokavimo. Galite leisti šiek tiek daugiau:",
+    "pace_note": "„Be atodairos“ yra tik skiltyje Nustatymai › Spartos ribojimas – YouTube gali užblokuoti jūsų IP adresą.",
+    "interests_lead": "Ko klausotės? Tai parenka tik stebimų pasiūlymus.",
+    "genres": "Žanrai",
+    "festivals": "Festivaliai",
+    "watchlist_lead": "Stebimų šaltiniai tikrinami ieškant naujų setų. Dabar nieko neieškoma – pirmas patikrinimas vyks vėliau tausojančiu tempu.",
+    "watchlist_title": "Pasiūlymai",
+    "watchlist_none": "Pasiūlymų nėra – ankstesniame žingsnyje pasirinkite žanrus ar festivalius arba vėliau pridėkite šaltinių skiltyje Stebimi.",
+    "watchlist_note": "Nauji setai patenka į skiltį Gauti; niekas neatsisiunčiama automatiškai.",
+    "analysis_lead": "Po kiekvieno atsisiuntimo HCLoader gali išanalizuoti failą neprisijungęs (žemas prioritetas, po vieną failą):",
+    "an_loudness": "Garsumas ir bangos forma",
+    "an_loudness_help": "Vienodas garsumas grotuve ir bangos forma kaip laiko juosta.",
+    "an_tempo": "BPM ir tonacija",
+    "an_tempo_help": "Filtrams, išmaniesiems grojaraščiams ir DJ eksportui.",
+    "an_fingerprint": "Garso pirštų atspaudas",
+    "an_fingerprint_help": "Atpažįsta jau turimų setų pakartotinius įkėlimus.",
+    "analysis_note": "Perėjimus visai bibliotekai galėsite paleisti vėliau nustatymuose.",
+    "back": "Atgal",
+    "next": "Toliau",
+    "finish": "Baigti",
+    "skip": "Praleisti vedlį",
+    "skipped": "Vedlys praleistas – visada rasite jį skiltyje Nustatymai › Bendra.",
+    "done": "Viskas paruošta – smagaus klausymo!",
+    "done_sources": {
+      "one": "Viskas paruošta – į stebimus pridėtas {n} šaltinis.",
+      "few": "Viskas paruošta – į stebimus pridėti {n} šaltiniai.",
+      "many": "Viskas paruošta – į stebimus pridėta {n} šaltinio.",
+      "other": "Viskas paruošta – į stebimus pridėta {n} šaltinių."
+    },
+    "hint_title": "Nauja: sąrankos vedlys",
+    "hint_text": "Keliais žingsniais patikrinkite įrankius, aplanką, YouTube tempą ir analizę.",
+    "hint_open": "Atidaryti",
+    "hint_later": "Ne dabar"
   }
 });

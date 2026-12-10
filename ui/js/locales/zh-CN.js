@@ -821,7 +821,9 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "backup": "备份与恢复",
       "care": "导入与检查",
       "diagnostics": "诊断",
-      "tempo": "BPM 与调性（离线）"
+      "tempo": "BPM 与调性（离线）",
+      "setup": "设置向导",
+      "dj_export": "DJ 导出"
     },
     "general": {
       "language": {
@@ -1693,6 +1695,44 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
       "no_numpy_title": "缺少 numpy",
       "no_numpy": "BPM 和调性检测需要 Python 包 numpy。请重新运行 setup.ps1 或更新应用。",
       "no_ffmpeg": "BPM 和调性检测需要 ffmpeg（bin\\ffmpeg.exe，由 setup.ps1 安装）。状态见 设置 › 维护。"
+    },
+    "setup": {
+      "label": "设置向导",
+      "help": "语言、工具、音乐文件夹、YouTube 速度、兴趣、关注列表建议和分析——逐步完成。",
+      "button": "打开设置向导"
+    },
+    "dj_export_open": {
+      "label": "导出到 DJ 软件",
+      "help": "rekordbox XML、Serato crate、M3U8 或 CSV——只写入你选择的文件。",
+      "button": "打开 DJ 导出"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "导出文件夹",
+        "help": "rekordbox XML、CSV 和 M3U8 导出的保存位置。留空 = 目标文件夹中的“DJ export”。",
+        "ph": "目标文件夹中的“DJ export”"
+      },
+      "serato_folder": {
+        "label": "Serato crate 文件夹",
+        "help": "通常是 音乐\\_Serato_\\Subcrates，或外部驱动器上的 _Serato_\\Subcrates。留空 = 若存在则用该文件夹，否则用导出文件夹中的“Serato”。",
+        "ph": "音乐\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "记忆提示点",
+        "help": "rekordbox：曲目表中的曲目开头成为记忆提示点。"
+      },
+      "hot_cues": {
+        "label": "热提示点",
+        "help": "rekordbox：前八个曲目开头也成为热提示点 A–H。"
+      },
+      "beat_grid": {
+        "label": "节拍网格",
+        "help": "rekordbox：根据测得的 BPM 从 0:00 写入节拍网格。关闭 = 由 rekordbox 分析。"
+      },
+      "csv_delimiter": {
+        "label": "CSV 分隔符",
+        "help": "使用德语或瑞士区域设置的 Excel 请选分号。"
+      }
     }
   },
   "opt": {
@@ -1756,6 +1796,12 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
         "off": "关闭",
         "own": "自己的文件",
         "all": "所有文件"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "逗号",
+        "semicolon": "分号"
       }
     }
   },
@@ -2906,5 +2952,188 @@ HC.i18n.register({"code": "zh-CN", "name": "简体中文", "dir": "ltr", "intl":
     "toast_cancelled": "同步已取消：已复制 {copied}，已存在 {skipped}，已删除 {deleted}",
     "space_note": "删除文件释放的空间未计入 – 之后再同步一次即可填满。",
     "checking": "正在检查目标 …"
+  },
+  "dj": {
+    "title": "导出到 DJ 软件",
+    "button": "DJ 导出",
+    "button_title": "导出到 rekordbox 或 Serato，或导出为 M3U8 或 CSV",
+    "library": "整个音乐库",
+    "format": "格式",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "一个 XML 文件，包含所有曲目和播放列表、BPM、调性以及来自曲目表的提示点。在 rekordbox 中导入——你的 rekordbox 库保持不变。",
+    "fmt_serato_help": "每个播放列表在“HCLoader”下生成一个 crate。请选择 _Serato_ 中的 Subcrates 文件夹——绝不修改 Serato 数据库本身。",
+    "fmt_m3u8_help": "每个来源一个播放列表文件——几乎适用于所有播放器和 DJ 软件。",
+    "fmt_csv_help": "一张包含所有曲目、BPM、调性和路径的表格——用于电子表格。",
+    "sources": "导出内容",
+    "group_preset": "当前选择",
+    "group_library": "音乐库",
+    "group_smart": "智能播放列表",
+    "group_saved": "已保存的播放列表",
+    "group_genre": "风格",
+    "group_festival": "音乐节和系列",
+    "folder": "文件夹",
+    "file_name": "文件名",
+    "name_ph": "默认名称",
+    "memory_cues": "来自曲目表的记忆提示点",
+    "memory_cues_help": "每个带时间的曲目开头都会成为记忆提示点。",
+    "hot_cues": "前八个同时作为热提示点 A–H",
+    "beat_grid": "根据 BPM 生成节拍网格",
+    "beat_grid_help": "从 0:00 开始——仅适用于速度稳定的 set。关闭：由 rekordbox 自行分析网格。",
+    "delimiter": "分隔符",
+    "delim_comma": "逗号",
+    "delim_semicolon": "分号（Excel）",
+    "serato_note": "Serato 按驱动器保存 crate：与此文件夹不在同一驱动器上的 set 会被略过。重启 Serato 以查看新的 crate。",
+    "need_source": "请至少选择一个来源。",
+    "checking": "正在检查…",
+    "sum_tracks": {
+      "other": "{n} 首曲目"
+    },
+    "sum_playlists": {
+      "other": "{n} 个播放列表"
+    },
+    "sum_cues": "带提示点：{n}",
+    "sum_bpm": "带 BPM：{n}",
+    "sum_key": "带调性：{n}",
+    "missing": "文件缺失：{n}",
+    "unsupported": "格式不受支持：{n}",
+    "other_drive": "位于其他驱动器，已略过：{n}",
+    "files": "文件：{n}",
+    "exists": {
+      "other": "{n} 个文件已存在，将被替换："
+    },
+    "export": "导出",
+    "overwrite": "替换",
+    "close": "关闭",
+    "done": "已将 {tracks}（{playlists}）导出到 {folder}。",
+    "howto_rekordbox": "在 rekordbox 中：偏好设置 › 视图 › 布局 › 打开“rekordbox xml”，然后偏好设置 › 高级 › 数据库 › rekordbox xml › 选择此文件。播放列表会显示在“rekordbox xml”下。",
+    "howto_serato": "重启 Serato DJ——crate 会显示在“HCLoader”下。",
+    "howto_m3u8": "在播放器或 DJ 软件中打开这些文件，或将其拖入。",
+    "howto_csv": "在电子表格程序中打开此文件。"
+  },
+  "cp": {
+    "title": "命令面板",
+    "placeholder": "搜索视图、设置、操作、混音…",
+    "results": "结果",
+    "help": "↑↓ 选择 · Enter 执行 · Esc 关闭",
+    "none": "未找到任何内容。",
+    "count": {
+      "other": "{n} 个结果"
+    },
+    "g": {
+      "recent": "最近",
+      "action": "操作",
+      "view": "视图",
+      "setting": "设置",
+      "playlist": "播放列表",
+      "dj": "DJ",
+      "festival": "音乐节",
+      "mix": "混音",
+      "smart": "智能播放列表"
+    },
+    "a": {
+      "queue_start": "开始下载队列",
+      "queue_pause": "暂停下载队列",
+      "watchlist": "立即检查关注列表",
+      "loudness": "分析响度和波形",
+      "tempo": "分析 BPM 和调性",
+      "fingerprint": "查找重复上传（指纹）",
+      "tracklists": "读取曲目表",
+      "festivals": "分配音乐节",
+      "dj_export": "导出到 DJ 软件",
+      "sync": "同步到手机或 U 盘",
+      "import": "导入现有收藏",
+      "check": "检查音乐库",
+      "backup": "备份数据库",
+      "update": "检查应用更新",
+      "setup": "打开设置向导",
+      "shortcuts": "键盘快捷键"
+    },
+    "k": {
+      "queue": "下载 队列 开始 继续 暂停",
+      "watchlist": "关注列表 来源 检查 新 set",
+      "analysis": "分析 扫描 音乐库",
+      "dj_export": "rekordbox serato crate xml m3u csv dj 导出",
+      "sync": "同步 手机 usb U盘 复制 设备",
+      "import": "导入 收藏 文件夹 维护",
+      "backup": "备份 数据库",
+      "update": "更新 版本",
+      "setup": "设置 向导 首次启动 欢迎",
+      "shortcuts": "按键 键盘 快捷键 帮助"
+    },
+    "started": "已开始：{what}",
+    "already_running": "已在运行：{what}",
+    "queue_started": "下载队列已开始",
+    "queue_paused": "下载队列已暂停",
+    "backup_done": "备份已保存：{path}",
+    "dj_export_hint": "DJ 导出",
+    "sc": {
+      "palette": "打开命令面板（在文本框中也可用）",
+      "views": "切换视图（发现 … 设置）",
+      "save": "保存设置",
+      "search": "跳到搜索框（发现）",
+      "space": "空格",
+      "play": "在迷你播放器中播放或暂停",
+      "seek": "后退或前进 10 秒",
+      "close": "关闭对话框和菜单"
+    }
+  },
+  "setup": {
+    "title": "设置向导",
+    "step_of": "第 {n} 步，共 {total} 步",
+    "step_language": "语言",
+    "step_tools": "工具",
+    "step_folder": "音乐文件夹",
+    "step_pace": "YouTube 速度",
+    "step_interests": "兴趣",
+    "step_watchlist": "关注列表建议",
+    "step_analysis": "分析",
+    "welcome": "欢迎使用 HCLoader！回答几个问题即可开始。你可以随时跳过，之后在设置中更改一切。",
+    "language_note": "向导会立即切换，应用的其余部分在完成时切换。",
+    "tools_lead": "HCLoader 需要两个辅助程序。这里不会下载任何内容。",
+    "deno_what": "解决 YouTube 的 JavaScript 挑战——下载 YouTube 内容所必需。",
+    "ffmpeg_what": "转换为 MP3，并测量响度、BPM 和调性。",
+    "tool_ok": "已找到",
+    "tool_missing": "缺失",
+    "tools_ok": "一切就绪。",
+    "fix_portable": "重新下载便携版 ZIP，并解压覆盖到此文件夹——其中包含这两个程序。",
+    "fix_installed": "再次运行 HCLoader 安装程序（修复）——它会安装这两个程序。",
+    "fix_venv": "在 PowerShell 中运行 scripts\\fetch_binaries.ps1，然后重新检查。",
+    "recheck": "重新检查",
+    "folder_lead": "混音保存在哪里？HCLoader 会在那里按风格和艺人分文件夹整理。",
+    "import": "这台电脑上已经有混音",
+    "import_help": "向导结束后会打开导入：它离线读取你的文件夹一次，不经询问不会更改任何内容。",
+    "pace_lead": "HCLoader 会善待 YouTube：一次一个请求、间隔暂停、每日上限，被拦截后长时间暂停。你可以稍微放宽：",
+    "pace_note": "“不加顾虑”只在 设置 › 限速 中提供——YouTube 可能会封禁你的 IP 地址。",
+    "interests_lead": "你听什么？这只用于挑选关注列表建议。",
+    "genres": "风格",
+    "festivals": "音乐节",
+    "watchlist_lead": "关注列表中的来源会被检查是否有新 set。现在不会搜索任何内容——首次检查稍后以温和速度进行。",
+    "watchlist_title": "建议",
+    "watchlist_none": "没有建议——请在上一步选择风格或音乐节，或稍后在关注列表中添加来源。",
+    "watchlist_note": "新 set 会进入收件箱；不会自动下载任何内容。",
+    "analysis_lead": "每次下载后，HCLoader 可以离线分析文件（低优先级，一次一个文件）：",
+    "an_loudness": "响度和波形",
+    "an_loudness_help": "播放器中音量均衡，并以波形作为时间轴。",
+    "an_tempo": "BPM 和调性",
+    "an_tempo_help": "用于筛选、智能播放列表和 DJ 导出。",
+    "an_fingerprint": "音频指纹",
+    "an_fingerprint_help": "识别你已有 set 的重复上传。",
+    "analysis_note": "之后可以在设置中对整个音乐库运行这些分析。",
+    "back": "返回",
+    "next": "下一步",
+    "finish": "完成",
+    "skip": "跳过向导",
+    "skipped": "已跳过向导——随时可以在 设置 › 常规 中找到它。",
+    "done": "一切就绪——玩得开心！",
+    "done_sources": {
+      "other": "一切就绪——已向关注列表添加 {n} 个来源。"
+    },
+    "hint_title": "新功能：设置向导",
+    "hint_text": "几步即可检查工具、文件夹、YouTube 速度和分析。",
+    "hint_open": "打开",
+    "hint_later": "以后再说"
   }
 });

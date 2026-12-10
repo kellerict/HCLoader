@@ -842,7 +842,9 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "backup": "Säkerhetskopia och återställning",
       "care": "Importera och kontrollera",
       "diagnostics": "Diagnostik",
-      "tempo": "BPM och tonart (offline)"
+      "tempo": "BPM och tonart (offline)",
+      "setup": "Installationsguide",
+      "dj_export": "DJ-export"
     },
     "general": {
       "language": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
       "no_numpy_title": "numpy saknas",
       "no_numpy": "BPM- och tonartsigenkänning kräver Python-paketet numpy. Kör setup.ps1 igen eller uppdatera appen.",
       "no_ffmpeg": "BPM- och tonartsigenkänning kräver ffmpeg (bin\\ffmpeg.exe, installeras av setup.ps1). Inställningar › Underhåll visar status."
+    },
+    "setup": {
+      "label": "Installationsguide",
+      "help": "Språk, verktyg, musikmapp, YouTube-tempo, intressen, förslag till bevakningen och analys – steg för steg.",
+      "button": "Öppna installationsguiden"
+    },
+    "dj_export_open": {
+      "label": "Export för DJ-program",
+      "help": "rekordbox-XML, Serato-crates, M3U8 eller CSV – skrivs bara till filer som du väljer.",
+      "button": "Öppna DJ-export"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Exportmapp",
+        "help": "Vart rekordbox-XML-, CSV- och M3U8-exporter hamnar. Tomt = ”DJ export” i målmappen.",
+        "ph": "”DJ export” i målmappen"
+      },
+      "serato_folder": {
+        "label": "Mapp för Serato-crates",
+        "help": "Oftast Musik\\_Serato_\\Subcrates, eller _Serato_\\Subcrates på en extern enhet. Tomt = den mappen om den finns, annars ”Serato” i exportmappen.",
+        "ph": "Musik\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cues",
+        "help": "rekordbox: låtstarter från låtlistor blir memory cues."
+      },
+      "hot_cues": {
+        "label": "Hot cues",
+        "help": "rekordbox: de åtta första låtstarterna blir även hot cues A–H."
+      },
+      "beat_grid": {
+        "label": "Beatgrid",
+        "help": "rekordbox: skriv ett beatgrid från uppmätt BPM, från 0:00. Av = rekordbox analyserar det."
+      },
+      "csv_delimiter": {
+        "label": "CSV-avgränsare",
+        "help": "Semikolon för Excel med tyska eller schweiziska nationella inställningar."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
         "off": "Av",
         "own": "Egna filer",
         "all": "Alla filer"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Komma",
+        "semicolon": "Semikolon"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "sv", "name": "Svenska", "dir": "ltr", "intl": "sv-SE"
     "toast_cancelled": "Synk avbruten: {copied} kopierade, {skipped} fanns redan, {deleted} borttagna",
     "space_note": "Utrymme som frigörs av borttagningar räknas inte – synka igen efteråt för att fylla det.",
     "checking": "Kontrollerar målet …"
+  },
+  "dj": {
+    "title": "Export för DJ-program",
+    "button": "DJ-export",
+    "button_title": "Exportera för rekordbox eller Serato, som M3U8 eller CSV",
+    "library": "Hela biblioteket",
+    "format": "Format",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "En XML-fil med alla spår och spellistor, BPM, tonart och cue-punkter från låtlistor. Du importerar den i rekordbox – ditt rekordbox-bibliotek lämnas orört.",
+    "fmt_serato_help": "En crate per spellista under ”HCLoader”. Välj mappen Subcrates i _Serato_ – själva Serato-databasen ändras aldrig.",
+    "fmt_m3u8_help": "En spellistefil per källa – fungerar med nästan alla spelare och DJ-program.",
+    "fmt_csv_help": "En tabell med alla spår, BPM, tonart och sökvägar – för kalkylblad.",
+    "sources": "Vad ska exporteras",
+    "group_preset": "Aktuellt urval",
+    "group_library": "Bibliotek",
+    "group_smart": "Smarta spellistor",
+    "group_saved": "Sparade spellistor",
+    "group_genre": "Genrer",
+    "group_festival": "Festivaler och serier",
+    "folder": "Mapp",
+    "file_name": "Filnamn",
+    "name_ph": "Standardnamn",
+    "memory_cues": "Memory cues från låtlistor",
+    "memory_cues_help": "Varje låtstart med tid blir en memory cue.",
+    "hot_cues": "De åtta första även som hot cues A–H",
+    "beat_grid": "Beatgrid från BPM",
+    "beat_grid_help": "Börjar på 0:00 – bara användbart för set med jämnt tempo. Av: rekordbox analyserar rutnätet själv.",
+    "delimiter": "Avgränsare",
+    "delim_comma": "Komma",
+    "delim_semicolon": "Semikolon (Excel)",
+    "serato_note": "Serato håller crates per enhet: set på en annan enhet än den här mappen utelämnas. Starta om Serato för att se nya crates.",
+    "need_source": "Välj minst en källa.",
+    "checking": "Kontrollerar …",
+    "sum_tracks": {
+      "one": "{n} spår",
+      "other": "{n} spår"
+    },
+    "sum_playlists": {
+      "one": "{n} spellista",
+      "other": "{n} spellistor"
+    },
+    "sum_cues": "med cue-punkter: {n}",
+    "sum_bpm": "med BPM: {n}",
+    "sum_key": "med tonart: {n}",
+    "missing": "fil saknas: {n}",
+    "unsupported": "format stöds inte: {n}",
+    "other_drive": "på annan enhet, utelämnade: {n}",
+    "files": "Filer: {n}",
+    "exists": {
+      "one": "{n} fil finns redan och ersätts:",
+      "other": "{n} filer finns redan och ersätts:"
+    },
+    "export": "Exportera",
+    "overwrite": "Ersätt",
+    "close": "Stäng",
+    "done": "{tracks} i {playlists} exporterade till {folder}.",
+    "howto_rekordbox": "I rekordbox: Inställningar › Visa › Layout › slå på ”rekordbox xml”, sedan Inställningar › Avancerat › Databas › rekordbox xml › välj den här filen. Spellistorna visas under ”rekordbox xml”.",
+    "howto_serato": "Starta om Serato DJ – dina crates visas under ”HCLoader”.",
+    "howto_m3u8": "Öppna filerna i din spelare eller ditt DJ-program, eller dra in dem.",
+    "howto_csv": "Öppna filen i ett kalkylprogram."
+  },
+  "cp": {
+    "title": "Kommandopalett",
+    "placeholder": "Sök vyer, inställningar, åtgärder, mixar …",
+    "results": "Resultat",
+    "help": "↑↓ välj · Enter kör · Esc stäng",
+    "none": "Inget hittades.",
+    "count": {
+      "one": "{n} träff",
+      "other": "{n} träffar"
+    },
+    "g": {
+      "recent": "Senaste",
+      "action": "Åtgärder",
+      "view": "Vyer",
+      "setting": "Inställningar",
+      "playlist": "Spellistor",
+      "dj": "DJ:s",
+      "festival": "Festivaler",
+      "mix": "Mixar",
+      "smart": "Smart spellista"
+    },
+    "a": {
+      "queue_start": "Starta nedladdningskön",
+      "queue_pause": "Pausa nedladdningskön",
+      "watchlist": "Kontrollera bevakningen nu",
+      "loudness": "Analysera ljudstyrka och vågform",
+      "tempo": "Analysera BPM och tonart",
+      "fingerprint": "Hitta omuppladdningar (fingeravtryck)",
+      "tracklists": "Läs in låtlistor",
+      "festivals": "Tilldela festivaler",
+      "dj_export": "Export för DJ-program",
+      "sync": "Synka till telefon eller USB-enhet",
+      "import": "Importera befintlig samling",
+      "check": "Kontrollera biblioteket",
+      "backup": "Säkerhetskopiera databasen",
+      "update": "Sök efter appuppdatering",
+      "setup": "Öppna installationsguiden",
+      "shortcuts": "Kortkommandon"
+    },
+    "k": {
+      "queue": "nedladdningar kö starta återuppta pausa",
+      "watchlist": "bevakning källor kontrollera nya set",
+      "analysis": "analys genomgång bibliotek skanna",
+      "dj_export": "rekordbox serato crate xml m3u csv dj export",
+      "sync": "synka telefon usb sticka kopiera enhet",
+      "import": "import samling mapp underhåll",
+      "backup": "säkerhetskopia databas",
+      "update": "uppdatering version",
+      "setup": "installation guide första start välkommen",
+      "shortcuts": "tangenter tangentbord kortkommandon hjälp"
+    },
+    "started": "Startad: {what}",
+    "already_running": "Körs redan: {what}",
+    "queue_started": "Nedladdningskön startad",
+    "queue_paused": "Nedladdningskön pausad",
+    "backup_done": "Säkerhetskopia sparad: {path}",
+    "dj_export_hint": "DJ-export",
+    "sc": {
+      "palette": "Öppna kommandopaletten (även i textfält)",
+      "views": "Byt vy (Upptäck … Inställningar)",
+      "save": "Spara inställningar",
+      "search": "Gå till sökfältet (Upptäck)",
+      "space": "Mellanslag",
+      "play": "Spela eller pausa i minispelaren",
+      "seek": "Hoppa 10 s bakåt eller framåt",
+      "close": "Stäng dialoger och menyer"
+    }
+  },
+  "setup": {
+    "title": "Installationsguide",
+    "step_of": "Steg {n} av {total}",
+    "step_language": "Språk",
+    "step_tools": "Verktyg",
+    "step_folder": "Musikmapp",
+    "step_pace": "YouTube-tempo",
+    "step_interests": "Intressen",
+    "step_watchlist": "Förslag till bevakningen",
+    "step_analysis": "Analys",
+    "welcome": "Välkommen till HCLoader! Några frågor, sedan är du igång. Du kan hoppa över när som helst och ändra allt senare i Inställningar.",
+    "language_note": "Guiden byter direkt, resten av appen när du är klar.",
+    "tools_lead": "HCLoader behöver två hjälpprogram. Inget laddas ned här.",
+    "deno_what": "Löser YouTubes JavaScript-utmaningar – behövs för YouTube-nedladdningar.",
+    "ffmpeg_what": "Konverterar till MP3 och mäter ljudstyrka, BPM och tonart.",
+    "tool_ok": "hittad",
+    "tool_missing": "saknas",
+    "tools_ok": "Allt klart.",
+    "fix_portable": "Ladda ned den portabla ZIP-filen igen och packa upp den över den här mappen – den innehåller båda programmen.",
+    "fix_installed": "Kör HCLoader-installationen igen (reparera) – den installerar båda programmen.",
+    "fix_venv": "Kör scripts\\fetch_binaries.ps1 i PowerShell och kontrollera igen.",
+    "recheck": "Kontrollera igen",
+    "folder_lead": "Var ska dina mixar sparas? HCLoader sorterar dem där i mappar per genre och artist.",
+    "import": "Jag har redan mixar på den här datorn",
+    "import_help": "Efter guiden öppnas importen: den läser din mapp en gång, offline, och ändrar inget utan att fråga.",
+    "pace_lead": "HCLoader skonar YouTube: en förfrågan åt gången, pauser, dagsgränser och en lång paus efter en spärr. Du kan tillåta lite mer:",
+    "pace_note": "”Utan hänsyn” finns bara i Inställningar › Strypning – YouTube kan spärra din IP-adress.",
+    "interests_lead": "Vad lyssnar du på? Det väljer bara förslagen till bevakningen.",
+    "genres": "Genrer",
+    "festivals": "Festivaler",
+    "watchlist_lead": "Bevakningens källor kontrolleras efter nya set. Inget söks nu – den första kontrollen körs senare i det skonsamma tempot.",
+    "watchlist_title": "Förslag",
+    "watchlist_none": "Inga förslag – välj genrer eller festivaler i föregående steg, eller lägg till källor senare i Bevakning.",
+    "watchlist_note": "Nya set hamnar i Inkorgen; inget laddas ned automatiskt.",
+    "analysis_lead": "Efter varje nedladdning kan HCLoader analysera filen offline (låg prioritet, en fil åt gången):",
+    "an_loudness": "Ljudstyrka och vågform",
+    "an_loudness_help": "Jämn volym i spelaren och en vågform som tidslinje.",
+    "an_tempo": "BPM och tonart",
+    "an_tempo_help": "För filter, smarta spellistor och DJ-exporten.",
+    "an_fingerprint": "Ljudfingeravtryck",
+    "an_fingerprint_help": "Känner igen omuppladdningar av set du redan har.",
+    "analysis_note": "Du kan köra genomgångarna för hela biblioteket senare i Inställningar.",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "finish": "Slutför",
+    "skip": "Hoppa över guiden",
+    "skipped": "Guiden hoppades över – du hittar den alltid under Inställningar › Allmänt.",
+    "done": "Allt klart – ha det kul!",
+    "done_sources": {
+      "one": "Allt klart – {n} källa tillagd i bevakningen.",
+      "other": "Allt klart – {n} källor tillagda i bevakningen."
+    },
+    "hint_title": "Nytt: installationsguide",
+    "hint_text": "Kontrollera verktyg, mapp, YouTube-tempo och analys i några steg.",
+    "hint_open": "Öppna",
+    "hint_later": "Inte nu"
   }
 });

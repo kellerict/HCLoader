@@ -842,7 +842,9 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "backup": "Varukoopia ja taastamine",
       "care": "Import ja kontroll",
       "diagnostics": "Diagnostika",
-      "tempo": "BPM ja helistik (võrguühenduseta)"
+      "tempo": "BPM ja helistik (võrguühenduseta)",
+      "setup": "Seadistusviisard",
+      "dj_export": "DJ-eksport"
     },
     "general": {
       "language": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
       "no_numpy_title": "numpy puudub",
       "no_numpy": "BPM-i ja helistiku tuvastus vajab Pythoni paketti numpy. Käivita setup.ps1 uuesti või uuenda rakendust.",
       "no_ffmpeg": "BPM-i ja helistiku tuvastus vajab ffmpegi (bin\\ffmpeg.exe, paigaldab setup.ps1). Seaded › Hooldus näitab olekut."
+    },
+    "setup": {
+      "label": "Seadistusviisard",
+      "help": "Keel, tööriistad, muusikakaust, YouTube'i tempo, huvid, jälgitavate soovitused ja analüüs – samm-sammult.",
+      "button": "Ava seadistusviisard"
+    },
+    "dj_export_open": {
+      "label": "Eksport DJ-tarkvarale",
+      "help": "rekordboxi XML, Serato crate'id, M3U8 või CSV – kirjutatakse ainult sinu valitud failidesse.",
+      "button": "Ava DJ-eksport"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Ekspordikaust",
+        "help": "Kuhu rekordboxi XML-, CSV- ja M3U8-ekspordid salvestatakse. Tühi = „DJ export“ sihtkaustas.",
+        "ph": "„DJ export“ sihtkaustas"
+      },
+      "serato_folder": {
+        "label": "Serato crate'ide kaust",
+        "help": "Tavaliselt Muusika\\_Serato_\\Subcrates või välisel kettal _Serato_\\Subcrates. Tühi = see kaust, kui see on olemas, muidu „Serato“ ekspordikaustas.",
+        "ph": "Muusika\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cue'd",
+        "help": "rekordbox: lugude loendite loo algused muutuvad memory cue'deks."
+      },
+      "hot_cues": {
+        "label": "Hot cue'd",
+        "help": "rekordbox: esimesed kaheksa loo algust muutuvad ka hot cue'deks A–H."
+      },
+      "beat_grid": {
+        "label": "Löögivõrgustik",
+        "help": "rekordbox: kirjuta löögivõrgustik mõõdetud BPM-ist alates 0:00. Väljas = rekordbox analüüsib selle."
+      },
+      "csv_delimiter": {
+        "label": "CSV eraldaja",
+        "help": "Semikoolon Exceli jaoks saksa või šveitsi piirkonnasätetega."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
         "off": "Väljas",
         "own": "Omad failid",
         "all": "Kõik failid"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Koma",
+        "semicolon": "Semikoolon"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "et", "name": "Eesti", "dir": "ltr", "intl": "et-EE"},
     "toast_cancelled": "Sünkroonimine katkestati: {copied} kopeeritud, {skipped} juba olemas, {deleted} eemaldatud",
     "space_note": "Eemaldamisega vabanevat ruumi ei arvestata – täitmiseks sünkrooni hiljem uuesti.",
     "checking": "Kontrollin sihtkohta …"
+  },
+  "dj": {
+    "title": "Eksport DJ-tarkvarale",
+    "button": "DJ-eksport",
+    "button_title": "Ekspordi rekordboxi või Serato jaoks, M3U8- või CSV-vormingus",
+    "library": "Kogu kogu",
+    "format": "Vorming",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Üks XML-fail kõigi lugude ja esitusloenditega, BPM, helistik ja cue-punktid lugude loenditest. Impordid selle rekordboxi – sinu rekordboxi kogu jääb puutumata.",
+    "fmt_serato_help": "Üks crate iga esitusloendi kohta jaotises „HCLoader“. Vali _Serato_ kaustas kaust Subcrates – Serato andmebaasi ei muudeta kunagi.",
+    "fmt_m3u8_help": "Üks esitusloendi fail iga allika kohta – töötab peaaegu kõigi mängijate ja DJ-programmidega.",
+    "fmt_csv_help": "Üks tabel kõigi lugude, BPM-i, helistiku ja teedega – arvutustabelite jaoks.",
+    "sources": "Mida eksportida",
+    "group_preset": "Praegune valik",
+    "group_library": "Kogu",
+    "group_smart": "Nutikad esitusloendid",
+    "group_saved": "Salvestatud esitusloendid",
+    "group_genre": "Žanrid",
+    "group_festival": "Festivalid ja sarjad",
+    "folder": "Kaust",
+    "file_name": "Failinimi",
+    "name_ph": "Vaikenimi",
+    "memory_cues": "Memory cue'd lugude loenditest",
+    "memory_cues_help": "Iga ajaga loo algus muutub memory cue'ks.",
+    "hot_cues": "Esimesed kaheksa ka hot cue'dena A–H",
+    "beat_grid": "Löögivõrgustik BPM-ist",
+    "beat_grid_help": "Algab kohast 0:00 – kasulik ainult ühtlase tempoga settide puhul. Väljas: rekordbox analüüsib võrgustiku ise.",
+    "delimiter": "Eraldaja",
+    "delim_comma": "Koma",
+    "delim_semicolon": "Semikoolon (Excel)",
+    "serato_note": "Serato hoiab crate'e ketta kaupa: teisel kettal olevad setid jäetakse välja. Uute crate'ide nägemiseks taaskäivita Serato.",
+    "need_source": "Vali vähemalt üks allikas.",
+    "checking": "Kontrollimine …",
+    "sum_tracks": {
+      "one": "{n} lugu",
+      "other": "{n} lugu"
+    },
+    "sum_playlists": {
+      "one": "{n} esitusloend",
+      "other": "{n} esitusloendit"
+    },
+    "sum_cues": "cue-punktidega: {n}",
+    "sum_bpm": "BPM-iga: {n}",
+    "sum_key": "helistikuga: {n}",
+    "missing": "fail puudub: {n}",
+    "unsupported": "vormingut ei toetata: {n}",
+    "other_drive": "teisel kettal, välja jäetud: {n}",
+    "files": "Failid: {n}",
+    "exists": {
+      "one": "{n} fail on juba olemas ja asendatakse:",
+      "other": "{n} faili on juba olemas ja asendatakse:"
+    },
+    "export": "Ekspordi",
+    "overwrite": "Asenda",
+    "close": "Sulge",
+    "done": "Eksporditud kausta {folder}: {tracks}, {playlists}.",
+    "howto_rekordbox": "rekordboxis: Eelistused › Vaade › Paigutus › lülita sisse „rekordbox xml“, seejärel Eelistused › Täpsem › Andmebaas › rekordbox xml › vali see fail. Esitusloendid ilmuvad jaotisse „rekordbox xml“.",
+    "howto_serato": "Taaskäivita Serato DJ – crate'id ilmuvad jaotisse „HCLoader“.",
+    "howto_m3u8": "Ava failid oma mängijas või DJ-programmis või lohista need sinna.",
+    "howto_csv": "Ava fail arvutustabeliprogrammis."
+  },
+  "cp": {
+    "title": "Käsupalett",
+    "placeholder": "Otsi vaateid, seadeid, toiminguid, mikse …",
+    "results": "Tulemused",
+    "help": "↑↓ vali · Enter käivita · Esc sulge",
+    "none": "Midagi ei leitud.",
+    "count": {
+      "one": "{n} tulemus",
+      "other": "{n} tulemust"
+    },
+    "g": {
+      "recent": "Hiljutised",
+      "action": "Toimingud",
+      "view": "Vaated",
+      "setting": "Seaded",
+      "playlist": "Esitusloendid",
+      "dj": "DJ-d",
+      "festival": "Festivalid",
+      "mix": "Miksid",
+      "smart": "Nutikas esitusloend"
+    },
+    "a": {
+      "queue_start": "Käivita allalaadimisjärjekord",
+      "queue_pause": "Peata allalaadimisjärjekord",
+      "watchlist": "Kontrolli jälgitavaid kohe",
+      "loudness": "Analüüsi valjust ja lainekuju",
+      "tempo": "Analüüsi BPM-i ja helistikku",
+      "fingerprint": "Leia uuesti üleslaadimised (sõrmejäljed)",
+      "tracklists": "Loe lugude loendid",
+      "festivals": "Määra festivalid",
+      "dj_export": "Eksport DJ-tarkvarale",
+      "sync": "Sünkrooni telefoni või USB-kettale",
+      "import": "Impordi olemasolev kogu",
+      "check": "Kontrolli kogu",
+      "backup": "Varunda andmebaas",
+      "update": "Otsi rakenduse värskendust",
+      "setup": "Ava seadistusviisard",
+      "shortcuts": "Kiirklahvid"
+    },
+    "k": {
+      "queue": "allalaadimised järjekord käivita jätka peata",
+      "watchlist": "jälgitavad allikad kontrolli uued setid",
+      "analysis": "analüüs läbimine kogu skanni",
+      "dj_export": "rekordbox serato crate xml m3u csv dj eksport",
+      "sync": "sünkrooni telefon usb pulk kopeeri seade",
+      "import": "import kogu kaust hooldus",
+      "backup": "varukoopia andmebaas",
+      "update": "värskendus versioon",
+      "setup": "seadistus viisard esimene käivitus tere tulemast",
+      "shortcuts": "klahvid klaviatuur kiirklahvid abi"
+    },
+    "started": "Käivitatud: {what}",
+    "already_running": "Juba töös: {what}",
+    "queue_started": "Allalaadimisjärjekord käivitatud",
+    "queue_paused": "Allalaadimisjärjekord peatatud",
+    "backup_done": "Varukoopia salvestatud: {path}",
+    "dj_export_hint": "DJ-eksport",
+    "sc": {
+      "palette": "Ava käsupalett (ka tekstiväljades)",
+      "views": "Vaheta vaadet (Avasta … Seaded)",
+      "save": "Salvesta seaded",
+      "search": "Mine otsinguväljale (Avasta)",
+      "space": "Tühik",
+      "play": "Esita või peata minimängijas",
+      "seek": "Hüppa 10 s tagasi või edasi",
+      "close": "Sulge dialoogid ja menüüd"
+    }
+  },
+  "setup": {
+    "title": "Seadistusviisard",
+    "step_of": "Samm {n}/{total}",
+    "step_language": "Keel",
+    "step_tools": "Tööriistad",
+    "step_folder": "Muusikakaust",
+    "step_pace": "YouTube'i tempo",
+    "step_interests": "Huvid",
+    "step_watchlist": "Jälgitavate soovitused",
+    "step_analysis": "Analüüs",
+    "welcome": "Tere tulemast HCLoaderisse! Paar küsimust ja oledki valmis. Võid igal ajal vahele jätta ja kõike hiljem seadetes muuta.",
+    "language_note": "Viisard vahetab keele kohe, ülejäänud rakendus lõpus.",
+    "tools_lead": "HCLoader vajab kahte abiprogrammi. Siin ei laadita midagi alla.",
+    "deno_what": "Lahendab YouTube'i JavaScripti väljakutseid – vajalik YouTube'i allalaadimiseks.",
+    "ffmpeg_what": "Teisendab MP3-ks ja mõõdab valjust, BPM-i ja helistikku.",
+    "tool_ok": "leitud",
+    "tool_missing": "puudub",
+    "tools_ok": "Kõik on valmis.",
+    "fix_portable": "Laadi kaasaskantav ZIP uuesti alla ja paki see selle kausta peale lahti – see sisaldab mõlemat programmi.",
+    "fix_installed": "Käivita HCLoaderi paigaldus uuesti (paranda) – see paigaldab mõlemad programmid.",
+    "fix_venv": "Käivita PowerShellis scripts\\fetch_binaries.ps1 ja kontrolli uuesti.",
+    "recheck": "Kontrolli uuesti",
+    "folder_lead": "Kuhu su miksid salvestada? HCLoader sorteerib need seal žanri ja artisti kaustadesse.",
+    "import": "Mul on selles arvutis juba mikse",
+    "import_help": "Pärast viisardit avaneb import: see loeb su kausta üks kord, võrguühenduseta, ega muuda midagi küsimata.",
+    "pace_lead": "HCLoader säästab YouTube'i: üks päring korraga, pausid, päevapiirangud ja pikk paus pärast blokeeringut. Võid lubada veidi rohkem:",
+    "pace_note": "„Ilma arvestamata“ on ainult jaotises Seaded › Aeglustamine – YouTube võib su IP-aadressi blokeerida.",
+    "interests_lead": "Mida sa kuulad? See valib ainult jälgitavate soovitused.",
+    "genres": "Žanrid",
+    "festivals": "Festivalid",
+    "watchlist_lead": "Jälgitavate allikaid kontrollitakse uute settide suhtes. Praegu ei otsita midagi – esimene kontroll toimub hiljem säästlikus tempos.",
+    "watchlist_title": "Soovitused",
+    "watchlist_none": "Soovitusi pole – vali eelmises sammus žanrid või festivalid või lisa allikaid hiljem jaotises Jälgitavad.",
+    "watchlist_note": "Uued setid jõuavad jaotisse Saabunud; midagi ei laadita automaatselt alla.",
+    "analysis_lead": "Pärast iga allalaadimist saab HCLoader faili võrguühenduseta analüüsida (madal prioriteet, üks fail korraga):",
+    "an_loudness": "Valjus ja lainekuju",
+    "an_loudness_help": "Ühtlane helitugevus mängijas ja lainekuju ajajoonena.",
+    "an_tempo": "BPM ja helistik",
+    "an_tempo_help": "Filtrite, nutikate esitusloendite ja DJ-ekspordi jaoks.",
+    "an_fingerprint": "Heli sõrmejälg",
+    "an_fingerprint_help": "Tunneb ära juba olemasolevate settide uuesti üleslaadimised.",
+    "analysis_note": "Läbimisi kogu kogule saad hiljem seadetes käivitada.",
+    "back": "Tagasi",
+    "next": "Edasi",
+    "finish": "Lõpeta",
+    "skip": "Jäta viisard vahele",
+    "skipped": "Viisard jäeti vahele – leiad selle alati jaotisest Seaded › Üldine.",
+    "done": "Kõik valmis – head kuulamist!",
+    "done_sources": {
+      "one": "Kõik valmis – jälgitavatesse lisati {n} allikas.",
+      "other": "Kõik valmis – jälgitavatesse lisati {n} allikat."
+    },
+    "hint_title": "Uus: seadistusviisard",
+    "hint_text": "Kontrolli tööriistu, kausta, YouTube'i tempot ja analüüsi paari sammuga.",
+    "hint_open": "Ava",
+    "hint_later": "Mitte praegu"
   }
 });

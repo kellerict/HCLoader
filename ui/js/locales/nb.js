@@ -842,7 +842,9 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "backup": "Sikkerhetskopi og gjenoppretting",
       "care": "Importer og kontroller",
       "diagnostics": "Diagnostikk",
-      "tempo": "BPM og toneart (offline)"
+      "tempo": "BPM og toneart (offline)",
+      "setup": "Oppsettsveiviser",
+      "dj_export": "DJ-eksport"
     },
     "general": {
       "language": {
@@ -1715,6 +1717,44 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
       "no_numpy_title": "numpy mangler",
       "no_numpy": "BPM- og toneartgjenkjenning trenger Python-pakken numpy. Kjør setup.ps1 på nytt eller oppdater appen.",
       "no_ffmpeg": "BPM- og toneartgjenkjenning trenger ffmpeg (bin\\ffmpeg.exe, installert av setup.ps1). Innstillinger › Vedlikehold viser status."
+    },
+    "setup": {
+      "label": "Oppsettsveiviser",
+      "help": "Språk, verktøy, musikkmappe, YouTube-tempo, interesser, forslag til overvåking og analyse – trinn for trinn.",
+      "button": "Åpne oppsettsveiviseren"
+    },
+    "dj_export_open": {
+      "label": "Eksport for DJ-programvare",
+      "help": "rekordbox-XML, Serato-crates, M3U8 eller CSV – skrives bare til filer du velger.",
+      "button": "Åpne DJ-eksport"
+    },
+    "dj_export": {
+      "folder": {
+        "label": "Eksportmappe",
+        "help": "Hvor rekordbox-XML-, CSV- og M3U8-eksporter havner. Tomt = «DJ export» i målmappen.",
+        "ph": "«DJ export» i målmappen"
+      },
+      "serato_folder": {
+        "label": "Mappe for Serato-crates",
+        "help": "Vanligvis Musikk\\_Serato_\\Subcrates, eller _Serato_\\Subcrates på en ekstern stasjon. Tomt = den mappen hvis den finnes, ellers «Serato» i eksportmappen.",
+        "ph": "Musikk\\_Serato_\\Subcrates"
+      },
+      "memory_cues": {
+        "label": "Memory cues",
+        "help": "rekordbox: sporstarter fra sporlister blir memory cues."
+      },
+      "hot_cues": {
+        "label": "Hot cues",
+        "help": "rekordbox: de åtte første sporstartene blir også hot cues A–H."
+      },
+      "beat_grid": {
+        "label": "Beatgrid",
+        "help": "rekordbox: skriv et beatgrid fra målt BPM, fra 0:00. Av = rekordbox analyserer det."
+      },
+      "csv_delimiter": {
+        "label": "CSV-skilletegn",
+        "help": "Semikolon for Excel med tyske eller sveitsiske regionale innstillinger."
+      }
     }
   },
   "opt": {
@@ -1778,6 +1818,12 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
         "off": "Av",
         "own": "Egne filer",
         "all": "Alle filer"
+      }
+    },
+    "dj_export": {
+      "csv_delimiter": {
+        "comma": "Komma",
+        "semicolon": "Semikolon"
       }
     }
   },
@@ -2965,5 +3011,193 @@ HC.i18n.register({"code": "nb", "name": "Norsk bokmål", "dir": "ltr", "intl": "
     "toast_cancelled": "Synk avbrutt: {copied} kopiert, {skipped} fantes allerede, {deleted} fjernet",
     "space_note": "Plass som frigjøres ved fjerning telles ikke – synk igjen etterpå for å fylle den.",
     "checking": "Kontrollerer målet …"
+  },
+  "dj": {
+    "title": "Eksport for DJ-programvare",
+    "button": "DJ-eksport",
+    "button_title": "Eksporter for rekordbox eller Serato, som M3U8 eller CSV",
+    "library": "Hele biblioteket",
+    "format": "Format",
+    "fmt_rekordbox": "rekordbox",
+    "fmt_serato": "Serato",
+    "fmt_m3u8": "M3U8",
+    "fmt_csv": "CSV",
+    "fmt_rekordbox_help": "Én XML-fil med alle spor og spillelister, BPM, toneart og cue-punkter fra sporlister. Du importerer den i rekordbox – rekordbox-biblioteket ditt forblir urørt.",
+    "fmt_serato_help": "Én crate per spilleliste under «HCLoader». Velg mappen Subcrates i _Serato_ – selve Serato-databasen endres aldri.",
+    "fmt_m3u8_help": "Én spillelistefil per kilde – fungerer med nesten alle spillere og DJ-programmer.",
+    "fmt_csv_help": "Én tabell med alle spor, BPM, toneart og stier – for regneark.",
+    "sources": "Hva skal eksporteres",
+    "group_preset": "Gjeldende utvalg",
+    "group_library": "Bibliotek",
+    "group_smart": "Smarte spillelister",
+    "group_saved": "Lagrede spillelister",
+    "group_genre": "Sjangre",
+    "group_festival": "Festivaler og serier",
+    "folder": "Mappe",
+    "file_name": "Filnavn",
+    "name_ph": "Standardnavn",
+    "memory_cues": "Memory cues fra sporlister",
+    "memory_cues_help": "Hver sporstart med tid blir en memory cue.",
+    "hot_cues": "De åtte første også som hot cues A–H",
+    "beat_grid": "Beatgrid fra BPM",
+    "beat_grid_help": "Starter på 0:00 – bare nyttig for sett med jevnt tempo. Av: rekordbox analyserer rutenettet selv.",
+    "delimiter": "Skilletegn",
+    "delim_comma": "Komma",
+    "delim_semicolon": "Semikolon (Excel)",
+    "serato_note": "Serato holder crates per stasjon: sett på en annen stasjon enn denne mappen utelates. Start Serato på nytt for å se nye crates.",
+    "need_source": "Velg minst én kilde.",
+    "checking": "Kontrollerer …",
+    "sum_tracks": {
+      "one": "{n} spor",
+      "other": "{n} spor"
+    },
+    "sum_playlists": {
+      "one": "{n} spilleliste",
+      "other": "{n} spillelister"
+    },
+    "sum_cues": "med cue-punkter: {n}",
+    "sum_bpm": "med BPM: {n}",
+    "sum_key": "med toneart: {n}",
+    "missing": "fil mangler: {n}",
+    "unsupported": "format støttes ikke: {n}",
+    "other_drive": "på annen stasjon, utelatt: {n}",
+    "files": "Filer: {n}",
+    "exists": {
+      "one": "{n} fil finnes allerede og erstattes:",
+      "other": "{n} filer finnes allerede og erstattes:"
+    },
+    "export": "Eksporter",
+    "overwrite": "Erstatt",
+    "close": "Lukk",
+    "done": "{tracks} i {playlists} eksportert til {folder}.",
+    "howto_rekordbox": "I rekordbox: Innstillinger › Visning › Oppsett › slå på «rekordbox xml», deretter Innstillinger › Avansert › Database › rekordbox xml › velg denne filen. Spillelistene vises under «rekordbox xml».",
+    "howto_serato": "Start Serato DJ på nytt – crates vises under «HCLoader».",
+    "howto_m3u8": "Åpne filene i spilleren eller DJ-programmet ditt, eller dra dem inn.",
+    "howto_csv": "Åpne filen i et regnearkprogram."
+  },
+  "cp": {
+    "title": "Kommandopalett",
+    "placeholder": "Søk i visninger, innstillinger, handlinger, mikser …",
+    "results": "Resultater",
+    "help": "↑↓ velg · Enter kjør · Esc lukk",
+    "none": "Ingenting funnet.",
+    "count": {
+      "one": "{n} treff",
+      "other": "{n} treff"
+    },
+    "g": {
+      "recent": "Nylig",
+      "action": "Handlinger",
+      "view": "Visninger",
+      "setting": "Innstillinger",
+      "playlist": "Spillelister",
+      "dj": "DJ-er",
+      "festival": "Festivaler",
+      "mix": "Mikser",
+      "smart": "Smart spilleliste"
+    },
+    "a": {
+      "queue_start": "Start nedlastingskøen",
+      "queue_pause": "Sett nedlastingskøen på pause",
+      "watchlist": "Kontroller overvåkingen nå",
+      "loudness": "Analyser lydstyrke og bølgeform",
+      "tempo": "Analyser BPM og toneart",
+      "fingerprint": "Finn re-opplastinger (fingeravtrykk)",
+      "tracklists": "Les inn sporlister",
+      "festivals": "Tildel festivaler",
+      "dj_export": "Eksport for DJ-programvare",
+      "sync": "Synkroniser til telefon eller USB-stasjon",
+      "import": "Importer eksisterende samling",
+      "check": "Kontroller biblioteket",
+      "backup": "Sikkerhetskopier databasen",
+      "update": "Se etter appoppdatering",
+      "setup": "Åpne oppsettsveiviseren",
+      "shortcuts": "Hurtigtaster"
+    },
+    "k": {
+      "queue": "nedlastinger kø start gjenoppta pause",
+      "watchlist": "overvåking kilder kontroller nye sett",
+      "analysis": "analyse gjennomgang bibliotek skann",
+      "dj_export": "rekordbox serato crate xml m3u csv dj eksport",
+      "sync": "synkroniser telefon usb pinne kopier enhet",
+      "import": "import samling mappe vedlikehold",
+      "backup": "sikkerhetskopi database",
+      "update": "oppdatering versjon",
+      "setup": "oppsett veiviser første start velkommen",
+      "shortcuts": "taster tastatur hurtigtaster hjelp"
+    },
+    "started": "Startet: {what}",
+    "already_running": "Kjører allerede: {what}",
+    "queue_started": "Nedlastingskøen startet",
+    "queue_paused": "Nedlastingskøen satt på pause",
+    "backup_done": "Sikkerhetskopi lagret: {path}",
+    "dj_export_hint": "DJ-eksport",
+    "sc": {
+      "palette": "Åpne kommandopaletten (også i tekstfelt)",
+      "views": "Bytt visning (Utforsk … Innstillinger)",
+      "save": "Lagre innstillinger",
+      "search": "Gå til søkefeltet (Utforsk)",
+      "space": "Mellomrom",
+      "play": "Spill av eller pause i minispilleren",
+      "seek": "Hopp 10 s tilbake eller frem",
+      "close": "Lukk dialoger og menyer"
+    }
+  },
+  "setup": {
+    "title": "Oppsettsveiviser",
+    "step_of": "Trinn {n} av {total}",
+    "step_language": "Språk",
+    "step_tools": "Verktøy",
+    "step_folder": "Musikkmappe",
+    "step_pace": "YouTube-tempo",
+    "step_interests": "Interesser",
+    "step_watchlist": "Forslag til overvåking",
+    "step_analysis": "Analyse",
+    "welcome": "Velkommen til HCLoader! Noen få spørsmål, så er du klar. Du kan hoppe over når som helst og endre alt senere i Innstillinger.",
+    "language_note": "Veiviseren bytter med en gang, resten av appen når du er ferdig.",
+    "tools_lead": "HCLoader trenger to hjelpeprogrammer. Ingenting lastes ned her.",
+    "deno_what": "Løser YouTubes JavaScript-utfordringer – trengs for YouTube-nedlastinger.",
+    "ffmpeg_what": "Konverterer til MP3 og måler lydstyrke, BPM og toneart.",
+    "tool_ok": "funnet",
+    "tool_missing": "mangler",
+    "tools_ok": "Alt klart.",
+    "fix_portable": "Last ned den portable ZIP-filen på nytt og pakk den ut over denne mappen – den inneholder begge programmene.",
+    "fix_installed": "Kjør HCLoader-installasjonen på nytt (reparer) – den installerer begge programmene.",
+    "fix_venv": "Kjør scripts\\fetch_binaries.ps1 i PowerShell og kontroller på nytt.",
+    "recheck": "Kontroller på nytt",
+    "folder_lead": "Hvor skal miksene dine lagres? HCLoader sorterer dem der i mapper etter sjanger og artist.",
+    "import": "Jeg har allerede mikser på denne datamaskinen",
+    "import_help": "Etter veiviseren åpnes importen: den leser mappen din én gang, frakoblet, og endrer ingenting uten å spørre.",
+    "pace_lead": "HCLoader skåner YouTube: én forespørsel om gangen, pauser, daglige grenser og en lang pause etter en sperre. Du kan tillate litt mer:",
+    "pace_note": "«Uten hensyn» finnes bare i Innstillinger › Struping – YouTube kan sperre IP-adressen din.",
+    "interests_lead": "Hva hører du på? Dette velger bare forslagene til overvåking.",
+    "genres": "Sjangre",
+    "festivals": "Festivaler",
+    "watchlist_lead": "Kildene i overvåkingen kontrolleres for nye sett. Ingenting søkes nå – første kontroll kjører senere i det skånsomme tempoet.",
+    "watchlist_title": "Forslag",
+    "watchlist_none": "Ingen forslag – velg sjangre eller festivaler i forrige trinn, eller legg til kilder senere i Overvåking.",
+    "watchlist_note": "Nye sett havner i Innboksen; ingenting lastes ned automatisk.",
+    "analysis_lead": "Etter hver nedlasting kan HCLoader analysere filen frakoblet (lav prioritet, én fil om gangen):",
+    "an_loudness": "Lydstyrke og bølgeform",
+    "an_loudness_help": "Jevn lydstyrke i spilleren og en bølgeform som tidslinje.",
+    "an_tempo": "BPM og toneart",
+    "an_tempo_help": "For filtre, smarte spillelister og DJ-eksporten.",
+    "an_fingerprint": "Lydfingeravtrykk",
+    "an_fingerprint_help": "Gjenkjenner re-opplastinger av sett du allerede har.",
+    "analysis_note": "Du kan kjøre gjennomgangene for hele biblioteket senere i Innstillinger.",
+    "back": "Tilbake",
+    "next": "Neste",
+    "finish": "Fullfør",
+    "skip": "Hopp over veiviseren",
+    "skipped": "Veiviseren ble hoppet over – du finner den alltid under Innstillinger › Generelt.",
+    "done": "Alt klart – ha det gøy!",
+    "done_sources": {
+      "one": "Alt klart – {n} kilde lagt til i overvåkingen.",
+      "other": "Alt klart – {n} kilder lagt til i overvåkingen."
+    },
+    "hint_title": "Nytt: oppsettsveiviser",
+    "hint_text": "Kontroller verktøy, mappe, YouTube-tempo og analyse i noen få trinn.",
+    "hint_open": "Åpne",
+    "hint_later": "Ikke nå"
   }
 });
