@@ -24,7 +24,7 @@ CHROMIUM_OFFLINE_ARGS = [
 ]
 GROUPS = [
     ("App", ["general", "appearance", "playback", "notifications"]),
-    ("Find & sort", ["filters", "genres", "festivals", "reupload"]),
+    ("Find & sort", ["filters", "genres", "festivals", "reupload", "recognition"]),
     ("Download", ["download", "storage", "throttle", "network", "schedule"]),
     ("Sources & servers", ["soundcloud", "sources", "mediaserver"]),
     ("System", ["maintenance"]),
@@ -309,7 +309,7 @@ def test_settings_tabs_are_grouped_and_complete(page):
     )
     want = [x for name, tabs in GROUPS for x in ("#" + name, *tabs)]
     assert seen == want
-    assert len([x for x in seen if not x.startswith("#")]) == 17
+    assert len([x for x in seen if not x.startswith("#")]) == 18
     # headings are no tabs: not focusable, not clickable targets
     assert page.locator("#stabs .stab-group[tabindex]").count() == 0
     # Review v0.11.0 m6: only tabs are exposed in the tablist; each tab names its group

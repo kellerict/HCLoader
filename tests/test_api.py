@@ -1029,6 +1029,14 @@ def test_every_method_json_serializable(env):
         "export_playlist": ({"kind": "nope"},),
         "set_playlist_sync": (999, True),
         "forget_playlist": (999,),
+        # v0.16.0 track recognition (unknown mix -> {ok:false, …})
+        "recognise_mix": ("abcdefghijk", {}),
+        "get_recognition": ("abcdefghijk",),
+        "update_recognition_segment": ("abcdefghijk", 999, {"state": "accepted"}),
+        "add_recognition_segment": ("abcdefghijk", {"start": 0, "end": 60, "title": "X"}),
+        "accept_recognition": ("abcdefghijk", {}),
+        "discard_recognition": ("abcdefghijk",),
+        "set_recognition_key": ("",),
     }
     for name in sorted(_bridge_comment_methods()):
         res = getattr(a, name)(*args.get(name, ()))

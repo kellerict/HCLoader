@@ -47,7 +47,7 @@
           : run.step === 'scan' ? t('rc.step_scan', { done: util.fmtDur(run.done || 0), total: util.fmtDur(run.total || d.duration || 0) })
             : t(run.queued ? 'rc.queued' : 'rc.starting');
       const eta = run.eta_s != null ? ` · ${esc(t('rc.left', { time: mins(run.eta_s) }))}` : '';
-      return `<div class="rc-prog"><div class="progress${run.total ? '' : ' indet'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(t('rc.title'))}"><div class="bar" style="width:${pct}%"></div></div>
+      return `<div class="rc-prog" data-step="${esc(run.step || '')}"><div class="progress${run.total ? '' : ' indet'}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(t('rc.title'))}"><div class="bar" style="width:${pct}%;--p:${pct}"></div></div>
         <span class="unit">${esc(what)}${eta}</span>
         <button type="button" class="btn sm ghost" data-rc="cancel">${I.pause}${esc(t('rc.pause'))}</button></div>`;
     }
