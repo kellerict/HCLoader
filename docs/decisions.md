@@ -2219,3 +2219,54 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
 - **Bewusst nicht:** Serato-Ordner über `SHGetKnownFolderPath(FOLDERID_Music)` finden (umgeleiteter
   Musik-Ordner, Review m9) – später; der Dialog zeigt den gewählten Ordner und sagt jetzt, wenn er
   kein `_Serato_\Subcrates` ist.
+
+## 2026-12-10 – Track recognition: eigener Landmark-Fingerabdruck, Dienst nur für Lücken (v0.16.0)
+
+- **Entscheid (offline):** Eigener Constellation-/Landmark-Fingerabdruck in reinem numpy
+  (`core/landmarks.py`) statt Chromaprint/fpcalc oder einer weiteren Bibliothek. ffmpeg dekodiert
+  zu Mono 8 kHz (low priority, wie die übrigen Analysen); STFT 1024/256 (32 ms), logarithmische
+  Frequenzachse (24 Stufen/Oktave, 110–3400 Hz), lokale Maxima, höchstens 4 Spitzen pro 0.5 s,
+  Paare (Fan-out 3, bis 1.3 s Abstand) als 20-Bit-Hash. Gespeichert pro Track `uint32`-Hashes +
+  `uint16`-Frames (6 Byte/Hash, ~23 Hashes/s) in `track_prints` (Migration 21 mit Sicherung vorher).
+- **DB-Grösse:** ~8 KB pro Minute Audio (Test: 4–14 KB), also ~40 KB pro 5-Min.-Track, ~42 MB für
+  1000 Tracks. Der Abgleich hält den Index als sortiertes Array im Speicher (~10 Byte/Eintrag, also
+  ~60 MB für 1000 Tracks), zwischengespeichert bis sich der Index ändert.
+- **Mix-Scan:** Fenster 15 s, Schritt 10 s, Offset-Histogramm (2 Frames Bins + Nachbar),
+  mindestens 10 Treffer und 1.8× Vorsprung vor dem zweitbesten Track. Fenster mit demselben
+  Track und passendem Startpunkt (±8 s, eine Lücke erlaubt) werden zu Abschnitten
+  «00:00–02:39 Artist – Titel»; Überlappungen in Crossfades werden in der Mitte geteilt. Der Stand
+  wird alle 6 Fenster gespeichert: ein abgebrochener Scan macht dort weiter, ausser der Index hat
+  sich geändert (dann neu). Der Mix selbst wird nie gegen sich selbst gefunden.
+- **Tempo/Pitch:** DJs spielen Tracks schneller/langsamer. Die Abfrage prüft Varianten im Abstand
+  von 1.5 % bis `recognition.pitch_range` (Standard ±8 %): «Pitch» (Zeit und Frequenz skaliert,
+  wie Vinyl/CDJ ohne Key-Lock) und, falls `key_lock`, «Key-Lock» (nur die Zeit). Getestet mit
+  synthetischen Signalen: ±4 % und ±8 % Pitch, 4–8 % Key-Lock, Crossfades, Rauschen werden
+  erkannt. **Grenzen:** mehr als der eingestellte Bereich (z.B. 10 % bei 8 %) wird nicht erkannt;
+  starke Effekte (Filter-Sweeps, Loops, Mashups, ein Acapella über einem anderen Track) senken die
+  Sicherheit oder verhindern den Treffer; Tracks, die nicht in der eigenen Sammlung sind, findet nur
+  der Dienst. Kurze Tracks unter 30 s werden nicht indexiert.
+- **Entscheid (Dienst):** AudD (`api.audd.io`), standardmässig aus. Gründe: einfache, gut
+  dokumentierte REST-API (POST, `api_token` + Datei, Antwort `artist/title/album/release_date/
+  song_link`), eigener Schlüssel des Users, Bezahlung pro Anfrage statt Abo-Pflicht, kein SDK
+  nötig. ACRCloud braucht HMAC-signierte Anfragen und ein Projekt-Setup, Shazam hat keine offizielle
+  öffentliche API. **Preise/Limits/AGB:** Die Doku (`docs.audd.io`) war aus der Build-Umgebung nicht
+  erreichbar (Proxy 403); Stand nach unserem Wissen: kleines Gratis-Kontingent zum Testen, danach
+  Bezahlung pro 1000 Anfragen; Nutzung nur für eigene Zwecke gemäss deren AGB. **Vor dem Einschalten
+  prüfen** (offener Punkt in `docs/TESTPLAN.md`). Die App sagt in den Einstellungen, dass es Geld
+  kosten kann.
+- **Schonung beim Dienst:** Nur Lücken ohne Offline-Treffer, ein Ausschnitt (Standard 12 s, MP3
+  96 kbps mono) pro 150 s Lücke, längste zuerst; höchstens 8 pro Mix und 20 pro Stunde
+  (einstellbar), mindestens 3 s Abstand, streng nacheinander (ein Lock), keine Wiederholung.
+  429/«Limit erreicht» → Backoff 15 Min., 1 h, 6 h, 24 h (persistiert in `state`). Ohne die
+  Zustimmung «Ausschnitte senden erlauben» wird nichts gesendet. Netzwerk nur in
+  `core/recogservice.py` (`urllib`, Zertifikatsprüfung, keine Weiterleitungen).
+- **Schlüssel:** Windows-Anmeldeinformationsverwaltung (`HCLoader/recognition/audd`) wie die
+  Medienserver-Tokens; nie in `config.yaml`, Log, Events oder Diagnose (`redact` kennt `api_token`).
+  `get_recognition_status` meldet nur `has_key`.
+- **Ergebnis/Trackliste:** Vorschläge sind eine eigene Tabelle (`recognition_segments`), nie
+  direkt die Trackliste. Vorhandene Tracklisten (v0.6) füllen Lücken als Quelle `tracklist`, Treffer
+  in beiden werden markiert. Erst «Trackliste schreiben» schreibt CUE, ID3-Kapitel (MP3) und die
+  Trackliste mit Quelle `recognised`; diese wird von späteren Lesedurchläufen nicht mehr
+  überschrieben, nur durch neues Übernehmen oder «Vorschläge verwerfen».
+- **Bewusst nicht:** Erkennung automatisch nach jedem Download (kostet CPU, der User soll prüfen);
+  Links des Dienstes öffnen (`open_url` bleibt auf github.com beschränkt); gleichzeitige Anfragen.

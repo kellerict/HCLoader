@@ -1669,3 +1669,59 @@ Treffers). Gleichnamige Felder im selben Einstellungs-Tab tragen den Abschnitt d
   Escape/«Überspringen» nur und ruft `finish_setup` nicht.
 - `unsorted`: Name des Auffang-Genres (`config.UNSORTED`), das bei den Interessen fehlt. Gewählte Vorlagen werden über `save_source` angelegt
   (bereits vorhandene Suchbegriffe übersprungen).
+
+## v0.16.0 – Recognise tracks in a mix
+
+Offline gegen die eigenen Einzeltracks (Landmark-Fingerabdruck, `core/landmarks.py`,
+`core/recognize.py`), optional ein Erkennungsdienst für Lücken (`core/recogservice.py`, einziger
+Netzwerkzugriff dieser Funktion, YouTube ist nie beteiligt). Lange Arbeit läuft im eigenen Thread
+`RecognitionJob` (`worker.py`): ein Job nach dem anderen, niedrige Priorität, wartet, solange
+Lautheits-, Fingerabdruck- oder BPM-Analyse dekodieren. `api.py` delegiert nur.
+
+| Methode | Parameter | Rückgabe |
+|---|---|---|
+| `get_recognition_status()` | – | `{ok, index:{tracks, failed, folder, size_mb, last_build}, running:Job\|null, queued:[Job], ffmpeg, numpy, service:{name:"off"\|"audd", consent, has_key, persistent, requests_hour, max_per_hour, month, backoff_until}}` – **nie** der Schlüssel |
+| `build_recognition_index(opts)` | `{scope:"new"\|"all"}` | `{ok, started, scope}` · `{ok:false, error}` (ffmpeg/numpy fehlt, Wiederherstellung läuft) |
+| `recognise_mix(video_id, opts)` | `{service?, restart?}` | `{ok, started, estimate:{offline_s, service_s}}` · `{ok:false, error}` (nicht in der Bibliothek, Dienst aus/ohne Zustimmung/ohne Schlüssel) |
+| `cancel_recognition(video_id?)` | ID oder nichts | `{ok, cancelled}` – stoppt den laufenden Job (des Mixes) und leert die Warteschlange; ein Scan macht beim nächsten Mal weiter |
+| `get_recognition(video_id)` | ID | `RecognitionView` |
+| `update_recognition_segment(video_id, segment_id, changes)` | `{artist?, title?, start?, end?, state?:"open"\|"accepted"\|"rejected"}` | `{ok, segment:Segment}` · `{ok:false, error}` |
+| `add_recognition_segment(video_id, data)` | `{start, end, artist, title}` (Sekunden) | `{ok, segment}` – Quelle `manual`, gleich übernommen |
+| `accept_recognition(video_id, opts)` | `{accept_open?}` | `{ok, count, cue, chapters}` · `{ok:false, error}` (nichts übernommen, Mix wird gerade durchsucht, Schreibfehler) – Event `tracklist_changed` |
+| `discard_recognition(video_id)` | ID | `{ok}` – Vorschläge und Scan-Stand weg; eine übernommene Trackliste wird aus den übrigen Quellen neu gelesen (CUE bleibt). Event `tracklist_changed` |
+| `set_recognition_key(key)` | Text | `{ok, has_key, persistent}` · `{ok:false, error}` – Windows-Anmeldeinformationsverwaltung (`HCLoader/recognition/audd`), nie `config.yaml`/Log |
+| `forget_recognition_key()` | – | `{ok, has_key:false}` |
+
+`Job`: `{kind:"index"|"mix", id?, scope?, service?, step?:"index"|"scan"|"service"}`.
+
+`RecognitionView`: `{ok, video_id, title, artist, duration, state:"none"|"running"|"done"|"error",
+scanned (s), progress (0–1), error, finished, segments:[Segment], existing:{source, count, timed},
+accepted (Trackliste stammt aus der Erkennung), estimate:{offline_s, service_s},
+service:{requests, max_per_mix}, running:Job+Fortschritt|null, queued}`. `state:"running"` ohne
+laufenden Job = pausierter Scan (macht bei `recognise_mix` dort weiter, solange sich der Index nicht
+geändert hat; sonst beginnt er neu).
+
+`Segment`: `{id, start, end, artist, title, source:"own"|"service"|"tracklist"|"manual", confidence
+(0–1; `tracklist` 0), state, edited, link (nur Dienst, https), in_tracklist}`. `tracklist` = Track
+der vorhandenen Trackliste (v0.6), der eine Lücke füllt; `in_tracklist` = ein Treffer steht auch dort.
+Entscheide und Bearbeitungen des Users überleben jeden neuen Lauf; ein neuer Lauf ersetzt nur offene,
+unbearbeitete Vorschläge derselben Quelle.
+
+**Event `recognition`** `{phase:"queued"|"start"|"progress"|"done"|"error", kind, id?, scope?,
+service?, step, done, total, eta_s, ...}`:
+- `step:"index"` – `done/total` Dateien; `kind:"index"` endet mit `{indexed, failed, removed,
+  cancelled}` plus den Feldern von `index`.
+- `step:"scan"` – `done/total` Sekunden des Mixes, `eta_s` aus der gemessenen Geschwindigkeit.
+- `step:"service"` – `done/total` Ausschnitte.
+- `kind:"mix"` endet mit `{ok, cancelled?, segments, open, service?:{ok, sent, found, code?,
+  error?}}`; ein Dienstfehler (429, Limit, Schlüssel ungültig) beendet nur den Dienstteil – das
+  Offline-Ergebnis bleibt.
+
+**Event `tracklist_changed`** `{id}` – die Trackliste eines Mixes wurde durch Übernehmen oder
+Verwerfen geändert (Trackliste-Panel und Tracks-Suche laden neu).
+
+Dienst (AudD): POST `https://api.audd.io/` multipart (`api_token`, `file`), Schlüssel nur im Body,
+keine Weiterleitungen, Antwort höchstens 256 KB. Ein Ausschnitt pro 150 s Lücke (längste zuerst),
+höchstens `recognition.service_max_per_mix` pro Mix und `service_max_per_hour` pro Stunde, mindestens
+3 s Abstand, streng nacheinander. 429/Limit → Backoff 15 Min., 1 h, 6 h, 24 h (persistiert), keine
+Wiederholung. Details: `docs/decisions.md` «Track recognition».

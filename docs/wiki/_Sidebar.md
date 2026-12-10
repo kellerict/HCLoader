@@ -15,6 +15,7 @@
 - [Library and player](Library-and-Player)
   - [BPM, smart playlists, sync](Library-and-Player#bpm-and-key-v0140)
 - [Tracklist search](Tracklist-Search)
+- [Track recognition](Track-Recognition)
 - [DJ pages and playlists](DJ-Pages-and-Playlists)
 - [DJ export (rekordbox, Serato)](DJ-Export)
 - [Command palette and setup assistant](Command-Palette-and-Setup-Assistant)

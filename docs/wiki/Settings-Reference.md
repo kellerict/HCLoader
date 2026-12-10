@@ -280,6 +280,25 @@ Offline audio fingerprints to recognise re-uploads – see [Re-upload detection]
 | `min_score` | `15` | 5–90 (%) | Share of matching hashes from which a set counts as re-upload. |
 | `precheck` | `false` | | Before a download, also compare length (±5 s) and title on the same platform (no request); matches go to the inbox. |
 
+## recognition (tab Track recognition, v0.16.0)
+
+Recognise the tracks played in a mix – see [Track recognition](Track-Recognition).
+
+| Key | Default | Range / values | Description |
+|---|---|---|---|
+| `include_library` | `true` | | Downloaded files up to `max_track_minutes` count as single tracks and go into the index. |
+| `tracks_folder` | `""` | folder | Extra folder with your own single tracks (MP3, FLAC, WAV …), read offline with subfolders. |
+| `max_track_minutes` | `12` | 3–30 | Longer files are treated as mixes. |
+| `pitch_range` | `8` | 0–10 (%) | How far a DJ may have sped up or slowed down a track. |
+| `key_lock` | `true` | | Also find tempo changes without a pitch change (master tempo). |
+| `service` | `off` | off, audd | Optional recognition service for gaps; needs your own API key (Windows Credential Manager). |
+| `service_consent` | `false` | | Consent that short snippets go to the third-party service. Nothing is sent without it. |
+| `service_max_per_mix` | `8` | 1–40 | Snippets per mix, longest gaps first. |
+| `service_max_per_hour` | `20` | 1–120 | Requests per hour across all mixes; 429 or limit reached pauses the service (15 min up to 24 h). |
+| `snippet_seconds` | `12` | 6–20 (s) | Length of each snippet. |
+
+The API key is never stored in `config.yaml` or written to the log.
+
 ## network (tab Netzwerk & PO-Token)
 
 | Key | Default | Range / values | Description |

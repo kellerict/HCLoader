@@ -11,6 +11,18 @@ changes». Full rule: `docs/RELEASING.md` › "Writing release notes".
 
 ## [Unreleased]
 
+### Highlights
+- **Recognise tracks in a mix**: offline against your own tracks, tempo changes up to ±8 %
+- Review every proposal, then write CUE, ID3 chapters and the tracklist
+- Optional recognition service (AudD) for gaps – off by default, your own key
+
+### Added
+- Track index of your own singles (library and an extra folder), about 8 KB per minute
+- Resumable background scan with progress and remaining time
+- Proposals merge with existing tracklists; your edits survive a new scan
+- Service quota per mix and hour, backoff on refusals, consent before sending
+- API key stored in the Windows Credential Manager, never logged
+
 ## [0.15.0] - 2026-12-10
 
 ### Highlights

@@ -72,6 +72,10 @@ such as Plex or Jellyfin.
 - **DJ export** (v0.15.0): rekordbox XML with playlists, BPM, key and cue points from
   tracklists; Serato crates (never touching the Serato database); M3U8 and CSV. Existing files are
   only replaced after you confirm. See [DJ export](https://github.com/kellerict/HCLoader/wiki/DJ-Export).
+- **Track recognition** (v0.16.0): finds the tracks played in a mix – offline against your own
+  single tracks, even when the DJ changed the tempo. You review every proposal; accepted tracks
+  become CUE, ID3 chapters and the tracklist. An optional recognition service (AudD, your own key,
+  off by default) can fill the gaps. See [Track recognition](https://github.com/kellerict/HCLoader/wiki/Track-Recognition).
 - **Command palette** (v0.15.0): *Ctrl+K* finds views, settings, actions, mixes, DJs and
   playlists – keyboard only, in every language.
 - **Setup assistant** (v0.15.0): language, tools check, music folder, YouTube pace,

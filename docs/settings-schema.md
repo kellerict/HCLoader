@@ -78,6 +78,16 @@ Leitfaden `docs/TRANSLATING.md`); Validierungsmeldungen aus `app/locales/<code>.
 | | `windows` | int | 3 | 0–8: zusätzliche 30-s-Fenster über den Rest des Sets verteilt |
 | | `min_score` | int (%) | 15 | 5–90: Anteil übereinstimmender Hashes (bester Zeitversatz), ab dem ein Set als Re-Upload gilt; zusätzlich ≥ 20 Treffer und Treffer in ≥ 2 Abschnitten |
 | | `precheck` | bool | false | Vor dem Download Dauer (±5 s) und Titel auch auf derselben Plattform vergleichen (kein Request); Treffer → Eingang statt Warteschlange |
+| `recognition` (Tab «Track-Erkennung», v0.16.0) | `include_library` | bool | true | Heruntergeladene Einzeltracks (≤ `max_track_minutes`) kommen in den Index |
+| | `tracks_folder` | str | `""` | Zusätzlicher Ordner mit eigenen Einzeltracks (offline, mit Unterordnern); leer = keiner |
+| | `max_track_minutes` | int (min) | 12 | 3–30: längere Dateien gelten als Mixe |
+| | `pitch_range` | int (%) | 8 | 0–10: Tempo-Toleranz der Suche (±) |
+| | `key_lock` | bool | true | Auch Tempoänderungen ohne Tonhöhenänderung suchen |
+| | `service` | str | `off` | `off` \| `audd`: optionaler Erkennungsdienst für Lücken (eigener API-Schlüssel, Windows-Anmeldeinformationsverwaltung) |
+| | `service_consent` | bool | false | Zustimmung: Ausschnitte gehen an den Drittanbieter; ohne sie wird nichts gesendet |
+| | `service_max_per_mix` | int | 8 | 1–40: Ausschnitte pro Mix |
+| | `service_max_per_hour` | int | 20 | 1–120: Anfragen pro Stunde über alle Mixe |
+| | `snippet_seconds` | int (s) | 12 | 6–20: Länge eines Ausschnitts |
 | `schedule` (Zeitplan) | `watchlist_interval_hours` | float | 24 | 1–168 |
 | | `in_app_check` | bool | true | |
 | | `task_scheduler_enabled` | bool | false | |
@@ -262,3 +272,10 @@ Bridge (`ui/js/bridge.js`): `get_settings()` → `{values, defaults}`; `save_set
   `tempo.analyse_after_download`, `reupload.fingerprint_after_download`) über `save_settings`. Ob er
   abgeschlossen/übersprungen wurde und ob der Hinweis gezeigt wurde, steht in der DB (`state.setup.done`,
   `state.setup.hint_seen`), nicht in `config.yaml`. Wieder öffnen: Tab «Allgemein».
+
+## v0.16.0 – Track-Erkennung (Entscheid)
+- Neuer Abschnitt `recognition` (Tab «Track-Erkennung», Gruppe «Finden & Sortieren») mit Statusbox
+  «Index aktualisieren» (`get_recognition_status`, `build_recognition_index({scope})`, Event
+  `recognition`) und Schlüsselfeld (`set_recognition_key`/`forget_recognition_key`). Index, Vorschläge
+  und Scan-Stand stehen in der DB (`track_prints`, `recognitions`, `recognition_segments`, Migration 21),
+  der API-Schlüssel in der Windows-Anmeldeinformationsverwaltung – nichts davon in `config.yaml`.
