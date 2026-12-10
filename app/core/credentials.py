@@ -43,6 +43,10 @@ class SecretStore(Protocol):
 
 
 def target(name: str) -> str:
+    """`plex` -> `HCLoader/media_server/plex`; a name with a slash is its own group under
+    `HCLoader/` (v0.16.0: `recognition/audd` -> `HCLoader/recognition/audd`)."""
+    if "/" in name:
+        return "HCLoader/" + name
     return TARGET_PREFIX + name
 
 

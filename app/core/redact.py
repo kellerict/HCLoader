@@ -112,7 +112,7 @@ def redact_paths(text: object, home: str | None = None) -> str:
 # alone, so `po_token_mode=auto` stays readable)
 _SECRET_NAMES = (
     r"(?:x-(?:plex|emby|mediabrowser|jellyfin)-token|(?:access|refresh|id|po|auth|bearer)[_-]?token"
-    r"|token|api[_-]?key|apikey|client[_-]?secret|secret|password|passwd|pwd|pass"
+    r"|api[_-]?token|token|api[_-]?key|apikey|client[_-]?secret|secret|password|passwd|pwd|pass"
     r"|set-cookie|cookies?|proxy-authorization|authorization|auth|session[_-]?id|sessionid"
     r"|session|sid|hsid|ssid|apisid|sapisid|secure-[13]psid|login_info|visitor[_-]?data)"
 )
