@@ -1782,12 +1782,20 @@
     TABS.forEach((tab) => {
       if (tab.hidden) return;
       out.push({ tab: tab.id, label: t('tabs.' + tab.id) });
+      let section = '';
       (tab.fields || tab.all || []).forEach((f) => {
+        if (f.h) { section = t(f.h); return; }
         if (!f.k) return;
         const lk = f.lk || f.k, lp = f.lp && f.lp();
-        out.push({ tab: tab.id, key: f.k, label: t(`set.${lk}.label`, lp), help: String(t(`set.${lk}.help`, lp)).replace(/<[^>]*>/g, '') });
+        out.push({ tab: tab.id, key: f.k, section, label: t(`set.${lk}.label`, lp), help: String(t(`set.${lk}.help`, lp)).replace(/<[^>]*>/g, '') });
       });
     });
+    /* Gleiche Feldnamen im selben Tab (z.B. «Nach jedem Download analysieren» bei Lautheit und BPM) mit dem
+       Abschnitt unterscheiden; über Tabs hinweg unterscheidet sie schon der Tab-Hinweis in der Palette. */
+    const seen = {};
+    const id = (e) => `${e.tab}\u0000${e.label}`;
+    out.forEach((e) => { seen[id(e)] = (seen[id(e)] || 0) + 1; });
+    out.forEach((e) => { if (e.key && e.section && seen[id(e)] > 1) e.label = `${e.section} › ${e.label}`; });
     return out;
   }
   /** Feld nach dem Wechsel in den Tab zeigen und fokussieren (Palette). */

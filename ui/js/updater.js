@@ -425,7 +425,7 @@
     });
   }
 
-  HC.updater = { init, section, historySection, refresh, notesHtml, status: () => st };
+  HC.updater = { init, check: () => check(), section, historySection, refresh, notesHtml, status: () => st };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

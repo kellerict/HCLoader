@@ -66,6 +66,13 @@
     return out.slice(0, limit || LIMIT);
   }
 
+  /** Treffer nach Gruppe bündeln (jede Überschrift genau einmal); Gruppen in der Reihenfolge ihres besten Treffers. */
+  function grouped(list, groupOf) {
+    const order = [], by = {};
+    list.forEach((x) => { const g = groupOf(x); if (!by[g]) { by[g] = []; order.push(g); } by[g].push(x); });
+    return order.flatMap((g) => by[g]);
+  }
+
   /* ---------- Zuletzt benutzt ---------- */
   function recentIds() {
     try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, RECENT_MAX) : []; } catch (e) { return []; }
@@ -79,6 +86,7 @@
   const started = (label) => (r) => {
     if (!r) return;
     if (r.ok === false) ui.toast(r.error || t('err.generic'), 'err');
+    else if (r.started === 0) ui.toast(t('toast.wl_none'), 'info');
     else if (r.running && r.started === false) ui.toast(t('cp.already_running', { what: label }), 'info');
     else ui.toast(t('cp.started', { what: label }), 'ok');
   };
@@ -99,7 +107,7 @@
       A('import', I.layers, 'cp.a.import', 'cp.k.import', () => HC.app.go('library', 'import')),
       A('check', I.layers, 'cp.a.check', 'cp.k.import', () => HC.app.go('library', 'check')),
       A('backup', I.db, 'cp.a.backup', 'cp.k.backup', () => HC.bridge.safe('backup_db').then((r) => { if (r && r.ok) ui.toast(t('cp.backup_done', { path: r.path }), 'ok', 5000); else if (r) ui.toast(r.error || t('err.generic'), 'err'); })),
-      A('update', I.refresh, 'cp.a.update', 'cp.k.update', () => { HC.app.go('settings', 'maintenance'); HC.bridge.safe('check_update'); }),
+      A('update', I.refresh, 'cp.a.update', 'cp.k.update', () => { HC.app.go('settings', 'maintenance'); HC.updater.check(); }),
       A('setup', I.compass, 'cp.a.setup', 'cp.k.setup', () => HC.setup.open()),
       A('shortcuts', I.keyboard, 'cp.a.shortcuts', 'cp.k.shortcuts', shortcuts),
     ];
@@ -193,11 +201,12 @@
     const paint = () => {
       const q = input.value;
       const res = rank(q, items, recent);
-      shown = res.map((r) => r.item);
+      const gOf = (it) => (!q.trim() && recent.includes(it.id) ? 'recent' : it.group);
+      shown = grouped(res.map((r) => r.item), gOf);
       let lastGroup = null;
       const html = [];
       shown.forEach((it, i) => {
-        const g = !q.trim() && recent.includes(it.id) ? 'recent' : it.group;
+        const g = gOf(it);
         if (g !== lastGroup) { html.push(`<li class="cp-group" role="presentation" aria-hidden="true">${esc(t('cp.g.' + g))}</li>`); lastGroup = g; }
         html.push(`<li class="cp-opt" role="option" id="cp-o-${i}" data-i="${i}" aria-selected="false">${it.icon || ''}<span class="cp-l">${esc(it.label)}</span>${it.hint ? `<small class="cp-h">${esc(it.hint)}</small>` : ''}<span class="cp-g sr-only">${esc(t('cp.g.' + it.group))}</span></li>`);
       });
@@ -235,8 +244,9 @@
     paint();
     input.focus();
     /* Bibliothek nachladen (lokal); die Rangfolge läuft danach mit allem */
+    const mine = box;
     const d = await HC.bridge.safe('get_palette_index');
-    if (!box) return;
+    if (box !== mine) return; // inzwischen geschlossen oder neu geöffnet
     items = items.concat(dataItems(d));
     box.dataset.loaded = '1';
     paint();
@@ -244,11 +254,12 @@
 
   /* Strg+K / Cmd+K: überall, auch in Eingabefeldern (einziges Kürzel der Palette); nochmals = schliessen. */
   document.addEventListener('keydown', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key || '').toLowerCase() !== 'k') return;
+    /* e.code: physische K-Taste, auch bei kyrillischer/indischer Tastaturbelegung (e.key = «л» usw.) */
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.code !== 'KeyK' && (e.key || '').toLowerCase() !== 'k')) return;
     e.preventDefault();
     if (closeFn) { closeFn(); return; }
     open();
   }, true);
 
-  HC.palette = { open, close: () => closeFn && closeFn(), rank, fold, score, isOpen: () => !!box, shortcuts };
+  HC.palette = { open, close: () => closeFn && closeFn(), rank, grouped, fold, score, isOpen: () => !!box, shortcuts };
 })();
