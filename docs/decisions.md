@@ -2198,3 +2198,24 @@ Quelle: `yt_dlp/extractor/soundcloud.py`.
   Fehler); ein relativer Musikordner wird zusätzlich abgelehnt. Die gewählte Sprache wechselt im
   Assistenten sofort, für den Rest der App nach dem Abschluss (Neuaufbau wie beim Speichern der
   Einstellungen).
+
+## 2026-12-10 – v0.15.0 nach Review: sprachneutrale Bibliotheks-Crate, Mehrdatei-Export, Assistent schickt nur Änderungen
+
+- **Entscheid:** (1) Die «ganze Bibliothek» heisst als Crate/Playlist immer `Library` (nicht
+  übersetzt). (2) Serato- und M3U8-Exporte schreiben erst alle Temp-Dateien und ersetzen dann;
+  scheitert ein Ersetzen mittendrin, nennt die Meldung die schon ersetzten Dateien. (3) Der
+  Einrichtungsassistent schickt nur Werte, die der User darin geändert hat; ein abgeschlossener
+  Assistent wird mit Escape nur geschlossen. (4) Strg+K prüft zusätzlich `e.code === "KeyK"`.
+  (5) Palettentreffer werden je Gruppe gebündelt.
+- **Grund:** (1) Sonst legt ein erneuter Export nach einem Sprachwechsel eine zweite Crate
+  (`HCLoader%%Bibliothek.crate` neben `…%%Library.crate`) und eine zweite rekordbox-Playlist an.
+  (2) Ein echtes Mehrdatei-Commit gibt es im Dateisystem nicht; «erst alles schreiben, dann
+  umbenennen» macht volle Platte/fehlende Rechte folgenlos, und für den Rest (eine von Serato
+  gesperrte Crate) ist eine genaue Meldung ehrlicher als ein Rollback, der selbst scheitern kann.
+  (3) Wer den Assistenten aus den Einstellungen wieder öffnet, darf nicht still z.B. «Ohne
+  Rücksicht» auf «Schonend» zurückgesetzt bekommen (Review m1). (4) Bei kyrillischer, Hindi- oder
+  Bengali-Belegung liefert `e.key` den Buchstaben der Belegung; die Palette wäre dort unerreichbar
+  (Review M1). (5) Eine Überschrift pro Gruppe liest sich ruhiger und passt zu `role=presentation`.
+- **Bewusst nicht:** Serato-Ordner über `SHGetKnownFolderPath(FOLDERID_Music)` finden (umgeleiteter
+  Musik-Ordner, Review m9) – später; der Dialog zeigt den gewählten Ordner und sagt jetzt, wenn er
+  kein `_Serato_\Subcrates` ist.

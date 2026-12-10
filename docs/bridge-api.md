@@ -1610,12 +1610,19 @@ ein Ordner namens `_Serato_` wird auf seinen `Subcrates`-Ordner abgebildet. `nam
 `DJExportPreview`: `{format, folder, tracks (vorhandene Dateien), missing (Datei fehlt),
 unsupported (Format, das die Software nicht liest, z.B. Opus in rekordbox), other_drive (Serato:
 Datei auf einem anderen Laufwerk als der Crate-Ordner), with_cues, with_bpm, with_key,
-playlists:[{name, count}], files:[Zieldatei], exists:[vorhandene Zieldatei]}`.
+playlists:[{name, count}], files:[Zieldatei], exists:[vorhandene Zieldatei], serato_folder}`.
+`serato_folder` = `false` nur bei Serato in einen Ordner, der kein `…\_Serato_\Subcrates` ist: die
+Crates werden trotzdem geschrieben, die UI sagt aber, dass Serato sie dort nicht sieht. Die
+«ganze Bibliothek» heisst als Playlist/Crate immer `Library` (sprachneutral: ein erneuter Export nach
+einem Sprachwechsel trifft dieselbe Datei).
 
 Dateien: rekordbox = eine XML (`DJ_PLAYLISTS` 1.0.0, `COLLECTION` + `PLAYLISTS/ROOT/HCLoader/<Playlist>`,
 `KeyType="0"`); Serato = `HCLoader.crate` (leer, Eltern-Crate) + `HCLoader%%<Name>.crate` je Quelle;
 M3U8 = `<Name>.m3u8` je Quelle; CSV = eine Datei, eine Zeile pro (Playlist, Track). Geschrieben wird
 nur in die Zieldateien, jeweils atomar (Temp-Datei `.hcl-*.tmp` im selben Ordner + `os.replace`);
+mehrere Dateien (Serato, M3U8) werden erst alle als Temp-Datei geschrieben und dann ersetzt – scheitert
+schon das Schreiben, bleibt alles alt; scheitert ein Ersetzen mittendrin (Crate gesperrt), nennt der
+Fehler (`dj.write_partial`) die bereits ersetzten Dateien;
 die Datenbanken von rekordbox/Serato werden nie geöffnet. Formate und Quellen: `docs/decisions.md`
 «DJ-Export».
 
@@ -1629,13 +1636,17 @@ Ansichten, Einstellungen (Tabs und Felder mit übersetztem Label/Hilfetext) und 
 selbst (`ui/js/palette.js`); die Rangfolge `HC.palette.rank(query, items, recent)` ist eine reine
 Funktion (Präfix > Wortanfang > Teilstring > alle Wortanfänge > unscharfe Buchstabenfolge, plus kleiner
 Bonus je Gruppe und für zuletzt Benutztes; Akzente und Gross/Klein zählen nicht). Zuletzt benutzt:
-`localStorage["hc.palette.recent"]` (höchstens 8 IDs, nur in der UI).
+`localStorage["hc.palette.recent"]` (höchstens 8 IDs, nur in der UI). Treffer werden danach je Gruppe
+gebündelt (`HC.palette.grouped`, jede Überschrift genau einmal, Gruppen in der Reihenfolge ihres besten
+Treffers). Gleichnamige Felder im selben Einstellungs-Tab tragen den Abschnitt davor
+(«BPM & Tonart › Nach jedem Download analysieren»). Kürzel: Strg/Cmd+K über `e.code === "KeyK"` oder
+`e.key === "k"` – also auch bei kyrillischer oder indischer Tastaturbelegung.
 
 ### Setup assistant
 
 | Methode | Parameter | Rückgabe |
 |---|---|---|
-| `get_setup_state(opts?)` | `{recheck?}` | `{ok, mode:"first"|"hint"|"none", done, skipped, at, tools, presets, festivals, values}` |
+| `get_setup_state(opts?)` | `{recheck?}` | `{ok, mode:"first"|"hint"|"none", done, skipped, at, tools, presets, festivals, unsorted, values}` |
 | `finish_setup(data)` | `{skipped?}` oder `{choices, presets}` | `{ok:true, values, language, added, source_errors}` · `{ok:true, skipped:true, added:0}` · `{ok:false, errors:{"storage.target_dir"|…: Meldung}}` |
 | `setup_hint_seen()` | – | `{ok:true}` |
 
@@ -1652,5 +1663,9 @@ Bonus je Gruppe und für zuletzt Benutztes; Akzente und Gross/Klein zählen nich
 - `values`: `{language, target_dir, target_path, pace, analysis:{loudness, tempo, fingerprint}}`.
 - `choices`: `{language?, target_dir?, pace?:"gentle"|"more"|"unlimited", analysis?:{loudness?,
   tempo?, fingerprint?}}` – geht über `save_settings` (gleiche Prüfung, gleiche Fehlerform); ein
-  relativer Musikordner wird abgelehnt. Gewählte Vorlagen werden über `save_source` angelegt
+  relativer Musikordner wird abgelehnt. Die UI schickt **nur geänderte Werte** (`HC.setup.changes`):
+  ein wieder geöffneter Assistent überschreibt nichts, was der User nicht anfasst (z.B. bleibt
+  `pace:"unlimited"` aus den Einstellungen). Ist der Assistent schon abgeschlossen (`done`), schliesst
+  Escape/«Überspringen» nur und ruft `finish_setup` nicht.
+- `unsorted`: Name des Auffang-Genres (`config.UNSORTED`), das bei den Interessen fehlt. Gewählte Vorlagen werden über `save_source` angelegt
   (bereits vorhandene Suchbegriffe übersprungen).
