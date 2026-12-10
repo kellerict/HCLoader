@@ -648,6 +648,9 @@ def _delete_item(
         prune_empty_dirs(path.parent, root)
     sidecar.delete(video_id)
     db.mark_removed(video_id)
+    from .recognize import forget_backup  # lazy: recognize imports library lazily too
+
+    forget_backup(db, video_id)
     log.info(
         tr("library.removed", title=video_id, what=", ".join(removed) or tr("library.without_file"))
     )

@@ -338,7 +338,7 @@
                                            opts {service?:bool, restart?:bool}; Fortschritt: Event "recognition"
      cancel_recognition(id?)            -> {ok, cancelled}   ein gestoppter Scan macht nächstes Mal dort weiter
      get_recognition(id)                -> {ok, video_id, title, artist, duration, state, scanned, progress, error, finished,
-                                           segments:[Segment], existing:{source, count, timed}, accepted, estimate,
+                                           segments:[Segment], existing:{source, count, timed}, accepted, restore_pending, estimate,
                                            service:{requests, max_per_mix}, running, queued} | {ok:false, error}
                                            Segment = {id, start, end, artist, title, source:"own"|"service"|"tracklist"|
                                            "manual", confidence, state:"open"|"accepted"|"rejected", edited, link, in_tracklist}
@@ -348,7 +348,7 @@
      accept_recognition(id, opts?)      -> {ok, count, cue, chapters} | {ok:false, confirm:{cue, chapters, tracklist}} | {ok:false, error}
                                            opts {accept_open?:bool, confirmed?:bool}; schreibt nur Übernommenes (accept_open =
                                            ausdrückliches «Alle übernehmen»); fremde CUE/Kapitel/Trackliste nur mit confirmed
-     discard_recognition(id)            -> {ok, restored} | {ok:false, error}   stellt CUE/Kapitel von vorher wieder her
+     discard_recognition(id)            -> {ok, restored, restore_error?} | {ok:false, error}   stellt CUE/Kapitel von vorher wieder her; Sicherung bleibt bei Fehler
      set_recognition_key(key)           -> {ok, has_key, persistent} | {ok:false, error}   Windows-Anmeldeinformationsverwaltung
      forget_recognition_key()           -> {ok, has_key:false} | {ok:false, error}
 

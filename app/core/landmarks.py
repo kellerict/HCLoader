@@ -278,7 +278,7 @@ class Index:
     def __init__(self, tracks: Iterable[tuple[Any, Any, Any]], total: int | None = None) -> None:
         """tracks: (key, hashes uint32, frames uint16) per indexed track, consumed one by one
         (a generator keeps only one track's BLOBs in memory). `total` = expected number of
-        entries: the arrays are allocated once and filled (about 10 bytes per entry, 18 while
+        entries: the arrays are allocated once and filled (about 10 bytes per entry, about 26 while
         sorting) instead of a list of parts plus a concatenated copy (review M2)."""
         np = _np()
         self.keys: list[Any] = []

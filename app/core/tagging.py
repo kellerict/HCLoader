@@ -10,6 +10,8 @@ exist for MP3; for other formats the `.cue` file is the only chapter output.
 from __future__ import annotations
 
 import base64
+import hashlib
+import io
 import logging
 import os
 import re
@@ -22,6 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from mutagen import MutagenError
 from mutagen.id3 import (
     APIC,
     CHAP,
@@ -258,6 +261,61 @@ def remove_id3_chapters(mp3_path: Path) -> None:
         return
     tags.delall("CHAP")
     tags.delall("CTOC")
+    tags.save(mp3_path, v2_version=4)
+
+
+def read_chapter_frames(mp3_path: Path) -> bytes:
+    """The raw CHAP/CTOC frames of an MP3 as a small ID3 tag (b"" when it has none), with all
+    sub-frames (titles, URLs, images). Raises TaggingError if the file cannot be read, so a
+    locked file is never mistaken for «no chapters»."""
+    try:
+        tags = ID3(mp3_path)
+    except ID3NoHeaderError:
+        return b""
+    except (OSError, MutagenError) as exc:
+        raise TaggingError(str(exc)) from exc
+    frames = tags.getall("CHAP") + tags.getall("CTOC")
+    if not frames:
+        return b""
+    out = ID3()
+    for frame in frames:
+        out.add(frame)
+    buf = io.BytesIO()
+    out.save(buf, v2_version=4, padding=lambda _info: 0)
+    return buf.getvalue()
+
+
+def _frames_of(blob: bytes) -> list[Any]:
+    if not blob:
+        return []
+    tags = ID3(io.BytesIO(blob))
+    return tags.getall("CHAP") + tags.getall("CTOC")
+
+
+def chapter_frames_count(blob: bytes) -> int:
+    return sum(1 for f in _frames_of(blob) if f.FrameID == "CHAP")
+
+
+def chapter_frames_key(blob: bytes) -> str:
+    """Order-independent fingerprint of the chapter frames (to compare after a write)."""
+    reprs = sorted(repr(f) for f in _frames_of(blob))
+    return hashlib.sha256("\n".join(reprs).encode("utf-8")).hexdigest()
+
+
+def put_chapter_frames(mp3_path: Path, blob: bytes) -> None:
+    """Replace the CHAP/CTOC frames of an MP3 with those from `read_chapter_frames` (b"" removes
+    them). The other tags stay."""
+    frames = _frames_of(blob)
+    try:
+        tags = ID3(mp3_path)
+    except ID3NoHeaderError:
+        if not frames:
+            return
+        tags = ID3()
+    tags.delall("CHAP")
+    tags.delall("CTOC")
+    for frame in frames:
+        tags.add(frame)
     tags.save(mp3_path, v2_version=4)
 
 

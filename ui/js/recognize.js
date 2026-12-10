@@ -129,7 +129,7 @@
     const acc = d.segments.filter((s) => s.state === 'accepted').length, open = d.segments.filter((s) => s.state === 'open').length;
     /* Review v0.16.0 B1: «Trackliste schreiben» schreibt nur Übernommenes; «Alle übernehmen und schreiben»
        ist eine eigene, ausdrückliche Aktion. */
-    return `${d.state !== 'none' ? `<button type="button" class="btn ghost danger rc-discard" data-rc="discard">${I.trash}${esc(t('rc.discard'))}</button>` : ''}
+    return `${d.state !== 'none' || d.restore_pending ? `<button type="button" class="btn ghost danger rc-discard" data-rc="discard">${I.trash}${esc(t('rc.discard'))}</button>` : ''}
       <span class="grow"></span>
       <button type="button" class="btn ghost" data-rc="close">${esc(t('tracks.close'))}</button>
       ${open ? `<button type="button" class="btn ghost" data-rc="write-all"${cur.run ? ' disabled' : ''} title="${esc(t('rc.write_all_title'))}">${esc(t('rc.write_all', { n: util.fmtNum(acc + open) }))}</button>` : ''}
@@ -263,6 +263,8 @@
     if (!r || !r.ok) { fail(r); return; }
     cur.run = null;
     if (r.restored) ui.toast(t('rc.restored_toast'), 'info');
+    /* Re-review: misslingt das Zurückholen, bleibt die Sicherung – deutlich melden. */
+    if (r.restore_error) ui.toast(r.restore_error, 'err', 9000);
     await load();
     paint();
   }

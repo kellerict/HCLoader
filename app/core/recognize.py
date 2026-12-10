@@ -28,6 +28,8 @@ No GUI here, no yt-dlp, no network (except through recogservice).
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import logging
 import os
@@ -1259,6 +1261,7 @@ def view(db: Database, settings: Any, video_id: str) -> dict[str, Any]:
             "timed": sum(1 for t in tracks if t.get("start") is not None),
         },
         "accepted": source == "recognised",
+        "restore_pending": source != "recognised" and has_backup(db, video_id),
         "estimate": estimate(db, settings, duration),
         "service": {
             "requests": int(state.get("service_requests") or 0),
@@ -1367,67 +1370,137 @@ def _file_chapters(path: Path) -> list[tagging.Chapter]:
     return library._chapters_from_file(path)
 
 
-def replaced_by_accept(db: Database, video_id: str, path: Path) -> dict[str, Any]:
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _cue_digest(path: Path) -> str | None:
+    cue = path.with_suffix(".cue")
+    try:
+        return _sha(cue.read_bytes()) if cue.is_file() else None
+    except OSError as exc:
+        raise tagging.TaggingError(str(exc)) from exc
+
+
+def _is_mp3(path: Path) -> bool:
+    return path.suffix.lower() == ".mp3"
+
+
+def _load_backup(db: Database, video_id: str) -> dict[str, Any] | None:
+    raw = db.get_state(_backup_key(video_id))
+    if raw is None:
+        return None
+    try:
+        data = json.loads(raw)
+    except ValueError:
+        data = {}
+    return data if isinstance(data, dict) else {}
+
+
+def _save_backup(db: Database, video_id: str, data: dict[str, Any]) -> None:
+    db.set_state(_backup_key(video_id), json.dumps(data))
+
+
+def forget_backup(db: Database, video_id: str) -> None:
+    """Drop the backup of a mix that left the library (re-review minor 3)."""
+    db.delete_state(_backup_key(video_id))
+
+
+def has_backup(db: Database, video_id: str) -> bool:
+    return db.get_state(_backup_key(video_id)) is not None
+
+
+def replaced_by_accept(
+    db: Database, video_id: str, path: Path, write_chapters: bool
+) -> dict[str, Any]:
     """What writing the recognised tracklist would replace that HCLoader did not write itself:
-    {cue: bool, chapters: n, tracklist: {source, count} | None}. Empty when a backup of the
-    originals already exists (an earlier acceptance wrote the current files)."""
+    {cue: bool, chapters: n, tracklist: {source, count} | None}. After an earlier acceptance
+    the CUE and chapters count only if they differ from what HCLoader wrote last (edited by
+    hand, or chapters never written because the setting was off). Raises TaggingError if the
+    chapters cannot be read."""
     out: dict[str, Any] = {"cue": False, "chapters": 0, "tracklist": None}
-    if db.get_state(_backup_key(video_id)) is not None:
-        return out
-    out["cue"] = path.with_suffix(".cue").is_file()
-    out["chapters"] = len(_file_chapters(path)) if path.suffix.lower() == ".mp3" else 0
+    wrote = (_load_backup(db, video_id) or {}).get("wrote") or {}
+    cue = _cue_digest(path)
+    out["cue"] = cue is not None and cue != wrote.get("cue")
+    if write_chapters and _is_mp3(path):
+        blob = tagging.read_chapter_frames(path)
+        if blob and tagging.chapter_frames_key(blob) != wrote.get("chap"):
+            out["chapters"] = tagging.chapter_frames_count(blob)
     meta = db.query_one("SELECT source, count FROM tracklists WHERE video_id = ?", (video_id,))
     if meta and meta.get("source") not in (None, "none", "recognised") and meta.get("count"):
         out["tracklist"] = {"source": meta["source"], "count": int(meta["count"])}
     return out
 
 
-def _take_backup(db: Database, video_id: str, path: Path, chapters_too: bool) -> None:
-    """Keep the CUE text and ID3 chapters as they were before the first acceptance, so
-    «Discard» can put them back. An existing backup is never replaced."""
-    if db.get_state(_backup_key(video_id)) is not None:
-        return
-    cue = path.with_suffix(".cue")
-    try:
-        text = cue.read_text(encoding="utf-8-sig") if cue.is_file() else None
-    except OSError as exc:
-        raise tagging.TaggingError(str(exc)) from exc
-    chaps = None
-    if chapters_too:
-        chaps = [[c.start, c.end, c.title] for c in _file_chapters(path)]
-    db.set_state(_backup_key(video_id), json.dumps({"cue": text, "chapters": chaps}))
-
-
-def _restore_backup(db: Database, video_id: str, path: Path | None) -> bool:
-    """Put back the CUE file and ID3 chapters from before the first acceptance."""
-    raw = db.get_state(_backup_key(video_id))
-    if raw is None:
-        return False
-    try:
-        data = json.loads(raw)
-    except ValueError:
-        data = {}
-    if path is not None and path.is_file():
+def _take_backup(db: Database, video_id: str, path: Path) -> dict[str, Any]:
+    """Keep the CUE text and the raw ID3 chapter frames as they were before the first
+    acceptance, so «Discard» can put them back. The chapters are kept for every MP3, whatever
+    the «write chapters» setting, because a later acceptance may write them (re-review). An
+    existing backup is never replaced; one without chapters gets them before the first
+    chapter write. A file that cannot be read aborts (TaggingError)."""
+    data = _load_backup(db, video_id)
+    if data is None:
         cue = path.with_suffix(".cue")
         try:
-            if data.get("cue") is None:
-                cue.unlink(missing_ok=True)
-            else:
-                tagging.atomic_write_text(cue, data["cue"], encoding="utf-8-sig")
-        except OSError as exc:
-            log.warning(tr("library.cue_not_updated", path=video_id, error=exc))
-        chaps = data.get("chapters")
-        if chaps is not None and path.suffix.lower() == ".mp3":
-            try:
-                old = [tagging.Chapter(float(a), str(t), float(b)) for a, b, t in chaps]
+            text = cue.read_text(encoding="utf-8-sig") if cue.is_file() else None
+        except (OSError, UnicodeDecodeError) as exc:
+            raise tagging.TaggingError(str(exc)) from exc
+        data = {"v": 2, "cue": text, "wrote": {}}
+    if _is_mp3(path) and data.get("id3") is None and data.get("chapters") is None:
+        data["id3"] = base64.b64encode(tagging.read_chapter_frames(path)).decode("ascii")
+    _save_backup(db, video_id, data)
+    return data
+
+
+def _restore_backup(db: Database, video_id: str, path: Path | None) -> tuple[bool, str | None]:
+    """Put back the CUE file and ID3 chapters from before the first acceptance and read them
+    back. The backup is only deleted once everything is verifiably back; otherwise it stays
+    for the next try -> (restored, error)."""
+    data = _load_backup(db, video_id)
+    if data is None:
+        return False, None
+    if path is None or not path.is_file():
+        err = tr("player.file_missing")
+        log.warning(tr("recognition.restore_failed", title=video_id, error=err))
+        return False, err
+    errors: list[str] = []
+    cue = path.with_suffix(".cue")
+    text = data.get("cue")
+    try:
+        if text is None:
+            cue.unlink(missing_ok=True)
+            if cue.exists():
+                errors.append(cue.name)
+        else:
+            tagging.atomic_write_text(cue, text, encoding="utf-8-sig")
+            if cue.read_text(encoding="utf-8-sig") != text:
+                errors.append(cue.name)
+    except (OSError, UnicodeDecodeError) as exc:
+        errors.append(f"{cue.name}: {exc}")
+    if _is_mp3(path):
+        try:
+            if data.get("id3") is not None:
+                blob = base64.b64decode(data["id3"])
+                tagging.put_chapter_frames(path, blob)
+                back = tagging.read_chapter_frames(path)
+                if tagging.chapter_frames_key(back) != tagging.chapter_frames_key(blob):
+                    errors.append(path.name)
+            elif data.get("chapters") is not None:  # backup from before the raw frames
+                old = [tagging.Chapter(float(a), str(t), float(b)) for a, b, t in data["chapters"]]
                 if old:
                     tagging.write_id3_chapters(path, old)
                 else:
                     tagging.remove_id3_chapters(path)
-            except Exception as exc:
-                log.warning(tr("recognition.chapters_failed", error=exc))
+                if len(_file_chapters(path)) != len(old):
+                    errors.append(path.name)
+        except Exception as exc:  # mutagen raises many kinds
+            errors.append(f"{path.name}: {exc}")
+    if errors:
+        err = "; ".join(errors)
+        log.warning(tr("recognition.restore_failed", title=video_id, error=err))
+        return False, err
     db.delete_state(_backup_key(video_id))
-    return True
+    return True, None
 
 
 def accept(
@@ -1477,24 +1550,39 @@ def accept(
         path = Path(cur.get("file_path") or row["file_path"])
         if not path.is_file():
             return {"ok": False, "error": tr("player.file_missing")}
-        repl = replaced_by_accept(db, video_id, path)
+        write_chapters = _is_mp3(path) and settings.download.write_id3_chapters
+        try:
+            repl = replaced_by_accept(db, video_id, path, write_chapters)
+        except tagging.TaggingError as exc:  # unreadable (locked): never guess «no chapters»
+            return {"ok": False, "error": tr("recognition.write_failed", error=exc)}
         if not confirmed and (repl["cue"] or repl["chapters"] or repl["tracklist"]):
             return {"ok": False, "confirm": repl}
         if busy(video_id):
             return {"ok": False, "error": tr("recognition.in_player")}
-        write_chapters = path.suffix.lower() == ".mp3" and settings.download.write_id3_chapters
         artist = cur.get("channel_name") or ""
+        fresh = not has_backup(db, video_id)
         try:
-            _take_backup(db, video_id, path, write_chapters)
+            backup = _take_backup(db, video_id, path)
+        except tagging.TaggingError as exc:  # no backup, no write
+            return {"ok": False, "error": tr("recognition.write_failed", error=exc)}
+        wrote = backup.setdefault("wrote", {})
+        try:
             tagging.write_cue(path, chapters, performer=artist, title=cur.get("title") or "")
             out["cue"] = True
+            wrote["cue"] = _cue_digest(path)
         except (OSError, tagging.TaggingError) as exc:
             log.warning(tr("library.cue_not_updated", path=video_id, error=exc))
+            if fresh:  # nothing was written: the files are still the originals
+                db.delete_state(_backup_key(video_id))
             return {"ok": False, "error": tr("recognition.write_failed", error=exc)}
+        _save_backup(db, video_id, backup)
         if write_chapters:
             try:
                 tagging.write_id3_chapters(path, chapters, float(cur.get("duration") or 0) or None)
                 out["chapters"] = True
+                blob = tagging.read_chapter_frames(path)
+                wrote["chap"] = tagging.chapter_frames_key(blob)
+                _save_backup(db, video_id, backup)
             except Exception as exc:  # the CUE is written; chapters are a bonus
                 log.warning(tr("recognition.chapters_failed", error=exc))
     if accept_open:  # only now: a failed write leaves the proposals open
@@ -1527,10 +1615,13 @@ def discard(db: Database, video_id: str) -> dict[str, Any]:
             db.execute("DELETE FROM tracks WHERE video_id = ?", (video_id,))
             db.execute("DELETE FROM tracklists WHERE video_id = ?", (video_id,))
     with library.FS_LOCK:
-        restored = _restore_backup(db, video_id, path)
+        restored, error = _restore_backup(db, video_id, path)
     if was or restored:
         tracklist.safe_refresh(db, video_id)
-    return {"ok": True, "restored": restored}
+    out: dict[str, Any] = {"ok": True, "restored": restored}
+    if error:  # the backup stays: a later «Discard» tries again
+        out["restore_error"] = tr("recognition.restore_failed_ui", error=error)
+    return out
 
 
 # A discard while a scan of the same mix is still finishing must stick: the scan takes the
