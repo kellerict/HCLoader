@@ -989,6 +989,44 @@ class Shooter:
         page.click("[data-sm=back]")
         self.settle()
 
+    def recognition_scenes(self) -> None:
+        """v0.16.0 «Recognise tracks»: review dialog of a scanned mix, a running scan with
+        progress and remaining time, the settings tab with the optional service."""
+        page = self.page
+        self.go("library")
+        for vid, name in (("eEuph0ric26", "library-recognise"), ("gGabbClassM", None)):
+            page.click(f'#lib-body tr[data-id="{vid}"] [data-act=more]')
+            page.click(".menu [data-k=recognise]")
+            page.wait_for_selector(".rc-back[data-ready='1']")
+            page.wait_for_function("HC.bridge.pending === 0")
+            if name:
+                self.settle()
+                self.shot(name)
+                page.keyboard.press("Escape")
+                continue
+            page.evaluate("HC.mock.speed.factor = 6")
+            page.click("[data-rc=run]")
+            page.wait_for_function(
+                "(() => { const r = document.querySelector('#rc-status [role=progressbar]');"
+                " return r && r.closest('[data-step=scan]')"
+                " && +r.getAttribute('aria-valuenow') > 30; })()"
+            )
+            self.settle()
+            self.shot("library-recognise-running")
+            page.click("#rc-status [data-rc=cancel]")
+            page.wait_for_selector("#rc-status [data-rc=run]")
+            page.evaluate("HC.mock.speed.factor = 1")
+            page.keyboard.press("Escape")
+        self.go("settings")
+        self.tab("recognition")
+        page.wait_for_selector('[data-custom=recogStatus] [data-rcx="new"]')
+        page.click('.field[data-k="recognition.service"] [data-v="audd"]')
+        page.wait_for_selector("[data-custom=recogKey] #rc-key")
+        self.settle()
+        self.shot("settings-recognition")
+        page.click("#btn-discard")
+        self.settle()
+
     def comfort_scenes(self) -> None:
         """v0.15.0 DJ export dialog (rekordbox preview, how-to after the export), command palette
         and the setup assistant (first start; loads the page again with ?setup=first)."""
@@ -1417,6 +1455,7 @@ class Shooter:
         self.sources_scenes()
         self.stats_scenes()
         self.discover_platform_scenes()
+        self.recognition_scenes()  # v0.16.0
         self.comfort_scenes()  # v0.15.0 (reloads the page at the end)
 
         # m9: in pywebview gestartet, Backend antwortet nicht -> Fehlerzustand statt Mock
