@@ -488,7 +488,15 @@ def test_dj_export_overwrite_confirm_resets_at_once_on_edit(page):  # noqa: F811
         f"(() => {{ const i = document.querySelector('#dx-name'); i.value = 'two'; i.dispatchEvent(new Event('input', {{bubbles: true}})); document.querySelector('{ok}').click(); }})()"
     )
     page.wait_for_function("window.__cx.filter((c) => c[0] === 'export_dj').length === 3")
-    page.wait_for_selector(".dx-modal #dx-msg .notice.ok")  # new name: written without asking
+    _idle(page)  # export and the flushed preview both answered
+    # new name: written without asking; the edit's preview must not clear the result afterwards
+    page.wait_for_selector(".dx-modal #dx-msg .notice.ok")
+    page.wait_for_function(
+        "(() => { window.__t0 = window.__t0 || performance.now(); return performance.now() - window.__t0 > 400; })()"
+    )
+    _idle(page)
+    assert page.locator(".dx-modal #dx-msg .notice.ok").count() == 1
+    assert page.inner_text(ok) == "Close"
     calls = _calls(page, "export_dj")
     assert [c[0].get("overwrite") for c in calls] == [False, False, False]
     assert calls[-1][0]["name"] == "two"

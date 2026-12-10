@@ -136,6 +136,10 @@
       st.result = null;
       resetOk(back);
       $('#dx-msg', back).innerHTML = '';
+      return refreshPlan(back);
+    };
+    /* Nur die Vorschau neu holen – lässt Knopf und Meldung in Ruhe (auch während/nach einem Export). */
+    const refreshPlan = async (back) => {
       const my = ++seq;
       const box = $('#dx-plan', back);
       const o2 = collect(back);
@@ -149,12 +153,14 @@
       st.plan = r;
       box.innerHTML = planHtml(r);
     };
-    const debounced = util.debounce((back) => replan(back), 300);
+    let pending = null; // entprellte Vorschau nach einer Eingabe
+    const flush = () => { if (pending) { clearTimeout(pending); pending = null; return true; } return false; };
     /* Jede Änderung nimmt eine Überschreib-Bestätigung sofort zurück, nicht erst nach der Entprellung:
        sonst ersetzt ein schneller Klick Dateien an einem Ort, dessen Liste nie gezeigt wurde (Review v0.15.0 m2). */
     const schedule = (back) => {
       if (st.overwrite || st.result) { st.result = null; resetOk(back); $('#dx-msg', back).innerHTML = ''; }
-      debounced(back);
+      flush();
+      pending = setTimeout(() => { pending = null; if (back.isConnected) replan(back); }, 300);
     };
     const wireOpts = (back) => {
       const tog = (id, key) => { const b = $(id, back); if (b) b.addEventListener('click', (e) => { st[key] = !st[key]; ui.setToggle(e.currentTarget, st[key]); replan(back); }); };
@@ -220,6 +226,9 @@
       },
       async onOk(back) {
         if (st.result) return true; // «Schliessen» nach dem Export
+        /* Eine noch ausstehende entprellte Vorschau darf das Ergebnis dieses Exports nicht hinterher
+           wegräumen (sie lief sonst je nach Tempo vor oder nach der Antwort): jetzt nur die Vorschau holen. */
+        if (flush()) refreshPlan(back);
         const okBtn = okBtnOf(back);
         const msg = $('#dx-msg', back);
         const o2 = collect(back);
