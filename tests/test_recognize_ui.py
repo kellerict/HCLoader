@@ -166,6 +166,20 @@ def test_scan_progress_pause_resume_and_discard(page):  # noqa: F811
     assert page.evaluate(
         "getComputedStyle(document.querySelector('#rc-status .progress .bar')).transitionDuration"
     ) in ("0s", "0s, 0s")
+    # ... and its visible length is the percentage (no inline width on top of the transform)
+    page.wait_for_function(
+        "+document.querySelector('#rc-status [role=progressbar]').getAttribute('aria-valuenow') > 20"
+    )
+    shown, want = page.evaluate(
+        """() => {
+          const p = document.querySelector('#rc-status [role=progressbar]');
+          const b = p.querySelector('.bar'), pr = p.getBoundingClientRect();
+          const br = b.getBoundingClientRect();
+          return [(Math.min(br.right, pr.right) - pr.left) / pr.width * 100,
+                  +p.getAttribute('aria-valuenow')];
+        }"""
+    )
+    assert abs(shown - want) <= 2, (shown, want)
     # pause during the scan -> resumes later
     page.wait_for_function(
         "/Scanning the mix/.test(document.querySelector('#rc-status').textContent)"
