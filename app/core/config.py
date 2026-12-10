@@ -548,6 +548,42 @@ class ReuploadSettings(_Section):
     precheck: bool = False
 
 
+class RecognitionSettings(_Section):
+    """v0.16.0 «Recognise tracks in a mix» (core/recognize.py, docs/decisions.md).
+
+    Offline part (no network): single tracks the user owns are fingerprinted (ffmpeg + numpy)
+    and found inside a mix.
+    - `include_library`: index library items up to `max_track_minutes` (single tracks)
+    - `tracks_folder`: extra folder with single tracks ("" = none), read recursively
+    - `max_track_minutes`: longer files count as mixes and are not indexed
+    - `pitch_range`: speed/pitch change of a DJ (in %) that is still recognised
+    - `key_lock`: also try tempo changes without pitch change (DJ «key lock»)
+
+    Recognition service (optional, sends audio snippets to a third party):
+    - `service`: off | audd; the API token is NOT here (Windows Credential Manager)
+    - `service_consent`: the user agreed that snippets of their mixes are sent to the service
+    - `service_max_per_mix` / `service_max_per_hour`: request limits (the service's own quota
+      and costs are counted on top)
+    - `snippet_seconds`: length of one snippet
+    """
+
+    include_library: bool = True
+    tracks_folder: str = ""
+    max_track_minutes: int = Field(12, ge=3, le=30)
+    pitch_range: int = Field(8, ge=0, le=10)
+    key_lock: bool = True
+    service: Literal["off", "audd"] = "off"
+    service_consent: bool = False
+    service_max_per_mix: int = Field(8, ge=1, le=40)
+    service_max_per_hour: int = Field(20, ge=1, le=120)
+    snippet_seconds: int = Field(12, ge=6, le=20)
+
+    @field_validator("tracks_folder", mode="before")
+    @classmethod
+    def _folder(cls, v: Any) -> Any:
+        return v.strip() if isinstance(v, str) else ("" if v is None else v)
+
+
 class NetworkSettings(_Section):
     po_token_mode: Literal["off", "script", "http"] = "script"
     po_token_port: int = Field(4416, ge=1024, le=65535)
@@ -857,6 +893,7 @@ class Settings(BaseModel):
     notifications: NotificationSettings = Field(default_factory=NotificationSettings)
     media_server: MediaServerSettings = Field(default_factory=MediaServerSettings)
     reupload: ReuploadSettings = Field(default_factory=ReuploadSettings)
+    recognition: RecognitionSettings = Field(default_factory=RecognitionSettings)
 
     def to_dict(self) -> dict[str, Any]:
         return self.model_dump(mode="json")
@@ -1094,6 +1131,7 @@ SECTION_TITLES = {
     "notifications": "Benachrichtigungen",
     "media_server": "Medienserver (Plex/Jellyfin)",
     "reupload": "Re-Uploads (Audio-Fingerabdruck)",
+    "recognition": "Tracks im Mix erkennen",
 }
 
 COMMENTS = {
@@ -1229,6 +1267,16 @@ COMMENTS = {
     "reupload.windows": "Zusätzliche 30-s-Fenster an festen Zeiten: halb ab Anfang (5, 10 … Min.), halb vor dem Ende (2, 6 … Min.) (0-8)",
     "reupload.min_score": "Ab diesem Anteil übereinstimmender Hashes (in %) gilt ein Set als Re-Upload (5-90)",
     "reupload.precheck": "Vor dem Download Dauer (+-5 s) und Titel auch auf derselben Plattform vergleichen (kein zusätzlicher Request); Treffer kommen in den Eingang",
+    "recognition.include_library": "Einzeltracks der Bibliothek (bis max_track_minutes) in den Track-Index aufnehmen (offline, ffmpeg + numpy)",
+    "recognition.tracks_folder": "Zusätzlicher Ordner mit Einzeltracks für den Track-Index (Unterordner inklusive); leer = keiner",
+    "recognition.max_track_minutes": "Längere Dateien gelten als Mix und kommen nicht in den Index (3-30 Minuten)",
+    "recognition.pitch_range": "Tempo-/Tonhöhenänderung des DJs in %, die noch erkannt wird (0-10)",
+    "recognition.key_lock": "Auch Tempoänderungen ohne Tonhöhenänderung (Key Lock) erkennen",
+    "recognition.service": "Erkennungsdienst für Lücken: off oder audd (sendet kurze Ausschnitte an AudD; API-Schlüssel in der Windows-Anmeldeinformationsverwaltung)",
+    "recognition.service_consent": "Zustimmung: Ausschnitte der Mixe dürfen an den Erkennungsdienst gesendet werden",
+    "recognition.service_max_per_mix": "Höchstens so viele Anfragen an den Dienst pro Mix (1-40)",
+    "recognition.service_max_per_hour": "Höchstens so viele Anfragen an den Dienst pro Stunde (1-120)",
+    "recognition.snippet_seconds": "Länge eines Ausschnitts für den Dienst in Sekunden (6-20)",
     "maintenance.check_updates_on_start": "Beim Start auf yt-dlp-Updates prüfen (max. 1x pro Tag)",
     "maintenance.check_app_updates_on_start": "Beim Start prüfen, ob eine neue HCLoader-Version da ist (GitHub)",
     "maintenance.apply_update_on_exit": "Ein heruntergeladenes App-Update beim Beenden automatisch einspielen",

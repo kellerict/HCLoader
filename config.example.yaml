@@ -433,3 +433,26 @@ reupload:
   min_score: 15
   # Vor dem Download Dauer (+-5 s) und Titel auch auf derselben Plattform vergleichen (kein zusätzlicher Request); Treffer kommen in den Eingang
   precheck: false
+
+# --- Tracks im Mix erkennen ---
+recognition:
+  # Einzeltracks der Bibliothek (bis max_track_minutes) in den Track-Index aufnehmen (offline, ffmpeg + numpy)
+  include_library: true
+  # Zusätzlicher Ordner mit Einzeltracks für den Track-Index (Unterordner inklusive); leer = keiner
+  tracks_folder: ''
+  # Längere Dateien gelten als Mix und kommen nicht in den Index (3-30 Minuten)
+  max_track_minutes: 12
+  # Tempo-/Tonhöhenänderung des DJs in %, die noch erkannt wird (0-10)
+  pitch_range: 8
+  # Auch Tempoänderungen ohne Tonhöhenänderung (Key Lock) erkennen
+  key_lock: true
+  # Erkennungsdienst für Lücken: off oder audd (sendet kurze Ausschnitte an AudD; API-Schlüssel in der Windows-Anmeldeinformationsverwaltung)
+  service: off
+  # Zustimmung: Ausschnitte der Mixe dürfen an den Erkennungsdienst gesendet werden
+  service_consent: false
+  # Höchstens so viele Anfragen an den Dienst pro Mix (1-40)
+  service_max_per_mix: 8
+  # Höchstens so viele Anfragen an den Dienst pro Stunde (1-120)
+  service_max_per_hour: 20
+  # Länge eines Ausschnitts für den Dienst in Sekunden (6-20)
+  snippet_seconds: 12

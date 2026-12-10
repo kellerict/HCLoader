@@ -784,6 +784,98 @@ def _m20_tempo_smart_plays(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m21_recognition(conn: sqlite3.Connection) -> None:
+    """v0.16.0 «Recognise tracks in a mix» (core/recognize.py, core/landmarks.py,
+    docs/decisions.md).
+
+    - `track_prints`: the index of single tracks the user owns (library items up to
+      `recognition.max_track_minutes` and files of `recognition.tracks_folder`). `path` = the
+      audio file (key), `video_id` = library item or NULL (folder file), `artist`/`title` =
+      display values, `size`/`mtime` = file state when indexed (changed -> indexed again),
+      `hashes` = uint32 little endian landmark hashes, `frames` = uint16 little endian anchor
+      frames (same order), `count` = number of hashes, `version` = algorithm version,
+      `error` = last local error (ffmpeg missing, unreadable file; NULL hashes then).
+      About 140 bytes per second of audio (~8 KB per minute, ~40 KB per 5-minute track).
+    - `recognitions`: one row per mix that was scanned. `state` running | done | error,
+      `scanned` = mix seconds scanned so far (resume point), `windows` = JSON list of the
+      window matches so far, `index_stamp` = index state the windows were matched against,
+      `service_requests` = snippets sent for this mix, `duration` = mix length.
+    - `recognition_segments`: proposed and reviewed tracks of a mix. `source` own | service |
+      tracklist | manual (added by the user), `ref` = track_prints.id or the service link, `state` open | accepted |
+      rejected, `edited` = 1 when the user changed text or times (never replaced by a later
+      run).
+    - `tracklists.source` also allows `recognised` (an accepted recognition; the tracklist
+      pass keeps it): the table is rebuilt for the new CHECK.
+    """
+    conn.execute(
+        """CREATE TABLE track_prints(
+          id INTEGER PRIMARY KEY,
+          path TEXT NOT NULL UNIQUE,
+          video_id TEXT,
+          artist TEXT NOT NULL DEFAULT '',
+          title TEXT NOT NULL DEFAULT '',
+          duration REAL,
+          size INTEGER,
+          mtime REAL,
+          version INTEGER NOT NULL,
+          count INTEGER NOT NULL DEFAULT 0,
+          hashes BLOB,
+          frames BLOB,
+          indexed TEXT NOT NULL,
+          error TEXT
+        )"""
+    )
+    conn.execute("CREATE INDEX idx_track_prints_video ON track_prints(video_id)")
+    conn.execute(
+        """CREATE TABLE recognitions(
+          video_id TEXT PRIMARY KEY REFERENCES videos(id) ON DELETE CASCADE,
+          state TEXT NOT NULL DEFAULT 'running'
+            CHECK(state IN ('running','done','error')),
+          duration REAL,
+          scanned REAL NOT NULL DEFAULT 0,
+          windows TEXT NOT NULL DEFAULT '[]',
+          index_stamp TEXT,
+          service_requests INTEGER NOT NULL DEFAULT 0,
+          service_done TEXT,
+          started TEXT NOT NULL,
+          finished TEXT,
+          error TEXT
+        )"""
+    )
+    conn.execute(
+        """CREATE TABLE recognition_segments(
+          id INTEGER PRIMARY KEY,
+          video_id TEXT NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
+          start REAL NOT NULL,
+          end REAL NOT NULL,
+          artist TEXT NOT NULL DEFAULT '',
+          title TEXT NOT NULL DEFAULT '',
+          source TEXT NOT NULL CHECK(source IN ('own','service','tracklist','manual')),
+          confidence REAL NOT NULL DEFAULT 0,
+          ref TEXT NOT NULL DEFAULT '',
+          state TEXT NOT NULL DEFAULT 'open' CHECK(state IN ('open','accepted','rejected')),
+          edited INTEGER NOT NULL DEFAULT 0,
+          created TEXT NOT NULL
+        )"""
+    )
+    conn.execute("CREATE INDEX idx_recog_segments_video ON recognition_segments(video_id, start)")
+    conn.execute(
+        """CREATE TABLE tracklists_new(
+          video_id TEXT PRIMARY KEY REFERENCES videos(id) ON DELETE CASCADE,
+          source TEXT NOT NULL
+            CHECK(source IN ('chapters','description','id3','cue','recognised','none')),
+          count INTEGER NOT NULL DEFAULT 0,
+          extracted TEXT
+        )"""
+    )
+    conn.execute(
+        "INSERT INTO tracklists_new(video_id, source, count, extracted) "
+        "SELECT video_id, source, count, extracted FROM tracklists"
+    )
+    conn.execute("DROP TABLE tracklists")
+    conn.execute("ALTER TABLE tracklists_new RENAME TO tracklists")
+
+
 MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m1_initial,
     _m2_queue,
@@ -805,6 +897,7 @@ MIGRATIONS: list[Callable[[sqlite3.Connection], None]] = [
     _m18_import_files,
     _m19_weak_ids,
     _m20_tempo_smart_plays,
+    _m21_recognition,
 ]
 # statuses a user may put into the download queue (enqueue / retry)
 ENQUEUEABLE = ("new", "inbox", "failed")
@@ -1066,6 +1159,10 @@ class Database:
             )
             self.execute("DELETE FROM tracks WHERE video_id=?", (video_id,))
             self.execute("DELETE FROM tracklists WHERE video_id=?", (video_id,))
+            # v0.16.0: its recognition and, if it was an indexed single track, its print
+            self.execute("DELETE FROM recognition_segments WHERE video_id=?", (video_id,))
+            self.execute("DELETE FROM recognitions WHERE video_id=?", (video_id,))
+            self.execute("DELETE FROM track_prints WHERE video_id=?", (video_id,))
 
     def set_genre(self, video_id: str, genre: str, *, manual: bool = True) -> None:
         self.execute(

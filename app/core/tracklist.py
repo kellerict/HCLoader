@@ -34,7 +34,7 @@ from .db import Database, now_iso
 log = logging.getLogger(__name__)
 
 K_LAST_PASS = "tracklist.last_pass"
-SOURCES = ("chapters", "description", "id3", "cue")
+SOURCES = ("chapters", "description", "id3", "cue", "recognised")  # v0.16.0: accepted recognition
 MAX_TRACKS = 300  # per set; a longer «tracklist» is not a tracklist
 MAX_LINE = 200  # longer lines are prose, not a track
 SEARCH_TRACK_LIMIT = 2000
@@ -486,10 +486,19 @@ def search_text(t: Track) -> str:
 
 
 def store(db: Database, video_id: str, source: str, tracks: list[Track]) -> int:
-    """Replace the tracklist of one item. Returns the number of stored tracks."""
+    """Replace the tracklist of one item. Returns the number of stored tracks.
+    v0.16.0: a tracklist the user accepted from the track recognition (`recognised`) is never
+    replaced by an extracted one (re-read pass, re-download); only a new acceptance or
+    discarding the recognition changes it."""
     if source not in SOURCES:
         source, tracks = "none", []
     with db.transaction():
+        if source != "recognised":
+            cur = db.query_one(
+                "SELECT source, count FROM tracklists WHERE video_id = ?", (video_id,)
+            )
+            if cur and cur.get("source") == "recognised":
+                return int(cur.get("count") or 0)
         db.execute("DELETE FROM tracks WHERE video_id = ?", (video_id,))
         for i, t in enumerate(tracks[:MAX_TRACKS], 1):
             db.execute(

@@ -449,6 +449,9 @@ def _retag(db: Database, settings: Settings, video_id: str) -> dict[str, Any]:
     if st.artist_from_title:
         artist = paths.parse_artist_from_title(title) or channel
     chapters = sidecar.chapters_of(data) if data else _chapters_from_file(path)
+    from .recognize import accepted_chapters  # lazy: recognize imports library lazily too
+
+    chapters = accepted_chapters(db, video_id) or chapters  # v0.16.0: accepted recognition wins
     cover = extract_cover(path)
     platform = platforms.platform_of(video_id)
     url = (
